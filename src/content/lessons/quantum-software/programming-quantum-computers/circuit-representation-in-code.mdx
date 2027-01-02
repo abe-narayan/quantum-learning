@@ -40,8 +40,8 @@ executed, on a simulator or on real hardware.
 
 The difference shows up as soon as the target changes. A circuit written as
 immediate matrix applications is welded to whatever machine ran it. A circuit
-written as an instruction list can be re-aimed at a different backend without
-rewriting a line of it.
+written as an instruction list can be re-aimed at a different backend (the
+simulator or chip that runs it) without rewriting a line of it.
 
 Chips differ too: each has its own qubit frequencies and calibration, and a
 circuit kept as a list of instructions can be translated for whichever chip
@@ -51,8 +51,8 @@ runs it.
 
 ### The shape every SDK shares
 
-Every major quantum SDK (Qiskit, Cirq, PennyLane, and others) follows
-the same basic shape: construct a circuit object by appending gate
+Every major quantum software development kit, or SDK (Qiskit, Cirq,
+PennyLane, and others), follows the same basic shape: construct a circuit object by appending gate
 instructions to it, then pass the finished circuit to a separate
 execution step. That is what allows a circuit
 to be inspected, optimized (Compilation & Hybrid Algorithms' own
@@ -77,6 +77,53 @@ targets:[0]}` and `{gate:"CNOT",targets:[0,1]}`) to a list.
 `runCircuit(circuit)` is the separate execution step: it starts from
 $|00\rangle$ and dispatches each instruction to the same
 `applySingleQubitGate` and `applyCNOT` functions the gate lessons used.
+
+<details className="answer-reveal">
+<summary>A version you can run, in plain Python</summary>
+
+The circuit is a list, and `run` is the only part that touches amplitudes.
+
+```python
+from math import sqrt
+
+# building the circuit: only a list
+circuit = [("h", 0), ("cx", 0, 1)]
+
+def run(circuit, n):
+  # start with every qubit in |0>
+  s = [1] + [0] * (2**n - 1)
+  for gate, *q in circuit:
+    # qubit 0 is the leftmost bit
+    m = [1 << (n - 1 - k) for k in q]
+    new = s[:]
+    for i in range(2**n):
+      j = i ^ m[-1]  # partner slot
+      b = i & m[0]
+      if gate == "h":
+        a = -s[i] if b else s[i]
+        new[i] = (a + s[j]) / sqrt(2)
+      elif gate == "cx" and b:
+        new[i] = s[j]  # flip target
+    s = new
+  return s
+
+amps = run(circuit, 2)
+print([round(a**2, 3) for a in amps])
+# [0.5, 0.0, 0.0, 0.5]
+```
+
+</details>
+
+The list can also be saved as text. In OpenQASM, a language for that, the same
+circuit reads
+
+```text
+OPENQASM 3.0;
+include "stdgates.inc";
+qubit[2] q;
+h q[0];
+cx q[0], q[1];
+```
 
 ### Why this separation matters
 

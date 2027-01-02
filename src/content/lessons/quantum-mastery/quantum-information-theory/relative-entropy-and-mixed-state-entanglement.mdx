@@ -167,8 +167,9 @@ base 2, as for von Neumann entropy.
 
 **Hypotheses.** $\rho$ and $\sigma$ are density matrices on the same
 finite-dimensional Hilbert space. For $S(\rho\|\sigma)$ to be finite one
-further condition is needed: $\text{supp}(\rho)\subseteq\text{supp}(\sigma)$.
-Otherwise the quantity is $+\infty$, which is the correct value rather
+further condition is needed: $\text{supp}(\rho)\subseteq\text{supp}(\sigma)$,
+where the support of a state is the span of its eigenvectors with nonzero
+eigenvalue. Otherwise the quantity is $+\infty$, which is the correct value rather
 than an error, and the inequality holds trivially.
 
 </TheoremNote>
@@ -331,10 +332,18 @@ C(\rho) = \max(0,\ 0.775-0.075 \\
 \end{gathered}
 $$
 
-So this Werner state is entangled, with $C=0.55$. That matches the known
-closed form for Werner states, $C(p)=\max(0,(3p-1)/2)$:
-$(3\times0.7-1)/2=0.55$. The same construction works at every $p$, and the
-figure shows the result.
+So this Werner state is entangled, with $C=0.55$. The same steps give a closed
+form at every $p$. Since $R=\rho^2$, the four $\sqrt{\mu}$ are the eigenvalues
+of $\rho$ itself, $(1+3p)/4$ once and $(1-p)/4$ three times, so
+
+$$
+\begin{aligned}
+C(p)&=\max\Big(0,\ \frac{1+3p}{4}-3\,\frac{1-p}{4}\Big) \\
+&=\max\Big(0,\ \frac{3p-1}{2}\Big).
+\end{aligned}
+$$
+
+The figure compares it with the values computed from $R$.
 
 <ParametricCurve
   frames={concurrenceFrames}
@@ -473,6 +482,22 @@ distill their entanglement back into usable Bell pairs (M., P., and R.
 Horodecki, Phys. Rev. Lett. 80, 5239 (1998)). Two qubits have nothing like
 this, entanglement that is present but can never be distilled, and it is one
 reason mixed-state entanglement is still an active research area.
+
+### The same state by relative entropy
+
+The relative entropy of entanglement is known for the Werner state too. At
+$p=0.7$ the state has weight $0.775$ on $|\Psi^-\rangle$ and $0.075$ on each of the
+other three Bell states. The closest separable state has weights $\tfrac12$
+and $\tfrac16$
+([Vedral et al., 1997](https://arxiv.org/abs/quant-ph/9702027)). Both are
+diagonal in the Bell basis, so the relative entropy is the classical one:
+
+$$
+\begin{gathered}
+0.775\log_2\frac{0.775}{1/2}+3\times0.075\log_2\frac{0.075}{1/6} \\
+\approx 0.231\text{ bits}
+\end{gathered}
+$$
 
 ## Mixedness and entanglement
 

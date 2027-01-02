@@ -246,8 +246,9 @@ trace, or the existence of any Kraus form.
 **Conclusion.** $\mathcal E$ is completely positive if and only if
 $J(\mathcal E)\geq0$, and in that case the eigendecomposition of
 $J(\mathcal E)$ *constructs* a Kraus family $\{K_k\}$ with
-$\mathcal E(\rho)=\sum_kK_k\rho K_k^\dagger$. The number of nonzero
-eigenvalues is the minimal Kraus rank, so $r\leq d^2$ always.
+$\mathcal E(\rho)=\sum_kK_k\rho K_k^\dagger$. The number $r$ of nonzero
+eigenvalues is the minimal Kraus rank, the fewest Kraus operators the
+channel can be written with, so $r\leq d^2$ always.
 </TheoremBox>
 
 The proof is short because $d$ is finite. In infinite dimensions the sum defining $J$ need not converge, the
@@ -299,9 +300,10 @@ $$
 \end{aligned}
 $$
 
-    (the two factors of $\sqrt{\mu_k}$ in the reshaping definition, one
-    from $K_k$ and one from $K_k^\dagger$, multiply to $\mu_k$)
-    reproduces exactly the $k$-th term of the eigendecomposition.
+    The first step holds because
+    $\sum_i|i\rangle\otimes K_k|i\rangle=\sqrt{\mu_k}\,|v_k\rangle$ by the
+    reshaping definition. The result is exactly the $k$-th term of the
+    eigendecomposition.
   </DerivationStep>
   <DerivationStep annotation="Matching term-by-term against the definition $J(\mathcal E)=\sum_{ij}|i\rangle\langle j|\otimes\mathcal E(|i\rangle\langle j|)$ forces $\mathcal E(|i\rangle\langle j|)=\sum_kK_k|i\rangle\langle j|K_k^\dagger$ for every basis matrix. Since these span the full space of matrices, this extends to every $\rho$ by linearity.">
     Summing over $k$:
@@ -369,8 +371,9 @@ and the eigenvectors of the first give back its Kraus operators.
 
 Both channels' Choi matrices are block-diagonal: a nontrivial $2\times2$
 block on the $\{(0,0),(1,1)\}$ indices plus one or two isolated diagonal
-entries. The closed-form $2\times2$ eigenvalue formula, applied to each
-block, gives:
+entries. Rows and columns are numbered $0$ to $3$ in the order
+$00,01,10,11$, so $J(2,2)$ is the diagonal entry for $10$. The
+closed-form $2\times2$ eigenvalue formula, applied to each block, gives:
 
 | Channel | Block eigenvalues | Isolated diagonal entries | Full Choi spectrum |
 |---|---|---|---|
@@ -439,6 +442,13 @@ already knew. Applying the recovered operators to
 $\rho_0=|+\rangle\langle+|$ reproduces the
 $\rho_{AD}=\begin{pmatrix}0.65&0.4183\\0.4183&0.35\end{pmatrix}$ of Trace
 Distance and Fidelity.
+
+A channel has other Kraus families too. For dephasing at $\lambda=0.3$ the
+reshaping gives $\sqrt{0.85}\,I$ and $\sqrt{0.15}\,Z$, but $\sqrt{0.7}\,I$,
+$\sqrt{0.3}\,|0\rangle\langle0|$ and $\sqrt{0.3}\,|1\rangle\langle1|$ have the
+same Choi matrix.
+[Stinespring Dilation](/lessons/quantum-mastery/quantum-shannon-theory/stinespring-dilation-and-channel-purification)
+shows how all the families are related.
 
 ## Why is one matrix enough to test complete positivity?
 

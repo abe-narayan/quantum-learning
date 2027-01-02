@@ -37,7 +37,7 @@ export const lEquals2DegeneracyCount: NumericProblem = {
       {
         value: 3,
         feedback:
-          "3 counts the allowed values of $l$ rather than the states. Each $l$ carries a whole multiplet of its own, and only $l = 0$ carries just one.",
+          "3 counts the allowed values of $l$ rather than the states. Each $l$ has its own set of $m$ values, and only $l = 0$ has just one.",
       },
       {
         value: 18,
@@ -47,7 +47,7 @@ export const lEquals2DegeneracyCount: NumericProblem = {
       {
         value: 27,
         feedback:
-          "27 is $n^{3}$. Summing the first $n$ odd numbers gives $n^{2}$: 1, then 1+3, then 1+3+5.",
+          "27 is $n^{3}$. The count is not a power to be guessed: add the number of $m$ values, $2l+1$, once for each $l$ from 0 to $n-1$.",
       },
     ],
   },
@@ -56,10 +56,10 @@ export const lEquals2DegeneracyCount: NumericProblem = {
       text: "Two separate facts are doing work here, and only one of them comes from the commutation relations. Say which part of the count the algebra fixes on its own, and which part needs something the Coulomb potential contributes.",
     },
     {
-      text: "The algebra fixes how many states sit at one fixed value of $l$. The $l$-independence of the energy is what lets you add those counts together across the shell instead of treating each $l$ as its own level.",
+      text: "The algebra fixes how many states sit at one fixed value of $l$: $m$ runs from $-l$ to $l$ in steps of 1. The $l$-independence of the energy is what lets you add those counts together across the shell instead of treating each $l$ as its own level.",
     },
     {
-      text: "Write out the allowed values of $l$ for $n=3$, put each one's multiplet size beside it, and add the column. The numbers in that column come out as the odd integers in order, which is worth noticing.",
+      text: "Write out the allowed values of $l$ for $n=3$, put beside each one the number of $m$ values it has, and add the column. The numbers in that column come out as the odd integers in order, which is worth noticing.",
     },
   ],
   solution: {

@@ -144,6 +144,39 @@ $B$ then $A$. Is the claim right as stated?**
   explanation="Not quite as stated. Compatibility fixes the statistics and leaves the individual draws random. The joint probability of any outcome pair is the same in either order, which is what $[A,B] = 0$ gives you, but each measurement still collapses a superposition unless the state is already an eigenstate of both. Compatibility also gives repeatability. Measure $A$, then $B$, then $A$ again, and the third measurement reproduces the first outcome with certainty, because the first measurement left the state inside an eigenspace of $A$, and B's projectors commute with A's, so collapsing for $B$ cannot move it out."
 />
 
+**4. Measure the observable $A$ below on
+$|\psi\rangle=\tfrac13(|0\rangle+2|1\rangle+2|2\rangle)$. Find the outcomes,
+their probabilities and the state after each.**
+
+$$
+A = \begin{pmatrix}0&1&0\\1&0&0\\0&0&1\end{pmatrix}
+$$
+
+<details className="answer-reveal">
+<summary>Answer</summary>
+
+$A$ swaps $|0\rangle$ and $|1\rangle$ and leaves $|2\rangle$ alone. The outcome
+$-1$ has one eigenvector, $(|0\rangle-|1\rangle)/\sqrt2$. Its
+overlap with $|\psi\rangle$ is $-1/(3\sqrt2)$, so $P(-1)=\tfrac1{18}$, and that
+eigenvector is the state afterwards.
+
+The outcome $+1$ is degenerate, so
+[project, take the squared length, and normalize](/lessons/quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized):
+
+$$
+P_+|\psi\rangle = \tfrac12\left(|0\rangle+|1\rangle\right)+\tfrac23|2\rangle
+$$
+
+$$
+P(+1) = \tfrac14+\tfrac14+\tfrac49 = \tfrac{17}{18}
+$$
+
+$$
+|\psi'\rangle = \frac{3|0\rangle+3|1\rangle+4|2\rangle}{\sqrt{34}}
+$$
+
+</details>
+
 ## Common mistakes
 
 <Callout type="mistake">
@@ -161,20 +194,28 @@ takes projectors and complete sets.
 
 ## Practice questions
 
-1. What two earlier results does the derivation of
-   $\Delta E\,\Delta t_A\ge\hbar/2$ use, and what would be lost without
+1. Which row of the recap table has a right-hand entry that neither
+   contains the left-hand one nor illustrates it? What two earlier results
+   does the derivation of that entry use, and what would be lost without
    each?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The general operator uncertainty bound $\Delta A\,\Delta B\ge
+   The energy-time row. In $\Delta x\,\Delta p\ge\hbar/2$ both factors are
+   spreads of observables. In $\Delta E\,\Delta t_A\ge\hbar/2$ the factor
+   $\Delta t_A$ is not: it is the time $\langle A\rangle$ takes, at its
+   current rate, to move by one spread $\Delta A$.
+
+   The derivation uses first the general operator
+   uncertainty bound $\Delta A\,\Delta B\ge
    \tfrac12|\langle[A,B]\rangle|$, proved from Cauchy-Schwarz in From
    Classical to Quantum, applied here to the pair $H$ and $A$. Without it
    there is no inequality to start from.
 
-   Ehrenfest's theorem $d\langle A\rangle/dt=(i/\hbar)\langle[H,A]\rangle$,
-   proved in Wave Mechanics, which turns $\langle[H,A]\rangle$ into a rate
+   The second is Ehrenfest's theorem
+   $d\langle A\rangle/dt=(i/\hbar)\langle[H,A]\rangle$, proved in Wave
+   Mechanics, which turns $\langle[H,A]\rangle$ into a rate
    of change. Without it the bound stays a relation between two spreads and
    a commutator, with no time in it, and $\Delta t_A$ never appears.
 

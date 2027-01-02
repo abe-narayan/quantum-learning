@@ -22,12 +22,14 @@ export const transmissionQualitative: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["decreases exponentially", "falls off exponentially", "shrinks rapidly", "drops exponentially", "drops off exponentially", "decays exponentially", "exponentially suppressed", "exponentially small", "exponentially smaller", "exponential decrease", "exponential decay", "exponential suppression", "exponential falloff", "exponentialy", "goes down exponentially", "exponentially less", "very fast exponentially"],
+        phrases: ["decreases exponentially", "falls off exponentially", "shrinks rapidly", "drops exponentially", "drops off exponentially", "decays exponentially", "exponentially suppressed", "exponentially small", "exponentially smaller", "exponential decrease", "exponential decay", "exponential suppression", "exponential falloff", "exponentialy", "goes down exponentially", "exponentially less", "very fast exponentially", "falls exponentially", "dies off exponentially", "dependence on width is exponential", "like exponential", "exponential in width", "T decays", "drops super fast", "shrinks really fast", "shrinks extremely fast", "shrinks very fast", "halves the chance again", "by the same ratio", "by the same fraction", "by a constant factor", "squares T", "chance gets squared"],
         missingFeedback:
           "Say how the transmission behaves as the width grows, and be specific about the functional form rather than just saying it gets smaller.",
       },
       {
-        phrases: ["macroscopic", "wide barrier", "everyday", "negligible for large a", "thick barrier", "human scale", "large scale", "ordinary objects", "never see", "atomic scale", "tiny scale", "big objects", "large barriers", "walls", "a wall", "you can see", "thin atomic", "very thin", "astronomically"],
+        // Claims, not topic words: "macroscopic walls let things through" has
+        // to fail, and the prompt itself says "negligible for macroscopic".
+        phrases: ["negligible", "negligibility", "basically zero","almost zero", "practically zero", "effectively zero", "essentially zero", "basically none", "never see", "never observe", "never happens", "never walk", "like never", "basically never", "never lets", "unobservabl", "unimaginably", "astronomically", "tiny", "ignored", "hopeless", "millions of zeros", "only at atomic", "only atomic", "only for thin", "only in very thin", "atomic scale", "thin atomic", "very thin", "far too thick"],
         missingFeedback:
           "You have the trend. Now connect it to experience: say what that trend implies for a barrier of ordinary size, and why the effect is only ever seen at tiny scales.",
       },

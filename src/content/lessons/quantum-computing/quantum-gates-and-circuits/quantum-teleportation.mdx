@@ -98,6 +98,11 @@ no-cloning. It is none of those. The protocol is exact, it uses only tools
 already in this course, and its whole cost is one pre-shared <Term id="entanglement">entangled pair</Term>
 plus two classical bits over an ordinary channel.
 
+What moves is a state, not an object: Bob has had his qubit since the pair was
+shared. Experiments have done this with single photons (1997), with trapped
+ions (2004), and from a ground station to a satellite up to 1,400 km away
+(2017).
+
 All the algebra is familiar. The one new move is a regrouping in the middle,
 after which each of Bob's four possible states turns out to be the message
 or a fixed transformation of it.
@@ -106,7 +111,7 @@ or a fixed transformation of it.
   src="/images/photos/ion-trap-used-for-teleportation.webp"
   width={216}
   height={154}
-  alt="Close-up photograph of a gold-electrode ion trap deposited onto an alumina chip, the physical device inside which NIST's 2004 atomic-state teleportation took place"
+  alt="A small white alumina chip with gold electrode lines running across it from contacts on one edge: the ion trap inside which NIST's 2004 atomic-state teleportation took place"
   caption="The ion trap NIST used for its 2004 demonstration of teleporting an atomic qubit's state; the trap area is the horizontal opening near the center. This protocol has been run, not only derived."
   title="Ion trap used for teleportation"
   credit="NIST"
@@ -399,8 +404,11 @@ consumed by her measurement; it does not survive next to Bob's.
 
    Bob holds one of $|\psi\rangle$, $X|\psi\rangle$, $Z|\psi\rangle$,
    $XZ|\psi\rangle$, each with probability $\tfrac14$ and no way to tell
-   which. Averaging those four possibilities gives his reduced description,
-   the same one you get by tracing Alice's two qubits out of the full
+   which. Averaging $P|\psi\rangle\langle\psi|P^\dagger$ over those four
+   gates $P$ gives his [density matrix](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states)
+   $\rho_{\text{Bob}}$, the description of a qubit that is in one of several
+   states, each with a probability. Tracing out Alice's two qubits, the rule for
+   describing one part of a larger system, gives the same matrix from the full
    pre-measurement state:
 
    $$

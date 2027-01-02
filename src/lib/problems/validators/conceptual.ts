@@ -6,6 +6,7 @@ import {
 } from "../types";
 import type { ValidationResult } from "./types";
 import { canonicalizeNotation } from "./notation";
+import { familyMatches, readIdeas, type Idea } from "./wordFamilies";
 
 /**
  * ============================================================================
@@ -43,7 +44,8 @@ import { canonicalizeNotation } from "./notation";
  *
  * `normalize()` lowercases, expands contractions ("doesn't" -> "does not",
  * "can't" -> "can not"), replaces everything outside `[a-z0-9 ]` with a space,
- * and collapses whitespace. Then, in order:
+ * and collapses whitespace. "cant" and "doesnt" are read as "can't" and
+ * "doesn't". Then, in order:
  *
  *   a. NOTATION phrases — those containing a character outside `[a-z0-9 ]`
  *      ("|+⟩", "1/sqrt(2)", "non-zero", "ρ") — are first tried as a raw
@@ -70,6 +72,15 @@ import { canonicalizeNotation } from "./notation";
  *      and rejected, because the cap that stops "state" reaching "statement"
  *      is the same cap that stops "measure" reaching "measurement", and a
  *      short stem is exactly how an author asks for the second.
+ *
+ *   d. Where (a) to (c) find nothing, the phrase stands for its family: the
+ *      same ideas in other words, close together in one clause, with the same
+ *      negation ("speedup disappears" finds "the advantage is gone"). See
+ *      `wordFamilies.ts`. This needs the problem's own text (`ConceptualContext`),
+ *      because a rewording never counts where it would let a hint, a feedback
+ *      message, the prompt or a phrase of another group pass for the answer. A
+ *      problem where two words of one family must stay apart lists them in
+ *      `answer.asWritten`.
  *
  * ---------------------------------------------------------------------------
  * 3. NEGATION — TWO SCOPES
@@ -819,17 +830,9 @@ const CAN_MISS = "The checker only looks for key phrases and can miss a right an
 const NEGATORS = new Set([
   "not",
   "no",
+  "non",
   "never",
   "cannot",
-  "cant",
-  "dont",
-  "doesnt",
-  "didnt",
-  "isnt",
-  "arent",
-  "wasnt",
-  "werent",
-  "wont",
   "without",
   "nor",
   "neither",
@@ -856,6 +859,10 @@ const CONTRACTIONS: [RegExp, string][] = [
   [/\bwon['’]t\b/g, "will not"],
   [/\bshan['’]t\b/g, "shall not"],
   [/n['’]t\b/g, " not"],
+  // The same words typed without the apostrophe.
+  [/\bcant\b/g, "can not"],
+  [/\bwont\b/g, "will not"],
+  [/\b(do|does|did|is|are|was|were|has|have|had|would|could|should)nt\b/g, "$1 not"],
   [/\b(it|that|there|he|she|who|what|this)['’]s\b/g, "$1 is"],
   [/\b(i|you|we|they)['’]re\b/g, "$1 are"],
   [/\b(i|you|we|they|it)['’]ve\b/g, "$1 have"],
@@ -888,7 +895,8 @@ export function validateConceptual(
   }
 
   const groups = answer.requiredConceptGroups;
-  const satisfied = groupsSatisfiedBy(groups, submission);
+  const problemText = { asWritten: answer.asWritten, teachingText: context?.teachingText };
+  const satisfied = groupsSatisfiedBy(groups, submission, problemText);
   const unmatched = groups.filter((_group, index) => !satisfied[index]);
   const matchedCount = groups.length - unmatched.length;
 
@@ -925,7 +933,7 @@ export function validateConceptual(
   // misconception clumsily from a submission engineered to look like one, so
   // it says what it sees and asks, rather than calling a possibly-right
   // student wrong.
-  if (submission.framed.size > 0 && groupsSatisfiedBy(groups, unframed(submission)).every(Boolean)) {
+  if (submission.framed.size > 0 && groupsSatisfiedBy(groups, unframed(submission), problemText).every(Boolean)) {
     return { status: "partial", heading: NOT_COUNTED, message: FRAMED_FEEDBACK };
   }
 
@@ -965,11 +973,43 @@ export function conceptualContextFor(problem: Problem): ConceptualContext {
  * that asks "does this text satisfy these ideas?" — the grader, and the lint's
  * cross-group collision check — goes through here, so the two can never drift.
  */
-export function groupsSatisfiedBy(groups: ConceptGroup[], submission: Submission): boolean[] {
+export function groupsSatisfiedBy(
+  groups: ConceptGroup[],
+  submission: Submission,
+  { asWritten, teachingText }: { asWritten?: string[]; teachingText?: string[] } = {}
+): boolean[] {
   const expected = expectedNegators(groups, submission);
-  return groups.map((group) =>
-    conceptGroupPhrases(group).some((phrase) => phraseMatches(submission, phrase, expected))
-  );
+  let leaks: string[] | undefined;
+  return groups.map((group) => {
+    const phrases = conceptGroupPhrases(group);
+    if (phrases.some((phrase) => phraseMatches(submission, phrase, expected))) return true;
+
+    // (d) The same idea in other words: not where it would let a phrase of
+    //     another group, or the problem's own text, pass for an answer. So
+    //     without that text there is no (d).
+    if (!teachingText) return false;
+    return phrases.some((phrase) => {
+      if (!familyMatches(submission.ideas, phrase, expandContractions, asWritten)) return false;
+      leaks ??= leakingTexts(groups, teachingText);
+      const others = groups.flatMap((other) => (other === group ? [] : conceptGroupPhrases(other)));
+      return ![...leaks, ...others].some((text) =>
+        familyMatches(readIdeas(expandContractions(text)), phrase, expandContractions)
+      );
+    });
+  });
+}
+
+/** The texts of a problem that would be a full answer if any rewording counted. */
+function leakingTexts(groups: ConceptGroup[], texts: string[]): string[] {
+  return texts.filter((text) => {
+    const pasted = analyzeSubmission(text);
+    const expected = expectedNegators(groups, pasted);
+    return groups.every((group) =>
+      conceptGroupPhrases(group).some(
+        (phrase) => phraseMatches(pasted, phrase, expected) || familyMatches(pasted.ideas, phrase, expandContractions)
+      )
+    );
+  });
 }
 
 const EMPTY_INDEX_SET: ReadonlySet<number> = new Set<number>();
@@ -1122,6 +1162,7 @@ function expandContractions(text: string): string {
  * "preserved" vs "preserve", plurals both ways.
  */
 function stem(word: string): string {
+  if (/^[a-z]{2,}i(es|ed)$/.test(word)) return `${word.slice(0, -3)}y`;
   if (word.length > 5 && word.endsWith("ing")) return trimFinalE(word.slice(0, -3));
   if (word.length > 4 && word.endsWith("ed")) return trimFinalE(word.slice(0, -2));
   if (word.length > 4 && word.endsWith("es")) return trimFinalE(word.slice(0, -2));
@@ -1149,6 +1190,8 @@ export type Submission = {
   /** Index 0 when the answer opens with a "No" that replies to the question,
    *  else empty. That "No" negates nothing after it. */
   openingNo: ReadonlySet<number>;
+  /** The answer as `wordFamilies.ts` reads it, without what a frame denies. */
+  ideas: Idea[];
 };
 
 /** `exemptOpeningNo` is false where an opening "No" is the wrong verdict. */
@@ -1156,21 +1199,40 @@ export function analyzeSubmission(rawAnswer: string, exemptOpeningNo = true): Su
   const loweredText = expandContractions(rawAnswer);
   const opensWithNo = exemptOpeningNo && OPENING_NO.test(loweredText);
   const { tokens, tokenOffsets, clauseStarts, sentenceStarts, setOff } = segment(loweredText, opensWithNo);
+  const framed = framedTokens(tokens, clauseStarts, sentenceStarts, setOff);
   return {
     rawLower: canonicalizeNotation(rawAnswer),
     normalized: tokens.join(" "),
     tokens,
     loweredText,
     tokenOffsets,
-    framed: framedTokens(tokens, clauseStarts, sentenceStarts, setOff),
+    framed,
     openingNo: opensWithNo ? new Set([0]) : EMPTY_INDEX_SET,
+    ideas: assertedIdeas(loweredText, opensWithNo, tokenOffsets, framed),
   };
+}
+
+/** What the answer says in `wordFamilies.ts` terms, less what a frame denies. */
+function assertedIdeas(
+  loweredText: string,
+  opensWithNo: boolean,
+  tokenOffsets: number[],
+  framed: ReadonlySet<number>
+): Idea[] {
+  const ideas = readIdeas(opensWithNo ? loweredText.replace("no", "  ") : loweredText);
+  let token = 0;
+  return ideas.filter(({ at }) => {
+    while (token + 1 < tokenOffsets.length && tokenOffsets[token + 1] <= at) token += 1;
+    return !framed.has(token);
+  });
 }
 
 /** The same submission with every framing negation ignored, for asking "would
  *  this have been correct if the student had simply asserted it?". */
 function unframed(submission: Submission): Submission {
-  return submission.framed.size === 0 ? submission : { ...submission, framed: EMPTY_INDEX_SET };
+  return submission.framed.size === 0
+    ? submission
+    : { ...submission, framed: EMPTY_INDEX_SET, ideas: readIdeas(submission.loweredText) };
 }
 
 // ---------------------------------------------------------------------------

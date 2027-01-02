@@ -96,6 +96,14 @@ export const lessonMeta = {
 
 ## How to estimate the physical qubit count of an algorithm
 
+In brief, for a surface code: count the logical qubits $L$ and, after routing,
+the gates $N$. Choose the smallest odd code distance $d$ with
+$(p/p_{\mathrm{th}})^{(d+1)/2}\le\delta/N$, where $p$ is the physical error
+rate, $p_{\mathrm{th}}$ the threshold and $\delta$ the allowed probability that
+the whole run fails. The total is then about $(L+F)(2d^2-1)$ physical qubits:
+$2d^2-1$ for each logical qubit and for each of the $F$ patches of the factory
+that makes magic states.
+
 The estimate chains four stages, the first three from lessons in this course.
 The classical check comes
 from [Tensor Networks and Matrix Product States](/lessons/apex/simulation-and-compilation-frontiers/tensor-networks-and-matrix-product-states)
@@ -175,6 +183,11 @@ $$
 With **{totalTwoQubitGates}** two-qubit gates, the circuit has
 **{rawTotalGateCount}** gates in all before compilation.
 
+In a real compilation the T-count comes mostly from the rotations
+$R_z(\theta)$, each of which takes about $3\log_2(1/\epsilon)$ T gates to
+reach an error $\epsilon$. At $\epsilon=10^{-5}$ that is about $50$, so the
+given $30$ per step is small: less than one such rotation.
+
 ### Stage 3: routing overhead
 
 The lesson [Noise-Aware Compilation and Resource Estimation](/lessons/apex/simulation-and-compilation-frontiers/noise-aware-compilation-and-resource-estimation) showed that a device's
@@ -228,9 +241,12 @@ $$
 This budget is tighter than the fault-tolerance capstone's
 $1.667\times10^{-5}$, because more gates all have to succeed.
 
-**Step (b), code distance from the distance-scaling law.** At the
-same operating point that capstone used, $p = p_{\mathrm{th}}/10$ so
-$p/p_{\mathrm{th}} = 0.1$:
+**Step (b), code distance from the distance-scaling law.** The logical error
+rate is modelled as $p_L\approx A\,(p/p_{\mathrm{th}})^{(d+1)/2}$. As in that
+capstone, take $A=1$, $p_{\mathrm{th}}=1\%$ and $p = p_{\mathrm{th}}/10=0.001$,
+so $p/p_{\mathrm{th}} = 0.1$. Require $p_L\le p_L^{\text{target}}$ and take
+logarithms (dividing by the negative number $\ln(p/p_{\mathrm{th}})$ reverses
+the inequality):
 
 $$
 d \ge 2\,\frac{\ln p_L^{\text{target}}}{\ln(p/p_{\mathrm{th}})} - 1,
@@ -243,6 +259,7 @@ tighter budget here costs two extra rows and columns of the lattice).
 Checking: the achieved logical error rate is
 **{formatPower(achievedLogicalErrorRate, 4)}**, comfortably under the
 {formatPower(perGateBudget, 4)} target.
+(The prefactor matters: $A=0.1$ would give $d=9$.)
 
 **Step (c), magic-state factory sizing.** The $35\,p_{\text{in}}^3$ formula
 of the lesson Magic States and Distillation, applied at
@@ -692,7 +709,7 @@ still under active research.
    the device's physical error rate really is $0.002$ rather than
    $0.001$, then $p/p_{\text{th}}=0.2$ instead of $0.1$, and Stage 4b's
    code distance has to be recomputed against a base of $0.2$ rather than
-   $0.1$, which raises $d$ substantially and enlarges every patch in the
+   $0.1$, which raises $d$ from $11$ to $15$ and enlarges every patch in the
    machine, factory included. Answering this question in isolation is
    correct as asked and would be a mistake in practice: $p_{\text{in}}$
    and $p$ are the same hardware number, and moving it moves two stages

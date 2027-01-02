@@ -15,7 +15,7 @@ export const queryLowerBoundVersusWallClockTime: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "An engineer runs unstructured search on real hardware. On the bench there is no black box: the marking step is a compiled circuit of roughly ten thousand gates that evaluates $f$ and flips the sign of the marked basis state, and the diffusion step sitting in between has to be executed too. The bound $Q_2(\\mathrm{OR}_N) = \\Theta(\\sqrt{N})$ is proved twice over, by the adversary method and by the polynomial method. Explain (a) what that result is a statement about, given the way the model it was proved in defines an algorithm's cost, and ($b$) why it fixes no figure in seconds for this device, in either direction.",
+      "An engineer runs unstructured search on real hardware. On the bench there is no black box: the marking step is a compiled circuit of roughly ten thousand gates that evaluates $f$ and flips the sign of the marked basis state, and the diffusion step sitting in between has to be executed too. The bound $Q_2(\\mathrm{OR}_N) = \\Theta(\\sqrt{N})$ is proved twice over, by the adversary method and by the polynomial method. Explain (a) what that result is a statement about, given the way the model it was proved in defines an algorithm's cost, and (b) why it fixes no figure in seconds for this device, in either direction.",
     placeholder:
       "Name the single quantity the theorem bounds. Then say what the model charges an algorithm nothing for, why that exemption is what makes the proof possible, and what the same exemption costs you when you try to predict a duration on real hardware.",
   },
@@ -23,7 +23,7 @@ export const queryLowerBoundVersusWallClockTime: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["counts oracle calls", "counts only oracle calls", "oracle calls", "oracle queries", "number of oracle calls", "number of queries", "how many queries", "how many oracle calls", "queries to the oracle", "calls to the oracle", "number of calls", "number of times", "times you call", "times the oracle", "counts queries", "queries are counted", "only queries", "bounds queries", "query complexity", "calls to f"],
+        phrases: ["counts oracle calls", "counts only oracle calls", "oracle calls", "oracle queries", "number of oracle calls", "number of queries", "how many queries", "how many oracle calls", "queries to the oracle", "calls to the oracle", "number of calls", "number of times", "times you call", "times the oracle", "counts queries", "queries are counted", "only queries", "bounds queries", "query complexity", "calls to f", "how many times", "how often", "peeks", "number of lookups", "oracle invocations", "invocations", "query number", "oracle uses", "number of questions", "number of oracle uses", "queries only", "only oracle", "calls of", "by calls", "about counting", "counts questions", "query count", "how often we ask"],
         missingFeedback:
           "Start by naming the single quantity the theorem puts a bound on. It is a tally of one specific kind of step, not a duration.",
       },
@@ -69,7 +69,7 @@ export const queryLowerBoundVersusWallClockTime: ConceptualProblem = {
           "does not fix a runtime",
           "clock rate",
           "hardware speed",
-          "one query is a circuit",
+          "one query is a circuit", "how long one check", "how long that step", "how long a lookup", "other stuff", "pretended to be free", "time per query", "price per query", "cost of a call", "for free", "free on paper", "no cost","all other work is free", "any amount of time", "nanosecond", "duration of one", "one evaluation depends", "unpriced", "gate times", "hardware data", "between calls", "not the time", "not about time", "not how long", "not seconds", "how slow each", "everything else as free", "costs zero", "cost of oracle", "ignores gate", "length of a call",
         ],
         missingFeedback:
           "The quantity the theorem bounds is there. What is still missing is why that does not give a duration. Say what the model charges nothing for, or what would have to be measured on this bench before a figure in seconds could follow.",

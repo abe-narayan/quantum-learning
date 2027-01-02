@@ -35,7 +35,7 @@ export const whichPotentialsAreCentral: MultipleChoiceProblem = {
   hints: [
     { text: "Central means the potential takes the same value everywhere on a sphere about the origin, whatever the direction." },
     { text: "Pick two points at the same distance from the origin but in different directions, such as (1,0,0) and (0,0,1), or (1,0,0) and $(1,1,1)/\\sqrt{3}$, and evaluate each candidate at both." },
-    { text: "Any expression that can be rewritten in terms of $x^{2}+y^{2}+z^{2}$ alone passes; anything that distinguishes a direction fails." },
+    { text: "Any expression that can be rewritten in terms of the distance $r$ from the origin alone passes; anything that distinguishes a direction fails." },
   ],
   solution: {
     steps: [{ description: "$x^{2}+y^{2}+z^{2}$ is $r^{2}$, a function of distance alone, so it takes the same value at every point of a sphere about the origin. Each of the others gives different values at some pair of points the same distance out ($x^{2}$ at (1,0,0) and (0,1,0); $x^{2}+y^{2}$ at (1,0,0) and (0,0,1); $xyz$ at (1,0,0) and $(1,1,1)/\\sqrt{3}$), so none of them is rotationally invariant." }],

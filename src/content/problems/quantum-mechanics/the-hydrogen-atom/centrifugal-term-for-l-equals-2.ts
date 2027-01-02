@@ -26,7 +26,7 @@ export const centrifugalTermForLEquals2: NumericProblem = {
     tolerance: 0,
     incorrectFeedback: "Compute $l(l+1)$ directly with $l = 2$.",
     nearMisses: [
-      { value: 4, feedback: "4 is $l^{2}$. The centrifugal coefficient is $l(l+1)$, the same eigenvalue structure as $L^{2}$, which always exceeds $l^{2}$." },
+      { value: 4, feedback: "4 is $l^{2}$. The centrifugal coefficient is $l(l+1)$, the same eigenvalue structure as $L^{2}$, which is larger than $l^{2}$ for every $l$ above 0." },
       { value: 2, feedback: "2 is l itself. The coefficient multiplies the two factors l and l+1." },
       { value: 5, feedback: "5 is 2l+1, the number of $m$ states at $l = 2$. The centrifugal coefficient is the $L^{2}$ eigenvalue $l(l+1)$ instead." },
     ],

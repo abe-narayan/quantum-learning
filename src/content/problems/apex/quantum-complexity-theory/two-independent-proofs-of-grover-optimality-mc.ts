@@ -49,13 +49,13 @@ export const twoIndependentProofsOfGroverOptimalityMc: MultipleChoiceProblem = {
   hints: [
     { text: "Ask what kind of statement (query model vs. time/circuit model, black-box vs. structured problems) each proof technique makes." },
     { text: "Ask what changes when a second, unrelated proof of the same statement appears: your confidence in the statement, or the statement's own scope?" },
-    { text: "The correct answer should contrast this theorem with open questions like P ≠ NP, while still respecting the query model's scope." },
+    { text: "Compare this bound with P ≠ NP: does each one have a proof, and what setting does each one talk about?" },
   ],
   solution: {
     steps: [
       { description: "The adversary method and polynomial method use unrelated mathematical machinery (state-evolution distinguishability vs. polynomial degree), so their agreement is independent confirmation, not redundant restatement." },
       { description: "This makes Grover's $\\Theta(\\sqrt{N})$ optimality an unconditional theorem proven twice, unlike P ≠ NP or P ≠ BQP, which have no unconditional proof by any technique." },
-      { description: "Both techniques remain query-complexity results relative to a black-box oracle, so neither extends to unconditional claims about NP subseteq BQP or to time-complexity separations for explicitly-given, structured problems." },
+      { description: "Both techniques remain query-complexity results relative to a black-box oracle, so neither extends to unconditional claims about whether $\\mathrm{NP} \\subseteq \\mathrm{BQP}$ or to time-complexity separations for explicitly-given, structured problems." },
     ],
     finalAnswer: "An unconditional theorem confirmed by two structurally independent techniques, still scoped to the black-box query model.",
   },

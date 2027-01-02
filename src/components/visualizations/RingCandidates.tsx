@@ -104,8 +104,9 @@ export function RingCandidates() {
           The unit disk of the complex plane; the arrow is the target <var>z</var> = <var>e</var>
           <sup>−iθ/2</sup> for <var>θ</var> = 1. The shaded cap is where an entry{" "}
           <var>u</var> would give an error of at most <var>ε</var> = 0.3, a coarse value chosen so the cap can be seen. Dots
-          are the ring points with denominator √2<sup>k</sup> that can still be completed to a unitary; the large ones
-          are in the cap.
+          are the ring points with denominator √2<sup>k</sup> that stay in the disk when √2 is changed to −√2, as every
+          entry of a Clifford+T unitary must; the large ones are in the cap. From <var>k</var> = 3 on, some dots pass
+          this test and still cannot be completed to a unitary.
         </>
       }
     >

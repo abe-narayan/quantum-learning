@@ -127,10 +127,10 @@ export function BarrierWave() {
     <Figure
       panel
       className="not-prose"
-      caption="A stationary state with E = 2 on a barrier of height V₀ = 3, in natural units (ħ = m = 1). The real part of ψ is drawn at one instant, for an incident wave of amplitude 1. Ahead of the barrier the reflected wave adds to the incident one, which is why the swing there reaches about 2."
+      caption="A stationary state with E = 2 on a barrier of height V₀ = 3, in natural units (ħ = m = 1). The real part of ψ is drawn at one instant, for an incident wave of amplitude 1. Ahead of the barrier the reflected wave adds to the incident one, which is why the swing there reaches about 2 once the barrier is wide enough to reflect most of it."
     >
       <FigureCanvas
-        label={`Above, the real part of the wavefunction: a large wave ahead of the barrier, a smooth fall inside it, and a wave of the same wavelength but much smaller size beyond. Below, the barrier of height 3 and width ${a.toFixed(2)}, with the energy 2 as a dashed line. The transmission probability is ${percentish(T)}.`}
+        label={`Above, the real part of the wavefunction: a large wave ahead of the barrier, a smooth fall inside it, and a wave of the same wavelength but smaller size beyond. Below, the barrier of height 3 and width ${a.toFixed(2)}, with the energy 2 as a dashed line. The transmission probability is ${percentish(T)}.`}
         draw={(frame) => draw(frame, a)}
       />
       <div className="mt-4 grid items-start gap-x-10 gap-y-3 sm:grid-cols-2">

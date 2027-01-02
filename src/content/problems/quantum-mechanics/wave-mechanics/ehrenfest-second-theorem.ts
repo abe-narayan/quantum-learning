@@ -22,17 +22,22 @@ export const ehrenfestSecondTheorem: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["force", "-dV/dx", "classical force", "negative gradient"],
+        phrases: ["force", "-dV/dx", "negative gradient", "minus the gradient", "minus derivative", "minus the derivative", "minus the slope", "slope", "potential gradient", "potential is pushing", "gives the push", "newton"],
         missingFeedback:
           "Work out what the commutator with the potential gives you, and say what familiar physical quantity the right-hand side turns out to be.",
       },
       {
-        phrases: ["newton", "second law", "average", "expectation value obeys", "classical equation of motion", "classical mechanics"],
+        // What it holds for. Without this, "every single measurement follows
+        // Newton" would pass.
+        phrases: ["average", "mean", "expectation value", "expectation of", "statistically", "classical equation of motion", "<F>"],
+        anchors: {
+          "<F>": "The force written inside angle brackets; it strips to one letter, so it is matched raw.",
+        },
         missingFeedback:
-          "You have identified the quantity. Now say what the resulting equation is a version of, and be careful to say what it holds for rather than claiming too much.",
+          "You have identified the quantity. Now be careful to say what the equation holds for, rather than claiming too much.",
       },
     ],
-    incorrectFeedback: "$d\\langle p\\rangle/dt$ does not vanish in general: it does so only when the expectation of $-dV/dx$ vanishes. You were told the commutator does not vanish, so evaluate it and then say what physical quantity the result is.",
+    incorrectFeedback: "$d\\langle p\\rangle/dt$ does not vanish in general, only in special cases such as a free particle. You were told the commutator does not vanish, so evaluate it and then say what physical quantity the result is.",
     partialFeedback: "Half of it is there. The other half is the identification: which classical equation of motion this reproduces, and whether it holds for individual measurements or only for the means.",
     modelAnswers: [
       "It comes out as the expectation value of -dV/dx, which is the classical force. So the average momentum changes at the rate given by the average force: the mean momentum obeys Newton's second law with the force averaged over the packet, even though the underlying dynamics is fully quantum.",

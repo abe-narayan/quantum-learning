@@ -127,6 +127,7 @@ export function ComplexPlanePoint() {
       caption="One number and its conjugate, here z = 0.6 + 0.8i with r = 1 and θ = 53.1°. Conjugation mirrors the point in the real axis. This z happens to lie on the unit circle, but in general r can be any length."
     >
       <FigureCanvas
+        shrink
         label="The complex plane with a unit circle. The point z = 0.6 + 0.8i lies on the circle, reached by an arrow of length r = 1 at angle θ = 53.1 degrees from the positive real axis. Dashed lines show its real part a = 0.6 and imaginary part b = 0.8. Its conjugate z* = 0.6 − 0.8i is the mirror image below the real axis, at angle −θ."
         draw={draw}
         widths={[350, 640]}

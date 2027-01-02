@@ -146,6 +146,14 @@ a proton and opposite to it for an electron or a neutron.
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
+Take a spin tilted by $\theta=60^\circ$ from $z$ toward $x$. Its state is
+$\cos(\theta/2)\,|{\uparrow}\rangle+\sin(\theta/2)\,|{\downarrow}\rangle$,
+so measuring $S_z$ gives $+\hbar/2$ with probability $3/4$ and $-\hbar/2$
+with probability $1/4$. The average is
+$\langle S_z\rangle=\tfrac34\cdot\tfrac\hbar2-\tfrac14\cdot\tfrac\hbar2=\tfrac\hbar4$.
+That is $\tfrac\hbar2\cos60^\circ$, the $z$ component of an arrow of length
+$\hbar/2$ at that tilt.
+
 ## Qubit results as spin physics
 
 Every single-qubit result you have proven (the Pauli algebra, the Bloch
@@ -155,18 +163,20 @@ same mathematics. In the [Bloch sphere simulator](/simulators/bloch-sphere)
 every rotation you apply turns a spin direction in space.
 
 The most familiar instance is a hydrogen nucleus: one proton, spin
-$\tfrac12$. Put it in a field $B$ and the two $S_z$ eigenstates split by
-$\Delta E = \gamma\hbar B$, which for a clinical scanner at a few tesla
-puts the resonance in the radio band rather than anywhere near optical.
-For the proton, $\gamma/2\pi\approx42.6$ MHz per tesla, so at 3 T the
-resonance sits near 128 MHz.
+$\tfrac12$. Its magnetic moment is $\vec\mu=\gamma\vec S$, with $\gamma$ a
+constant of the particle, the gyromagnetic ratio. In a field $B$ along $z$
+the energy is $-\gamma B S_z$, so
+the two $S_z$ eigenstates split by $\Delta E = \gamma\hbar B$, which for a
+clinical scanner at a few tesla puts the resonance in the radio band rather
+than anywhere near optical. For the proton, $\gamma/2\pi\approx42.6$ MHz per
+tesla, so at 3 T the resonance sits near 128 MHz.
 
 That splitting is tiny compared with $k_BT$ at body temperature, so the
-two levels are populated almost equally, with an excess in the lower
-state of only a few parts per million. An MRI image is reconstructed
-entirely from that excess. The technique works because a voxel of tissue
-holds so many protons that a few parts per million is still an enormous
-number of them.
+two levels are populated almost equally, with an excess in the lower state of
+about $\Delta E/2k_BT$, ten parts per million at 3 T. An MRI image is
+reconstructed entirely from that excess. The technique works because a small
+volume of tissue holds so many protons that ten parts per million is still
+an enormous number of them.
 
 <ExternalFigure
   src="/images/photos/an-mri-scanner.webp"
@@ -381,8 +391,9 @@ realized at $j=\tfrac12$.
    probability $|\alpha|^2$, we just do not know which." Take
    $\alpha=\beta=1/\sqrt2$ and $\alpha=1/\sqrt2,\ \beta=i/\sqrt2$. Both
    give $50/50$ along $z$. They are entirely different states, pointing
-   along $+x$ and $+y$ respectively, and a magnet along $x$ separates them
-   with certainty. The relative phase of $\beta$ sets a direction; it isn't
+   along $+x$ and $+y$ respectively, and a magnet along $x$ tells them
+   apart over many particles: the first always comes out up, the second only
+   half the time. The relative phase of $\beta$ sets a direction; it isn't
    missing knowledge. An equal statistical mixture of up and down points
    nowhere and gives $50/50$ on every axis.
 

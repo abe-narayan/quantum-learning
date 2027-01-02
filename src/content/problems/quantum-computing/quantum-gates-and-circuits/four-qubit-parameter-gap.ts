@@ -41,7 +41,7 @@ export const fourQubitParameterGap: NumericProblem = {
         value: 2 * 2 ** n - 1 - productStateParameters,
         feedback: "One subtraction is missing. Both normalization and the global phase have to come off the general count.",
       },
-      { value: generalStateParameters, feedback: "That is the general state's own parameter count. The question asks how many more it has than a product state, so subtract the product count of 8." },
+      { value: generalStateParameters, feedback: "That is the general state's own parameter count. The question asks how many more it has than a product state, so count the product state's parameters too and subtract them." },
     ],
   },
   hints: [

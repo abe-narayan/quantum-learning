@@ -42,7 +42,7 @@ export const zOnPlusState: MultipleChoiceProblem = {
   hints: [
     { text: "$Z = \\operatorname{diag}(1, -1)$: it leaves the $|0\\rangle$ coefficient alone and multiplies the $|1\\rangle$ coefficient by −1." },
     { text: "$|+\\rangle = (1/\\sqrt{2})|0\\rangle  +(1/\\sqrt{2})|1\\rangle$, so only the second term's sign flips." },
-    { text: "Once you have the resulting column vector, check it against the six named states from earlier lessons." },
+    { text: "Once you have the resulting column vector, write it back as a combination of $|0\\rangle$ and $|1\\rangle$ and compare it with the options." },
   ],
   solution: {
     steps: [

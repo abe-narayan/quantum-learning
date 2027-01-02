@@ -210,8 +210,10 @@ export const lessonMeta = {
 
 ## Phases that do not fit in t bits
 
-Quantum Phase Estimation was derived, in Quantum Algorithms I, only for
-phases $\varphi$ exactly representable in $t$ bits, a clean but
+Quantum Phase Estimation reads the phase $\varphi$ in
+$U|u\rangle=e^{2\pi i\varphi}|u\rangle$, where $0\leq\varphi<1$. It was
+derived, in Quantum Algorithms I, only for
+phases exactly representable in $t$ bits, a clean but
 special case where the precision register lands on a single basis state
 with certainty. Every real phase encountered in practice (an
 eigenphase of a physically realistic Hamiltonian, say) is almost
@@ -316,6 +318,12 @@ $\sin x\leq x$ for the denominator (so $\sin^2(\pi\delta/N)\leq
 This holds **for every possible $\varphi$ and every $t$**. It is a
 worst-case guarantee, not a statement about typical phases.
 
+If an error of up to $1/2^t$ will do, the outcomes just below and just above
+$\varphi N$ both qualify, and for $t\geq2$ one of them comes up with
+probability at least $8/\pi^2\approx0.81$
+([Brassard, Høyer, Mosca and Tapp](https://arxiv.org/abs/quant-ph/0005055),
+Theorem 11, cited).
+
 <BarChartExplorer
   xName="precision-register outcome m"
   yName="probability"
@@ -380,10 +388,16 @@ $$
 $$
 
 This bounds each outcome separately. The standard textbook
-corollary, that choosing $t=n+\lceil\log_2(2+\tfrac1{2\epsilon})
+corollary, that choosing $t=n+\lceil\log_2(2+\tfrac1{2\eta})
 \rceil$ ancilla qubits bounds the *total* failure probability of
-recovering an $n$-bit estimate by $\epsilon$, sums this bound over all
+recovering an $n$-bit estimate by $\eta$, sums this bound over all
 $|j|\geq2^{t-n}$ (Nielsen & Chuang; the summation is routine but lengthy).
+
+Three bits ($\varphi$ to within $1/8$) with failure at most $\eta=0.1$ take
+$t=3+\lceil\log_27\rceil=6$ qubits, and $U$ is then applied $2^6-1=63$
+times, against $7$ with three qubits. The formula is sufficient, not
+minimal: by the closed form, four qubits already hold the worst-case failure
+to $0.094$.
 
 For $\varphi=1/3$ and $t=5$, every outcome sits under the line:
 

@@ -31,6 +31,11 @@ On a noiseless simulator, a 3-qubit GHZ circuit only ever returns `000` or `111`
 
 ## What a noiseless simulator leaves out
 
+A simulator here is a program on an ordinary computer that works out what a
+quantum circuit would do. A real quantum computer runs the circuit on physical
+qubits and hands back only the bits it measured. *Noiseless* means that the
+program applies every gate exactly and reads every qubit correctly.
+
 The lesson Writing Your First Circuit had only shot noise, on a perfect,
 noiseless simulator. A real machine adds physical error to it, and getting time on one
 brings its own constraints.
@@ -52,6 +57,11 @@ Readout error alone is enough to see it. The GHZ circuit should give only
 strings start to appear:
 
 <GhzReadoutError />
+
+At the starting value, $e=0.02$, all three bits are read correctly with
+probability $0.98^3\approx0.941$. Nearly all the rest, about $0.059$, lands on
+the six strings the ideal circuit never produces. That is about 294 of the
+5,000 shots, 49 in each of those bars.
 
 ### Practical constraints unique to real hardware
 
@@ -89,7 +99,8 @@ handles easily, and by $n=50$ the memory requirement is 18 PB, more than the
 total memory of almost any supercomputer of the mid-2020s. So exact
 state-vector simulation can't stand in for real hardware at large qubit
 counts. The course Simulating Quantum Systems works this out in full, in its
-lesson Computational Cost & Scaling.
+lesson on
+[how many qubits a computer can simulate](/lessons/quantum-software/simulating-quantum-systems/computational-cost-and-scaling).
 
 Plotted against $n$, the memory is a straight line on a log scale, and it
 crosses the memory of a laptop and then of a supercomputer:
@@ -105,6 +116,11 @@ memory limit (a physical qubit doesn't cost exponentially more per
 additional qubit, at least not for this reason) but suffers unavoidable
 physical error and limited access. Neither is better in general. Which one
 you want depends on the stage of development and the question you're asking.
+
+There is also a middle option. A
+[noisy simulator](/lessons/quantum-software/simulating-quantum-systems/noise-simulation)
+applies a model of the errors after each gate, which shows how a circuit may
+behave on a device. Its answer is only as good as that model.
 
 ## Should you debug on a simulator or on hardware?
 

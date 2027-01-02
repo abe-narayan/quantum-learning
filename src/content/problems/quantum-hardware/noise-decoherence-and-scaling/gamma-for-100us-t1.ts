@@ -31,7 +31,7 @@ export const gammaFor100UsT1: NumericProblem = {
         value: 0.01,
         tolerance: 0.00002,
         feedback:
-          "0.01 is $dt/T_{1}$, the first-order approximation to $1 - e^{-dt/T_1}$. It is close, but the exponential form is what the channel actually uses, and it sits slightly below the ratio.",
+          "0.01 is $dt/T_{1}$, the first-order approximation to $1 - e^{-dt/T_1}$. It is close, but the question asks for the exponential form, which sits slightly below the ratio.",
       },
     ],
   },

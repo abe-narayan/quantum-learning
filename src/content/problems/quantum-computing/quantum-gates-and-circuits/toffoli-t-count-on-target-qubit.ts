@@ -39,12 +39,12 @@ export const toffoliTCountOnTargetQubit: NumericProblem = {
     nearMisses: [
       { value: totalTCount, feedback: "7 is the circuit's total T-count across all three qubits. The question asks only for the share landing on the target line." },
       { value: 3, feedback: "3 is the two controls' combined share. This construction is not even: the target carries more than both controls together." },
-      { value: 2, feedback: "2 is qubit 1's share. Count the $T$-type gates whose line is qubit 2, remembering that the boxes marked $T^{\\dagger}$ count as well." },
+      { value: 2, feedback: "2 is what comes out if only the boxes marked plain $T$ on the bottom wire are counted, or if the middle wire is counted instead. Count every box on the bottom wire, those marked $T^{\\dagger}$ included." },
     ],
   },
   hints: [
     { text: "Follow the bottom wire, qubit 2, through the circuit, which is the worked example in the lesson Universal Quantum Computation. Mark each box labelled $T$ or $T^\\dagger$." },
-    { text: "Qubit 0 and qubit 1 each get noticeably fewer T-type gates than qubit 2 in this construction." },
+    { text: "Keep a tally for the other two wires as well. As a check on your marking, the three tallies must add to 7." },
     { text: "A box marked $T^\\dagger$ counts just like a $T$ box. A box on another wire does not count, and a CNOT is not a $T$-type gate." },
   ],
   solution: {

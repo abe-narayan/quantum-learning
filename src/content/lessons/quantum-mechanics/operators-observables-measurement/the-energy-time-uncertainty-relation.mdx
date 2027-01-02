@@ -33,6 +33,10 @@ export const lessonMeta = {
   time, $\Delta E\,\Delta t\gtrsim\hbar/2$, sets the scale of that width.
 </LessonHook>
 
+Here $\Delta E$ is the spread in the energies a state can be found to have, and
+$\Delta t$ is a time scale of the system itself, such as the lifetime of an
+excited state. It is not the error of a clock reading.
+
 ## Why energy-time uncertainty is different
 
 Every uncertainty relation built so far, $\Delta x\Delta p\ge\hbar/2$,
@@ -126,7 +130,13 @@ an uncertainty in a measured time. The bound says that, for a given
 $\Delta E$, no observable's mean can ever be changing faster than one of its
 current standard deviations per time $\hbar/(2\Delta E)$. It limits the rate
 instant by instant. Because $\Delta A$ itself changes along the way, it does
-not say how long a finite change must take.
+not by itself say how long a finite change must take.
+
+For a constant $H$, taking $A$ to be the projector onto the starting state does
+give such a time. Reaching an orthogonal state takes at least
+$t=\pi\hbar/(2\,\Delta E)$, which is called the Mandelstam–Tamm bound. The qubit
+above meets it exactly: $\Delta E=\hbar\omega/2$, and it first reaches
+$\lvert1\rangle$ at $t=\pi/\omega$.
 
 ## The stationary-state limit
 
@@ -201,12 +211,20 @@ push the minimum?
 
 <TimescaleBound />
 
+## Does energy-time uncertainty break energy conservation?
+
+No. For a time-independent Hamiltonian, each energy coefficient $c_n$ of the
+state only picks up a phase, so the probability $|c_n|^2$ of finding $E_n$ never
+changes. The mean energy and the spread $\Delta E$ stay fixed with it. The
+picture of a system borrowing an energy $\Delta E$ and soon paying it back is a
+heuristic that does not follow from this relation.
+
 ## Common mistakes about Δt
 
 <Callout type="mistake">
 **Treating $\Delta t$ as "the uncertainty in a measured time," the way
-$\Delta x$ is the uncertainty in a measured position.** Time is never a
-measurement outcome with a probability distribution in this framework.
+$\Delta x$ is the uncertainty in a measured position.** Here $t$ is the
+parameter in $|\psi(t)\rangle$, not the outcome of measuring an operator.
 $\Delta t_A$ is a *timescale derived from* $A$'s dynamics, which is a
 different kind of quantity entirely.
 </Callout>
@@ -345,8 +363,8 @@ Ehrenfest's theorem instead.
 - $\Delta t_A\equiv\Delta A/|d\langle A\rangle/dt|$ is a timescale, not an
   uncertainty in a measured quantity.
 - The relation's extreme limit ($\Delta E=0 \Rightarrow \Delta
-  t_A=\infty$ for any $A$ with $\Delta A\neq0$) reproduces the already-proven fact that stationary
-  states never change, a consistency check between two separate
+  t_A=\infty$ for any $A$ with $\Delta A\neq0$) reproduces the already-proven fact that no
+  expectation value changes in a stationary state, a consistency check between two separate
   derivations.
 
 ## Comparing two energy spreads directly

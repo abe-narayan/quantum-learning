@@ -37,13 +37,14 @@ export const bb84FixedEveStrategyErrorRate: MultipleChoiceProblem = {
   hints: [
     { text: "Eve's basis guess is correct exactly when Alice picks Z, which has probability $1/2$ because Alice chooses independently of Eve's fixed strategy." },
     { text: "That's the exact same $1/2$ probability of a correct guess a uniformly random strategy would give." },
-    { text: "The $25\\%$ derivation used only $P(\\text{Eve guesses wrong})=1/2$. It never assumed Eve's guesses were themselves random, only that they are uncorrelated with Alice's basis." },
+    { text: "Go back through the derivation of the $25\\%$ figure. At each step, what did it need to know about how Eve picks her basis?" },
   ],
   solution: {
     steps: [
       { description: "Eve's guess (always Z) matches Alice's actual basis exactly when Alice happens to choose Z, which happens with probability $1/2$, independent of Eve's strategy." },
       { description: "This is identical to the probability a uniformly random guess would match: $1/2$." },
-      { description: "The $25\\%$ sifted-key error rate derivation depends only on $P(\\text{Eve's basis is wrong}) = 1/2$, not on how Eve chose her wrong guesses, so it is unchanged." },
+      { description: "A right basis adds no errors, and a wrong one makes Bob's sifted bit wrong half the time: $\\tfrac{1}{2}\\cdot 0 + \\tfrac{1}{2}\\cdot\\tfrac{1}{2} = \\tfrac{1}{4}$." },
+      { description: "The $25\\%$ derivation depends only on $P(\\text{Eve's basis is wrong}) = 1/2$, not on how Eve chose her basis, so it is unchanged." },
     ],
     finalAnswer: "The sifted-key error rate stays exactly $25\\%$.",
   },

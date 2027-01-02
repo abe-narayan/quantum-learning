@@ -31,9 +31,9 @@ export const zeroVectorIsExact: NumericProblem = {
     incorrectFeedback: "Look at the two terms being subtracted: do they differ at all? Work out the difference first, then take its norm.",
   },
   hints: [
-    { text: "$|a\\rangle\\otimes|a\\rangle$ minus itself is the zero vector, term by term." },
+    { text: "Compare the two terms being subtracted. Do they differ in any component?" },
     { text: "A norm is the square root of the sum of the squared sizes of the components. Apply that to the vector you are left with." },
-    { text: "This is why antisymmetrizing a state with itself cannot be normalized: the norm is exactly zero, not approximately zero." },
+    { text: "Do not assume the result has length 1 just because $|a\\rangle$ does. Apply the norm to the components of the difference, not to the two terms separately." },
   ],
   solution: {
     steps: [{ description: "$|a\\rangle\\otimes|a\\rangle  -|a\\rangle\\otimes|a\\rangle = 0$ exactly (subtracting a vector from itself), so its norm is exactly 0." }],

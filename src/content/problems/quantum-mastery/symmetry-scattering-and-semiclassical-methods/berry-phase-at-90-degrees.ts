@@ -25,9 +25,9 @@ export const berryPhaseAt90Degrees: NumericProblem = {
     type: "numeric",
     value: gamma,
     tolerance: 0.01,
-    incorrectFeedback: "$\\cos(90^{\\circ}) = 0$, so the solid angle is the full hemisphere's $\\Omega = 2\\pi$, and $\\gamma = -\\Omega/2$.",
+    incorrectFeedback: "Put $\\cos(90^{\\circ})$ into $\\gamma = -\\pi(1-\\cos\\theta)$, keep the overall minus sign, and give the result in radians.",
     nearMisses: [
-      { value: Math.PI, tolerance: 0.01, feedback: "As physical phases $+\\pi$ and $-\\pi$ are the same, since a phase is defined modulo $2\\pi$. This question asks for the value the formula gives, and it carries a minus sign: $-\\pi$." },
+      { value: Math.PI, tolerance: 0.01, feedback: "As physical phases $+\\pi$ and $-\\pi$ are the same, since a phase is defined modulo $2\\pi$. This question asks for the value the formula gives, sign included, so check the sign in front of it." },
       { value: -2 * Math.PI, tolerance: 0.01, feedback: "$-2\\pi$ uses the whole enclosed solid angle $\\Omega$, not half of it. The Berry phase for spin-1/2 is $-\\Omega/2$." },
       { value: 0, feedback: "A vanishing Berry phase corresponds to a degenerate loop enclosing no solid angle. Sweeping the equator encloses a whole hemisphere." },
     ],
@@ -42,6 +42,6 @@ export const berryPhaseAt90Degrees: NumericProblem = {
   },
   explanation: {
     correctIdea: "$\\theta = 90^{\\circ}$ is exactly the hemisphere case: the loop encloses half the sphere of field directions, and the Berry phase is minus half of that hemisphere's solid angle.",
-    whyCorrect: "The phase is minus half the solid angle the field direction encloses. An equatorial sweep encloses a hemisphere, $2\\pi$ steradians, so $\\gamma = -\\pi$. A step-by-step numerical loop sum at this angle gives the same value.",
+    whyCorrect: "The phase is minus half the solid angle the field direction encloses. An equatorial sweep encloses a hemisphere, $2\\pi$ steradians, so $\\gamma = -\\pi$.",
   },
 };

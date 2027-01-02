@@ -22,12 +22,12 @@ export const whyAliceOutcomesAreAlwaysFair: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["signal", "signaling", "communicate", "no information", "leaks to bob", "bob could learn", "bob could tell", "bob could see", "bob could infer", "bob could get", "bob could know", "bob would see", "bob would be able", "he could tell", "he could learn", "bobs side", "bob's side", "bobs qubit would", "bob's qubit would", "carry information", "information about the message", "must learn nothing", "can learn nothing", "send signals", "send a signal", "signal faster", "communicate faster", "comunicate faster"],
+        phrases: ["signal", "signaling", "communicate", "no information", "leaks to bob", "bob could learn", "bob could tell", "bob could see", "bob could infer", "bob could get", "bob could know", "bob would see", "bob would be able", "he could tell", "he could learn", "bobs side", "bob's side", "bobs qubit would", "bob's qubit would", "carry information", "information about the message", "must learn nothing", "can learn nothing", "send signals", "send a signal", "signal faster", "communicate faster", "comunicate faster", "work something out", "bob learns something", "bob learns about", "bob can learn", "bob would learn", "bob would find", "bob could find", "bob could peek", "bob could work", "bob can know", "bob can get", "bob to acquire", "bob acquire", "reach bob", "reaches bob", "average state", "send information", "sending information", "sending messages", "leak", "locally detectable", "bobs density matrix", "bobs marginal", "tell anything", "bob must know nothing"],
         missingFeedback:
           "Suppose Alice's statistics did depend on the message. Say what Bob could then do with nothing but his own qubit.",
       },
       {
-        phrases: ["before", "without", "classical bits", "hasn't received", "hasn't arrived", "until", "faster than light", "instantly", "instantaneous", "without waiting"],
+        phrases: ["before", "without", "classical bits", "hasn't received", "hasn't arrived", "until", "faster than light", "instantly", "instantaneous", "without waiting", "early", "superluminal", "light cone", "ahead of", "immediately", "right away"],
         missingFeedback:
           "You have named the principle. Now pin down when Bob is allowed to learn anything: say what has to reach him first, and what his qubit looks like until it does.",
       },

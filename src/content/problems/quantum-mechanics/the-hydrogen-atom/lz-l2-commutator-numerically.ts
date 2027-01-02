@@ -36,26 +36,26 @@ export const lzL2CommutatorNumerically: NumericProblem = {
     nearMisses: [
       { value: 1, tolerance: 0.01, feedback: "1 is the largest entry of $L_z$ itself in the $j = 1$ representation. The commutator is a different matrix, built from two products of $L_z$ with $L^{2}$." },
       { value: 2, tolerance: 0.01, feedback: "2 is $j(j+1)$ at $j = 1$, the eigenvalue $L^{2}$ carries on this multiplet. It is a property of $L^{2}$, not an entry of the commutator." },
-      { value: 1.4142135623730951, tolerance: 0.01, feedback: "$\\sqrt{2}$ is the size of the off-diagonal entries of the raising and lowering operators $L_{+}$ and $L_{-}$ for $j = 1$. $L_x$ and $L_y$ have $1/\\sqrt{2}$ there. None of these appears in $[L_z, L^2]$, which is the zero matrix." },
+      { value: 1.4142135623730951, tolerance: 0.01, feedback: "$\\sqrt{2}$ is the size of the off-diagonal entries of the raising and lowering operators $L_{+}$ and $L_{-}$ for $j = 1$. $L_x$ and $L_y$ have $1/\\sqrt{2}$ there. These are tools for building $L^{2}$, not entries of $[L_z, L^{2}]$: form $L_z L^{2} - L^{2} L_z$ in full and read its entries." },
     ],
-    incorrectFeedback: "Rotational symmetry already tells you what to expect here. If you found something else, check that you formed the commutator as $L_z L^{2}$ minus $L^{2} L_z$ in that order, and that both matrices are the $j = 1$ representations. Any surviving entry traces to an arithmetic slip, not to the physics.",
+    incorrectFeedback: "Form the commutator as $L_z L^{2}$ minus $L^{2} L_z$ with both matrices in the $j = 1$ representation, and work out what $L^{2}$ looks like as a matrix before multiplying. Rotational symmetry also says what to expect.",
   },
   hints: [
     { text: "You are asked for the largest entry of a commutator matrix. Before grinding through the multiplication, ask what the symmetry of $L^{2}$ predicts about its commutator with any single component." },
-    { text: "$L^{2} = L_x^2+L_y^2+L_z^2$ treats the three axes on an equal footing, and $L_z$ generates rotations about the $z$ axis. An operator that is rotationally invariant commutes with every rotation generator." },
-    { text: "So symmetry fixes what every entry of $[L_z, L^{2}]$ must be. Run the $j = 1$ matrices through the commutator and compare." },
+    { text: "$L^{2} = L_x^2+L_y^2+L_z^2$ treats the three axes on an equal footing. With $j = 1$, every basis state $|1, m\\rangle$ has the same $L^{2}$ eigenvalue, $j(j+1)\\hbar^{2}$. Write $L^{2}$ as a 3 by 3 matrix from that." },
+    { text: "Now form $L_z L^{2}$ and $L^{2} L_z$ with that matrix, and subtract the second from the first entry by entry." },
   ],
   solution: {
     steps: [
       { description: "$L^{2} = L_x^2+L_y^2+L_z^2$ is rotationally invariant by construction (it's the same combination in any rotated frame)." },
       { description: "$L_z$ generates rotations about $z$; a rotationally invariant operator is unchanged by any rotation, so $[L_z,L^{2}] = 0$." },
-      { description: "Computing this directly with the $j = 1$ matrices confirms that every entry of the commutator is 0." },
+      { description: "Directly, with the $j = 1$ matrices: $L^{2} = 2\\hbar^{2}I$, so $L_z L^{2}$ and $L^{2} L_z$ both equal $2\\hbar^{2}L_z$, and every entry of their difference is 0." },
     ],
     finalAnswer: "0",
   },
   explanation: {
     correctIdea: "For $j=1$, $L^2=2\\hbar^2 I$, a multiple of the identity, and the identity commutes with every matrix. So every $L_z$ eigenstate here is also an $L^2$ eigenstate.",
-    whyCorrect: "Building the commutator from the explicit $j = 1$ matrices for $J_x$, $J_y$ and $J_z$ gives the zero matrix.",
+    whyCorrect: "Building the commutator from the explicit $j = 1$ matrices for $L_x$, $L_y$ and $L_z$ gives the zero matrix.",
     whyWrong: ["A nonzero answer means an arithmetic slip in building the ladder operators or in the commutator."],
   },
 };

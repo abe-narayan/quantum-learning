@@ -26,7 +26,7 @@ export const trotterStepsForTargetError: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0,
-    incorrectFeedback: "Solve $n \\ge t^2\\Vert [A,B]\\Vert/(2\\epsilon)$ directly, then round up to the nearest integer. Rounding down leaves the bound unmet, so 282 does not qualify: the bound at $n = 282$ is slightly above 0.01.",
+    incorrectFeedback: "Solve $n \\ge t^2\\Vert [A,B]\\Vert/(2\\epsilon)$ directly, then round up to a whole number of steps. Rounding down leaves the bound slightly above $\\epsilon$.",
     nearMisses: [
       { value: 566, tolerance: 2, feedback: "566 drops the factor of 2 in the denominator. The bound is $t^2\\Vert [A,B]\\Vert/(2\\epsilon)$, so halving the denominator doubles the step count needlessly." },
       { value: 141, tolerance: 2, feedback: "141 halves the answer once too often, as if the denominator were $4\\epsilon$. The derived bound has $2\\epsilon$." },
@@ -46,7 +46,7 @@ export const trotterStepsForTargetError: NumericProblem = {
     finalAnswer: `n = ${value}`,
   },
   explanation: {
-    correctIdea: "The derived bound directly determines the minimum step count for any target accuracy: a real, checkable resource estimate, not a qualitative guess.",
+    correctIdea: "The bound on the Trotter error falls as $1/n$, so a target error $\\epsilon$ fixes the fewest steps for which the bound guarantees it.",
     whyCorrect: "Inverting the error bound turns a target accuracy into a step count, which is the practical form the derivation was aimed at: resource estimates come straight out of it.",
     whyWrong: ["Rounding down leaves the bound unmet. Forgetting the factor of 2 from $t^2/(2n)$ gives 566, which meets the bound at twice the cost, so it is not the smallest $n$."],
   },

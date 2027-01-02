@@ -63,7 +63,7 @@ export function GateErrorSurvival() {
       caption="(1 − ε) raised to the power G, with the error rate ε per gate marked on each curve. It treats every gate as failing independently and any failure as ruining the run. Real circuits are kinder to some errors than to others, so read it as a scale, not a prediction."
     >
       <FigureCanvas
-        label="Three curves falling from 100% towards 0% as the number of gates grows from 1 to 100000 on a logarithmic axis. With error 0.01 per gate the chance of no failure is near one third at 100 gates; with 0.001, near one third at 1000 gates; with 0.0001, near one third at 10000 gates."
+        label="Three curves falling from 100% towards 0% as the number of gates grows from 1 to 100000 on a logarithmic axis. With error 0.01 per gate the chance of no failure is about 37% at 100 gates; with 0.001, about 37% at 1000 gates; with 0.0001, about 37% at 10000 gates."
         widths={[350, 720]}
         draw={draw}
       />

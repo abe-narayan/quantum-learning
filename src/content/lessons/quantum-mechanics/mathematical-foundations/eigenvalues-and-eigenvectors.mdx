@@ -61,17 +61,18 @@ export const lessonMeta = {
 ## What is an eigenvector?
 
 Most vectors, hit with an operator, come out pointing in some new
-direction. A special few come out pointing the *same* direction, only
-stretched or shrunk. Those are an operator's **<Term id="eigenvalue-eigenvector">eigenvectors</Term>**. For an
+direction. A special few come out on the *same* line, only stretched,
+shrunk or reversed. Those are an operator's **<Term id="eigenvalue-eigenvector">eigenvectors</Term>**. For an
 operator that represents a physical observable, they are the only states with
 a definite, predictable value of that <Term id="observable">observable</Term>.
 
 ## Eigenvectors in the plane
 
 Picture an operator as a transformation of the plane. Most directions get
-tilted somewhere else, but there are usually a couple of special axes that
-only get stretched along themselves. Those axes are the eigenvectors; the
-stretch factor along each is its eigenvalue.
+tilted somewhere else, but many operators have a couple of special axes that
+are only stretched, shrunk or reversed along themselves. Those axes are the
+eigenvectors; the stretch factor along each is its eigenvalue. (A quarter turn
+has no such axis in the real plane. Its eigenvalues, $\pm i$, are complex.)
 
 Take $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, the matrix of the worked
 example below. The ordinary vector $e_1=(1,0)$ comes out tilted, landing at $(2,1)$, pointing somewhere else entirely. But
@@ -203,8 +204,9 @@ vector, so column $j$ holds $\lambda_j$ in row $j$ and zeros elsewhere. When
 the eigenbasis is also <Term id="orthonormal-basis">orthonormal</Term>, those
 entries are $\langle v_i|A|v_j\rangle$, and the change of basis is the
 $P^\dagger AP$ used below. Not every operator has enough eigenvectors to
-diagonalize this way; the Hermitian Operators lesson shows that an
-important class always does.
+diagonalize this way: all the eigenvectors of
+$\begin{pmatrix}1&1\\0&1\end{pmatrix}$ lie on the one line along $(1,0)$. The
+Hermitian Operators lesson shows that an important class always does.
 
 For $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ from above,
 build $P$ whose columns are the two normalized eigenvectors
@@ -241,8 +243,15 @@ including why eigenvalues of *physical* observables always come out real.
 On a superconducting or trapped-ion quantum computer, readout is a physical
 process (a microwave response or scattered light, depending on the
 hardware) that distinguishes the two eigenstates of the measured observable,
-normally $Z$. The bit reported as $0$ or $1$ is a label for which
-eigenvalue, $+1$ or $-1$, was found.
+normally $Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$, with eigenvectors
+$|0\rangle$ and $|1\rangle$. The bit reported as $0$ or $1$ is a label for
+which eigenvalue, $+1$ or $-1$, was found.
+
+For a state that is not an eigenvector, the
+[Born rule](/lessons/quantum-mechanics/mathematical-foundations/probability-and-quantum-states)
+gives the probability of each eigenvalue. Measuring $A$ is not the same as
+multiplying by it: the measurement leaves the state in the eigenvector that
+belongs to the result, not in $A|\psi\rangle$.
 
 ## Worked example: a 2×2 matrix
 

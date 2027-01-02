@@ -18,7 +18,7 @@ export const purityBetweenTwoKnownValues: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Using the identity $1-\\text{Tr}(\\rho_A^2)=2|ad-bc|^2$, find $\\text{Tr}(\\rho_A^2)$ for a state with $|ad-bc|=0.48$, and confirm it lies between the capstone lesson's $|\\psi\\rangle$ ($|ad-bc|\\approx0.458$, purity $0.58$) and a Bell state ($|ad-bc|=0.5$, purity $0.5$).",
+      "A pure two-qubit state $a|00\\rangle+b|01\\rangle+c|10\\rangle+d|11\\rangle$ has a reduced state $\\rho_A$ for its first qubit. Using the identity $1-\\text{Tr}(\\rho_A^2)=2|ad-bc|^2$, find $\\text{Tr}(\\rho_A^2)$ for a state with $|ad-bc|=0.48$, and confirm it lies between the capstone lesson's $|\\psi\\rangle$ ($|ad-bc|\\approx0.458$, purity $0.58$) and a Bell state ($|ad-bc|=0.5$, purity $0.5$).",
     inputHint: "as a decimal",
   },
   answer: {
@@ -46,12 +46,13 @@ export const purityBetweenTwoKnownValues: NumericProblem = {
     steps: [
       { description: "$2(0.48)^2 = 2(0.2304) = 0.4608$." },
       { description: "$\\text{Tr}(\\rho_A^2) = 1 - 0.4608 = 0.5392$." },
+      { description: "This lies between the two quoted purities: $0.5 < 0.5392 < 0.58$." },
     ],
     finalAnswer: "$\\mathrm{Tr}(\\rho_A^2) = 0.5392$",
   },
   explanation: {
-    correctIdea: "0.5392 sits between the capstone state's 0.58 and a Bell state's 0.5, as expected since $|ad-bc| = 0.48$ sits between 0.458 and 0.5.",
-    whyCorrect: "This confirms the identity behaves monotonically and continuously: closer to maximal entanglement (larger $|ad-bc|$) means lower reduced purity.",
+    correctIdea: "A larger $|ad-bc|$ means more entanglement, which leaves each qubit on its own more mixed. So 0.48, between 0.458 and 0.5, gives a purity between 0.58 and a Bell state's 0.5.",
+    whyCorrect: "The purity $1-2|ad-bc|^2$ falls steadily as $|ad-bc|$ grows, so the three purities come in the reverse order of the three values of $|ad-bc|$.",
     whyWrong: ["Getting a value outside the 0.5-0.58 range would indicate an arithmetic error, since 0.48 sits strictly between 0.458 and 0.5 by construction."],
   },
 };

@@ -13,7 +13,7 @@ import { eigenvaluesHermitian2x2, purity, vonNeumannEntropy } from "@/lib/quantu
 import type { Matrix } from "@/lib/quantum/matrix";
 import { PICTURE_WIDTHS, usePictureHeight } from "../shared/SimulatorFrame";
 import { boxAt, discRadius, ketsOf, LABEL_HEIGHT, layoutFor, overlaps, placeLabels, type Box, type Layout } from "./layout";
-import { degreesOf, fixed, nudgeDegrees, snapDegrees, weightText, type Point } from "./model";
+import { degreesOf, fixed, nudgeDegrees, readoutText, snapDegrees, weightText, type Point } from "./model";
 
 export type State = {
   at: Point;
@@ -272,7 +272,7 @@ export function MixturePicture({ label, states, lines, mixture, balance, rho }: 
 
 export function readoutsOf(rho: Matrix) {
   return [
-    { label: "Eigenvalues", value: eigenvaluesHermitian2x2(rho).map(fixed).join(", ") },
+    { label: "Eigenvalues", value: eigenvaluesHermitian2x2(rho).map(readoutText).join(", ") },
     {
       label: (
         <>
@@ -280,9 +280,9 @@ export function readoutsOf(rho: Matrix) {
           <sup>2</sup>)
         </>
       ),
-      value: fixed(purity(rho)),
+      value: readoutText(purity(rho)),
     },
-    { label: "Entropy", value: `${fixed(vonNeumannEntropy(rho))} bits` },
+    { label: "Entropy", value: `${readoutText(vonNeumannEntropy(rho))} bits` },
   ];
 }
 

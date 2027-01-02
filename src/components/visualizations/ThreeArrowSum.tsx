@@ -232,12 +232,13 @@ export function ThreeArrowSum() {
     <Figure
       panel
       className="not-prose"
-      caption="Three amplitudes of length 0.4 added head to tail in the complex plane, drawn to scale; the dashed arrow is their sum. Drag the knob on the second or third arrow to turn it, or use the arrow keys. A sign is only the choice between 0° and 180°, which is what the two buttons set. The first arrow stays on the real axis, because only relative phases matter."
+      caption="Three amplitudes of length 0.4 added head to tail in the complex plane, drawn to scale; the dashed arrow is their sum. Arrows that would cover each other are drawn side by side. Drag the knob on the second or third arrow to turn it, or use the arrow keys. A sign is only the choice between 0° and 180°, which is what the two buttons set. The first arrow stays on the real axis, because only relative phases matter."
     >
       <div className="@container">
         <div className="flex flex-col gap-5 font-sans @min-[760px]:flex-row @min-[760px]:items-center">
           <div className="min-w-0 flex-1">
             <FigureCanvas
+              shrink
               role="group"
               widths={[350, 480]}
               wideFrom={460}

@@ -244,14 +244,15 @@ unused inputs, and for a given $\mathcal H_E$ the two need not have equal
 dimension. Enlarging the environment fixes that, so a unitary dilation
 still exists.
 
-The two theorems are closely tied: each Kraus operator is the block of $U$
+The Kraus form and the dilation are closely tied: each Kraus operator is the block of $U$
 that takes the environment from $|0\rangle_E$ to $|i\rangle_E$,
 $K_i=\langle i|_E\,U\,|0\rangle_E$.
 
 ### The explicit qubit construction: amplitude damping
 
 Specialize to $d=2$, $r=2$: the amplitude-damping
-channel, $K_0=\text{diag}(1,\sqrt{1-\gamma})$,
+channel, in which $|1\rangle$ decays to $|0\rangle$ with probability
+$\gamma$. It has $K_0=\text{diag}(1,\sqrt{1-\gamma})$,
 $K_1=\begin{pmatrix}0&\sqrt\gamma\\0&0\end{pmatrix}$, one environment
 qubit. The isometry $V$ above becomes $V|0\rangle_S=|0\rangle_S|0\rangle_E$,
 $V|1\rangle_S=\sqrt{1-\gamma}\,|1\rangle_S|0\rangle_E+\sqrt\gamma\,|0\rangle_S|1\rangle_E$,
@@ -304,6 +305,22 @@ non-unique in Schmidt Decomposition and Purification, now applied to the
 environment side of a dilation instead of the purifying side of a mixed
 state. The worked example below checks it with an explicit $W$, a
 Hadamard rotation of the environment basis.
+
+<details className="answer-reveal">
+<summary>Why there is no other freedom</summary>
+
+Write each Kraus operator as the vector
+$|K_i\rangle=\sum_j|j\rangle\otimes K_i|j\rangle$, so that the Choi matrix is
+$J=\sum_i|K_i\rangle\langle K_i|$. Take a minimal set $\{K_i\}$, whose
+vectors are linearly independent, and any other set $\{L_a\}$ for the same
+channel, so $J=\sum_a|L_a\rangle\langle L_a|$ too. If $J|v\rangle=0$ then
+$\sum_a|\langle v|L_a\rangle|^2=0$, so each $|L_a\rangle$ lies in the range of
+$J$: $|L_a\rangle=\sum_iW_{ai}|K_i\rangle$. Substituting into $J$ and
+comparing coefficients gives $\sum_aW_{ai}W_{aj}^*=\delta_{ij}$, that is
+$W^\dagger W=I$. Every Kraus set is an isometry applied to a minimal one, and
+a unitary when both have the same size.
+
+</details>
 
 ### Dilation and purification of the Choi state
 
@@ -455,6 +472,20 @@ $$
 
 This is the general theorem at work, and it is the output found for
 this channel and state in the lesson Quantum Channels: Kraus and Choi.
+
+To see what the environment receives, trace out the system instead. The
+result has entries $\text{Tr}(K_i\rho K_j^\dagger)$:
+
+$$
+\begin{aligned}
+&\text{Tr}_S\big[U(\rho\otimes|0\rangle\langle0|_E)U^\dagger\big] \\
+&\qquad=\begin{pmatrix}0.85&0.273861\\0.273861&0.15\end{pmatrix}
+\end{aligned}
+$$
+
+The environment is found in $|1\rangle_E$, a recorded decay, with probability
+$0.15=\gamma\rho_{11}$. Its purity is $0.895$, the same as the system's, as
+in the curves above.
 
 For non-uniqueness, mix the Kraus operators with the Hadamard-like
 environment rotation $W=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$:

@@ -116,6 +116,22 @@ as $\rho$, so $\rho'$ is still a valid density matrix with the same purity
 and entropy: unitary evolution can rotate a mixture around, but it cannot
 make it more or less mixed.
 
+### Continuous time: the von Neumann equation
+
+When the evolution comes from a <Term id="hamiltonian">Hamiltonian</Term> $H$,
+the <Term id="schrodinger-equation">Schrödinger equation</Term>
+$i\hbar\,\tfrac{d}{dt}|\psi\rangle = H|\psi\rangle$ has the adjoint
+$-i\hbar\,\tfrac{d}{dt}\langle\psi| = \langle\psi|H$. Applying the product
+rule to $|\psi\rangle\langle\psi|$ gives
+
+$$
+i\hbar\,\frac{d\rho}{dt} = H\rho - \rho H = [H,\rho]
+$$
+
+It is linear in $\rho$, so it holds for mixtures too. When $H$ does not
+depend on time, the solution is $\rho(t)=U\rho(0)U^\dagger$ with
+$U=e^{-iHt/\hbar}$.
+
 ### The generalized Born rule
 
 For a projector $P$ onto some measurement outcome, the ordinary <Term id="born-rule">Born
@@ -234,6 +250,19 @@ $p_0=\text{Tr}(P_0\rho')$.
     maxValue={1}
   />
 </InteractiveSection>
+
+### If nobody reads the outcome
+
+If $Z$ is measured and the result is thrown away, the state is the average of
+the two collapsed states, each weighted by its probability, which cancels the
+denominator:
+
+$$
+\rho_{\text{after}} = P_0\,\rho\,P_0 + P_1\,\rho\,P_1
+$$
+
+The diagonal of $\rho$ survives and the off-diagonal entries are erased. So
+$|{+}\rangle\langle{+}|$ becomes $I/2$, and its entropy rises from 0 to 1 bit.
 
 ## Hadamard applied to the maximally mixed state
 

@@ -27,22 +27,22 @@ export const gcdOf7And15: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "7 would mean 7 divides 15 evenly, which it doesn't (15=2×7+1).",
-      c: "2 is the quotient in 15 = 2(7) + 1, not the gcd. Euclid's answer is the last nonzero remainder, which is the 1 sitting on the right of that same line.",
+      c: "2 is the quotient in 15 = 2(7) + 1, not the gcd. Euclid sets the quotient aside and carries on with the remainder.",
       d: "3 divides 15 but not 7, so it is not a common divisor of the two.",
     },
-    defaultIncorrectFeedback: "Apply Euclid's algorithm: 15 = 2(7) + 1, then $\\gcd(7,1) = 1$.",
+    defaultIncorrectFeedback: "Apply Euclid's algorithm: divide 15 by 7, then divide 7 by the remainder, and continue until the remainder is 0.",
   },
   hints: [
-    { text: "15 divided by 7 is 2 remainder 1." },
-    { text: "$\\gcd(7,15) = \\gcd(7,1)$." },
-    { text: "Euclid stops when the remainder reaches 0, and the gcd is the last nonzero remainder. Here that remainder is 1." },
+    { text: "Start Euclid's algorithm: divide the larger number by the smaller and keep the remainder." },
+    { text: "15 = 2(7) + 1, so the pair (15, 7) is replaced by the pair (7, remainder)." },
+    { text: "Now divide 7 by that remainder. The gcd is the last nonzero remainder before a remainder of 0 appears." },
   ],
   solution: {
-    steps: [{ description: "15=2(7)+1, so $\\gcd(7,15) = \\gcd(7,1) = 1$." }],
+    steps: [{ description: "15=2(7)+1, then 7=7(1)+0. The last nonzero remainder is 1, so $\\gcd(7,15) = \\gcd(7,1) = 1$." }],
     finalAnswer: "$\\gcd(7,15) = 1$",
   },
   explanation: {
-    correctIdea: "7 and 15 share no common factors, confirming 7 was a legitimate choice for the Shor's algorithm worked example.",
+    correctIdea: "7 and 15 share no factor larger than 1, so 7 is a legitimate base for running Shor's algorithm on 15.",
     whyCorrect: "7 is prime and does not divide 15, so the only positive integer dividing both is 1. That coprimality is what makes 7 a usable base: if the gcd had come back greater than 1 it would already be a nontrivial factor of 15, and there would be nothing left for the quantum part to do.",
     whyWrong: [
       { optionId: "b", text: "Would need 7 to divide 15 evenly, and 15 = 2(7) + 1 leaves a remainder." },

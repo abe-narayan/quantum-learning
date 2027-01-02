@@ -21,12 +21,12 @@ export const bohrRadiusAgreementMeaning: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["likeliest", "most probable", "single most likely", "the peak", "peak of", "peaks at", "peak value", "argmax", "maximum of", "maximizes", "maximises", "where the density is largest", "most likely", "the mode", "highest probability", "largest probability", "most likley", "most often", "probability is highest"],
+        phrases: ["likeliest", "most probable", "single most likely", "the peak", "peak of", "peaks at", "peak value", "argmax", "maximum of", "maximizes", "maximises", "where the density is largest", "most likely", "the mode", "highest probability", "largest probability", "most likley", "most often", "probability is highest", "most frequent", "probability is biggest", "highest chance", "more than anywhere", "thickest part", "densest", "tops out", "favourite spot", "favorite spot", "probability density has its maximum", "the maximum of"],
         missingFeedback:
           "Say precisely what quantity the function returns. It is one number extracted from a whole curve, so say which number.",
       },
       {
-        phrases: ["does not mean", "no fixed orbit", "distribution", "any radius", "nonzero probability", "not a fixed orbit", "not a trajectory", "not an orbit", "spread out", "probability cloud", "closer or farther", "all distances", "other radii too", "other radii are possible", "other radii happen", "smeared", "no orbit", "no fixed path", "not the only", "can be anywhere", "could be anywhere", "can be anything", "other distances", "is a cloud"],
+        phrases: ["does not mean", "no fixed orbit", "distribution", "any radius", "nonzero probability", "not a fixed orbit", "not a trajectory", "not an orbit", "spread out", "probability cloud", "closer or farther", "all distances", "other radii too", "other radii are possible", "other radii happen", "smeared", "no orbit", "no fixed path", "not the only", "can be anywhere", "could be anywhere", "can be anything", "other distances", "is a cloud", "fuzzy cloud", "sometimes closer", "sometimes further", "closer or further", "other distance", "almost anywhere", "at any r", "found at other r", "at other r","no it is just", "no it is only", "no its just", "not go round", "not circle", "not move on circle", "does not go round", "not a definite radius", "no definite radius", "not a fixed radius", "not fixed orbit", "has no trajectory", "no path", "no trajectory", "finite width", "indeterminate", "would scatter", "average is actually", "differs from the mean", "not a bohr orbit", "not the only radius", "not a fixed one"],
         missingFeedback:
           "You have said what the number is. Now answer the question that was actually asked: say what the result does not license, and what the electron's radial position is really described by.",
       },

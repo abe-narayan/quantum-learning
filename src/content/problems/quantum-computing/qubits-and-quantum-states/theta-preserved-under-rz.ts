@@ -51,10 +51,10 @@ export const thetaPreservedUnderRz: NumericProblem = {
   },
   explanation: {
     correctIdea: "Rz rotates about the axis $\\theta$ is measured from, so it structurally cannot change $\\theta$, for any rotation angle.",
-    whyCorrect: "This is confirmed directly: applying $R_{z}(1.3)$, an angle with no special relationship to $\\pi/2$, still leaves $\\theta$ completely unchanged.",
+    whyCorrect: "$R_z$ only multiplies the amplitudes of $|0\\rangle$ and $|1\\rangle$ by phase factors. Their magnitudes, $\\cos(\\theta/2)$ and $\\sin(\\theta/2)$, stay the same, so $\\theta$ does too.",
     whyWrong: [
       "Assuming the applied angle (1.3) adds to or replaces $\\theta$. That is what Rz does to $\\varphi$, not to $\\theta$.",
-      "Assuming every rotation changes both $\\theta$ and $\\varphi$. That holds for Rx and Ry, but not for Rz.",
+      "Assuming every rotation changes $\\theta$. Rx and Ry can change it; Rz cannot.",
     ],
   },
 };

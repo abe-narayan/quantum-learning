@@ -322,8 +322,24 @@ and the factory's qubit cost ($15$ patches) scale with the *same*
 per-patch factor $2d^2-1$, the ratio collapses to
 $15/(15+6) = 5/7 \approx 71.4\%$ **for any code distance**, as long as
 the factory and the compute patches share that distance. Doubling $d$
-would more than triple the total qubit count without changing this
+would roughly quadruple the total qubit count without changing this
 ratio at all.
+
+### How long does the toy run?
+
+In [Litinski's layout of 15-to-1](https://arxiv.org/abs/1808.02892), one
+factory round takes $11$ logical time steps of $d$ cycles each. That layout
+uses $11$ patches, not $15$, but borrowing its time figure, $100$ T states made
+one after another take $100\times11\times9=9900$ cycles, about $10$ ms at
+$1$ µs per cycle. The $600$ gates in sequence, at $d$ cycles each, would take
+$5400$, so the factory sets the pace.
+
+The Step 1 budget left out errors during the wait. Each of the $6$ compute
+patches sits through $1100$ time steps. Charge a patch the same $10^{-5}$ per
+step as a gate, and the idle errors add up to
+$6\times1100\times10^{-5}=0.066$, far above the $1\%$ allowance. At $d=11$ the
+rate falls to $10^{-6}$, and idle steps and gates together come to about
+$0.0072$, which fits. The total is then $21\times241=5061$ qubits.
 
 ## Comparison with published resource estimates
 
@@ -650,7 +666,8 @@ published estimates.
   gates at $d=9$ add errors that this margin does not count),
   and the total physical-qubit estimate is $3381$, of which the
   magic-state factory alone is $2415$ qubits: $71.4\%$, exactly
-  $5/7$, of the total.
+  $5/7$, of the total. Charging idle patches for the time they wait on
+  T states raises the distance to $11$ and the total to $5061$.
 - The factory-dominated ratio belongs to this small toy. The four-step
   skeleton that produced it is what real published estimates are built
   on: Gidney and Ekerå's 2019 RSA-2048 estimate was about 20 million

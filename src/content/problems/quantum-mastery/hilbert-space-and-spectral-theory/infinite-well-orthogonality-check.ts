@@ -31,7 +31,7 @@ export const infiniteWellOrthogonalityCheck: NumericProblem = {
     value: 0,
     tolerance: 1e-6,
     incorrectFeedback:
-      "Read off the theorem's orthogonality prediction. $\\psi_2$ and $\\psi_4$ belong to different eigenvalues of the same Sturm-Liouville problem $(w = 1)$, so $\\int w\\,\\psi_2\\psi_4\\,dx$ must be zero.",
+      "$\\psi_2$ and $\\psi_4$ belong to different eigenvalues of the same Sturm-Liouville problem $(w = 1)$. Ask what the theorem says about $\\int w\\,\\psi_2\\psi_4\\,dx$ for such a pair.",
     // 1 is the answer to the adjacent question, and answering the adjacent
     // question is the failure mode here rather than an arithmetic slip.
     nearMisses: [

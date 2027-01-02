@@ -14,7 +14,7 @@ export const exactVsSampledDistinction: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "runCircuit and sampleMeasurements can both tell you how likely each outcome is. Are their answers exact (up to floating-point precision) or statistical estimates?",
+    prompt: "In a small circuit simulator, runCircuit returns the final state vector of a circuit, from which each outcome's probability is read, and sampleMeasurements takes a number of shots (simulated measurements) and counts the outcomes. Are the probabilities they give exact (up to floating-point precision) or statistical estimates?",
     options: [
       { id: "a", text: "runCircuit is exact; sampleMeasurements estimates, because a finite number of draws lands near the truth" },
       { id: "b", text: "Both are exact: sampleMeasurements reads its outcome frequencies off the same amplitudes runCircuit computes" },
@@ -34,8 +34,8 @@ export const exactVsSampledDistinction: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Ask which function would return different numbers on a second call with identical inputs." },
-    { text: "runCircuit multiplies matrices through to the final amplitudes and reads probabilities straight off them." },
-    { text: "sampleMeasurements draws individual outcomes at random, so its answer carries shot noise that shrinks only as the shot count grows." },
+    { text: "runCircuit multiplies the gate matrices through to the final amplitudes. Ask whether any step of that involves a random choice." },
+    { text: "Now picture how sampleMeasurements produces a single shot, and whether two batches of shots from the same state must give the same counts." },
   ],
   solution: {
     steps: [{ description: "runCircuit propagates amplitudes through deterministic linear algebra and reads probabilities off the final state, so repeated calls give identical numbers. sampleMeasurements draws random outcomes from that distribution, so its frequencies carry shot noise and move from call to call." }],

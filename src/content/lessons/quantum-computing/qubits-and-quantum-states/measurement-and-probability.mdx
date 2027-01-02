@@ -151,6 +151,10 @@ computing the fraction of 0s. This is a hard physical constraint, not a
 technological limitation: once you measure, the superposition is gone, so
 you cannot "measure again more carefully."
 
+How many is many? If the true probability is $p$, the fraction of 0s in $N$
+runs scatters about $p$ with a standard deviation of $\sqrt{p(1-p)/N}$. For
+$p=0.73$ that is $0.044$ at $N=100$ and $0.0044$ at $N=10{,}000$.
+
 ## What a measurement basis is physically
 
 Choosing a measurement basis means choosing which physical property to
@@ -196,6 +200,18 @@ result.
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
+Applying $H$ first works for every state, not only $|+\rangle$. By linearity,
+
+$$
+\begin{aligned}
+H(\alpha|0\rangle+\beta|1\rangle) &= \alpha|+\rangle+\beta|-\rangle \\
+&= \frac{\alpha+\beta}{\sqrt2}|0\rangle+\frac{\alpha-\beta}{\sqrt2}|1\rangle
+\end{aligned}
+$$
+
+so the Z measurement gives 0 with probability $\tfrac12|\alpha+\beta|^2$, which
+is $P(+)$.
+
 ## X-basis probabilities for the plus-i state
 
 **Compute $P(+)$ and $P(-)$ for $|\psi\rangle = |{+i}\rangle = \frac{1}{\sqrt2}(|0\rangle+i|1\rangle)$.**
@@ -221,6 +237,19 @@ preference for either X-basis outcome.
 <InteractiveSection title="Sweeping the relative phase" description={`In the explorer below, $P(0) = |\\alpha|^2$ and $P(1) = |\\beta|^2$ never move, since relative phase is invisible in the computational basis. Leave $|\\alpha|$ at 0.71 and the $P(+)$ bar follows $(1+\\cos \\delta)/2$ as you drag the relative phase $\\delta$ (the $\\varphi$ of the Bloch sphere) through a full turn. Set $\\delta = 90^{\\circ}$ (the $|{+i}\\rangle$ case just worked out by hand) and check that the bars read 50/50, then $\\delta = 0^{\\circ}$ and $\\delta = 180^{\\circ}$ to see $P(+)$ go to 1 and to 0.`}>
   <LazyComplexAmplitudeExplorer twoAmplitudeVariant="basis-change" />
 </InteractiveSection>
+
+## A basis with i in it
+
+When a basis state has a complex amplitude, its bra carries the conjugate. Take
+the Y basis, $|{\pm i}\rangle = \tfrac{1}{\sqrt2}(|0\rangle\pm i|1\rangle)$, and
+$|\psi\rangle = \tfrac35|0\rangle+\tfrac{4i}{5}|1\rangle$:
+
+$$
+\langle{+i}|\psi\rangle = \frac{1}{\sqrt2}\left(\frac35 - i\cdot\frac{4i}{5}\right) = \frac{7}{5\sqrt2}
+$$
+
+so $P(+i)=49/50=0.98$ and $P(-i)=0.02$. Without the conjugate the two answers
+come out swapped.
 
 ## Common mistakes
 

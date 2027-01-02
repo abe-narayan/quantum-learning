@@ -83,7 +83,7 @@ export function SpanPairs() {
   const point = `(${n(x)}, ${n(y)})`;
   const independent = `${point} = ${n(a)} (1, 1) ${b < 0 ? "−" : "+"} ${n(Math.abs(b))} (1, −1)`;
   const dependent = onLine
-    ? [`${point} = ${n(x / 2)} (2, 1) + 0 (4, 2)`, `${point} = 0 (2, 1) + ${n(x / 4)} (4, 2)`]
+    ? [`${point} = ${n(x / 2)} (2, 1) + 0 (4, 2)`, `${point} = ${x === 0 ? "2 (2, 1) − 1" : `0 (2, 1) + ${n(x / 4)}`} (4, 2)`]
     : [`${point} is off the line,`, "so no combination reaches it"];
   const solved = [independent, "and no other two numbers work"];
 

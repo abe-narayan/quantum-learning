@@ -24,7 +24,7 @@ export const classicalSumComparison: NumericProblem = {
     tolerance: 0.005,
     incorrectFeedback: "The classical prediction ignores relative phase entirely: square each magnitude and add, with no cross term.",
     nearMisses: [
-      { value: 0.09, feedback: "0.09 is the quantum answer $|\\psi_{1}+\\psi_{2}|^{2}$, which includes the interference cross term. The classical prediction drops that term and adds the two squared magnitudes." },
+      { value: 0.09, feedback: "0.09 is one path on its own, $|\\psi_{1}|^{2}$, and it is also the quantum value $|\\psi_{1}+\\psi_{2}|^{2}$, which includes the interference cross term. The classical prediction adds the squared magnitudes of both paths, with no cross term." },
       { value: 0.6, feedback: "0.6 adds the magnitudes rather than their squares. Probabilities come from squared magnitudes." },
       { value: 0.36, feedback: "0.36 is $(0.3+0.3)^{2}$, the quantum sum if the phase were dropped. With the $2\\pi/3$ phase the quantum answer is 0.09, and the classical prediction asked for here never sums amplitudes at all." },
     ],

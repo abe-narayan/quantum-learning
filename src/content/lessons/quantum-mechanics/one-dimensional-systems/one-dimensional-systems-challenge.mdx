@@ -81,6 +81,21 @@ wavefunction does far from the well.
 
 ## Problems that span both courses
 
+The problems use natural units, $\hbar=m=1$. The finite well is $-V_0$ for
+$|x|<a$ and $0$ outside. A bound state has $k=\sqrt{2(E+V_0)}$ inside and
+$\kappa=\sqrt{-2E}$ outside, with $k\tan(ka)=\kappa$ for even states and
+$-k\cot(ka)=\kappa$ for odd ones.
+
+The step and the barrier (width $L$) rise from $0$ to $V_0$. For $E>V_0$ the
+wavenumber is $k_1=\sqrt{2E}$ where $V=0$ and $k_2=\sqrt{2(E-V_0)}$ where
+$V=V_0$, and the
+[rectangular barrier transmission](/lessons/quantum-mechanics/one-dimensional-systems/resonant-transmission-through-a-barrier)
+is
+
+$$
+T=\left[1+\frac{V_0^2\sin^2(k_2L)}{4E(E-V_0)}\right]^{-1}
+$$
+
 <PredictBeforeReveal
   question="A finite well is made deeper and deeper ($V_0$ grows, half-width $a$ fixed). What happens to its total number of bound states?"
   options={[
@@ -174,6 +189,12 @@ equation's roots). The barrier's scattering state oscillates on *both*
 outer sides, as a propagating wave instead of a decaying one.
 Any energy is compatible with *some* valid oscillatory solution outside,
 so nothing forces discreteness.
+
+Counting unknowns shows it. With an incoming wave of amplitude $1$, the
+barrier has four unknown amplitudes and four matching conditions, with a
+solution at every energy. The well's bound state also has four of each, but no
+incoming wave, so every equation has zero on its right side, and a solution
+other than $\psi=0$ exists only at isolated energies.
 
 </details>
 

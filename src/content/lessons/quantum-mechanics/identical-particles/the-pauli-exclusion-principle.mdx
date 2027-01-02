@@ -47,7 +47,7 @@ export const lessonMeta = {
   module: "the-pauli-exclusion-principle",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/identical-particles/bosons-and-fermions"],
   objectives: [
     "State the Pauli exclusion principle and derive it directly from the antisymmetrization formula",
@@ -61,6 +61,13 @@ export const lessonMeta = {
   hand and the table are both mostly empty space and electrically neutral.
   So what does the stopping?
 </LessonHook>
+
+## What is the Pauli exclusion principle?
+
+The Pauli exclusion principle says that no two identical fermions can be in
+the same quantum state. Fermions are the particles with half-integer spin, and
+the electron is one. In an atom the rule means that one orbital holds at most two
+electrons, with opposite spins.
 
 ## Why electrostatics does not explain solidity
 
@@ -89,7 +96,7 @@ whenever both fermions are assigned the same single-particle state.
   for the necessary extra property, he had described it the month before,
   in a paper on the Zeeman effect in alkali atoms, only as "a particular
   two-valuedness of the quantum theoretic properties of the electron,
-  which cannot be described from a classical point of view," a placeholder
+  which cannot be described from the classical point of view," a placeholder
   filled in physically in late 1925 by Uhlenbeck and Goudsmit's proposal of
   electron spin.
 </HistoricalMoment>
@@ -140,6 +147,19 @@ including spin. Two electrons *can* share the same spatial orbital
 the full state description, distinct single-particle states even with
 identical spatial wavefunctions.
 
+### Can two electrons in an atom have the same four quantum numbers?
+
+No. Four
+[quantum numbers](/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers)
+name a complete single-particle state in an atom:
+$n=1,2,3,\ldots$ for the shell, $l$ from $0$ to $n-1$ for the subshell, $m$ from
+$-l$ to $l$ for the orbital (chemistry books write $m_l$), and
+$m_s=\pm\tfrac12$ for the spin. The same four numbers would be the same state.
+
+Lithium has three electrons. At $n=1$, both $l$ and $m$ have to be zero, so only
+the two values of $m_s$ are left and two electrons use them up. The third has to
+go to $n=2$.
+
 ### No such restriction for bosons
 
 The symmetric combination $|\psi_S\rangle\propto|a\rangle\otimes|a\rangle+|a\rangle\otimes|a\rangle=2|a\rangle\otimes|a\rangle$
@@ -166,7 +186,7 @@ the speed of light.
   src="/images/photos/sirius-a-and-b-hubble-photo.webp"
   width={330}
   height={360}
-  alt="Hubble Space Telescope photograph of the bright star Sirius A, with its faint white dwarf companion Sirius B visible as a small point of light nearby"
+  alt="Sirius A in a Hubble Space Telescope image, a large blue-white glare with four spikes, and its faint white dwarf companion Sirius B as a tiny dot to the lower left"
   caption="Sirius B, the faint dot below and left of the overexposed Sirius A, is a white dwarf: roughly the Sun's mass packed into the volume of Earth, held against its own gravity by electron degeneracy pressure rather than by heat. The exclusion principle supplies that pressure, and the mass above which the support fails, about 1.4 solar masses, is the Chandrasekhar limit."
   title="Sirius A and B Hubble photo"
   credit="NASA, ESA, H. Bond (STScI), M. Barstow (University of Leicester)"
@@ -176,7 +196,7 @@ the speed of light.
 />
 
 Ten particles in a one-dimensional box at zero temperature show where that
-support comes from. All ten bosons can sit in the lowest level. Fermions fit
+support comes from. All ten bosons can sit in the lowest level. Spin-½ fermions fit
 two to a level, one spin up and one spin down, and have to stack up to the fifth.
 Push the wall in and compare what the squeeze costs each group.
 
@@ -233,6 +253,15 @@ are completely allowed.
 vanishes at $a=b$: it doubles, to $2|a\rangle\otimes|a\rangle$, and
 normalizes without complaint. There is no boson exclusion principle.
 </Callout>
+
+## Is the Pauli exclusion principle a force?
+
+No. It is a condition on which states exist, and it adds no term to the
+Hamiltonian. The Coulomb repulsion between electrons is a separate effect.
+
+A pressure can still come out of it. The fermions in the box above do not
+interact with each other at all, yet moving the wall in raises every level they
+fill, and that takes work.
 
 ## Pauli blocking
 

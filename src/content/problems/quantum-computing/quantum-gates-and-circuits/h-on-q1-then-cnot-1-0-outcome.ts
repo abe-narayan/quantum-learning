@@ -29,14 +29,14 @@ export const hOnQ1ThenCnot10Outcome: NumericProblem = {
     value: probabilityOf11,
     tolerance: 0.01,
     nearMisses: [
-      { value: 0.25, tolerance: 0.01, feedback: "0.25 multiplies two independent halves. The CNOT correlates the two qubits, so the weight collects on two of the four outcomes rather than spreading evenly over all four." },
+      { value: 0.25, tolerance: 0.01, feedback: "0.25 is what each of the four outcomes gets if $H$ is applied to both qubits. Column 1 has a single $H$, on qubit 1, so qubit 0 is still $|0\\rangle$ when the CNOT acts." },
       { value: 1, tolerance: 0.005, feedback: "1 would make $|11\\rangle$ certain. The H leaves qubit 1 in an even superposition and the CNOT does not disturb that split; it only decides which partner each branch gets." },
     ],
     incorrectFeedback: "Work through the circuit column by column: first apply H to qubit 1 only, then apply CNOT with the roles this problem specifies.",
   },
   hints: [
     { text: "Column 1 touches qubit 1 only, so qubit 0 stays at $|0\\rangle$ through that step." },
-    { text: "After H on qubit 1, the state is $(|00\\rangle +|01\\rangle)/\\sqrt{2}$." },
+    { text: "Writing qubit 0 as the left digit, the state after H on qubit 1 is $(|00\\rangle +|01\\rangle)/\\sqrt{2}$." },
     { text: "In column 2, the $|00\\rangle$ term (qubit 1 = 0) is left alone; the $|01\\rangle$ term (qubit 1 = 1) has qubit 0, the target, flipped." },
   ],
   solution: {

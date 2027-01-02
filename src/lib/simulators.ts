@@ -181,7 +181,7 @@ export const SIMULATORS: readonly Simulator[] = [
     name: "Wavefunction",
     searchTitle: "Wave packet and quantum tunneling simulator",
     description:
-      "A one-dimensional wave packet solved in your browser: spreading, tunneling through a barrier, a well and an oscillator, by the split-operator method.",
+      "A one-dimensional wave packet solved in your browser: spreading, tunneling through a barrier, a well and an oscillator.",
     why: "Send a wave at a wall it does not have the energy to climb, and see how much gets through.",
     intro: "This wave describes a particle: press Play.",
     group: "dynamics-and-noise",
@@ -213,7 +213,7 @@ export const SIMULATORS: readonly Simulator[] = [
     name: "Rabi oscillations",
     searchTitle: "Rabi oscillation (Rabi cycle) simulator",
     description:
-      "Set the length, strength and detuning of a drive pulse on a qubit, and follow the chance of reading 1 and the arrow on the Bloch sphere.",
+      "Watch a Rabi cycle: set the length, strength and detuning of a drive pulse, and follow the qubit on the Bloch sphere as it turns.",
     why: "Drag the pulse length along the time axis, then mistune the drive and compare what the same pulse does.",
     intro: "Press Play: a drive pulse turns a qubit.",
     group: "dynamics-and-noise",

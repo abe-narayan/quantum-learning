@@ -57,7 +57,7 @@ export const lessonMeta = {
   objectives: [
     "Derive $U_f|x\\rangle|{-}\\rangle=(-1)^{f(x)}|x\\rangle|{-}\\rangle$ directly from the oracle's defining relation",
     "Explain why the ancilla qubit's own state is left unchanged by this process",
-    "Show that the bit oracle and the phase oracle are the same operation, using this identity",
+    "Show that the phase oracle is the bit oracle with the ancilla in $|{-}\\rangle$, using this identity",
   ],
 };
 
@@ -175,6 +175,21 @@ the phase oracle $\sum_x c_x|x\rangle \to \sum_x
 (-1)^{f(x)}c_x|x\rangle$, i.e. a sign flip on exactly the $x$ where $f(x)=1$.
 So the phase oracle isn't a second, independent definition. It is the same
 $U_f$, with the ancilla in $|-\rangle$.
+
+### Why does the control qubit change in a CNOT?
+
+A CNOT leaves its control alone when the control is $|0\rangle$ or $|1\rangle$,
+but need not for a superposition. In the circuit above, only the $x=1$ term
+picks up a sign, so
+
+$$
+\text{CNOT}\,|+\rangle|-\rangle=|-\rangle|-\rangle
+$$
+
+The control has gone from $|+\rangle$ to $|-\rangle$ and the target has not
+moved. Measuring the control directly still gives $0$ or $1$ half the time each.
+A Hadamard before the measurement shows the change every time: $|+\rangle$ would
+give $0$, and $|-\rangle$ gives $1$.
 
 ### Does the ancilla's preparation matter?
 
@@ -307,8 +322,9 @@ $-1$, which is what this derivation needs.
 
    </details>
 
-2. Explain why $\frac{1}{\sqrt2}\sum_x(-1)^{f(x)}|x\rangle$, obtained after
-   discarding the ancilla, is still a valid normalized state on its own.
+2. For a one-bit input $x$, explain why
+   $\frac{1}{\sqrt2}\sum_x(-1)^{f(x)}|x\rangle$, obtained after discarding the
+   ancilla, is still a valid normalized state on its own.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -412,7 +428,8 @@ $-1$, which is what this derivation needs.
 
    The target is unchanged and the control has acquired a relative phase.
    The mechanism is the same with a more general phase, and $(-1)$ is the
-   $\varphi=1/2$ case.
+   $\varphi=1/2$ case. With $U=T$ and the target in $|1\rangle$ the phase is
+   $e^{i\pi/4}$.
 
    In both cases, applying an operator to its own eigenstate multiplies it
    by a number, and in a controlled setting that number lands on the

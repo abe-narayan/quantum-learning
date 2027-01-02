@@ -6,6 +6,8 @@ import { chance, distance, limitOf, type ChannelId } from "./model";
 const ARRIVED = 0.05;
 
 const fixed = (value: number) => (Math.abs(value) < 0.005 ? "0.00" : value.toFixed(2).replace("-", "−"));
+/** What is left of a length that started at 1: three decimals where two would print 1.00. */
+const left = (share: number) => (share >= 0.995 ? share.toFixed(3) : fixed(share));
 const steps = (n: number) => `${n} step${n === 1 ? "" : "s"}`;
 
 export function hasArrived(channel: ChannelId, start: Vec3, now: Vec3) {
@@ -43,7 +45,7 @@ function soFar(channel: ChannelId, p: number, n: number, start: Vec3, now: Vec3)
       const [from, to] = [start, now].map(([, , z]) => percent((1 + z) / 2));
       const moved = from === to ? `has barely moved from ${from}` : `has risen from ${from} to ${to}`;
       const side = Math.hypot(start[0], start[1]) > 0.01;
-      const flat = side ? ` The arrow's x and y are at ${fixed(Math.sqrt(1 - p) ** n)} of their starting size.` : "";
+      const flat = side ? ` The arrow's x and y are at ${left(Math.sqrt(1 - p) ** n)} of their starting size.` : "";
       return `${after} the chance of reading 0 ${moved}.${flat}`;
     }
   }

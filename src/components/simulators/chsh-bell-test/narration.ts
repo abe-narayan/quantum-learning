@@ -11,18 +11,24 @@ export const count = (n: number) => n.toLocaleString("en-US");
 
 export const sentPairs = (n: number) => `${count(n)} ${n === 1 ? "pair" : "pairs"}`;
 
-/** "2.71 ± 0.09". A run in which every correlation came out ±1 has no spread to print. */
+/**
+ * "2.71 ± 0.09", with a third decimal where the error needs it, so that 0.998 is
+ * not printed as 1.00. The error is never left off: S can come out a whole
+ * number although some pairs of a kind differed.
+ */
 export function valueText({ value, error }: Value) {
-  return error < 0.005 ? fixed(value, 2) : `${fixed(value, 2)} ± ${fixed(error, 2)}`;
+  const digits = error < 0.005 ? 3 : 2;
+  return `${fixed(value, digits)} ± ${fixed(error, digits)}`;
 }
 
 /**
  * Where the predicted S sits against the limit, which is on its size. "At" means
- * equal up to the rounding of a linked state, not merely printed as 2.000.
+ * equal up to floating point, not merely printed as 2.000: at whole degrees S
+ * comes within 2e-7 of 2 without being 2.
  */
 export function againstLimit(predicted: number): "above" | "at" | "inside" {
   const excess = Math.abs(predicted) - CHSH_CLASSICAL_BOUND;
-  if (Math.abs(excess) < 2e-6) return "at";
+  if (Math.abs(excess) < 1e-9) return "at";
   return excess > 0 ? "above" : "inside";
 }
 

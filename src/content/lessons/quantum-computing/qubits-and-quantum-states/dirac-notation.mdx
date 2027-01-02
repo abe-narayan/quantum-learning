@@ -195,7 +195,10 @@ $$
 In practice the fastest route is usually neither of those: expand
 $|\psi\rangle$ in the basis, apply $A$ to each basis ket separately, and
 let orthonormality kill the cross terms, as in the distributed
-inner product above.
+inner product above. For example, let $A$ be the swap matrix and
+$|\phi\rangle=|\psi\rangle=\tfrac35|0\rangle+\tfrac45|1\rangle$. Then
+$A|\psi\rangle = \tfrac45|0\rangle+\tfrac35|1\rangle$, and
+$\langle\phi|A|\psi\rangle = \tfrac35\cdot\tfrac45 + \tfrac45\cdot\tfrac35 = \tfrac{24}{25}$.
 
 ### The Pauli matrices
 
@@ -274,6 +277,10 @@ states of any size, not just single qubits.
 The two orders of an inner product, $\langle\phi|\psi\rangle$ and
 $\langle\psi|\phi\rangle$, are **not** generally equal. They're complex
 conjugates of each other, $\langle\psi|\phi\rangle = \langle\phi|\psi\rangle^*$.
+
+A ket times a bra, such as $|0\rangle\langle1|$, is not a number but a matrix, a
+column times a row. It is called an
+[outer product](/lessons/quantum-mechanics/mathematical-foundations/bra-ket-formalism).
 
 ## What the inner product measures
 
@@ -479,10 +486,12 @@ product happens to be real.
    real, which is the special case that makes real vector spaces feel simpler
    than they are.
 
-   Physically, this means the two orderings always have the same
-   modulus, $|\langle\phi|\psi\rangle| = |\langle\psi|\phi\rangle| = 5$ here, so
-   the *probability* built from an overlap does not care which state you call
-   the measurement outcome and which you call the prepared state.
+   The two orderings always have the same modulus,
+   $|\langle\phi|\psi\rangle| = |\langle\psi|\phi\rangle| = 5$ here. (Two
+   normalized states never overlap by more than 1, so these vectors are not
+   both normalized.) For two states, this means that the *probability* built
+   from an overlap does not care which state you call the measurement outcome
+   and which you call the prepared state.
 
    </details>
 

@@ -37,7 +37,7 @@ export const hThenCnotResult: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "That is the pattern for $|\\Psi^{+}\\rangle$, not $|\\Phi^{+}\\rangle$. Check which basis states H and CNOT connect, starting from $|00\\rangle$.",
+      b: "This is what comes out if the CNOT flips qubit 1 in the branch where qubit 0 is 0. Check which value of the control makes a CNOT flip its target, then apply that to each branch.",
       c: "That's the state right after H, before CNOT is applied. CNOT is what entangles the two qubits.",
       d: "This has no superposition at all. H alone already puts qubit 0 into superposition, so the final state cannot be a single basis state.",
     },

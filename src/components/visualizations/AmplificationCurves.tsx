@@ -126,6 +126,7 @@ export function AmplificationCurves() {
     >
       <div className="grid items-center gap-x-10 gap-y-5 min-[701px]:grid-cols-[minmax(0,1fr)_13rem]">
         <FigureCanvas
+          shrink
           role="group"
           label={`Failure probability against the number of witness copies, on a logarithmic scale. The solid exact curve falls from one third and crosses 1 percent at k = ${K_EXACT}. The dashed Hoeffding bound lies above it everywhere and crosses 1 percent at k = ${K_BOUND}.`}
           draw={draw}

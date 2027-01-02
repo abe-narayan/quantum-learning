@@ -21,19 +21,16 @@ export const bosonsVsFermionsClustering: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        // No bare "survives": "the antisymmetric one survives" is the claim
-        // reversed.
-        phrases: ["nonzero", "non-zero", "not zero", "valid state", "gives 2", "equals 2", "factor of 2", "twice", "doubl", "2aa", "2 a a", "2 times", "plus survives", "first survives"],
+        // Every phrase names the symmetric side, the bosons or the doubled
+        // vector, so that the two results swapped do not count.
+        phrases: ["symmetric nonzero", "symmetric non-zero", "symmetric not zero", "symmetric valid state", "symmetric gives 2", "symmetric 2", "2aa", "2 a a", "2 aa", "symmetric twice", "symmetric doubl", "symmetric survives", "bosons twice", "bosons doubl", "bosons 2", "bosons add up", "plus nonzero", "plus 2", "plus twice", "plus doubl", "plus survives", "first nonzero", "first 2", "first twice", "first doubl", "first survives", "symmetric is proportional", "symmetrised one is proportional", "symmetrized one is proportional", "adding makes twice", "adding gives 2", "sym nonzero"],
         missingFeedback:
           "Do the symmetric case first: say what it actually evaluates to, and whether that is a legitimate state.",
       },
-      // Bare "zero" is a substring of "nonzero", so an answer that named only
-      // the boson case ("the symmetric one is nonzero, so bosons can share")
-      // satisfied the fermion group too and graded as fully correct.
       {
-        // "gives zero" is bound to the minus side, so that "the symmetric one
-        // gives zero" does not count.
-        phrases: ["antisymmetric is zero", "antisymmetric gives zero", "antisymmetric one gives zero", "minus gives zero", "second gives zero", "antisymmetric is 0", "antisymmetric one is 0", "antisymmetric gives 0", "antisymmetric 0", "0 for antisymmetric", "zero for antisymmetric", "to 0", "to zero", "the zero vector", "zero vector", "vanishes", "vanish", "gives nothing", "minus cancel", "minus one cancels", "antisymmetric cancel", "antisymmetric one cancels", "fermions cancel", "no state", "does not exist", "cannot exist"],
+        // Zero is bound to the minus side, the fermions or the second result,
+        // so that "the symmetric one vanishes" does not count.
+        phrases: ["antisymmetric zero", "antisymmetric 0", "antisymmetric vanish", "antisymmetric cancel", "antisymmetric nothing", "antisymmetric no state", "antisymmetric not a state", "antisymmetric disappears", "antisymmetrised is zero", "minus zero", "minus 0", "minus vanish", "minus cancel", "minus nothing", "second zero", "second 0", "second vanish", "second cancel", "second nothing", "fermions zero", "fermions 0", "fermions vanish", "fermions cancel", "0 for antisymmetric", "zero for antisymmetric", "0 for the antisymmetric", "0 for fermions", "zero for fermions", "and 0", "and zero", "other leaves zero", "vs the zero vector", "subtracting wipes it out", "antisym vanish"],
         missingFeedback:
           "You have the symmetric case. Now do the other one, say what it evaluates to, and say what that means for two fermions in one state.",
       },

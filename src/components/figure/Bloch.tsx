@@ -29,9 +29,12 @@ const degrees = (radians: number) => Math.round((radians * 180) / Math.PI);
 export function percent(p: number) {
   if (p < 1e-9) return "0%";
   if (p > 1 - 1e-9) return "100%";
-  if (p < 0.005) return "under 1%";
-  if (p > 0.995) return "over 99%";
-  return `${Math.round(100 * p)}%`;
+  if (p < 0.005 + 1e-9) return "under 1%";
+  if (p > 0.995 - 1e-9) return "over 99%";
+  // A half goes to the even number, so that 62.5% and 37.5% still add to 100%.
+  const down = Math.floor(100 * p);
+  const half = Math.abs(100 * p - down - 0.5) < 1e-9;
+  return `${half ? down + (down % 2) : Math.round(100 * p)}%`;
 }
 
 const onAxisZ = (state: Vec3) => Math.hypot(state[0], state[1]) < 1e-6;

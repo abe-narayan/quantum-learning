@@ -75,7 +75,9 @@ After editing lessons run `mdxHazards.test.ts`, `lessonRender.test.ts` and
   phone. No bare `|` inside math in a row.
 - **Interactive figures** are imported from
   `@/components/visualizations/lazy`, never from the figure's own file, and a
-  new one gets an entry there. A simulator is imported as its `Lazy*` wrapper.
+  new one gets an entry there. A simulator is imported as its `Lazy*` wrapper,
+  and a link to its own page is added under it (`remarkSimulatorLinks.mjs`)
+  unless the lesson already links there.
 
 ## Components
 

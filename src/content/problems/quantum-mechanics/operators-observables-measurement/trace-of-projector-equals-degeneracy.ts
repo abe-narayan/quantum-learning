@@ -23,8 +23,8 @@ export const traceOfProjectorEqualsDegeneracy: NumericProblem = {
     tolerance: 0,
     incorrectFeedback: "Write P out as an explicit diagonal matrix: a one on each basis direction sharing the degenerate eigenvalue, zeros elsewhere. The trace then counts those ones, which is the eigenspace's dimension, not the eigenvalue itself.",
     nearMisses: [
-      { value: 3, feedback: "3 is both the eigenvalue and the dimension of the whole space. The trace of P is the dimension of the eigenspace it projects onto, which is two-dimensional here." },
-      { value: 1, feedback: "1 is the trace of a rank-one projector. Eigenvalue 3 is degenerate here, appearing on two basis directions." },
+      { value: 3, feedback: "3 is both the eigenvalue and the dimension of the whole space. The trace of P is the dimension of the eigenspace it projects onto, so count only the basis directions on which $N$ equals 3." },
+      { value: 1, feedback: "1 is the trace of a projector onto a single direction. Eigenvalue 3 is degenerate here: it sits on more than one basis direction, and P keeps every one of them." },
     ],
   },
   hints: [

@@ -26,7 +26,7 @@ export const capstoneLandscapeHardwareClaimClassification: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["logical qubit", "logical ones", "logical error", "not logical", "physical vs logical", "distinguish physical and logical", "same as logical", "than logical"],
+        phrases: ["logical qubit", "logical ones", "logical error", "not logical", "physical vs logical", "distinguish physical and logical", "same as logical", "than logical", "protected qubit", "protected bit", "error correction", "error corrected", "fix its own mistakes", "fixing mistakes", "logical computation"],
         missingFeedback:
           "Your answer treats the device's qubits as one thing. The headline's two sentences are about two different kinds of qubit; name both and keep them apart.",
       },
@@ -40,13 +40,13 @@ export const capstoneLandscapeHardwareClaimClassification: ConceptualProblem = {
           "physical error rate",
           "error rate",
           "under threshold",
-          "errors below",
+          "errors below", "errors are small enough", "errors to be low enough", "low enough error", "good enough", "make fewer mistakes", "fewer errors", "errors beaten down", "error suppression", "below the limit", "under the limit", "better than physical", "better than the physical", "better than the raw", "longer than a raw", "errors small enough",
         ],
         missingFeedback:
           "The two kinds of count are separated. What is still missing is the condition attached to the guarantee. The theorem does not promise suppression unconditionally; it promises it only once the measured error rate is under a particular bar and a large enough encoding is actually being run. Name that condition, and note that an inventory reports neither number.",
       },
       {
-        phrases: ["qubit count alone", "not sufficient", "not yet demonstrated", "no full fault-tolerant", "aspirational", "not yet achieved", "sustained computation", "not shown", "not yet shown", "just a count", "only a count", "qubit count says nothing", "alone doesnt", "isnt enough", "is not enough", "long computation", "real computation", "full computation", "whole algorithm", "entire algorithm", "universal set", "logical gates"],
+        phrases: ["qubit count alone", "not sufficient", "not yet demonstrated", "no full fault-tolerant", "aspirational", "not yet achieved", "sustained computation", "not shown", "not yet shown", "just a count", "only a count", "qubit count says nothing", "alone doesnt", "isnt enough", "is not enough", "long computation", "real computation", "full computation", "whole algorithm", "entire algorithm", "universal set", "logical gates", "long calculation","real program", "doesnt tell", "says nothing", "proves nothing", "does not prove", "certifies none", "none of that", "only implied", "not established", "only the size", "only established", "only fact", "not scale", "marketing", "checked experimentally", "just a number", "is implied", "not demonstrated", "didnt show", "not just many"],
         missingFeedback:
           "You have named the conditions the guarantee needs. Now say plainly what a raw device number does and does not settle, and what would have to be shown for the headline to be earned.",
       },

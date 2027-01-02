@@ -37,11 +37,11 @@ export const spinSquaredEigenvalue: NumericProblem = {
     { text: "Multiply the two. As a check, the answer should exceed $j^{2} = 1/4$, the excess being the spread that $S_x$ and $S_y$ keep." },
   ],
   solution: {
-    steps: [{ description: "$(1/2)(3/2) = 3/4 = 0.75$." }],
+    steps: [{ description: "The eigenvalue of $S^{2}$ is $j(j+1)\\hbar^{2}$. At $j = 1/2$ this is $(1/2)(3/2) = 3/4 = 0.75$, in units of $\\hbar^{2}$." }],
     finalAnswer: "0.75",
   },
   explanation: {
-    correctIdea: "Every spin-1/2 state has $S^{2} = \\tfrac34\\hbar^{2}$: each component is $\\hbar/2$ times a Pauli matrix, and $X^{2}+Y^{2}+Z^{2} = 3I$.",
+    correctIdea: "Every spin-1/2 state has $S^{2} = \\tfrac34\\hbar^{2}$: each of the three components is $\\hbar/2$ times a Pauli matrix, and every Pauli matrix squares to the identity, so the three squares add to $\\tfrac34\\hbar^{2}$.",
     whyCorrect: "The general formula $j(j+1)$ at $j = 1/2$ gives the same $3/4$.",
     whyWrong: ["Answering 0.25 uses $j^{2}$ instead of $j(j+1)$. The two quantities coincide only at $j = 0$."],
   },

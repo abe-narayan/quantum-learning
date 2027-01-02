@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { ComponentErrorBoundary } from "@/components/ui/ComponentErrorBoundary";
+import { FigureLink } from "@/components/problems/FigureLink";
 import { RenderedMathText, RenderedScrollableMathText } from "@/components/problems/RenderedMathText";
 import { loadPracticeData, type PracticeData } from "./data";
 
@@ -99,6 +100,7 @@ export function PracticeProblem({
       <div className="mt-1.5 max-w-measure text-t3 leading-normal font-medium">
         <RenderedScrollableMathText runs={data.prompt} />
       </div>
+      <FigureLink problem={data.problem} />
       {panel}
     </div>
   );

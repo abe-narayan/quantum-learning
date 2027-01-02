@@ -51,7 +51,7 @@ fiber or free space.
 
 <AnnotatedFigure
   src="/images/photos/fmn-lab-electro-optical-integrated-modulator.webp"
-  alt="A photonic integrated circuit chip, an electro-optical modulator, during wire bonding of its electrical contacts, with bright metal electrode traces across the die"
+  alt="A dark glossy chip with thin bright traces, held in a metal mount under purple light and joined by fine bond wires to contacts and gold connectors: an electro-optical modulator, a photonic integrated circuit"
   caption="A photonic integrated circuit, an electro-optical modulator chip. On-chip waveguides like these route and control a photon's path or phase, which is what path encoding, the alternative to polarization, relies on."
   aspect="aspect-[3812/2722]"
   pins={[
@@ -79,7 +79,11 @@ directly onto $|0\rangle$ and $|1\rangle$:
 
 <HardwarePlatformSchematic variant="photonic" ariaLabel="A photon traveling to the right, and head-on its two polarization directions: vertical for 1, horizontal for 0" caption="Polarization encoding. Head-on, the electric field swings up and down or side to side, and those two directions are the two basis states." />
 
-Alternatively, **path
+A one-qubit gate here is a thin crystal plate in the beam. A half-wave plate
+with its axis at $22.5^\circ$ from horizontal is a Hadamard gate, and at
+$45^\circ$ it is an X gate.
+
+Instead of polarization, **path
 encoding** uses which of two physical routes (waveguides or fiber paths)
 the photon travels; a photon in a superposition of two paths is a
 qubit in superposition. It is the same math as in the
@@ -163,6 +167,14 @@ implement an effective, probabilistic, two-qubit gate). This is the
 central engineering challenge of photonic quantum computing, and no other
 platform covered so far has a clean analogue of it.
 
+One such gate, built from three beam splitters, performs a controlled-Z (apart
+from a fixed phase on one qubit) in the runs where exactly one photon comes out
+on each qubit's side. That is 1 run in 9 (Ralph and colleagues, and Hofmann and
+Takeuchi, 2002). Even if ten such gates could be chained freely, all ten would
+succeed with probability $(1/9)^{10}\approx3\times10^{-10}$. Scalable designs
+therefore use extra photons that announce success, prepare entangled states in
+advance, and retry until one works.
+
 ## Where photonic platforms stand
 
 Photonic qubits don't fit the speed-against-coherence tradeoff of the
@@ -204,6 +216,11 @@ instead has two outcomes: the photon survives to be detected, or it's lost
 behind to correct, which is unlike dephasing.
 
 **How much of a single-photon signal survives 50 km of telecom fiber?**
+
+Loss in decibels (dB) is $10\log_{10}(P_{\text{in}}/P_{\text{out}})$, so 10 dB
+leaves a tenth of the power and 20 dB a hundredth, and the decibels of
+successive stretches of fiber add. For a single photon,
+$P_{\text{out}}/P_{\text{in}}$ is its chance of getting through.
 
 Good telecom fiber at its low-loss wavelength attenuates about
 0.2 dB/km. Over 50 km, the total loss is:

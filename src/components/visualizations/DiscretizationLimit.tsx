@@ -82,7 +82,7 @@ export function DiscretizationLimit({ ariaLabel }: { ariaLabel: string }) {
     <Figure
       panel
       className="not-prose"
-      caption="A grid of cells under a Gaussian density |ψ|². A bar's height is |ψ|² at the middle of its cell and its width is Δx, so its area is |cᵢ|², the number the Born rule sums to 1. On the coarsest grids this sampling leaves the sum slightly off 1. Position is in arbitrary units of length."
+      caption="A grid of cells under a Gaussian density |ψ|². A bar's height is |ψ|² at the middle of its cell and its width is Δx, so its area is |cᵢ|², the number the Born rule sums to 1. On the coarsest grid this sampling leaves the sum at 0.9856. On fine grids it settles at 0.9999, because the grid stops four standard deviations from the middle. Position is in arbitrary units of length."
     >
       <FigureCanvas label={ariaLabel} draw={(frame) => draw(frame, chosen)} />
       <div className="mt-4 grid items-start gap-x-10 gap-y-3 sm:grid-cols-2">

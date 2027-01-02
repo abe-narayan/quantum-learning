@@ -28,12 +28,12 @@ export const qspD2DegreeCollapseImaginaryPart: NumericProblem = {
       {
         value: -1,
         feedback:
-          "A sign slipped. The closed form subtracts the second term, and that term's coefficient is already -i, so the two minus signs combine to give $+i(1-x^2)$, not $-i(1-x^2)$.",
+          "A sign slipped, and it is easiest to catch at $x = 0$, where only the second term is left. That term has its own minus sign in front of $e^{i(\\phi_0-\\phi_1+\\phi_2)}$. Keep that sign together with the sign in the exponent, and check that the plain sum of the phases goes with $x^2$.",
       },
       {
         value: 0,
         feedback:
-          "The $x^2$ terms cancel, but the constant does not. After the cancellation $P(x) = i(x^2 + 1 - x^2) = i$, so a nonzero imaginary part survives.",
+          "Two slips lead here: cancelling the constant along with the $x^2$ terms, or reporting the real part. The 1 inside $(1-x^2)$ has no partner to cancel against, and the question asks for the coefficient of $i$.",
       },
     ],
   },

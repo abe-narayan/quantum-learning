@@ -41,6 +41,6 @@ export const threeQubitDimensionSynthesis: NumericProblem = {
   explanation: {
     correctIdea: "Dimensions multiply when systems are combined through the tensor product, so each qubit doubles the size of the state space.",
     whyCorrect: "2×2×2=8, matching a 3-qubit state vector's 8 amplitudes exactly.",
-    whyWrong: ["Adding instead of multiplying (2+2+2=6) gives a far smaller count. Dimensions of composite quantum systems multiply, which is why simulating many qubits classically gets hard so fast."],
+    whyWrong: ["Adding instead of multiplying (2+2+2=6) gives 6, not 8. Dimensions of composite quantum systems multiply, which is why simulating many qubits classically gets hard so fast."],
   },
 };

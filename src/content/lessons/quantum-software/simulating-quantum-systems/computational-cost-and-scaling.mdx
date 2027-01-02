@@ -28,10 +28,16 @@ export const lessonMeta = {
 The full state of 30 qubits fits in about 17 GB of memory. Fifty qubits need about 18 PB, because each added qubit doubles the number of amplitudes a state-vector simulator has to store.
 </LessonHook>
 
+**The short answer**, for a simulator that stores the whole state, is about 29
+qubits on a laptop with 16 GB of memory and about 40 on a research cluster. For
+a machine of your own, count 16 bytes for each of the $2^n$ amplitudes and take
+the largest $n$ that fits in the free memory. Circuits with special structure
+can be simulated far beyond these figures.
+
 ## Why simulating quantum systems is expensive
 
-In 1981, at a keynote co-organized by MIT and IBM, Feynman said why a
-quantum computer might be worth building at all. Simulating an
+In 1981, in a keynote at a conference that MIT and IBM organized together,
+Feynman said why a quantum computer might be worth building at all. Simulating an
 $n$-particle quantum system on an ordinary computer seems to require
 resources that grow like $2^n$, because the system's state has that many
 independent numbers in it. Nobody has proved that no classical method can
@@ -44,7 +50,7 @@ make it quantum mechanical."
   src="/images/photos/richardfeynman-painemansionwoods1984-copyrighttamikothiel-bw.webp"
   width={330}
   height={380}
-  alt="Richard Feynman photographed in 1984 at the Paine Estate in Waltham, Massachusetts, during his consulting work for Thinking Machines Corporation"
+  alt="Richard Feynman in 1984, in a light shirt, gesturing with both hands in front of trees at the Paine Estate in Waltham, Massachusetts, during his consulting work for Thinking Machines Corporation"
   caption="Feynman in 1984, a few years after his 1981 keynote, consulting for Thinking Machines Corporation on the Connection Machine, a massively parallel classical computer that he helped push toward physics simulation."
   title="Richard Feynman, Paine Mansion Woods, 1984"
   credit="Tamiko Thiel (© 1984)"
@@ -150,9 +156,11 @@ research computing clusters), and essentially impossible beyond about
 50, for any currently existing or plausible near-future classical
 computer. This concrete range is why <Term id="quantum-advantage-supremacy">quantum advantage</Term> experiments
 target circuits in or beyond this regime. Qubit count alone is not
-enough, since a weakly entangled 50-qubit circuit is easy for the tensor
-networks this course covers next, and a circuit built only from Clifford
-gates is easy however entangled it gets. Those experiments therefore use
+enough, since a weakly entangled 50-qubit circuit is easy for the
+<Term id="tensor-network-methods">tensor networks</Term> this course covers
+next, and a circuit built only from
+<Term id="clifford-group">Clifford gates</Term> is easy however entangled it
+gets. Those experiments therefore use
 circuits that entangle quickly and include non-Clifford gates.
 
 18 PB, the bottom row of the table, is not a figure anyone reaches by
@@ -161,6 +169,11 @@ among the largest supercomputers of the mid-2020s, carries about 20 PB
 across more than ten thousand nodes. A 50-qubit state vector would take
 nearly all of its CPU and GPU memory, for one state vector with no gate
 applied to it yet, and 51 qubits would not fit at all.
+
+A 2025 run on the JUPITER supercomputer did reach 50 qubits
+([De Raedt et al.](https://arxiv.org/abs/2511.03359)), by storing each amplitude
+in 2 bytes instead of 16. That brings 18 PB down to about 2.25 PB, at the price
+of lower precision for general circuits and extra computing time.
 
 ## Why the state vector has 2ⁿ entries
 

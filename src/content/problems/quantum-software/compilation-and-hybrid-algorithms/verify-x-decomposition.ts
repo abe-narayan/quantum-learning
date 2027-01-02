@@ -33,9 +33,9 @@ export const verifyXDecomposition: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "$R_{y}(\\pi)$ alone maps $|0\\rangle$ to $|1\\rangle$ and $|1\\rangle$ to $-|0\\rangle$, so it is X only up to a sign on one column. The $R_{z}(\\pi)$ is what fixes that sign, and the composed matrix is X, not Z.",
+      b: "$R_{y}(\\pi)$ alone maps $|0\\rangle$ to $|1\\rangle$ and $|1\\rangle$ to $-|0\\rangle$, so by itself it differs from X by a sign in one column. That does not make the product Z: multiplying on the left by the diagonal matrix $R_{z}(\\pi)$ only rescales the rows, so the zeros stay where they are and the product cannot be the diagonal matrix Z.",
       c: "Two matrices either agree up to a phase or they do not; there is no basis in which the question is settled state by state. Multiply them out and compare all four entries.",
-      d: "Order does matter for matrix products in general, and this particular product is the one that works. $R_{z}(\\pi)\\cdot R_{y}(\\pi)$ comes out as $i\\cdot X$, and reversing the order gives $-i\\cdot X$, a different global phase on the same gate.",
+      d: "Matrix products do not commute in general, but that does not settle this case: two orders can still differ by nothing more than an overall factor. Multiply in the order the question writes, $R_{z}(\\pi)$ on the left, and compare all four entries with X.",
     },
     defaultIncorrectFeedback: "Write $R_{z}(\\pi) = \\operatorname{diag}(-i, i)$ and $R_y(\\pi) = \\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$, multiply, and compare the result to X entry by entry, allowing an overall phase.",
   },
@@ -50,7 +50,7 @@ export const verifyXDecomposition: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "A decomposition is checked at the level of the operators, comparing all four matrix entries and allowing one overall phase factor, not by trying a few input states.",
-    whyCorrect: "The product evaluates to $i\\cdot X$, which is $X$ up to a global phase; comparing the two matrices entry by entry confirms it.",
+    whyCorrect: "The product evaluates to $i\\cdot X$. An overall factor such as $i$ changes no measurement probability, so the product and $X$ act the same on every state.",
     whyWrong: [
       { optionId: "b", text: "Stops at $R_{y}(\\pi)$, which is X only up to a sign on one column, and misreads what the $R_{z}(\\pi)$ is there to fix." },
       { optionId: "c", text: "Treats an operator identity as state-dependent. Two matrices agreeing up to phase agree on every input." },

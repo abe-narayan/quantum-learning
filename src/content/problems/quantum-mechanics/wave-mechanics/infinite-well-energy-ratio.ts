@@ -23,15 +23,15 @@ export const infiniteWellEnergyRatio: NumericProblem = {
     tolerance: 0.001,
     incorrectFeedback: "The width cancels, so nothing about L is needed. What is left is built from the two quantum numbers, and the level formula does not attach them at the first power. If you answered the bare ratio of the n values, one step remains.",
     nearMisses: [
-      { value: 2, feedback: "2 is the ratio of the quantum numbers. Energy scales as $n^{2}$, so the ratio of the energies is the square of that." },
+      { value: 2, feedback: "2 is the ratio of the quantum numbers. Energy does not grow in proportion to $n$: it scales as $n^{2}$. Apply that to each level before dividing." },
       { value: 16, feedback: "16 is $4^{2}$, using only the upper level's quantum number. The denominator carries an $n^{2}$ of its own that has to divide out." },
       { value: 8, feedback: "8 squares one level and leaves the other alone. Both levels get the same treatment before the ratio is formed." },
     ],
   },
   hints: [
-    { text: "Every factor in the level formula except the quantum number is the same for both levels, which is why the width can drop out of the question entirely." },
-    { text: "Form the ratio symbolically and cancel the common factors before substituting any numbers." },
-    { text: "What survives is built from the two quantum numbers, but not at the first power. Check what exponent the level formula attaches to n." },
+    { text: "Write $E_4$ and $E_2$ from the infinite-well level formula. Every factor except the quantum number is the same for both, which is why the width can drop out." },
+    { text: "The levels are $E_n = n^2\\pi^2\\hbar^2/(2mL^2)$. Form $E_4/E_2$ with symbols and cancel the common factors." },
+    { text: "What survives is built from the two quantum numbers, each with the exponent the level formula attaches to $n$. Evaluate both before dividing." },
   ],
   solution: {
     steps: [

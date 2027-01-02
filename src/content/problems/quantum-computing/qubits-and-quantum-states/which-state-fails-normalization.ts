@@ -38,8 +38,8 @@ export const whichStateFailsNormalization: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Normalization is a condition on the squared magnitudes, not the coefficients themselves." },
-    { text: "Compute $|\\alpha|^2 + |\\beta|^2$ for each option and check whether it equals 1." },
-    { text: "The coefficients themselves need not add to 1. Square each modulus first, then add." },
+    { text: "Call the coefficients of $|0\\rangle$ and $|1\\rangle$ $\\alpha$ and $\\beta$. Compute $|\\alpha|^2 + |\\beta|^2$ for each option and check whether it equals 1." },
+    { text: "For a coefficient with an $i$ in it, write it as $x+iy$ with $x$ and $y$ real; its squared modulus is $x^2+y^2$." },
   ],
   solution: {
     steps: [

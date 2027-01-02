@@ -119,8 +119,9 @@ unrelativized (oracle-free) complexity.
 <DefinitionBox title="BQP (Bounded-error Quantum Polynomial time)">
 
 $\mathsf{BQP}$ is the class of
-decision problems (languages $L\subseteq\{0,1\}^*$) solvable as follows:
-there exists a polynomial-time-uniform family of quantum circuits
+decision problems (yes-or-no questions about bit strings; the language
+$L\subseteq\{0,1\}^*$ is the set of strings whose answer is yes) solvable
+as follows: there exists a polynomial-time-uniform family of quantum circuits
 $\{C_n\}$, built from a fixed finite universal gate set, such that for
 every input $x$ of length $n$, circuit $C_n$ acting on
 $|x\rangle|0\cdots0\rangle$ and measuring a designated output qubit
@@ -142,7 +143,7 @@ copies of $C_n$ and taking the majority vote drives the failure
 probability down to $2^{-\Omega(k)}$ (a Chernoff-Hoeffding bound on
 sums of independent bounded random variables, a standard and purely
 classical probability fact, cited here, not re-derived). So any
-constant bounded away from $1/2$ in the definition gives the same class
+constant error strictly between $0$ and $1/2$ in the definition gives the same class
 $\mathsf{BQP}$, up to a polynomial overhead in circuit size.
 
 $\mathsf{BPP}$ (classical, randomized, bounded-error polynomial time) is
@@ -155,6 +156,22 @@ polynomial time) is an open question in unrelativized
 complexity theory. None of the results below proves an answer either way.
 They do fix what the algorithms of the earlier courses *do* and *don't* say
 about it.
+
+### What is known about where BQP sits
+
+$$
+\mathsf{P}\subseteq\mathsf{BPP}\subseteq\mathsf{BQP}\subseteq\mathsf{PSPACE}
+$$
+
+$\mathsf{P}$ holds what a deterministic classical computer decides in
+polynomial time, and $\mathsf{PSPACE}$ what it decides with polynomial
+memory, however long it takes. None of the three inclusions has been proved
+strict. Most researchers believe that $\mathsf{P}$ and $\mathsf{BQP}$
+differ, and factoring is a main reason: "does $N$ have a nontrivial factor
+less than $k$?" is in $\mathsf{BQP}$ by Shor's algorithm, and no
+polynomial-time classical method is known.
+[P, NP and BQP compared](/lessons/apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp)
+explains the inclusions and adds $\mathsf{NP}$.
 
 ### The oracle / query model
 
@@ -466,9 +483,9 @@ exploiting number-theoretic structure no black-box bound forbids.
    stays put, so the Deutsch-Jozsa separation is about the demand for
    certainty and not about the problem's difficulty.
 
-   Next to the quantum count, quantum and
-   randomized classical are both $O(1)$ here, differing by a factor of
-   eight, while exact classical is exponential. Deutsch-Jozsa's famous
+   Quantum and randomized classical are
+   both $O(1)$ here, differing by a factor of eight, while exact classical
+   is exponential. Deutsch-Jozsa's famous
    exponential speedup is a speedup over a restriction nobody imposes on
    quantum algorithms in the first place.
 

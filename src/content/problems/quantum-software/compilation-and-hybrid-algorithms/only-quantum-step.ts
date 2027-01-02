@@ -16,7 +16,7 @@ export const onlyQuantumStep: MultipleChoiceProblem = {
     type: "multiple-choice",
     prompt: "In the general hybrid loop, which single step is given to the quantum device, and why is no efficient classical substitute for it known in general?",
     options: [
-      { id: "a", text: "Preparing the ansatz state and measuring it, because no efficient classical sampler is known in general" },
+      { id: "a", text: "Preparing the ansatz state and measuring it, because simulating a general circuit directly means tracking $2^{n}$ amplitudes" },
       { id: "b", text: "Proposing the next parameters, because the search space is exponential in the number of angles to tune" },
       { id: "c", text: "Computing the cost from the measurement results, because the expectation value sums over $2^{n}$ amplitudes" },
       { id: "d", text: "Checking convergence, because deciding when a noisy estimate has settled needs the device's shot statistics" },
@@ -34,7 +34,7 @@ export const onlyQuantumStep: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Walk the loop and ask, at each step, what data is on the wire: a quantum state, or a list of classical numbers." },
-    { text: "Three of the four steps only ever touch classical numbers, and classical optimizers handle them routinely." },
+    { text: "Three of the four steps only ever touch classical numbers, which ordinary classical code handles routinely." },
     { text: "The remaining step is the one whose cost, for a general circuit, blows up exponentially when you try to run it on a classical machine." },
   ],
   solution: {

@@ -15,7 +15,7 @@ export const distillationRateFromEntanglementEntropy: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Alice and Bob share $n = 500$ copies of $|\\psi\\rangle = \\sqrt{0.7}\\,|00\\rangle + \\sqrt{0.3}\\,|11\\rangle$. Using the entanglement-concentration protocol (measure only how many of the $n$ qubits are in $|0\\rangle$, then relabel the flat superposition that remains), what is the asymptotic estimate $m \\sim nH(p)$ of the number of near-perfect Bell pairs they can distill via LOCC? Give the nearest whole number of Bell pairs.",
+      "Alice and Bob share $n = 500$ copies of $|\\psi\\rangle = \\sqrt{0.7}\\,|00\\rangle + \\sqrt{0.3}\\,|11\\rangle$. Using the entanglement-concentration protocol (measure only how many of the $n$ qubits are in $|0\\rangle$, then relabel the flat superposition that remains), what is the asymptotic estimate $m \\sim nH(p)$ of the number of near-perfect Bell pairs they can distill using only local operations and classical communication (LOCC)? Here $H(p)$ is the binary entropy, in bits, of $p = 0.7$. Give the nearest whole number of Bell pairs.",
     inputHint: "nearest whole number of Bell pairs (an asymptotic estimate, not an exact count for n=500)",
   },
   answer: {
@@ -31,7 +31,7 @@ export const distillationRateFromEntanglementEntropy: NumericProblem = {
     ],
   },
   hints: [
-    { text: "The lesson's key result: measuring the type and relabeling distills $m \\sim nH(p)$ near-perfect Bell pairs, where $H(p)$ is the source state's entanglement entropy $S(\\rho_A)$." },
+    { text: "Over many copies, each one is worth as many Bell pairs as its entanglement entropy, which is the entropy of Alice's qubit alone. Find that for one copy first." },
     { text: "Compute $H(0.7) = -0.7\\log_2 0.7 - 0.3\\log_2 0.3$ first." },
     { text: "Then multiply by $n = 500$ copies." },
   ],
@@ -47,7 +47,7 @@ export const distillationRateFromEntanglementEntropy: NumericProblem = {
     correctIdea:
       "Entanglement concentration converts $n$ copies of a pure partially-entangled state into approximately $nH(p)$ near-perfect Bell pairs by measuring how many copies sit in the $|00\\rangle$ branch and relabeling, where $H(p)$ is the state's own entanglement entropy.",
     whyCorrect:
-      "Finding the type $k$ leaves a maximally entangled state of dimension $\\binom{n}{k}$. For large $n$, $k$ is close to np and $\\log_2\\binom{n}{k}$ is close to $nH(p)$, so relabeling the basis into qubits yields about nH($p$) Bell pairs. It is a large-n estimate: the lesson's worked $p = 0.9$, $n = 6$ example shows how far short of nH($p$) a handful of copies falls.",
+      "Finding the number $k$ of copies in $|00\\rangle$ leaves a maximally entangled state of dimension $\\binom{n}{k}$. For large $n$, $k$ is close to np and $\\log_2\\binom{n}{k}$ is close to $nH(p)$, so relabeling the basis into qubits yields about nH($p$) Bell pairs. It is a large-n estimate: the lesson's worked $p = 0.9$, $n = 6$ example shows how far short of nH($p$) a handful of copies falls.",
     whyWrong: [
       "Using $n$ directly as the answer (500 Bell pairs) ignores that the state is only partially entangled. All 500 pairs would be extractable only if $p$ were 0.5, where $H(0.5) = 1$, not at $p = 0.7$.",
       "Using $p$ itself (0.7) or 1-p (0.3) as a per-copy rate instead of the Shannon entropy $H(p)$ confuses the Schmidt coefficient with the entropy those coefficients determine.",

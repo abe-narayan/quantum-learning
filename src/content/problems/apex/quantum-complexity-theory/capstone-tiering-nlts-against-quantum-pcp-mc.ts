@@ -75,7 +75,7 @@ export const capstoneTieringNltsAgainstQuantumPcpMc: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea:
-      "Tiering is done claim by claim, not headline by headline. A single paper can move one statement from open to proven and leave the statement it was a consequence of exactly where it was.",
+      "NLTS asks only for one Hamiltonian family, so one example proves it for good. Quantum PCP implies NLTS (assuming $\\mathsf{NP}\\neq\\mathsf{QMA}$) with no known converse, so it is left neither proven nor refuted.",
     whyCorrect:
       "The implication runs from quantum PCP to NLTS, so establishing NLTS falsifies nothing and verifies nothing about the antecedent; it only eliminates the possibility that quantum PCP dies by NLTS being false. Meanwhile NLTS's own status is settled for good, because a proof of an existence claim is not weakened by the specificity of the object exhibited.",
     whyWrong: [

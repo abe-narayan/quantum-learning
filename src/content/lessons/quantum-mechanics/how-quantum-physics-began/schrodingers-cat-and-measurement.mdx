@@ -1,0 +1,514 @@
+import { PracticeLinks } from "@/components/problems/PracticeLinks";
+import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { CatBoxChain } from "@/components/visualizations/CatBoxChain";
+import { CoinOrSuperposition } from "@/components/visualizations/CoinOrSuperposition";
+import { survivalChance } from "@/lib/quantum/halfLife";
+
+export const practiceProblems = getProblemMetaForLesson(
+  "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement"
+);
+
+export const catBoxFrames = Array.from({ length: 19 }, (_, i) => i * 10).map((minutes) => ({
+  paramLabel: `${minutes} min`,
+  bars: [
+    { label: "not decayed, cat alive", value: survivalChance(minutes, 60) },
+    { label: "decayed, cat dead", value: 1 - survivalChance(minutes, 60) },
+  ],
+}));
+
+export const lessonMeta = {
+  title: "Schrödinger's Cat and Measurement",
+  searchTitle: "Schrödinger's Cat Explained: What It Does and Doesn't Say",
+  description:
+    "Is the cat dead and alive? What Schrödinger argued in 1935, why no one sees such a cat, and what is still an open question.",
+  course: "how-quantum-physics-began",
+  module: "schrodingers-cat-and-measurement",
+  order: 1,
+  difficulty: "foundational",
+  estimatedMinutes: 45,
+  prerequisites: ["quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"],
+  objectives: [
+    "Say how a superposition differs from a coin under a cup, and which kind of experiment shows the difference",
+    "Describe Schrödinger's box, what he wanted to show with it, and what he did not claim",
+    "Find the weights of the two parts of the joint state from a half-life",
+    "Say what decoherence explains about the cat and what the measurement problem leaves open",
+  ],
+  related: [
+    {
+      slug: "quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition",
+      note: "The same argument with density matrices: how fast a superposition loses its interference, step by step.",
+    },
+    {
+      slug: "quantum-computing/qubits-and-quantum-states/measurement-and-probability",
+      note: "The rule for the chances of each result, for the simplest quantum system there is.",
+    },
+    {
+      slug: "quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables",
+      note: "How experiments test the idea that every result was fixed in advance.",
+    },
+  ],
+};
+
+<LessonHook>
+In 1935 Erwin Schrödinger described a cat shut in a steel box with a device that would kill it if a radioactive atom decayed. He called the case "quite ridiculous", and that was his point.
+</LessonHook>
+
+A radioactive atom is one that can change by itself. At a moment that nobody can
+predict, it sends out a particle and becomes a different kind of atom. This is
+called **decay**. Quantum theory says that such an atom can be in a
+superposition, a combination of two states: not decayed and decayed. If the life
+of a cat depends on that atom, the same rules seem to give a superposition of a
+living and a dead cat. Nobody has ever seen one. This lesson asks why. Part of the answer is well understood, and part
+of it is still open. You need school algebra and the idea of interference from
+[Matter Waves and the de Broglie Wavelength](/lessons/quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength).
+
+## What is a superposition?
+
+Take one radioactive atom. Its **half-life** $T$ is the time after which the chance
+that it has decayed is one half. After a time $t$ the chance that it has not
+decayed is
+
+$$
+P = \left(\tfrac12\right)^{t/T}
+$$
+
+So the chance is $\tfrac12$ after one half-life, $\tfrac14$ after two and
+$\tfrac18$ after three. Each half-life halves it again, and the formula also
+gives the values in between. Many books write the half-life as $t_{1/2}$.
+
+Before anyone or anything checks, quantum theory describes the atom by a
+<Term id="superposition">superposition</Term> of "not decayed" and "decayed",
+with a number called an **amplitude** for each. The square of the size of an
+amplitude is the chance of finding that result. In this lesson that chance is
+called the **weight** of the part. An amplitude is not a chance. For one thing,
+it can be negative. (It can even be a complex number, which you do not need
+here.)
+
+A coin under a cup also has a chance for each result. But the coin is already
+heads or already tails. You do not know which, and lifting the cup tells you.
+Is an atom in a superposition like that, with a fixed answer you do not know?
+
+Counting results cannot decide it, because both give the same percentages. The
+evidence comes from interference. Send electrons one at a time at two slits.
+Suppose each electron took one slit, like the coin with its fixed side, and the
+other slit played no part. Then the screen would show the two single-slit
+patterns added together. What appears is bands, with places that no electron
+reaches although either slit alone would let some through.
+
+<CoinOrSuperposition />
+
+So "it took one slit, the other slit played no part, and we do not know which"
+predicts the wrong picture. The chance at each place comes from both
+possibilities together. That is what a superposition means here, and it is more
+than missing knowledge.
+
+Amplitudes explain the bands. At each place on the screen, each slit contributes
+an amplitude. You **add the amplitudes first and square the sum afterwards**.
+Suppose that at one place the two are $0.3$ and $-0.3$. The sum is zero, so no
+electron arrives there. Suppose that at another place they are $0.3$ and $0.3$.
+The chance there is proportional to $0.6^2 = 0.36$. Adding the two separate
+chances, as you would for the coin, gives $0.09 + 0.09 = 0.18$ at both places.
+
+Electrons at two slits are used as the example because the test is easy to
+describe with them. Quantum theory uses the same rule for the atom that may
+decay.
+
+## What did Schrödinger write in 1935?
+
+Schrödinger put a cat into a steel chamber with a small chain of devices. A
+Geiger counter, which is a detector for radiation, holds a tiny bit of
+radioactive substance, so little that in one hour perhaps one atom decays and,
+with equal chance, perhaps none does. If one decays, the counter responds and
+releases a hammer. The hammer breaks a small flask of hydrocyanic acid, a strong
+poison, and the cat dies.
+
+Quantum theory describes a system by its **wavefunction**, the mathematical
+object from which it gets the amplitudes. Leave the box alone for an hour,
+Schrödinger wrote, and the wavefunction of everything in it would have in it
+"the living and the dead cat (pardon the expression) mixed or smeared out in
+equal parts".
+
+<HistoricalMoment date="1935">
+  The passage is one paragraph in a long article on the state of quantum
+  mechanics, printed in German in the journal Die Naturwissenschaften. It starts
+  with "One can even set up quite ridiculous cases." Shortly after it,
+  Schrödinger says that such cases prevent us from "so naively accepting as valid
+  a 'blurred model' for representing reality." The English wording is John
+  Trimmer's, from 1980.
+</HistoricalMoment>
+
+Read in context, the passage is an argument. Suppose that the wavefunction is
+a true picture in which things are "blurred": spread over several possibilities,
+with no single one of them real. Inside an atom, that does not bother us. The box
+carries the blur from the atom to a cat, which we can look at, and there it seems
+plainly wrong. So the wavefunction cannot be accepted without question as a full
+and literal picture of things. He did not claim that a cat is ever both.
+
+## Is the cat dead and alive?
+
+Here is what the theory itself says about the closed box. Assume for now that
+nothing disturbs the box from outside and that the counter never misses a decay.
+Each device responds to the one before it, so the two possibilities for the atom
+become two possibilities for the whole chain. The atom, the counter and the cat
+end up in one joint superposition. Physicists write it like this, where
+$|\;\rangle$ is a label for a state, and $\alpha$ and $\beta$ are the two
+amplitudes:
+
+$$
+\begin{aligned}
+|\psi\rangle ={} & \alpha\,|\text{not decayed, cat alive}\rangle \\
+& + \beta\,|\text{decayed, cat dead}\rangle
+\end{aligned}
+$$
+
+The weights are $|\alpha|^2$ and $|\beta|^2$, and they add up to $1$.
+
+<CatBoxChain />
+
+Look at what is in each part. In one, the atom has not decayed and a healthy
+cat sits beside a whole flask. In the other, the atom has decayed and the cat is
+dead. (This second part gathers every moment at which the decay could have
+happened.) No part contains a cat that is half dead, or a cat that is alive and
+dead at once. When you open the box you find one of the two situations, with the
+chance given by its weight.
+
+"Dead and alive at the same time" is a loose translation of this joint state
+into everyday words. The theory gives two complete situations, a weight for
+each, and, in principle, interference between them.
+
+## Worked example: the weights after 20 minutes
+
+**The box holds one atom with a half-life of $60$ minutes. What are the two
+weights $20$ minutes after the box is closed?**
+
+Divide the time by the half-life:
+
+$$
+\frac{t}{T} = \frac{20\text{ min}}{60\text{ min}} = \frac13
+$$
+
+The weight of "not decayed, cat alive" is the chance that the atom is still
+there. A power of one third is a cube root:
+
+$$
+P = \left(\tfrac12\right)^{1/3} = \sqrt[3]{0.5} = 0.79
+$$
+
+The weight of "decayed, cat dead" is the rest:
+
+$$
+1 - 0.79 = 0.21
+$$
+
+The sizes of the amplitudes are the square roots of the weights,
+$|\alpha| = \sqrt{0.79} = 0.89$ and $|\beta| = \sqrt{0.21} = 0.45$. The weights
+add up to $1$. The amplitudes do not.
+
+At $20$ minutes the two parts are not equal. They are equal only at $60$ minutes,
+the one moment that is usually described. Schrödinger's speck, with equal chances of one
+decay or none in an hour, gives the same numbers as this single atom.
+
+| Minutes | Not decayed, cat alive | Decayed, cat dead |
+| --- | --- | --- |
+| $10$ | $0.89$ | $0.11$ |
+| $20$ | $0.79$ | $0.21$ |
+| $30$ | $0.71$ | $0.29$ |
+| $60$ | $0.50$ | $0.50$ |
+| $120$ | $0.25$ | $0.75$ |
+
+<InteractiveSection title="The two weights as time passes" description="Move the time and watch the weights. Find the moment at which they are equal, then the one at which the cat is alive with a chance of 1 in 4.">
+  <BarChartExplorer
+    xName="part of the joint state"
+    yName="weight"
+    percent
+    maxValue={1}
+    frames={catBoxFrames}
+    sliderLabel="Time since the box was closed"
+    ariaLabel="Two bars that always add up to 100 percent. At 0 minutes, not decayed with the cat alive is 100 percent. It falls to 79.4 percent at 20 minutes, 50 percent at 60 minutes, 25 percent at 120 minutes and 12.5 percent at 180 minutes. The bar for decayed with the cat dead is the rest."
+  />
+</InteractiveSection>
+
+## Worked example: opening a thousand boxes
+
+**You prepare $1{,}000$ such boxes and open each one after $20$ minutes. What do
+you find?**
+
+The expected number of living cats is
+
+$$
+1000 \times 0.794 = 794
+$$
+
+and $206$ dead ones. Chance moves the count a little, typically by about $13$
+either way. Every box you open shows a cat that is fully alive or fully dead.
+
+Now think of $1{,}000$ coins under cups, each with a chance of $0.794$ of
+showing heads. Lifting the cups gives the same count. So opening boxes is not a
+test of superposition. A test would need interference between "alive" and "dead".
+
+## Why don't we see a superposition of a cat?
+
+<PredictBeforeReveal
+  question="Nobody has opened the box. Inside, either the counter has clicked and the falling hammer has stirred the air, or neither has happened. Could these two alternatives still produce interference in practice, as the two slits do?"
+  options={[
+    { label: "Yes, until a person opens the box and looks", value: "person" },
+    { label: "No, what has happened inside the box already prevents it", value: "no" },
+    { label: "Yes, until the cat itself notices the hammer", value: "cat" },
+  ]}
+  correctValue="no"
+  explanation="No. The counter, the hammer and a huge number of air molecules are in different states in the two alternatives. To see interference you would have to bring every one of them back to the same state. Nobody can do that. Whether a person or the cat has noticed anything makes no difference to this."
+/>
+
+Two alternatives can interfere only if they end in exactly the same situation,
+with nothing anywhere that tells them apart. At the two slits, a detector that
+notes which slit each electron used removes the bands, whether or not anybody
+reads it.
+
+A cat is large and warm. Air molecules strike it all the time, light bounces off
+it, and it gives off heat radiation of its own. Many a molecule that bounces off a
+standing cat would have missed a lying one, or left it in another direction. The
+surroundings quickly hold countless records of which alternative they belong to.
+The loss of interference through such records is called
+<Term id="decoherence">decoherence</Term>.
+
+It is extremely fast. Take a grain of dust one hundredth of a millimeter in
+size, in a superposition of two places that far apart. In ordinary air the
+interference is gone after about $10^{-31}$ seconds, according to a
+[standard estimate](https://arxiv.org/abs/1911.06282). A cat is far larger than
+a grain of dust.
+
+No law known today forbids a cat from being in a superposition. Its
+interference is lost far too quickly for anyone to see it.
+[Decoherence & the Quantum-to-Classical Transition](/lessons/quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition)
+works this out step by step, with more mathematics.
+
+## Does observation need a person?
+
+Not for the loss of interference. A detector is enough, and so is one air
+molecule, if it leaves on a clearly different path in the two alternatives.
+In physics, "observing" a system means that something else interacts with it and
+carries away a record. Eyes and minds are not part of the calculation.
+
+<InsightBlock>
+A superposition shows itself through interference. Interference disappears as
+soon as anything at all, seen or unseen, carries a record of which alternative
+it belongs to.
+</InsightBlock>
+
+## What is the measurement problem?
+
+Decoherence explains why we see no interference between a living and a dead cat.
+It does not explain why we find *one* of them. After decoherence the theory
+still contains both situations, with weights $0.79$ and $0.21$. Nothing in the
+calculation picks one. How a single outcome comes about is the **measurement
+problem**, and physicists do not agree on the answer. Three of the proposed
+answers:
+
+- **Collapse is a rule of the theory.** In a measurement the wavefunction jumps
+  to one of its parts, and the weights are the chances. Textbooks use this rule,
+  called <Term id="wavefunction-collapse">collapse</Term>. It does not say
+  exactly which events count as measurements. This rule is usually taught as part
+  of the Copenhagen interpretation, named after the city where Niels Bohr worked.
+- **Many worlds.** There is no jump. Both situations are real, each in its own
+  branch of the world, and each branch has an observer who sees one result.
+- **A hidden state guided by a wave.** The particles always have definite
+  positions, and the wavefunction steers them. The cat is always one or the
+  other. This is called pilot-wave theory, or Bohmian mechanics.
+
+All three give the results seen in experiments so far, so this lesson does not
+choose. There are further proposals, and the
+[Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/qt-issues/)
+compares them.
+
+## Cat states in the laboratory
+
+Physicists now use the name "cat state" for a superposition of two clearly
+different states of one system, such as two different motions. In 1996 a group at the US standards institute NIST did this
+with one beryllium ion held in a trap. The ion was in a superposition of two
+wave packets, which are small regions where its wave is concentrated. Each was
+about $7$ nm wide, and they were up to $83$ nm apart:
+
+$$
+\frac{83\text{ nm}}{7.1\text{ nm}} \approx 12
+$$
+
+so the gap was some twelve times the width. The team showed the superposition by
+bringing the two parts back together and measuring interference.
+
+In 2022 a group at ETH Zurich reported the same kind of state in a small
+crystal. About $10^{17}$ atoms, with an effective mass of $16.2$ micrograms, were
+in a superposition of two vibrations exactly out of step with each other.
+
+These are far from a cat. In the crystal, the superposition spread each atom over only
+about $2\times10^{-18}\text{ m}$, hundreds of times less than the width of a proton. Both
+systems were kept very well isolated. Even so, the Zurich team measured how the
+signs of superposition faded with time.
+
+<ResearchConnection
+  title="Two laboratory cat states"
+  source="Monroe, Meekhof, King and Wineland, Science 272, 1131 (1996)"
+  url="https://doi.org/10.1126/science.272.5265.1131"
+  more={[
+    { source: "Monroe and others, Accounts of Chemical Research 29, 585 (1996), with the sizes", url: "https://tf.nist.gov/general/pdf/1166.pdf" },
+    { source: "Bild and others, Science 380, 274 (2023), preprint of 2022", url: "https://arxiv.org/abs/2211.00449" },
+  ]}
+>
+  In the ion experiment, the further apart the two wave packets were, the faster
+  the superposition was expected to decay. At the largest distance the
+  interference was weaker, which the authors say may be the start of
+  decoherence.
+</ResearchConnection>
+
+## Common mistakes
+
+<Callout type="mistake">
+**"Schrödinger thought the cat is both."** He called the case ridiculous. He used
+it to argue against taking the wavefunction as a literal picture of large
+things.
+</Callout>
+
+<Callout type="mistake">
+**"The cat is in a superposition until a person looks."** The counter and the air
+in the box are enough to remove the interference. No person has to look.
+</Callout>
+
+<Callout type="mistake">
+**"Superposition only means that we do not know which."** That describes the coin
+under the cup, and it predicts no interference. Experiments with electrons show
+interference.
+</Callout>
+
+<Callout type="mistake">
+**"The amplitude is the chance."** The chance is the square of the size of the
+amplitude. A weight of $0.79$ belongs to an amplitude of size $0.89$.
+</Callout>
+
+<Callout type="mistake">
+**"Decoherence solves the measurement problem."** It explains why interference
+disappears. It does not say why one result happens and not the other.
+</Callout>
+
+## Practice questions
+
+1. The atom in the box has a half-life of $60$ minutes. What are the two weights
+   after $90$ minutes?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   $0.35$ for the living cat and $0.65$ for the dead one.
+
+   The time is $90/60 = 1.5$ half-lives, so
+
+   $$
+   P = \left(\tfrac12\right)^{1.5} = 0.5 \times \sqrt{0.5} = 0.354
+   $$
+
+   and the rest is $1 - 0.354 = 0.646$. A common slip is to draw a straight line
+   from $0.50$ at $60$ minutes to $0.25$ at $120$ minutes, which gives $0.375$.
+   The chance falls by equal factors in equal times, not by equal amounts.
+
+   </details>
+
+2. At one place on a screen, slit A contributes the amplitude $0.5$ and slit B
+   the amplitude $-0.2$. Compare the chance there for a superposition of both
+   slits with the chance for the coin, where each electron takes one slit.
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   For the superposition, add the amplitudes and then square:
+
+   $$
+   (0.5 - 0.2)^2 = 0.3^2 = 0.09
+   $$
+
+   For the coin, square each amplitude and then add:
+
+   $$
+   0.5^2 + (-0.2)^2 = 0.25 + 0.04 = 0.29
+   $$
+
+   Both numbers are relative chances for this one place. The superposition sends
+   fewer electrons here than the coin would, because the two amplitudes have
+   opposite signs and partly cancel.
+
+   </details>
+
+3. A friend says: "After 20 minutes the cat is 79% alive." What is wrong with
+   this sentence?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The $79\%$ is a chance, not a state of health. In one part of the joint state
+   the cat is fully alive, and in the other it is dead. If you open many boxes
+   after $20$ minutes, about $79$ in every $100$ contain a healthy cat.
+
+   </details>
+
+4. A camera in the box films the cat, but nobody ever watches the film. Does the
+   camera make a difference to whether "alive" and "dead" can interfere?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The camera alone would be enough to remove the interference. The film is
+   different in the two alternatives, so it is a record of which one it belongs
+   to, and that is what counts. Whether anyone watches it does not.
+
+   In a real box it changes nothing, because the counter, the hammer, the air and
+   the cat's own body hold such records already.
+
+   </details>
+
+5. Write two sentences: one on what decoherence explains about the cat, and one
+   on what it leaves open.
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   Decoherence explains why no interference between the living and the dead cat
+   is ever seen: the surroundings take up records of the difference almost at
+   once. It leaves open why, when the box is opened, one definite result is found,
+   because both parts are still in the theory's description with their weights.
+
+   </details>
+
+<PracticeLinks problems={practiceProblems} />
+
+## Summary
+
+- A superposition is more than an ordinary fixed answer that we do not know.
+  Interference shows the difference.
+- Amplitudes are added first and squared afterwards, so they can cancel. The
+  square of the size of an amplitude is a chance.
+- Schrödinger's box passes the superposition of an atom on to a cat. He used
+  it in 1935 to show that a literal reading of the wavefunction gives an absurd
+  picture of large things.
+- The theory gives the closed box a joint superposition of two complete
+  situations. Their weights are $\left(\tfrac12\right)^{t/T}$ and the rest, equal
+  only after one half-life.
+- Air, light and detectors carry records of the difference, so interference is
+  lost far too fast to see. No observer is needed for that.
+- Why one single outcome happens is the measurement problem, and it is open.
+
+Sources: E. Schrödinger, "Die gegenwärtige Situation in der Quantenmechanik",
+Die Naturwissenschaften 23, 807, 823 and 844 (1935), section 5, in the
+[translation by J. D. Trimmer](https://personal.lse.ac.uk/robert49/teaching/partiii/pdf/SchroedingerPresentSituation1935%281980trans%29.pdf),
+Proceedings of the American Philosophical Society 124, 323 (1980); the
+Stanford Encyclopedia of Philosophy on
+[decoherence](https://plato.stanford.edu/entries/qm-decoherence/); and
+M. Schlosshauer, [Quantum Decoherence](https://arxiv.org/abs/1911.06282), Physics
+Reports 831, 1 (2019), Table 1, for the dust grain.
+
+## Where to go next
+
+This is the last lesson of the course. There are two good ways on.
+
+- [What Is a Qubit?](/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit)
+  starts quantum computing with the smallest superposition there is. School
+  algebra and trigonometry are enough.
+- [Complex Numbers for Physics](/lessons/quantum-mechanics/mathematical-foundations/complex-numbers-for-physics)
+  is the first lesson of Mathematical Foundations, which builds the mathematics
+  that quantum mechanics is written in.

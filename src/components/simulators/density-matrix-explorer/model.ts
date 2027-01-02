@@ -69,8 +69,30 @@ export function triangleWeights([x, z]: Point) {
   return { p0, p1: Math.max(0, hundredths(1 - plus - p0)) };
 }
 
+/** What three decimals would print as 0 or 1 though it is neither. */
+const almost = (value: number) =>
+  value > 1e-9 && value < 0.0005 ? "<0.001" : value >= 0.9995 && value < 1 - 1e-9 ? ">0.999" : null;
+
 /** 0.50, 0.25, 0.333. */
-export const weightText = (weight: number) => weight.toFixed(3).replace(/0$/, "");
+export const weightText = (weight: number) => almost(weight) ?? weight.toFixed(3).replace(/0$/, "");
 
 /** Three decimals with a true minus sign and no "−0.000". */
 export const fixed = (value: number) => (Math.abs(value) < 0.0005 ? "0.000" : value.toFixed(3).replace("-", "−"));
+
+/** An eigenvalue, purity or entropy: 1.000 and 0.000 only where it is exactly that. */
+export const readoutText = (value: number) => almost(value) ?? fixed(value);
+
+/** How far a mixed state is from the center. It never reaches the rim, so this is never "1.00". */
+export function radiusText(radius: number) {
+  const text = radius.toFixed(2);
+  return text === "1.00" ? "more than 0.99" : text;
+}
+
+/**
+ * The angle a link was made from. It keeps thousandths of a radian, so a whole
+ * degree comes back up to 0.03 off, and opposite states would not be opposite.
+ */
+export function linkedDegrees(degrees: number) {
+  const whole = Math.round(degrees);
+  return Math.abs(degrees - whole) < 0.05 ? whole % 360 : degrees;
+}

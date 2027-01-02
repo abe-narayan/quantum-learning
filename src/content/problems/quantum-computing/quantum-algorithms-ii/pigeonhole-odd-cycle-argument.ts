@@ -21,12 +21,12 @@ export const pigeonholeOddCycleArgument: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["alternat", "go around", "around the cycle", "return to start", "back to the start", "wraps around", "every other", "flip color", "flip colour", "switch", "change side", "changes side", "first and last", "abab", "a b a b"],
+        phrases: ["alternat", "go around", "around the cycle", "return to start", "back to the start", "wraps around", "every other", "flip color", "flip colour", "switch", "change side", "changes side", "first and last", "abab", "a b a b", "red blue red", "must have different", "must differ", "neighbours differ", "opposite colour", "opposite color", "change each step", "colors must change", "change group", "mod 2", "swaps", "colour changes", "color changes", "all the way round", "all the way around", "cross an edge", "going around", "colour flips", "color flips", "cant alternate"],
         missingFeedback:
           "Describe the coloring you would need. Walk the cycle edge by edge and say what color each vertex has to be relative to the last one.",
       },
       {
-        phrases: ["odd number", "odd length", "odd count", "odd n", "parity", "contradict", "mismatch", "two different colors", "both colors", "wrong color", "can't return", "cannot return", "inconsistent", "get the same color", "get the same colour", "end up the same color", "end up the same colour", "even number of flips", "even number of times", "ends are both"],
+        phrases: ["odd number", "odd length", "odd count", "odd n", "parity", "contradict", "mismatch", "two different colors", "both colors", "wrong color", "can't return", "cannot return", "inconsistent", "get the same color", "get the same colour", "end up the same color", "end up the same colour", "even number of flips", "even number of times", "ends are both", "even number", "n is even", "n even", "length is even", "vertex is even", "be even", "need an even", "length is odd", "n is odd", "odd ring", "closing edge", "last edge", "get same colour", "get same color", "neighbours matching", "next to another of the same", "edge is not cut", "is odd so", "odd loop", "odd circle"],
         missingFeedback:
           "You have the coloring pattern. Now close the loop and say what goes wrong at the final edge, and what it is about the length of the cycle that forces it.",
       },

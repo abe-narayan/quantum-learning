@@ -34,9 +34,9 @@ export const badWidthGivesWorseBound: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Both values are legitimate: $\\langle H\\rangle$ for any normalized trial state is ≥$E_{0}$, and a bad choice means a less tight bound, not an invalid one.",
+      b: "Distance from the exact answer is not an error in a bound. The theorem says that $\\langle H\\rangle$ cannot fall below $E_{0}$; it does not say how close it has to come.",
       c: "The theorem applies to every normalized trial state, optimized or not. Optimization finds the tightest bound within a family; it is not a precondition for the inequality to hold.",
-      d: "The method is not failing. It is doing what the theorem guarantees: giving a valid, if loose, upper bound, which is all that is promised for any single trial choice.",
+      d: "A large $\\langle H\\rangle$ does not break the theorem. A failure would be a value below $E_{0}$, and the theorem rules that out for any normalized state, however poorly chosen.",
     },
     defaultIncorrectFeedback: "Every normalized trial state gives a valid upper bound on $E_{0}$, regardless of how good or bad the parameter choice is. Only the tightness of the bound changes.",
   },
@@ -46,14 +46,14 @@ export const badWidthGivesWorseBound: MultipleChoiceProblem = {
     { text: "Compare both numbers against $E_{0} = 0.5$ and ask whether either one violates the inequality." },
   ],
   solution: {
-    steps: [{ description: "The variational theorem says $\\langle H\\rangle \\ge E_{0}$ for every normalized trial state. Both numbers sit above $E_{0} = 0.5$, so both are valid upper bounds. Optimizing over $\\sigma$ finds the tightest bound this family can give; it does not decide which bounds are legitimate." }],
+    steps: [{ description: "The variational theorem says $\\langle H\\rangle \\ge E_{0}$ for every normalized trial state. Neither number is below $E_{0} = 0.5$, so both are valid upper bounds. Optimizing over $\\sigma$ finds the tightest bound this family can give; it does not decide which bounds are legitimate." }],
     finalAnswer: "Both are valid upper bounds on $E_{0}$; the poorly chosen width gives a looser one.",
   },
   explanation: {
     correctIdea: "Validity and tightness are separate. The theorem promises validity for any normalized trial state, and tightness is what a good trial family and a good parameter choice buy you.",
-    whyCorrect: "The theorem's hypothesis is only that the trial state is normalized, and both trials satisfy it. So both expectation values sit above the true ground-state energy; the badly-chosen width buys nothing except a bound further from it.",
+    whyCorrect: "The theorem's hypothesis is only that the trial state is normalized, and both trials satisfy it. So both expectation values are at or above the true ground-state energy; the badly-chosen width buys nothing except a bound further from it.",
     whyWrong: [
-      { optionId: "b", text: "Treats disagreement with the exact answer as an error. An upper bound is expected to sit above $E_{0}$." },
+      { optionId: "b", text: "Treats disagreement with the exact answer as an error. An upper bound is allowed to sit far above $E_{0}$." },
       { optionId: "c", text: "Adds a hypothesis the theorem does not have. It quantifies over every normalized trial state." },
       { optionId: "d", text: "Calls a loose bound a failure. A loose but valid bound is the whole of what the theorem promises for a single trial choice." },
     ],

@@ -24,7 +24,7 @@ export const why2nIsFundamental: ConceptualProblem = {
         phrases: [
           "tensor product", "combined system", "combine", "combining", "adding a qubit", "each qubit",
           "every qubit", "extra qubit", "product of the spaces", "basis states", "does not depend on how",
-          "doesnt depend on how",
+          "doesnt depend on how", "add a qubit", "tensored", "product basis", "putting qubits together", "composite system",
         ],
         missingFeedback:
           "Say how quantum mechanics builds the state space when one more qubit joins the others.",
@@ -33,7 +33,10 @@ export const why2nIsFundamental: ConceptualProblem = {
         phrases: [
           "doubles", "dimensions multiply", "2 times 2", "2 to the n", "independent", "any correct",
           "any exact", "every exact", "any simulator", "not the code", "no clever program",
-          "not an artifact", "any amplitude",
+          "not an artifact", "any amplitude", "twice as many", "dims multiply", "multiplies dimensions so",
+          "multiplies their dimensions", "dimensions are multiplying",
+          "dimension is multiplied", "multiplying the sizes", "2x2x",
+          
         ],
         missingFeedback:
           "Say what that operation does to the number of amplitudes.",

@@ -29,6 +29,11 @@ export const lessonMeta = {
 A press release announcing "1000 qubits" sounds like an order of magnitude more computer than one announcing "100 qubits." It might not be, and one line of arithmetic shows why.
 </LessonHook>
 
+Scaling is hard because every added gate is another chance to fail, and every
+added qubit needs control signals carried into a cold or isolated space. Error
+correction can make long circuits possible again, but only with gates below a
+threshold error rate and many physical qubits for each logical one.
+
 ## What happens when many imperfect gates run in sequence?
 
 The lessons Sources of Noise, T1 & T2 Decoherence and Crosstalk treated
@@ -104,7 +109,7 @@ in one measure, exist because raw qubit count alone is misleading.
   src="/images/photos/quantum-metamaterial-with-24-artificial-atoms.webp"
   width={1280}
   height={870}
-  alt="An electron micrograph of a real superconducting chip patterned with 24 transmon qubit 'artificial atoms', coupled through shared microwave resonators"
+  alt="Gray electron micrograph, seen at a slant, of long folded lines repeating in two rows across a superconducting chip with 24 transmon qubit 'artificial atoms', coupled through shared microwave resonators"
   caption="Twenty-four superconducting artificial atoms on one chip, coupled through shared microwave resonators. The count says nothing about p, the fidelity of each gate, or N, the depth of circuit the chip can run."
   title="Quantum metamaterial with 24 artificial atoms"
   credit="FMN Laboratory, Bauman Moscow State Technical University"
@@ -131,8 +136,9 @@ same pattern for one group of six qubits on a simple chain looks like this:
 
 <ControlWiring />
 
-Scale that
-to 1,000 qubits and the fridge must swallow a few thousand lines. Every one
+Sycamore's
+count comes to 205 signals, about 3.8 per qubit. Scale that
+to 1,000 qubits and the fridge must carry nearly 4,000 lines. Every one
 of them conducts heat inward and must be thermally anchored, attenuated,
 and filtered at each of the staged cooling plates Cryogenic Systems
 described, and those stages have finite cooling power; the coldest ones
@@ -284,16 +290,16 @@ probability requires.
    engineering program, and most platforms have not reached the first of
    those numbers. The program gets you ten times the depth, while the
    algorithms people care about want thousands to millions of gates. Even 99.99% everywhere leaves you
-   short of a million-gate circuit by more than two orders of magnitude,
-   and there is no per-gate fidelity short of exactly 1 that fixes this by
-   itself, because $p^N$ decays for every $p<1$.
+   short of a million-gate circuit by more than two orders of magnitude.
+   An even chance of a clean million-gate run needs an error near
+   $7\times10^{-7}$ per gate, more than a thousand times better than 99.9%.
 
    It is tempting to treat the improvement as though it compounded,
    reasoning that ten times fewer errors surely buys much more than ten
    times the depth given how violently the exponential behaves. But the
-   exponential is violent in $N$ at fixed $p$, while the trade between
-   $p$ and the half-depth is linear. This asymmetry is the argument
-   for error correction: pushing $p$ down is a losing race against an
+   exponential is violent in $N$ at fixed $p$, while the half-depth is
+   only inversely proportional to the error rate $1-p$. This asymmetry is the argument
+   for error correction: pushing $1-p$ down is a losing race against an
    algorithm's gate count, so the relationship itself has to change.
 
    </details>
@@ -359,20 +365,22 @@ probability requires.
    exponentially in depth for every $p$ short of 1. Question 2 showed
    that improving $p$ buys depth only linearly. Algorithms of real
    interest want thousands to millions of gates. So there are only two
-   possible escapes: drive $p$ all the way to 1, which physics does not
-   allow, or stop treating the physical error rate as the rate the
+   possible escapes: drive $p$ far closer to 1 than any hardware has
+   reached, or stop treating the physical error rate as the rate the
    algorithm sees.
 
    The threshold theorem takes the second route. Encode each logical
    qubit redundantly across many physical qubits and measure syndromes,
    and the *logical* error rate becomes a function of the physical one.
-   For a code of distance $d$ it behaves roughly as
+   Write $\epsilon=1-p$ for the error per gate. For a code of distance $d$
+   the logical error rate behaves roughly as
 
    $$
-   p_L \sim \left(\frac{p}{p_{\text{th}}}\right)^{\lfloor (d+1)/2\rfloor},
+   p_L \sim \left(\frac{\epsilon}{\epsilon_{\text{th}}}\right)^{\lfloor (d+1)/2\rfloor},
    $$
 
-   so provided $p<p_{\text{th}}$, the logical error rate falls
+   so provided $\epsilon$ is below the threshold $\epsilon_{\text{th}}$,
+   the logical error rate falls
    exponentially in the code distance while the physical qubit cost grows
    only polynomially in it. Depth stops being rationed and becomes
    something you buy with qubits.
@@ -383,7 +391,7 @@ probability requires.
    below that ceiling any depth is purchasable at polynomial cost.
 
    It also sharpens the warning about qubit count, because at the
-   threshold the effect of adding qubits changes sign. Below $p_{\text{th}}$, adding physical qubits to a code
+   threshold the effect of adding qubits changes sign. Below $\epsilon_{\text{th}}$, adding physical qubits to a code
    makes the logical qubit better. Above it, adding physical qubits makes
    it *worse*, because each additional component is another chance to
    fail and the code cannot correct faster than errors arrive. "More

@@ -21,18 +21,14 @@ export const whyTestingBasisStatesIsntEnough: ConceptualProblem = {
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
+      // The prompt itself says the input is unknown, so no group asks for that.
       {
-        phrases: ["unknown", "arbitrary", "any state", "superposition", "could be anything", "you dont know", "fixes the rest"],
-        missingFeedback:
-          "Say what a cloning device is actually being asked to do. The friend's two test cases are not the job description.",
-      },
-      {
-        phrases: ["linear", "linearity"],
+        phrases: ["linear", "linearity", "rules already decide", "already decide what", "fixes the rest", "fixes what happens", "determines the action", "determines what it does", "act on each part", "sum of the outputs"],
         missingFeedback:
           "You have said the device must handle inputs nobody named in advance. Now name the property of quantum operations that removes any freedom to behave differently there.",
       },
       {
-        phrases: ["forced", "determined", "contradiction", "fails", "breaks down", "failure", "entangled", "not two copies", "not a copy", "not a clone", "instead of copied", "no freedom", "gets them wrong", "there is wrong", "wrong for a copy"],
+        phrases: ["contradiction", "fails", "fail on", "breaks", "failure", "entangle", "entanglement", "ties the two", "tying the two", "bell state", "not two copies", "not two", "not a copy", "not a clone", "instead of copied", "instead of cloned", "instead of making", "cannot copy", "cant copy", "no freedom", "gets them wrong", "there is wrong", "which is wrong", "wrong answer", "wrong for a copy", "differs from the required", "00 plus 11", "a|00>+b|11> rather than", "not psi tensor psi", "not plus plus", "doesnt mean it works", "doesnt copy"],
         missingFeedback:
           "You have named the property. Now finish it: say what that property does to the device's behavior on a superposition, once its behavior on the two basis states is pinned.",
       },

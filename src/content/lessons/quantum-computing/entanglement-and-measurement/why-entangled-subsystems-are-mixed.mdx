@@ -64,6 +64,10 @@ entangled 2-qubit pure state has mixed subsystems, and a one-line formula
 says how mixed a subsystem is as a function of how entangled the whole state
 is. It involves the separability determinant of the amplitudes.
 
+The reason is that in an entangled state the partner's state depends on the
+value of qubit 0, and a description of qubit 0 alone has no way to keep that
+link.
+
 <PredictBeforeReveal
   question="A 2-qubit state $a|00\rangle +d|11\rangle$ is only weakly entangled: $a = \sqrt{0.99}$, $d = \sqrt{0.01}$. Is qubit 0's reduced-state purity $\text{Tr}(\rho_A^2)$ closer to 1 (nearly pure) or closer to 0.5 (nearly maximally mixed)?"
   options={[
@@ -214,7 +218,7 @@ if the state is entangled.** The amount of mixedness
 ($1-\text{Tr}(\rho_A^2)$) is set by how far the separability determinant
 is from zero, and the curve below is that whole dependence:
 
-<PurityFromDeterminant caption="The purity of one qubit, 1 − 2|ad − bc|², for every normalized two-qubit pure state. The marked points are the states used in this lesson, named by their squared amplitudes." />
+<PurityFromDeterminant caption="The purity of one qubit, 1 − 2|ad − bc|², for every normalized two-qubit pure state. The marked points are states used in this lesson, the two in the middle named by their squared amplitudes." />
 
 ### Scope: two qubits only
 
@@ -294,10 +298,12 @@ allows). It is a graded quantity, not a yes/no flag.
 
 <Callout type="mistake">
 **Assuming this proof generalizes automatically to 3+ qubits, or to
-mixed global states.** It doesn't, without further work that isn't done here
-(see the scope section above). The 2-qubit proof uses the 2-qubit
+mixed global states.** It covers neither. The 2-qubit proof uses the 2-qubit
 reduced-density-matrix formula by name, and that formula changes once there
-is a third qubit.
+is a third qubit. For mixed global states the statement itself is false: the
+matched coins leave each qubit in $I/2$, as $|\Phi^+\rangle$ does, with no
+entanglement. A mixed half proves entanglement only when the whole is known
+to be pure.
 </Callout>
 
 ## Practice questions
@@ -420,7 +426,8 @@ is a third qubit.
    $$
 
    Equality holds exactly when $|a|=|d|$, which with normalization forces
-   $|a|=|d|=\tfrac{1}{\sqrt2}$: the Bell states. Substituting,
+   $|a|=|d|=\tfrac{1}{\sqrt2}$: the Bell states $|\Phi^\pm\rangle$, and the
+   same pair of terms with any other relative phase. Substituting,
    $|ad-bc| = \tfrac{1}{\sqrt2}\cdot\tfrac{1}{\sqrt2} = \tfrac12$,
    and the same holds for $|\Phi^+\rangle$ and $|\Psi^-\rangle$ alike.
 

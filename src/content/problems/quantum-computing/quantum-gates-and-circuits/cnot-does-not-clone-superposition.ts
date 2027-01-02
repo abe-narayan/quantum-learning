@@ -30,15 +30,15 @@ export const cnotDoesNotCloneSuperposition: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "c",
     optionFeedback: {
-      a: "Expand it out instead of assuming it: $|+\\rangle\\otimes|0\\rangle=\\frac{1}{\\sqrt2}(|00\\rangle+|10\\rangle)$, and CNOT sends that to $\\frac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)$, the Bell state. Correct cloning would need $|+\\rangle\\otimes|+\\rangle=\\frac12(|00\\rangle+|01\\rangle+|10\\rangle+|11\\rangle)$, which has four terms, not two.",
-      b: "Phase is not the missing ingredient. Run the linearity step and you get $\\frac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)$, in which neither qubit is in $|+\\rangle$ at all: each one on its own gives either outcome with probability $\\frac12$, whatever basis you measure in. The output is entangled, not a slightly degraded pair of copies.",
+      a: "Expand it out instead of assuming it: apply CNOT to each term of $|+\\rangle\\otimes|0\\rangle=\\frac{1}{\\sqrt2}(|00\\rangle+|10\\rangle)$ and count the terms that come out. A copy, $|+\\rangle\\otimes|+\\rangle=\\frac12(|00\\rangle+|01\\rangle+|10\\rangle+|11\\rangle)$, would need four.",
+      b: "Phase is not what goes missing: for $|0\\rangle$ and $|1\\rangle$ the two output qubits match exactly. Test an input that is neither, such as $|+\\rangle$, using linearity, and compare the output with two copies of the input.",
       d: "The theorem is about whether a device can clone an arbitrary unknown state onto a blank qubit, regardless of how many qubits the device itself uses.",
     },
     defaultIncorrectFeedback: "Think about what CNOT does to $|+\\rangle\\otimes|0\\rangle$, not just to $|0\\rangle\\otimes|0\\rangle$ and $|1\\rangle\\otimes|0\\rangle$ individually.",
   },
   hints: [
-    { text: "CNOT correctly reproduces $|b\\rangle\\otimes|b\\rangle$ for the classical basis states $b=0,1$ individually." },
-    { text: "But a cloning device has to work for every possible input state, including superpositions like $|+\\rangle$." },
+    { text: "No-cloning is about one device that copies every state, and the two facts given test only two inputs. Pick an input that is neither $|0\\rangle$ nor $|1\\rangle$." },
+    { text: "Take $|+\\rangle=(|0\\rangle+|1\\rangle)/\\sqrt2$ as that input. A device that cloned it would have to return $|+\\rangle\\otimes|+\\rangle$, which has four equal terms." },
     { text: "Apply linearity to $|+\\rangle\\otimes|0\\rangle=\\frac{1}{\\sqrt2}(|00\\rangle+|10\\rangle)$ and compare the result to $|+\\rangle\\otimes|+\\rangle$." },
   ],
   solution: {

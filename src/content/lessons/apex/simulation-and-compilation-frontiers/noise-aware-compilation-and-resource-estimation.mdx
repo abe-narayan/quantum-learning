@@ -86,6 +86,14 @@ export const lessonMeta = {
 
 ## Routing when the couplers differ
 
+On many devices a two-qubit gate can run only on a pair of qubits joined by a
+coupler. Other pairs are first brought together with SWAP gates, which
+exchange the states of two neighbors and cost three CNOTs each. Those extra
+gates are the **SWAP overhead**. **Noise-aware compilation** uses the measured
+error rate of every coupler to place and route the qubits for the best
+estimated chance of success, which is not always the choice with the fewest
+gates.
+
 A circuit with several two-qubit interactions rarely maps cleanly onto a
 small device's connectivity graph, so SWAP overhead compounds across many
 gates, not just one. And error rates vary qubit to qubit and coupler to
@@ -268,6 +276,9 @@ and the noise-aware choice reaches
 probability (**{successProbabilityRelativeGainPercent.toFixed(1)}%**
 relatively higher) purely from remapping.
 
+Both numbers count two-qubit gate errors only. Readout errors, single-qubit
+gate errors and decay while qubits wait would lower them further.
+
 ## Where the operations run on the chain
 
 <CouplerLoads
@@ -427,7 +438,9 @@ effect computed above.
    be pushed down. It cannot go to zero. Removing $P_1\!-\!P_2$
    disconnects the chain, so every interaction between the two halves has
    to cross it, and the best any 2-2 split of the logical qubits can do
-   for this circuit is 3 crossing interactions out of 5. The middle
+   for this circuit is 3 crossing interactions out of 5. Moving a qubit
+   across instead takes a SWAP on that same coupler, already three
+   operations. The middle
    coupler has an irreducible share fixed by graph connectivity, and a
    compiler's job is to reach that floor rather than to escape it.
 
@@ -459,11 +472,12 @@ effect computed above.
    **The middle coupler is a bridge.** Delete it and the chain falls into
    $\{P_0,P_1\}$ and $\{P_2,P_3\}$. Every interaction whose two qubits
    end up in different halves must cross it, and so must every SWAP that
-   carries a qubit across. The compiler's only freedom is which 2-2 split
-   of the logical qubits to induce, and for this circuit's interaction
-   graph the best available split still leaves 3 of the 5 interactions
-   crossing. That is a floor set by connectivity, and no amount of
-   compiler effort goes below it.
+   carries a qubit across. A compiler that never swaps across the bridge can
+   only choose which 2-2 split of the logical qubits to make, and for this
+   circuit's interaction graph the best split still leaves 3 of the 5
+   interactions crossing. A SWAP across the bridge changes the split, but
+   counts as three operations there itself. Either way at least 3 operations
+   land on the bridge, a floor set by connectivity.
 
    **Moving load costs gates.** Getting more work onto a favoured coupler
    means putting the relevant qubits next to it, which lengthens the
@@ -478,8 +492,9 @@ effect computed above.
    compiler can count on.
 
    What a compiler maximizes is the product over couplers of
-   $(1-\epsilon_e)^{n_e}$, subject to the $n_e$ coming from a feasible
-   routing on the device graph. There is no closed form, so compilers
+   $(1-\epsilon_e)^{n_e}$, where coupler $e$ has error rate
+   $\epsilon_e$ and runs $n_e$ operations, subject to the $n_e$ coming from a
+   feasible routing on the device graph. There is no closed form, so compilers
    search.
 
    </details>

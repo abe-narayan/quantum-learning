@@ -50,13 +50,13 @@ export const infiniteWellNodeCount: NumericProblem = {
   },
   hints: [
     {
-      text: "A sine that vanishes at both walls has its zeros evenly spaced across the well, and two of those zeros are the walls themselves. That relationship is what turns a node count into a quantum number.",
+      text: "Find which eigenstate this is before thinking about energy. The $n$-th one is a sine, $\\sin(n\\pi x/L)$, with evenly spaced zeros, and two of them are the walls.",
     },
     {
-      text: "Work out the quantum number first. Then recall what the level formula attaches to it, and note that the ground state is the same formula at $n = 1$.",
+      text: "The zeros sit at $x = 0, L/n, 2L/n$, and so on up to $L$. Count how many lie strictly inside, in terms of $n$, and set that equal to 6.",
     },
     {
-      text: "Forming the ratio against the ground state cancels the width and every constant, leaving a pure number built from the two quantum numbers. Check what power the formula puts on them.",
+      text: "The levels are $E_n = n^2\\pi^2\\hbar^2/(2mL^2)$. Divide your level by the ground state, $E_1$: the width and every constant cancel.",
     },
   ],
   solution: {

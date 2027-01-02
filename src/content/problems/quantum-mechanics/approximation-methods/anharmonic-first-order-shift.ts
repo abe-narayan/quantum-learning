@@ -31,25 +31,28 @@ export const anharmonicFirstOrderShift: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.0005,
-    incorrectFeedback: "The Gaussian moment matters here: $\\langle 0|x^{4}|0\\rangle$ is 3/4, not the 1/2 that belongs to $x^{2}$. Multiply that moment by $\\lambda$.",
+    incorrectFeedback: "The first-order shift is $\\lambda\\langle 0|x^{4}|0\\rangle$, the coupling times the ground-state average of $x^{4}$. For this Gaussian state that average is $3\\langle x^{2}\\rangle^{2}$.",
     nearMisses: [
-      { value: lambda * 0.5, tolerance: 0.0002, feedback: "That uses $\\langle 0|x^{2}|0\\rangle = 1/2$. The perturbation is $x^{4}$, whose ground-state moment is $3\\langle x^{2}\\rangle^{2} = 3/4$." },
+      { value: lambda * 0.5, tolerance: 0.0002, feedback: "That uses $\\langle 0|x^{2}|0\\rangle = 1/2$. The perturbation is $x^{4}$, whose ground-state moment is $3\\langle x^{2}\\rangle^{2}$, not $\\langle x^{2}\\rangle$." },
       { value: 0.75, tolerance: 0.002, feedback: "0.75 is the moment $\\langle 0|x^{4}|0\\rangle$ on its own. The energy shift multiplies it by the coupling $\\lambda$." },
-      { value: 0.0075, tolerance: 0.0002, feedback: "0.0075 is the worked example's answer at $\\lambda = 0.01$. A first-order shift is linear in $\\lambda$, so doubling the coupling doubles the shift." },
+      { value: 0.0075, tolerance: 0.0002, feedback: "0.0075 is the shift at $\\lambda = 0.01$, the value in the lesson's worked example. This problem has $\\lambda = 0.02$." },
     ],
   },
   hints: [
-    { text: "$E_0^{(1)}=\\lambda\\langle 0|x^4|0\\rangle$. For a Gaussian ground state $\\langle x^{4}\\rangle = 3\\langle x^{2}\\rangle^{2}$, and $\\langle x^{2}\\rangle = 1/2$ here, so $\\langle x^{4}\\rangle = 3/4$." },
-    { text: "$E_0^{(1)}=\\lambda\\times(3/4)$." },
-    { text: "Multiply 0.02 by 0.75." },
+    { text: "To first order the shift is the average of $H'$ in the unperturbed ground state, $E_0^{(1)}=\\lambda\\langle 0|x^4|0\\rangle$. Work out that average first." },
+    { text: "The ground state is a Gaussian centred at zero, and for such a state $\\langle x^{4}\\rangle = 3\\langle x^{2}\\rangle^{2}$." },
+    { text: "The oscillator's ground state has $\\langle x^{2}\\rangle = \\hbar/(2m\\omega)$. Put that into $3\\langle x^{2}\\rangle^{2}$, then multiply by $\\lambda$." },
   ],
   solution: {
-    steps: [{ description: "$E_0^{(1)} = \\lambda\\langle 0|x^4|0\\rangle = 0.02\\times 0.75 = 0.015$." }],
+    steps: [
+      { description: "The Gaussian ground state has $\\langle x^{2}\\rangle = \\hbar/(2m\\omega) = 1/2$, so $\\langle x^{4}\\rangle = 3\\langle x^{2}\\rangle^{2} = 3/4$." },
+      { description: "$E_0^{(1)} = \\lambda\\langle 0|x^4|0\\rangle = 0.02\\times 0.75 = 0.015$." },
+    ],
     finalAnswer: "0.015",
   },
   explanation: {
-    correctIdea: "The first-order shift is linear in $\\lambda$: doubling the coupling from 0.01 to 0.02 doubles it from 0.0075 to 0.015.",
-    whyCorrect: "To first order the shift is the average of the perturbation in the unperturbed state, $\\lambda\\langle 0|x^4|0\\rangle$. The Gaussian ground state has $\\langle x^4\\rangle = 3/4$, and $0.02\\times 3/4 = 0.015$.",
+    correctIdea: "To first order the shift is the average of the perturbation in the unperturbed ground state. $\\lambda x^{4}$ is never negative when $\\lambda > 0$, so the level moves up.",
+    whyCorrect: "That average is $\\lambda\\langle 0|x^4|0\\rangle$. The Gaussian ground state has $\\langle x^4\\rangle = 3/4$, and $0.02\\times 3/4 = 0.015$.",
     whyWrong: ["Using $\\langle 0|x^{2}|0\\rangle = 1/2$ instead of $\\langle 0|x^{4}|0\\rangle = 3/4$ is a common mix-up between the two different moments of the Gaussian ground state."],
   },
 };

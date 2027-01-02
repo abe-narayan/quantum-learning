@@ -27,23 +27,23 @@ export const phaseKickbackSignForF0: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "An oracle $U_f$ has $f(0) = 1$. Apply it once to $|0\\rangle|-\\rangle$, the input qubit in $|0\\rangle$ and the output qubit in $|-\\rangle$. What sign multiplies $|0\\rangle|-\\rangle$ in the result?",
+    prompt: "An oracle $U_f$ maps $|x\\rangle|y\\rangle$ to $|x\\rangle|y \\oplus f(x)\\rangle$, where $\\oplus$ is addition mod 2, and $f(0) = 1$. Apply it once to $|0\\rangle|-\\rangle$, the input qubit in $|0\\rangle$ and the output qubit in $|-\\rangle$. What sign multiplies $|0\\rangle|-\\rangle$ in the result?",
     inputHint: "as +1 or -1",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "$(-1)^{f(0)}$ with $f(0) = 1$ gives $(-1)^1$.",
-    nearMisses: [{ value: 1, feedback: "+1 is the $f(x) = 0$ case. The exponent in $(-1)^{f(x)}$ is $f(x)$ itself, and here $f(0) = 1$, so the exponent is odd." }],
+    incorrectFeedback: "The answer is a sign, $+1$ or $-1$. The oracle flips the output qubit when $f(x) = 1$, so work out what a flip does to $|-\\rangle = (|0\\rangle - |1\\rangle)/\\sqrt{2}$.",
+    nearMisses: [{ value: 1, feedback: "+1 is what you get when the output qubit is left alone, the case $f(x) = 0$. Here $f(0) = 1$, so the oracle flips it: apply that flip to $|-\\rangle$ and compare." }],
   },
   hints: [
-    { text: "The formula is $(-1)^{f(x)}$." },
-    { text: "Here $f(0) = 1$, so the exponent is 1." },
-    { text: "Raise −1 to that exponent: an odd exponent leaves the sign flipped, an even one cancels it out." },
+    { text: "The input is $x = 0$, so first ask what $U_f$ does to the output qubit when $f(0) = 1$." },
+    { text: "It applies $X$ to the output qubit. Write $|-\\rangle$ as $(|0\\rangle - |1\\rangle)/\\sqrt{2}$ and swap $|0\\rangle$ with $|1\\rangle$." },
+    { text: "Compare the result with the $|-\\rangle$ you started with. The two differ by an overall factor, and that factor is the sign asked for." },
   ],
   solution: {
-    steps: [{ description: "$(-1)^{f(0)} = (-1)^1 = -1$." }],
+    steps: [{ description: "Since $f(0) = 1$, $U_f$ applies $X$ to the output qubit: $X|-\\rangle = (|1\\rangle - |0\\rangle)/\\sqrt{2} = -|-\\rangle$. So $U_f|0\\rangle|-\\rangle = -|0\\rangle|-\\rangle$, which is $(-1)^{f(0)}$ times the input." }],
     finalAnswer: "−1",
   },
   explanation: {

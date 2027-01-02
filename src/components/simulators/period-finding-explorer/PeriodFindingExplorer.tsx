@@ -132,7 +132,7 @@ export function PeriodFindingExplorer() {
           </>
         ) : (
           <>
-            This base gives no factors, so Shor’s algorithm would try another <V>a</V>.
+            This base gives no factors by Shor’s algorithm, which would try another <V>a</V>.
           </>
         )}
       </>
@@ -161,13 +161,13 @@ export function PeriodFindingExplorer() {
   } else if (miss.kind === "between") {
     verdict = (
       <>
-        This is not the nearest outcome to any multiple of {Q}/{r}, and no denominator below {N} passes.
+        This is not the nearest outcome to any multiple of {Q}/{r} below {Q}, and no denominator in the table passes.
       </>
     );
   } else {
     verdict = (
       <>
-        With only {Q} outcomes the fraction is too coarse, and no denominator below {N} passes.
+        With only {Q} outcomes the fraction is too coarse, and no denominator in the table passes.
       </>
     );
   }

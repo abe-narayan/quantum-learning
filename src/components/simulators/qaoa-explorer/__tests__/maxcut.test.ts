@@ -147,5 +147,8 @@ describe("Max-Cut words", () => {
     expect(floorTo(99.96, 1)).toBe("99.9");
     expect(floorTo(100, 1)).toBe("100.0");
     expect(floorTo(1.9996, 3)).toBe("1.999");
+    // The edge at γ = 1.57, β = 1.18 averages 0.00001 edges cut.
+    expect(floorTo(0.00001, 3)).toBe("<0.001");
+    expect(floorTo(0, 3)).toBe("0.000");
   });
 });

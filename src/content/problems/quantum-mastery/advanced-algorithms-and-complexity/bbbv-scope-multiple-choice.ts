@@ -18,7 +18,7 @@ export const bbbvScopeMultipleChoice: MultipleChoiceProblem = {
     options: [
       { id: "a", text: "It proves $\\Theta(\\sqrt{N})$ is optimal for unstructured black-box search, and leaves the structured NP-complete case an open question" },
       { id: "b", text: "It proves NP ⊄ BQP unconditionally, since any NP-complete problem can be phrased as an unstructured search over its solution space" },
-      { id: "c", text: "It bounds every algorithm that queries the oracle, so it also bounds one that first builds an oracle from a 3-SAT formula" },
+      { id: "c", text: "It bounds every algorithm that queries the oracle, so an algorithm that also reads the clauses of a 3-SAT formula cannot beat $\\sqrt{N}$ either" },
       { id: "d", text: "It applies to Grover's circuit rather than to every possible quantum search algorithm, so another circuit could still beat it" },
     ],
   },
@@ -35,7 +35,7 @@ export const bbbvScopeMultipleChoice: MultipleChoiceProblem = {
   hints: [
     { text: "BBBV's proof technique (the hybrid method) only ever assumes black-box oracle access to the marking function." },
     { text: "A concrete NP-complete instance, like a specific 3-SAT formula, is never a black box: its clauses are explicit and inspectable." },
-    { text: "The bound rules out a specific kind of generic speedup, not every conceivable structure-exploiting algorithm." },
+    { text: "For each option, ask which algorithms it says are bounded, and whether the assumption of the proof covers all of them." },
   ],
   solution: {
     steps: [
@@ -47,10 +47,10 @@ export const bbbvScopeMultipleChoice: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "BBBV is a rigorous, but scope-limited, theorem: optimal for black-box search, silent on structured problems.",
-    whyCorrect: "BBBV bounds what an algorithm can do when querying is all it may do. Shor's algorithm sits outside that setting entirely, since it exploits structure the oracle model hides by construction, so no tension arises between the two results.",
+    whyCorrect: "BBBV bounds unstructured search, where querying is all an algorithm may do and nothing is promised about which inputs are marked. Shor's algorithm sits outside that setting, since it exploits structure that unstructured search does not have, so no tension arises between the two results.",
     whyWrong: [
       { optionId: "b", text: "Overreaches the bound's scope. Concrete NP-complete instances are structured, not black boxes, so the bound doesn't transfer and NP ⊆ BQP stays open." },
-      { optionId: "c", text: "Assumes the only route to a 3-SAT instance is through an oracle. An algorithm that inspects the clauses is outside the model the bound constrains." },
+      { optionId: "c", text: "Carries the bound past its model. An algorithm that inspects the clauses is outside what the bound constrains." },
       { optionId: "d", text: "Narrows the bound to one circuit. The hybrid-method proof constrains every possible quantum algorithm's query count." },
     ],
   },

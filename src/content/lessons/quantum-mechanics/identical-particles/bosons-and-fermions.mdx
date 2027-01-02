@@ -54,8 +54,16 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="One sign, two families of matter">
-In a laser beam or a superfluid, a billion particles can pile into the same state. No two electrons can share one, which is why matter is solid. In three-dimensional space every particle belongs to one of these two families, and a single sign decides which.
+In a laser beam or a superfluid, a billion particles can pile into the same state. No two electrons can share one, which is why matter is solid. In three-dimensional space every known particle belongs to one of these two families, and a single sign decides which.
 </LessonHook>
+
+## What is the difference between fermions and bosons?
+
+Bosons have integer spin ($0, 1, 2, \ldots$) and fermions have half-integer
+spin ($\tfrac12, \tfrac32, \ldots$). Swapping two identical bosons leaves their
+joint state the same, and swapping two identical fermions changes its sign. As a
+result, any number of identical bosons can occupy one single-particle state,
+while no two identical fermions can.
 
 ## Adding or subtracting the two orderings
 
@@ -130,7 +138,9 @@ and [The Pauli Exclusion Principle](/lessons/quantum-mechanics/identical-particl
 ### Where the two particles are found
 
 The sign also changes where the particles are found. Put two particles in a
-one-dimensional box, one in the lowest state ($n=1$) and one in the next
+one-dimensional box, the
+[infinite square well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well),
+with one in the lowest state ($n=1$) and one in the next
 ($n=2$), and measure both positions many times. Compare two particles that can
 be told apart with a symmetric pair and an antisymmetric pair.
 
@@ -150,11 +160,11 @@ $$
 P_\pm = \tfrac12\,\big|\phi_1(x_1)\,\phi_2(x_2) \pm \phi_2(x_1)\,\phi_1(x_2)\big|^2
 $$
 
-<TwoParticleBox ariaLabel="Three square scatter plots of the position of particle 1 across and particle 2 up, both from 0 to 1 box lengths, with a dashed diagonal where the two positions are equal. For distinguishable particles the dots form two blobs, one above the other, centered at particle 1 in the middle and particle 2 at one quarter and three quarters. For bosons the dots gather on the diagonal, around (0.25, 0.25) and (0.75, 0.75), with a root-mean-square separation of 0.20. For fermions the diagonal is empty and the dots sit in two blobs at (0.25, 0.75) and (0.75, 0.25), with a separation of 0.41. The distinguishable value is 0.32." />
+<TwoParticleBox ariaLabel="Three square scatter plots of the position of particle 1 across and particle 2 up, both from 0 to 1 box lengths, with a dashed diagonal where the two positions are equal. For distinguishable particles the dots form two blobs, one above the other, centered at particle 1 in the middle and particle 2 at one quarter and three quarters. For bosons the dots gather on the diagonal, around (0.3, 0.3) and (0.7, 0.7), with a root-mean-square separation of 0.20. For fermions the diagonal is empty and the dots sit in two blobs at (0.3, 0.7) and (0.7, 0.3), with a separation of 0.41. The distinguishable value is 0.32." />
 
 ## The spin-statistics theorem
 
-Nothing so far says which particles take which sign. The algebra permits
+Nothing in the derivation so far says which particles take which sign. The algebra permits
 both.
 
 The **spin-statistics theorem** settles it: particles with integer spin
@@ -195,6 +205,13 @@ and two neutrons bound together, and every one of those is spin-$\tfrac12$.
 | Two in the same single-particle state, spin included | allowed, and for any number of them | not allowed: the Pauli exclusion principle |
 | Examples | photons, helium-4 atoms | electrons, protons, neutrons, helium-3 atoms |
 
+### Is an atom a boson or a fermion?
+
+Count its protons, neutrons and electrons: an even total makes a boson and an
+odd total a fermion. A neutral atom has as many electrons as protons, so the
+neutrons decide. Sodium-23, with 12 neutrons, is a boson, and lithium-6, with 3,
+is a fermion. The common shorthand that fermions make up matter and bosons carry
+forces therefore does not sort whole atoms.
 
 ## Comparing the two grids
 

@@ -142,7 +142,7 @@ export function DispersiveTransmission() {
   return (
     <Figure
       panel
-      caption="Top and middle: how strongly the resonator responds, and with what phase, when the qubit is 0 (solid) and when it is 1 (dashed). Right or below: the same two answers as points, I across and Q up. Drag the probe frequency. Halfway between the two resonances both answers are equally strong and differ only in phase, and the two points are as far apart as they get. The linewidth (2 MHz) and shift (1 MHz) are illustrative, and the plot shows the resonator's own response, without the part of the probe tone that passes it by."
+      caption="Left or above: how strongly the resonator responds, and with what phase, when the qubit is 0 (solid) and when it is 1 (dashed). Right or below: the same two answers as points, I across and Q up. Drag the probe frequency. Halfway between the two resonances both answers are equally strong and differ only in phase, and the two points are as far apart as they get. The linewidth (2 MHz) and shift (1 MHz) are illustrative, and the plot shows the resonator's own response, without the part of the probe tone that passes it by."
     >
       <FigureCanvas
         role="group"

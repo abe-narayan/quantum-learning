@@ -58,7 +58,7 @@ export const minusIPlusTensorProbability: NumericProblem = {
     correctIdea: "A tensor product's amplitude on a basis state is the product of each factor's amplitude on its own bit.",
     whyCorrect: "The complex phase $-i$ contributes to the amplitude but vanishes once the Born rule squares the magnitude.",
     whyWrong: [
-      "Multiplying probabilities (1/2 × 1/2 = 1/4) gives the same number here, and does for any product state, because each factor's magnitude squares independently. The shortcut fails once the state is not a product, where relative phases between terms matter, as they do after interference, so amplitudes have to be combined first.",
+      "Multiplying probabilities (1/2 × 1/2 = 1/4) gives the same number here, and does for any product state, because each factor's magnitude squares independently. The shortcut can fail once the state is not a product, because the two outcomes can then be correlated: in $(|00\\rangle+|11\\rangle)/\\sqrt2$ each qubit reads 1 half the time, so the product predicts $1/4$, but $P(11)$ is $1/2$.",
       "Forgetting to square the magnitude and reporting 1/2 (the magnitude of the amplitude, not the probability) skips the Born rule entirely.",
     ],
   },

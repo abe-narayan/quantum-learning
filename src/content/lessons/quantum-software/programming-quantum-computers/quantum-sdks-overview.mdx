@@ -38,7 +38,7 @@ For a CNOT, Qiskit writes `qc.cx(0, 1)`, Cirq writes `cirq.CNOT(q0, q1)` and Pen
 ## Qiskit, Cirq and PennyLane
 
 Most real quantum programs are written with one of a handful of established
-SDKs. The `QuantumCircuit` class from Circuit Representation in Code already
+SDKs (software development kits). The `QuantumCircuit` class from Circuit Representation in Code already
 shows the structure they share, in miniature, and that structure is worth more
 to you than any one library's syntax.
 
@@ -50,9 +50,17 @@ to you than any one library's syntax.
   giving fine-grained control over circuit scheduling and hardware-specific
   details.
 - **PennyLane** (Xanadu): built specifically around hybrid
-  quantum-classical differentiable programming, with first-class support for gradient-based optimization, which <Term id="vqe">VQE</Term> and QAOA (Quantum Algorithms II) can use.
+  quantum-classical differentiable programming (the library
+  computes your program's derivatives for you), with first-class support for gradient-based optimization, which <Term id="vqe">VQE</Term> and QAOA (Quantum Algorithms II) can use.
 
 There are others.
+
+### Which one should you learn?
+
+To run circuits on IBM's machines, start with Qiskit. To train circuits with
+adjustable angles, as in VQE, start with PennyLane. To control which gates
+happen in the same time step, or to work with Google's tools, start with Cirq.
+Otherwise pick any of the three, because what you learn in one carries over.
 
 ## One circuit in three SDKs
 
@@ -163,6 +171,10 @@ object first and pass it to a backend afterward, while PennyLane binds
 the backend up front and makes the circuit callable. The difference is in
 ergonomics, and the three can do the same things.
 
+**They do order the result bits differently.** Flip only qubit 0 of two qubits
+and measure: Qiskit, which writes qubit 0 rightmost, reports `01`, while Cirq
+and PennyLane, which write it leftmost, give `10`. The Bell circuit hides this,
+because 00 and 11 read the same both ways.
 
 ### What a backend is
 
@@ -390,7 +402,7 @@ compilation, and much more).
 
    an identity, not an approximation, and unlike a finite difference it
    carries no step-size tradeoff between truncation and noise. It is
-   evaluated by running the circuit twice more, at shifted parameter
+   evaluated by running the circuit twice for each parameter, at shifted
    values, which is why the framework's contribution here is bookkeeping
    rather than new mathematics.
 

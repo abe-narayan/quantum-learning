@@ -20,12 +20,12 @@ export const whyP1UsesHalfAngle: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["spin-1/2", "rotation operator", "rotation convention", "spin one half", "su(2)", "orthogonal", "antipodal", "opposite poles", "180 apart", "property of two level", "rotation gate", "quantum rotations", "hilbert space"],
+        phrases: ["spin-1/2", "rotation operator", "rotation convention", "spin one half", "su(2)", "orthogonal", "antipodal", "opposite poles", "180 apart", "property of two level", "rotation gate", "quantum rotations", "hilbert space", "spin half", "spin-half", "spin 1/2", "spin a half", "sigma/2", "sigma over 2", "sigma x", "so(3)", "bloch angle", "on bloch sphere", "on the bloch sphere", "sphere uses", "sphere angle", "on the ball", "of the ball", "180 degrees", "90 apart", "opposite", "any two level", "state vector of two level", "states only move", "amplitudes carry", "amplitudes depend", "in the amplitudes", "pi pulse should flip"],
         missingFeedback:
           "The factor of two is not an artefact of the control hardware. Name the piece of physics it comes from, the one that governs how turns on the Bloch sphere act on a two-level system.",
       },
       {
-        phrases: ["half the angle", "half of the angle", "theta over two", "rabi phase", "accumulated phase", "generator", "theta/2", "half angle", "halved", "half as much", "half is built", "pi pulse"],
+        phrases: ["half the angle", "half of the angle", "theta over two", "rabi phase", "accumulated phase", "generator", "theta/2", "half angle", "halved", "half as much", "half is built", "half of theta", "half of 180", "only half", "half of the", "double", "two times bigger", "pi pulse would"],
         missingFeedback:
           "You have named where the factor comes from. Now state it as a relation: say what the phase built up during the drive equals, in terms of the Bloch-sphere angle.",
       },

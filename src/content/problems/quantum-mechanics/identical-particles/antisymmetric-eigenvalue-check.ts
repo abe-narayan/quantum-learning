@@ -28,15 +28,15 @@ export const antisymmetricEigenvalueCheck: NumericProblem = {
       { value: 1, tolerance: 0.01, feedback: "1 is the norm of $\\psi$ on its own. The quantity asked for combines $\\psi$ with its swapped copy first, and only then takes a norm." },
       { value: 1.4142135623730951, tolerance: 0.01, feedback: "$\\sqrt{2}$ is what you get by adding the two norms in quadrature, as though the terms were orthogonal. They are not: they are exact negatives, so they cancel outright rather than combining." },
     ],
-    incorrectFeedback: "If $\\psi$ is antisymmetric, the exchange flips its sign, so adding the swapped copy cancels it term by term. A nonzero result signals an arithmetic slip in the swap.",
+    incorrectFeedback: "Swap the two kets in each term of $\\psi$, compare the result with $\\psi$, and add the two vectors component by component before taking any norm.",
   },
   hints: [
     { text: "A -1 eigenstate satisfies $P_{12}\\psi = -\\psi$." },
-    { text: "So $\\psi +P_{12}\\psi = \\psi  +(-\\psi)$, which cancels exactly." },
-    { text: "The vector inside the norm is therefore the zero vector. State its norm." },
+    { text: "Swap the two kets in each term of $\\psi$ to see whether this state satisfies that relation, then substitute for $P_{12}\\psi$ in $\\psi + P_{12}\\psi$." },
+    { text: "Simplify the sum to a single vector first, and only then take its norm." },
   ],
   solution: {
-    steps: [{ description: "Swapping labels gives $P_{12}\\psi = (|1\\rangle\\otimes|0\\rangle  -|0\\rangle\\otimes|1\\rangle)/\\sqrt{2} = -\\psi$, so $\\psi +P_{12}\\psi = \\psi -\\psi = 0$ exactly." }],
+    steps: [{ description: "Swapping labels gives $P_{12}\\psi = (|1\\rangle\\otimes|0\\rangle  -|0\\rangle\\otimes|1\\rangle)/\\sqrt{2} = -\\psi$, so $\\psi +P_{12}\\psi = \\psi -\\psi = 0$ exactly. The norm of the zero vector is 0." }],
     finalAnswer: "0",
   },
   explanation: {

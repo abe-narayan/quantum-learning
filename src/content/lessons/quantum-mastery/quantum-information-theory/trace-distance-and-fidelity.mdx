@@ -193,7 +193,19 @@ $\Delta$'s non-negative eigenspace.
 This gives trace distance an operational meaning, which a bare matrix norm
 wouldn't have: it is twice the largest bias any single measurement can
 achieve when distinguishing $\rho$ from $\sigma$ (the
-**Holevo–Helstrom bound**). For $|0\rangle$ against $|+\rangle$ you can find
+**Holevo–Helstrom bound**).
+
+Suppose you are handed $\rho$ or $\sigma$ with equal probability, and answer
+"$\rho$" when the outcome $P$ occurs and "$\sigma$" otherwise. You are right
+with probability
+
+$$
+\tfrac12\text{Tr}[P\rho]+\tfrac12\text{Tr}[(I-P)\sigma]
+=\tfrac12+\tfrac12\text{Tr}[P(\rho-\sigma)]
+$$
+
+and the best $P$ makes this $\tfrac12\big(1+D(\rho,\sigma)\big)$. So $D=0$ is a
+coin toss and $D=1$ is certainty. For $|0\rangle$ against $|+\rangle$ you can find
 the best measurement by hand: turn the axis below and watch the chance of a
 right guess.
 
@@ -279,6 +291,21 @@ is also pure, this further reduces to $F=|\langle\psi|\phi\rangle|$, the
 magnitude of the ordinary state overlap. Earlier courses often quote its
 square, $|\langle\psi|\phi\rangle|^2$, as the fidelity (Crosstalk's
 $\cos^2(\varepsilon/2)$ is one), so check which convention a number uses.
+
+Two mixed qubit states also have a closed form. If the $2\times2$ operator
+$\sqrt\rho\,\sigma\sqrt\rho$ has eigenvalues $x_1,x_2$, then
+$F^2=(\sqrt{x_1}+\sqrt{x_2})^2=x_1+x_2+2\sqrt{x_1x_2}$, and the sum and
+product are its trace and determinant:
+
+$$
+\begin{gathered}
+F(\rho,\sigma)^2=\text{Tr}(\rho\sigma)+2\sqrt{\det\rho\,\det\sigma} \\
+\text{(qubits only)}
+\end{gathered}
+$$
+
+For $\rho=\text{diag}(0.9,0.1)$ and $\sigma=I/2$ this gives
+$F^2=0.5+2\sqrt{0.09\times0.25}=0.8$ and $F\approx0.894$.
 
 **Uhlmann's theorem** says $F(\rho,\sigma)=\max_{|\psi\rangle,|\phi\rangle}|\langle\psi|\phi\rangle|$,
 the maximum taken over every purification $|\psi\rangle_{AB}$ of $\rho$
@@ -411,7 +438,10 @@ damping with $\gamma=0.3$ and dephasing with $\lambda=0.3$:
 
 <MatrixGrid matrix={rhoAD} basis={["0", "1"]} label="After amplitude damping, $\gamma = 0.3$" compareTo={rhoDP} compareLabel="After dephasing, $\lambda = 0.3$" ariaLabel="Density matrices after amplitude damping and after dephasing, both applied to the plus state with strength 0.3" />
 
-From the eigenvalues of $\rho_0-\rho_{\text{out}}$ and the boxed fidelity
+The difference $\rho_0-\rho_{\text{out}}$ has diagonal $\mp0.15$ and
+off-diagonal $0.0817$ after damping, and diagonal $0$ and off-diagonal $0.15$
+after dephasing. With diagonal $\mp a$ and off-diagonal $b$ the eigenvalues
+are $\pm\sqrt{a^2+b^2}$, so $D=\sqrt{a^2+b^2}$. $F$ comes from the boxed
 shortcut:
 
 | Channel | $D$ | $F$ | $\text{Tr}(\rho^2)$ | $1-F$ (lower bound) | $\sqrt{1-F^2}$ (upper bound) |
@@ -444,9 +474,8 @@ $\gamma=0.3$ of the table.
 **Using $F(\rho,\sigma)=\sqrt{\langle\psi|\sigma|\psi\rangle}$ when
 *neither* state is pure.** The boxed shortcut requires $\rho$ (or by
 symmetry $\sigma$) to be pure; for two mixed states, the full
-definition $\text{Tr}\sqrt{\sqrt\rho\,\sigma\,\sqrt\rho}$ is needed, which
-needs a matrix square root of a general mixed qubit state, beyond the
-$2\times2$ closed forms used in this lesson.
+definition $\text{Tr}\sqrt{\sqrt\rho\,\sigma\,\sqrt\rho}$ is needed, or the
+trace-and-determinant formula above if both are qubit states.
 </Callout>
 
 <Callout type="mistake">

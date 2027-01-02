@@ -26,13 +26,13 @@ export const quantumInterferenceCalculation: NumericProblem = {
     nearMisses: [
       { value: 0.18, feedback: "0.18 is the classical prediction $|\\psi_1|^2 + |\\psi_2|^2$. The quantum answer adds the cross term $2|\\psi_1||\\psi_2|\\cos(120^\\circ)$, which is negative here and removes half of it." },
       { value: 0.36, feedback: "0.36 is $(0.3 + 0.3)^{2}$, treating the second amplitude as if its phase were zero. At 120° the two amplitudes partly cancel instead." },
-      { value: 0.3, feedback: "0.3 is the magnitude of one amplitude. The answer is a probability, so it comes from squaring the magnitude of the summed amplitude." },
+      { value: 0.3, feedback: "0.3 is $|\\psi_{1}+\\psi_{2}|$, which here equals the size of each amplitude. It is not yet squared: the probability is $|\\psi_{1}+\\psi_{2}|^{2}$." },
     ],
   },
   hints: [
-    { text: "$\\psi_{2} = 0.3(\\cos  120^{\\circ} + i\\sin  120^{\\circ}) = -0.15 + 0.2598i$." },
-    { text: "Add $\\psi_{1} = 0.3$ to this: 0.15 + 0.2598i." },
-    { text: "Square its magnitude: $0.15^{2} + 0.2598^{2}$." },
+    { text: "Write $\\psi_{2}$ in the form $a+ib$ using Euler's formula, $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$." },
+    { text: "Add $\\psi_{1}$ to it, keeping the real and imaginary parts separate." },
+    { text: "The squared magnitude of $a+ib$ is $a^{2}+b^{2}$. Apply this to the sum, not to each amplitude on its own." },
   ],
   solution: {
     steps: [

@@ -128,6 +128,14 @@ $A_{ij}$ is known, $A$'s action on *every* vector is known: an operator
 on an $n$-dimensional space is completely specified by an $n\times n$
 grid of numbers.
 
+In practice, column $j$ of the matrix is what the operator does to the $j$-th
+basis vector. If $T|e_1\rangle = |e_1\rangle + i|e_2\rangle$ and
+$T|e_2\rangle = 2|e_2\rangle$, then
+
+$$
+T = \begin{pmatrix}1&0\\i&2\end{pmatrix}
+$$
+
 ### Composing operators
 
 Apply $B$ first and then $A$. The result, written $(AB)|v\rangle
@@ -168,6 +176,17 @@ nonzero vector $(1,-1)$ to $(0,0)$, and any operator that sends a nonzero
 vector to zero can't be undone (there's no way to recover which input
 produced that zero output), so it has no inverse.
 
+For a $2\times2$ matrix one number settles it, the **determinant** $ad-bc$.
+When it is not zero,
+
+$$
+\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1} = \frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}
+$$
+
+as multiplying the two together confirms. When $ad-bc=0$ there is no inverse,
+because the matrix sends both $(d,-c)$ and $(-b,a)$ to zero, and at least one
+of those is nonzero unless the matrix itself is zero.
+
 ## Where linear operators appear in physics
 
 Every gate in a quantum circuit, every <Term id="observable">observable</Term> in the sense of "the
@@ -178,7 +197,10 @@ and between them they account for every observable and every gate. They do
 not exhaust the linear operators
 physics uses, though: the raising and lowering operators the harmonic
 oscillator is solved with are linear and indispensable, and are neither
-Hermitian nor unitary.
+Hermitian nor unitary. Operators can also act on functions: multiplying by $x$
+and taking a derivative are both linear, and the
+[position and momentum operators](/lessons/quantum-mechanics/wave-mechanics/the-position-and-momentum-operators)
+are built from them.
 
 <PredictBeforeReveal
   question="Let $A = \operatorname{diag}(2,3)$ and let $B$ swap the two basis states. Does $AB$ equal $BA$?"
@@ -400,9 +422,10 @@ exactly when it sends some nonzero vector to zero.
 - Not every operator is invertible; $A^{-1}$ exists only when $A$ never
   sends a nonzero vector to zero.
 
-The vectors that an observable leaves on the same line are the states in which
-it has a definite value, and every measurement postulate in this track is
-written in terms of them.
+The vectors that an observable leaves on the same line, its
+[eigenvectors](/lessons/quantum-mechanics/mathematical-foundations/eigenvalues-and-eigenvectors),
+are the states in which it has a definite value, and every measurement postulate
+in this track is written in terms of them.
 
 ## Reading matrix elements off a map's action
 

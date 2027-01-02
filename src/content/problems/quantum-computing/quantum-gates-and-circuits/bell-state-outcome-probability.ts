@@ -11,7 +11,7 @@ export const bellStateOutcomeProbability: NumericProblem = {
     title: "Measurement Probability in a Bell State",
     course: "quantum-gates-and-circuits",
     lesson: "quantum-computing/quantum-gates-and-circuits/multi-qubit-measurement",
-    difficulty: "intermediate",
+    difficulty: "beginner",
     estimatedMinutes: 4,
     problemType: "numeric",
     tags: ["born-rule", "measurement", "entanglement", "bell-states"],
@@ -44,7 +44,7 @@ export const bellStateOutcomeProbability: NumericProblem = {
       { description: "Identify the amplitude on $|11\\rangle$ in $|\\Phi^+\\rangle$.", latex: "c_{11} = \\frac{1}{\\sqrt2}" },
       {
         description: "Apply the Born rule.",
-        latex: "P(11) = |c_{11}|^2 = \\left(\\frac{1}{\\sqrt2}\\right)^2",
+        latex: "P(11) = |c_{11}|^2 = \\left(\\frac{1}{\\sqrt2}\\right)^2 = \\frac12",
       },
     ],
     finalAnswer: "$P(11) = 0.5$",

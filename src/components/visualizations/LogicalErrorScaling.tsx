@@ -97,7 +97,7 @@ export function LogicalErrorScaling() {
             className="mt-4"
             items={[
               { label: "Physical qubits, 2d² − 1", value: qubits(d).toLocaleString("en-US") },
-              { label: d > 7 ? "Error per cycle, extrapolated" : "Error per cycle", value: scientific(error(d)) },
+              { label: d > 7 ? "Error per cycle, extrapolated" : "Error per cycle, fitted", value: scientific(error(d)) },
             ]}
           />
         </div>

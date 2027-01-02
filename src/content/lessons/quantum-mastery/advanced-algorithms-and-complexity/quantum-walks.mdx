@@ -134,6 +134,15 @@ export const lessonMeta = {
   about 87 sites.
 </LessonHook>
 
+## What is a quantum walk?
+
+A quantum walk is the quantum version of a random walk on a line or a graph.
+The coin is an extra qubit, and a unitary operation on it takes the place of
+the toss. The walker goes both ways in superposition, and chance enters only
+when its position is measured. Where a random walk adds the probabilities of
+the paths to a site, a quantum walk adds their amplitudes, which can cancel.
+(The last practice question has a continuous-time walk, which needs no coin.)
+
 ## Diffusive and ballistic spreading
 
 A classical random walker on a line diffuses: after $T$ steps its
@@ -143,7 +152,7 @@ spreads ballistically, as $O(T)$, the square of the classical spread. That
 comes from interference between paths, which a classical walk's
 independent, memoryless steps can never produce, and it's the mechanism
 <Term id="quantum-walks">behind quantum walk search algorithms</Term> achieving the same quadratic
-Grover-style speedup on graph search problems.
+[Grover-style speedup](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-oracle-and-diffusion) on graph search problems.
 
 Aharonov, Davidovich and Zagury's 1993 paper "Quantum Random Walks" gave the
 subject its name, with a spin that controls which way a particle on a line
@@ -194,7 +203,7 @@ $x\to-x$, the choice used in all the numbers below.
 
 Because the walk is translation-invariant (every position behaves
 identically), it's diagonalized by momentum eigenstates $|k\rangle$,
-as in Momentum Space and the Fourier Transform: translation by
+as in [Momentum Space and the Fourier Transform](/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform): translation by
 one unit acts on $|k\rangle$ as multiplication by a pure phase.
 
 The finite-dimensional habit of "diagonalize the matrix" does not apply
@@ -240,8 +249,8 @@ $$
 
 a derived **dispersion relation**. Since $|\sin k|\leq1$,
 $\cos\omega(k)\in[-\tfrac1{\sqrt2},\tfrac1{\sqrt2}]$ always; $\omega(k)$
-never approaches $0$ or $\pi$, unlike a classical walk's trivial
-"dispersion." Differentiating $\cos\omega=\sin(k)/\sqrt2$ implicitly:
+never approaches $0$ or $\pi$, so the two bands never touch.
+Differentiating $\cos\omega=\sin(k)/\sqrt2$ implicitly:
 
 $$
 \begin{aligned}
@@ -264,12 +273,13 @@ $\pi$): $v_{\max}^2=\tfrac12$, i.e. $v_{\max}=\tfrac1{\sqrt2}$.
 />
 
 A wavepacket built from a superposition of momentum modes has each mode
-$k$ moving at its own group velocity $v(k)$; after $T$ steps, mode $k$'s
-contribution sits near $x\approx v(k)\,T$ (stationary-phase reasoning,
+$k$ moving at group velocity $v(k)$ in one band and $-v(k)$ in the
+other; after $T$ steps, mode $k$'s
+contribution sits near $x\approx\pm v(k)\,T$ (stationary-phase reasoning,
 the same principle used for wave-packet spreading in Wave Mechanics).
 Since **every** mode's speed is bounded by $v_{\max}=1/\sqrt2$, the
-entire distribution stays confined to a "light cone" $|x|\lesssim T/
-\sqrt2$ that grows *linearly* in $T$, which is what
+distribution, apart from a small tail, stays confined to a "light cone"
+$|x|\lesssim T/\sqrt2$ that grows *linearly* in $T$, which is what
 **ballistic** spreading means. It follows from the dispersion relation's
 bounded-but-nonzero group velocity, before any simulation is run.
 The exact limiting probability density inside
@@ -295,11 +305,29 @@ The classical walk forgets its history at every step: each $\pm1$ move
 is drawn independently, so the central limit theorem's $\sqrt T$
 scaling is inevitable. The quantum walk never forgets: every path to a
 given final position interferes with every other path reaching the same
-position, and the dispersion relation derived above shows that
+position with the same coin state, and the dispersion relation derived above shows that
 interference changes the classical answer's scaling, from $\sqrt T$ to $T$. This is the same kind
 of interference-driven speedup Grover's algorithm exploits (quadratic in
 its own arena), here appearing as a squaring of the spread: how
 fast probability mass can move through space.
+
+### Three steps by hand
+
+Start at $x=0$ with the coin in $|\uparrow\rangle$ and apply $W$ three times.
+Every amplitude is then a whole number divided by $2\sqrt2$:
+
+| Position | Amplitudes times $2\sqrt2$ (coin up, coin down) | Quantum probability | Classical probability |
+|---|---|---|---|
+| $-3$ | $1,\;0$ | $1/8$ | $1/8$ |
+| $-1$ | $2,\;1$ | $5/8$ | $3/8$ |
+| $1$ | $-1,\;0$ | $1/8$ | $3/8$ |
+| $3$ | $0,\;1$ | $1/8$ | $1/8$ |
+
+Two paths arrive at $x=1$ with the coin down, carrying $-1$ and $+1$, and they
+cancel. Two arrive at $x=-1$ with the coin up, carrying $+1$ each, and they
+reinforce. The lean to the left comes from starting in $|\uparrow\rangle$. With
+the symmetric coin state, the walk first differs from the classical one at
+$T=4$, shown below.
 
 ## The first few steps, simulated
 
@@ -320,8 +348,8 @@ single-peaked at the center (binomial-shaped), while the quantum
 distribution is bimodal, with probability pulled *out* toward the edges
 $x=\pm2$ (each at $0.375$) rather than concentrated at the center
 ($0.125$ at $x=0$), an early, visible sign of the light cone derived
-above pushing probability outward ballistically rather than letting it
-diffuse inward.
+above pushing probability outward ballistically rather than leaving most of
+it near the center.
 
 **Move $T$ from $2$ to $40$ and watch the light cone open up.**
 
@@ -333,8 +361,8 @@ diffuse inward.
 
 The walk starts with all the probability at the origin. As $T$ increases the
 distribution splits into the same bimodal horns seen above at $T=4$,
-and the horns march outward at a *constant rate*: the support spans
-roughly $[-T/\sqrt2,\,T/\sqrt2]$ at every frame, the linearly
+and the horns march outward at a *constant rate*: the bulk of the
+probability spans roughly $[-T/\sqrt2,\,T/\sqrt2]$, the linearly
 growing light cone derived from the bounded group velocity above. Each
 horn's peak height *generally shrinks* as $T$ grows (the same total
 probability of $1$ spread over a linearly wider region). A classical bell
@@ -390,6 +418,15 @@ while the quantum row is an asymptotic statement, which is why
 quantum$/T^2$ is still drifting ($0.2995$ at $T=10$, $0.2929$ at
 $T=160$) while classical$/T$ is pinned.
 
+## What are quantum walks used for?
+
+Mainly for designing algorithms. Besides graph search, a walk finds two equal
+items among $N$ in about $N^{2/3}$ queries, where a classical computer needs
+about $N$ (Ambainis 2003). On one specially built graph, a
+continuous-time walk is exponentially faster than any classical algorithm
+(Childs and coauthors 2002). Fast spreading alone does not give such a result:
+each one needs its own analysis.
+
 ## Common mistakes
 
 <Callout type="mistake">
@@ -408,7 +445,7 @@ Hadamard walk's ballistic scaling is a derived consequence of
 **Confusing the light cone's edge (at $|x|\approx T/\sqrt2$, from the
 maximum group velocity) with the variance prefactor ($1-1/\sqrt2$, from
 the full limiting density).** They're related but numerically distinct
-quantities: the light cone bounds where probability *can* be, while the
+quantities: the light cone bounds where nearly all the probability is, while the
 variance integrates the actual (highly non-uniform, in fact peaked near
 the edges, as the $T=4$ worked example already shows) density within it.
 </Callout>
@@ -451,14 +488,14 @@ overall pattern fades.
 
    The advantage is not a constant factor, it grows as $\sqrt T$. At
    $T=100$ the ratio is only $5.4$; at $T=10^4$ it is $54$; at $T=10^6$ it
-   would be $541$. There is no crossover point and no regime where the
-   classical walk catches up, which is what "different power law" means as
+   would be $541$. The two walks agree for the first three steps, and after
+   that the classical walk never catches up, which is what "different power law" means as
    distinct from "better constant".
 
    Two calibrations. The quantum figure $5412$ sits at
    $77\%$ of the light-cone edge $T/\sqrt2=7071$, which is the right
-   relationship: no probability can be outside the cone, and the root mean
-   square lands inside it but not far inside, because much of the mass
+   relationship: only about 1% of the probability is outside the cone at this
+   $T$, and the root mean square lands inside it but not far inside, because much of the mass
    piles up near the horns rather than spreading evenly. And "typical
    displacement" is a looser phrase for the quantum walk than for the
    classical one. The classical distribution is a single bell curve, so its
@@ -514,7 +551,7 @@ overall pattern fades.
    $$
 
    so the center is a local minimum relative to its neighbors and, at the
-   same time, is carrying twice the weight of the light-cone edge. A naive
+   same time, is carrying twice the weight of either outermost site. A naive
    reading of "ballistic spreading" would predict the middle empties out
    entirely as all the probability rushes to the edges; the stationary
    modes are why it does not.
@@ -579,10 +616,10 @@ overall pattern fades.
 
    The quantum side cannot run this argument, and the reason is structural
    rather than technical. The walker's displacement is not a sum of
-   independent increments: the coin is entangled with the position, so
-   whether step $i$ moved left or right is correlated with every earlier
-   step through the coin state it inherited. There is nothing to
-   decorrelate and no additivity to exploit. What replaces the argument is
+   independent increments: each step acts on the coin state that the earlier
+   steps left behind, so the directions of different steps can be correlated.
+   Steps $1$ and $4$ are, so there is no additivity to exploit:
+   $\langle x^2\rangle$ is $5$ at $T=4$, not $4$. What replaces the argument is
    a stationary-phase evaluation of an oscillatory Fourier integral, which
    is by construction a leading-order-in-$1/T$ result with corrections from
    the interference fringes near the light-cone edge. That is why the table
@@ -641,7 +678,7 @@ overall pattern fades.
    $$
 
    a single rotation applied independently on disjoint vertex pairs, all in
-   parallel. Vizing's theorem guarantees $C\leq\Delta+1$ colors for
+   parallel, with unmatched vertices unchanged. Vizing's theorem guarantees $C\leq\Delta+1$ colors for
    maximum degree $\Delta$, so a bounded-degree graph splits into a
    constant number of easy pieces.
 
@@ -658,8 +695,8 @@ overall pattern fades.
    with the error controlled by the commutator bound from Hamiltonian Simulation and Trotterization and
    the step count set by $n=O(t^2\sum_{c<c'}\|[A_c,A_{c'}]\|/\epsilon)$, or
    $O(t^{3/2}/\sqrt\epsilon)$ with the symmetric splitting. This is the
-   textbook route to sparse-Hamiltonian simulation, and continuous-time
-   quantum walk search algorithms are compiled exactly this way.
+   textbook route to sparse-Hamiltonian simulation, and a continuous-time
+   quantum walk on a bounded-degree graph can be compiled this way.
 
    Trotterization is what you
    reach for when the graph has *no* exploitable structure. A

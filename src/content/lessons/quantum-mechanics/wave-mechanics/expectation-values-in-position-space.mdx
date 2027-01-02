@@ -33,7 +33,7 @@ export const lessonMeta = {
   title: "Expectation Values in Position Space",
   searchTitle: "Expectation Value of Position: ⟨x⟩ and Δx",
   description:
-    "The expectation value of position is the average over many measurements: the integral of x|ψ(x)|². Also the spread Δx, with an example.",
+    "The expectation value of position is the average over many measurements: the integral of $x\\,|\\psi(x)|^2$. Also the spread Δx, with an example.",
   course: "wave-mechanics",
   module: "expectation-values-in-position-space",
   order: 1,
@@ -200,6 +200,27 @@ here computed from the <Term id="born-rule">Born rule</Term>.
 The density is flat, so the marked mean sits in the middle by symmetry.
 $\int x\,|\psi(x)|^2\,dx$ is the balance point of the density, the same
 formula as the center of mass of a uniform rod.
+
+The energy states of a box have $\sin^2$ densities instead. Their
+$\langle x^2\rangle$ is worked out in
+[The Infinite Square Well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well).
+
+## Worked example: a density that leans to one side
+
+Take $\psi(x)=\sqrt{3/L^3}\,x$ on $[0,L]$ and zero outside, which is
+normalized. Its density $3x^2/L^3$ rises toward the right end, so symmetry
+doesn't give $\langle x\rangle$:
+
+$$
+\begin{aligned}
+\langle x\rangle &= \int_0^L x\,\frac{3x^2}{L^3}\,dx = \frac{3L}{4} \\
+\langle x^2\rangle &= \int_0^L x^2\,\frac{3x^2}{L^3}\,dx = \frac{3L^2}{5} \\
+(\Delta x)^2 &= \frac{3L^2}{5}-\frac{9L^2}{16}=\frac{3L^2}{80}
+\end{aligned}
+$$
+
+So $\Delta x\approx0.194\,L$. The most likely position is $x=L$, where the
+density is highest, and not the average, $3L/4$.
 
 ## Why ⟨x²⟩ is not ⟨x⟩²
 

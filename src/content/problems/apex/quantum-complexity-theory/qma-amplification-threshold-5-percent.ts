@@ -55,7 +55,7 @@ export const qmaAmplificationThreshold5Percent: NumericProblem = {
       {
         value: 21,
         feedback:
-          "$k = 21$ is the last odd value still above the bar: its exact tail is about 5.57%, not yet at or below 5%. Step up one more odd value and recompute.",
+          "At $k = 21$ the exact tail is about 5.57%, still above the 5% bar. Check that your sum includes every term from $i = (k+1)/2$ to $k$, and that you did not round the result down: a missing term or a generous rounding lets a $k$ pass too early.",
       },
       {
         value: 55,
@@ -65,7 +65,7 @@ export const qmaAmplificationThreshold5Percent: NumericProblem = {
       {
         value: 22,
         feedback:
-          "A majority vote needs an odd k, otherwise a tie is possible and there is no majority to read. Take the next odd value.",
+          "A majority vote needs an odd k, otherwise the runs can split evenly and there is no majority to read. Test odd values of k only, each against the 5% bar.",
       },
     ],
   },
@@ -84,9 +84,9 @@ export const qmaAmplificationThreshold5Percent: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "The exact binomial tail, not the loose Hoeffding bound, gives the true smallest number of independent witness copies needed.",
+      "Unentangled copies give independent runs, so the chance that most of them are wrong falls exponentially as $k$ grows, and the exact binomial tail reaches 5% well before the Hoeffding bound can guarantee it.",
     whyCorrect:
-      "Because the amplification argument reduces to k independent Bernoulli trials (Merlin sends k literal, unentangled copies of one fixed witness), the binomial tail formula applies directly and can be evaluated in closed form rather than merely bounded.",
+      "Because the amplification argument reduces to k independent Bernoulli trials (Merlin sends k literal, unentangled copies of one fixed witness), the binomial tail formula applies directly and can be summed exactly rather than merely bounded.",
     whyWrong: [
       "Using the Hoeffding bound exp(-k/18) instead of the exact tail overstates how many copies are needed, since that bound is an illustrative upper bound, not a tight calculation.",
     ],

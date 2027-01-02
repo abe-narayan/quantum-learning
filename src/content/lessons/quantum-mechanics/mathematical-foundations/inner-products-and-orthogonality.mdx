@@ -227,6 +227,10 @@ $$
   </DerivationStep>
 </DerivationSteps>
 
+The only inequality used is $0\le\langle w,w\rangle$, so for $v\neq0$ the two
+sides are equal exactly when $w=0$, that is, when $u$ is a complex multiple of
+$v$.
+
 ### Geometric interpretation and Gram-Schmidt
 
 For real vectors, $u\cdot v = \|u\|\|v\|\cos\theta$, so <Term id="cauchy-schwarz-inequality">Cauchy-Schwarz</Term> is
@@ -256,6 +260,25 @@ here, $cv$ lies on top of $v$. Turn $u$ and they come apart.
   />
 </InteractiveSection>
 
+### Gram-Schmidt, one vector at a time
+
+Start from linearly independent vectors $v_1, v_2, \dots$ and set
+$e_1 = v_1/\|v_1\|$. From each later $v_k$, remove its part along every
+direction already built, then normalize what is left:
+
+$$
+w_k = v_k - \sum_{j<k} \langle e_j,v_k\rangle\, e_j, \qquad e_k = \frac{w_k}{\|w_k\|}
+$$
+
+For $v_1=(1,i)$ and $v_2=(0,1)$, $e_1 = (1,i)/\sqrt2$ and
+$\langle e_1,v_2\rangle = -i/\sqrt2$, so
+
+$$
+w_2 = (0,1) + \tfrac{i}{2}(1,i) = \left(\tfrac{i}{2},\ \tfrac12\right)
+$$
+
+and $\langle v_1,w_2\rangle = \tfrac{i}{2} - \tfrac{i}{2} = 0$, as it should be.
+
 ## Orthogonality and distinguishing quantum states
 
 <Callout type="note">
@@ -271,7 +294,8 @@ lesson explains why this notation is worth adopting.
 </Callout>
 
 Two quantum states with $\langle\phi|\psi\rangle=0$ are the states, and
-the only states, that a single measurement can tell apart with certainty.
+the only states, that a single measurement can tell apart with certainty:
+measure in a basis that contains both, and the outcome names the state.
 A geometric condition on vectors is also a statement about what an
 experiment can distinguish. $\|\psi\|=1$ is the normalization condition that
 makes total measurement probability equal $1$, developed fully in the
@@ -297,6 +321,13 @@ P_{\text{success}} &= \tfrac{1}{2}\left(1 + \sqrt{1 - |\langle\phi|\psi\rangle|^
 &= \tfrac{1}{2}\left(1 + \sqrt{1 - \tfrac12}\right) \approx 0.854
 \end{aligned}
 $$
+
+This ceiling is the **Helstrom bound**, quoted here without proof. For this
+pair you can reach it. Draw $|0\rangle$ at $0^\circ$ and $|+\rangle$ at
+$45^\circ$, and measure in the orthonormal basis at $-22.5^\circ$ and
+$67.5^\circ$. Each state is then $22.5^\circ$ from its own basis vector, and
+the probability of the right answer is the squared overlap,
+$\cos^2 22.5^\circ\approx0.854$.
 
 Orthogonal states put $|\langle\phi|\psi\rangle| = 0$ into that formula and
 recover $P_{\text{success}} = 1$; identical states put in $1$ and give

@@ -28,7 +28,7 @@ export const lessonMeta = {
 <LessonHook eyebrow="Two operations, one job description">
   Add two arrows tip to tail, or stretch one to twice its length, and you get
   another arrow. The same two moves, adding and scaling by a number, work on a
-  list of stock prices, a musical chord and a
+  list of stock prices, a musical chord and the amplitudes of a
   <Term id="quantum-state">quantum state</Term>, so all of those are vectors too.
 </LessonHook>
 
@@ -37,7 +37,7 @@ export const lessonMeta = {
 **<Term id="vector-space">Vector space</Term>** is the name for any set equipped with addition
 and scaling by numbers, obeying a short list of sensible rules (addition doesn't care about
 order, scaling by $1$ does nothing, and so on). Polynomials form one, and
-so do arrows and the quantum states this course is about. Once you accept that
+so do arrows and the vectors that quantum states are written with. Once you accept that
 definition, every theorem proved about "vectors" in the abstract applies
 equally to all of them, and you never have to re-derive linear algebra
 separately for each new kind of object physics throws at you.
@@ -46,7 +46,7 @@ separately for each new kind of object physics throws at you.
   src="/images/photos/giuseppe-peano.webp"
   width={500}
   height={633}
-  alt="Formal portrait photograph of the Italian mathematician Giuseppe Peano"
+  alt="Black-and-white portrait of the Italian mathematician Giuseppe Peano, an older man with a long gray beard and a dark coat"
   caption="Giuseppe Peano, whose 1888 Calcolo Geometrico gave the first clean axiomatic definition of a vector space: a checklist like the axioms below. He already applied it beyond arrows, to polynomials for instance."
   title="Giuseppe Peano"
   credit="MacTutor History of Mathematics Archive, University of St Andrews / Wikimedia Commons"
@@ -64,7 +64,7 @@ A **vector space** over a **field** of scalars $F$ is a set $V$ with an
 addition $+$ and a scalar multiplication, satisfying, for all
 $u,v,w\in V$ and $a,b\in F$, the eight axioms below. A field is a number
 system in which you can add, subtract, multiply and divide by anything
-except zero, with the usual rules. Everywhere in this curriculum $F$ is
+except zero, with the usual rules. In this course $F$ is
 either $\mathbb{R}$ (the real numbers) or $\mathbb{C}$ (the complex
 numbers), so you can read "$F$" as "$\mathbb{R}$ or $\mathbb{C}$,
 whichever the context calls for" and lose nothing. The axioms:
@@ -86,6 +86,12 @@ examples this course uses, but the definition doesn't care that the
 "vectors" are tuples: the set of all polynomials of degree $\le 3$, or the
 set of all functions $f:\mathbb{R}\to\mathbb{R}$, are vector spaces too,
 under ordinary addition and scaling.
+
+The normalized qubit states, the pairs $(\alpha,\beta)$ with
+$|\alpha|^2+|\beta|^2=1$, are a set that fails. Both $(1,0)$ and $(0,1)$
+belong to it, but their sum $(1,1)$ does not, since $1+1=2$. A qubit's vector
+space is all of $\mathbb{C}^2$, and its states are written with the vectors of
+length $1$ inside it.
 
 ### Linear combinations and span
 
@@ -162,6 +168,11 @@ $$
 \begin{pmatrix}x'\\y'\end{pmatrix} = \begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}
 $$
 </EquationReveal>
+
+Comparing components gives $x = x'\cos\theta - y'\sin\theta$ and
+$y = x'\sin\theta + y'\cos\theta$. Multiply the first by $\cos\theta$, the
+second by $\sin\theta$, and add: $y'$ cancels and the first row is left. The
+multipliers $-\sin\theta$ and $\cos\theta$ give the second.
 
 The vector itself hasn't moved. Only its *description* changed, because
 you changed the ruler you're measuring it against. This distinction,
@@ -386,8 +397,9 @@ problem is asking for.
   $\dim_{\mathbb{R}}(\mathbb{C}^n)=2n$, a distinction that directly
   explains the Bloch sphere's dimension count.
 
-A bare vector space has no notion of length or angle. Inner products add both,
-and every probability in quantum mechanics is computed with them.
+A bare vector space has no notion of length or angle.
+[Inner products](/lessons/quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality)
+add both, and every probability in quantum mechanics is computed with them.
 
 ## Counting a qutrit's real parameters
 

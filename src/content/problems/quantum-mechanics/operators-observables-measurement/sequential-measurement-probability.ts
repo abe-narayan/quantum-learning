@@ -14,7 +14,7 @@ export const sequentialMeasurementProbability: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Starting from $|0\\rangle$, X is measured (giving some outcome), then $Z$ is measured. What is $P(Z=0)$, the chance that this final measurement reads $|0\\rangle$ (eigenvalue $+1$)?",
+    prompt: "Starting from $|0\\rangle$, the Pauli observable $X$ is measured (giving some outcome), then the Pauli observable $Z$ is measured. What is $P(Z=0)$, the chance that this final measurement reads $|0\\rangle$ (eigenvalue $+1$)?",
     inputHint: "a decimal",
   },
   answer: {
@@ -29,7 +29,7 @@ export const sequentialMeasurementProbability: NumericProblem = {
   },
   hints: [
     { text: "The $X$ measurement is not a passive read-out. Ask what state the system is in immediately after it, not what it was before." },
-    { text: "There are two possible $X$ outcomes. Write the post-measurement state for each branch, then expand each in the $Z$ basis." },
+    { text: "There are two possible $X$ outcomes, and they leave the system in $(|0\\rangle+|1\\rangle)/\\sqrt2$ or $(|0\\rangle-|1\\rangle)/\\sqrt2$. Read off each state's amplitude on $|0\\rangle$." },
     { text: "Work out $P(Z{=}0)$ separately in the two branches. If they agree, the branch probabilities never need weighting." },
   ],
   solution: {

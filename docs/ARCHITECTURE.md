@@ -52,9 +52,10 @@ plain data: titles, one-line descriptions, difficulty, hours, modules
   Hardware, Quantum Software, Quantum Mastery, Apex.
 - **Prerequisites are a graph.** A course lists course slugs, from any track.
   They are shown as information; nothing is locked.
-- **Two courses need nothing first**: Mathematical Foundations (rigor first) and
-  Qubits and Quantum States (intuition first). `/learn` offers both. Do not add
-  an edge from the second to the first: it re-teaches what it needs.
+- **Three courses need nothing first**: How Quantum Physics Began (the
+  experiments first), Mathematical Foundations (rigor first) and Qubits and
+  Quantum States (intuition first). `/learn` offers all three. Do not add an edge
+  between them: each teaches what it needs.
 - **One lesson per module** today. `lessonOrdering.test.ts` requires distinct
   `order` values if a module ever holds two.
 - Reordering existing entries changes lesson numbers and reading order, so add

@@ -67,6 +67,7 @@ export function WernerThresholds() {
   return (
     <Figure caption={"The line is (1\u00a0−\u00a03p)/4. It turns negative at p\u00a0=\u00a01/3: to the left the state is separable, to the right entangled. The CHSH inequality is violated only above p\u00a0=\u00a01/√2\u00a0≈\u00a00.707, so the worked example at p\u00a0=\u00a00.7 is entangled but does not violate it."}>
       <FigureCanvas
+        shrink
         widths={[350, 640]}
         label="The smallest eigenvalue of the partial transpose falls in a straight line from 0.25 at p = 0 to minus 0.5 at p = 1. It crosses zero at p = 1/3, the edge of entanglement. CHSH violation begins further right at p = 0.707. A point marks p = 0.7, value minus 0.275."
         draw={draw}

@@ -118,14 +118,20 @@ generally isn't a single gate a device can apply natively. But $H$ almost always
 $H=\sum_iH_i$, each individually easy to simulate; the trouble is that
 $e^{-iHt}\neq\prod_ie^{-iH_it}$ unless every $H_i$ commutes with every
 other, which almost never holds for anything physically interesting.
-Trotterization is the standard fix, and how good a fix it is can be derived.
+
+Trotterization is the standard fix: cut $t$ into $n$ short steps and run the
+pieces one after another in each. For $H=A+B$ the error is at most
+$\frac{t^2}{2n}\|[A,B]\|$, where $[A,B]=AB-BA$ and $\|\cdot\|$ is the
+operator norm, the largest singular value. The numbers at the top are in the
+Frobenius norm, the square root of the summed squared magnitudes of all
+entries, and the bound holds in that norm too.
 
 ## The Trotter error, by Taylor expansion
 
 ### The product formula
 
-For $H=A+B$ (WLOG two terms; more terms follow by the same argument
-applied pairwise), <Term id="hamiltonian-simulation-trotterization">the first-order Trotter-Suzuki formula</Term> approximates
+For $H=A+B$ (two terms to begin with; more terms follow by the same
+argument applied pairwise), <Term id="hamiltonian-simulation-trotterization">the first-order Trotter-Suzuki formula</Term> approximates
 
 $$
 e^{-i(A+B)t} \approx \left(e^{-iA\delta}e^{-iB\delta}\right)^n, \qquad \delta=\frac tn
@@ -450,6 +456,14 @@ makes the bound *more* conservative, since the operator norm, the
 largest singular value, is never larger than the Frobenius norm, the
 square root of the sum of *all* singular values squared.)
 
+**The circuit for one step.** With $R_x(\theta)=e^{-i\theta X/2}$ and
+$R_z(\theta)=e^{-i\theta Z/2}$, the field part $e^{-iB\delta}$ is
+$R_x(2\delta)$ on each qubit, and it acts first. The coupling
+$e^{-iA\delta}$ is a CNOT, then $R_z(2\delta)$ on the target, then the same
+CNOT again: the first CNOT writes the parity of the two bits, which sets the
+sign of $Z\otimes Z$, into the target. At $32$ steps the circuit has $64$
+CNOTs.
+
 **Single-step error scaling.** Directly comparing
 $e^{-iA\delta}e^{-iB\delta}$ against the exact $e^{-i(A+B)\delta}$ for
 shrinking $\delta$, against the derived leading-order prediction
@@ -566,11 +580,9 @@ target tightens.
 
 <Callout type="mistake">
 **Assuming the Trotter error bound requires $A$ and $B$ to be small.**
-It doesn't: it requires $\delta=t/n$ (the *step size*) to be small. A
-large Hamiltonian norm just means more steps ($n$) are needed to make
-$\delta$ small enough for a given target accuracy; the derivation places
-no restriction on $\|A\|,\|B\|$ themselves, only on $\|[A,B]\|$ and how
-many pieces $t$ gets chopped into.
+It doesn't. $\frac{t^2}{2n}\|[A,B]\|$ bounds the error for any $t$ and $n$,
+however large $\|A\|$ and $\|B\|$ are. Only that whole expression has to be
+small, and a larger commutator or a longer time is paid for with more steps.
 </Callout>
 
 <Callout type="mistake">

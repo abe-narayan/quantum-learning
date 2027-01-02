@@ -18,7 +18,7 @@ export const piPulseDuration25Mhz: NumericProblem = {
     title: "π-Pulse Duration at Ω=2π×25 MHz",
     course: "physical-qubit-platforms",
     lesson: "quantum-hardware/physical-qubit-platforms/superconducting-qubits",
-    difficulty: "intermediate",
+    difficulty: "beginner",
     estimatedMinutes: 5,
     problemType: "numeric",
     tags: ["superconducting-qubits", "rabi"],
@@ -45,7 +45,7 @@ export const piPulseDuration25Mhz: NumericProblem = {
     { text: "Evaluate 1/(4×25 MHz) = 1/(100 MHz), then express that time in nanoseconds." },
   ],
   solution: {
-    steps: [{ description: "$t_\\pi = \\pi/(2\\times 2\\pi\\times 25\\times 10^6) = 1/(4\\times 25\\times 10^6) = 10^{-8}$ $s = 10$ ns." }],
+    steps: [{ description: "$t_\\pi = \\pi/(2\\times 2\\pi\\times 25\\times 10^6) = 1/(4\\times 25\\times 10^6) = 10^{-8}$ s $= 10$ ns." }],
     finalAnswer: "10 ns",
   },
   explanation: {

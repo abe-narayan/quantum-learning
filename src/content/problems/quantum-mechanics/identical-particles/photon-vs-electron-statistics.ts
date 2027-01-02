@@ -26,7 +26,7 @@ export const photonVsElectronStatistics: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "This reverses the spin-statistics connection: integer spin (photons) is bosonic and half-integer spin (electrons) is fermionic, not the other way around.",
+      b: "Antisymmetry makes the amplitude vanish when two particles are in the same single-particle state. A laser puts very many photons in one state, so test your pairing against that.",
       c: "Being 'elementary' has nothing to do with statistics. The deciding factor is integer versus half-integer spin.",
       d: "Spin-statistics is a fixed property of the particle species, not something that varies by experimental setup.",
     },

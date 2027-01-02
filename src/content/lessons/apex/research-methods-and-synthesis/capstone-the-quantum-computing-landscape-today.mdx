@@ -39,6 +39,13 @@ export const lessonMeta = {
 
 ## The state of the field
 
+In short, as of December 2026: quantum computers exist, and they are small
+compared with what the large algorithms need. Small error-correcting codes
+have become more reliable as they grew, but no machine has yet run a long,
+universal, fault-tolerant computation. No demonstration so far is both
+clearly beyond classical reach and clearly of practical use. The rest of
+this section says how sure each part is.
+
 Quantum Complexity Theory's capstone built a three-tier framework for sorting
 results: **proven theorems**, established by complete mathematical proof;
 **strongly-evidenced conjectures**, believed on specific, namable evidence but
@@ -56,7 +63,7 @@ headline gets wrong.
 
 | Domain | Proven | Strongly-evidenced (not proven) | Open |
 |---|---|---|---|
-| **Hardware** | Multiple physical platforms (superconducting circuits, trapped ions, neutral atoms, photonics) can implement individually-characterized, coherent single- and two-qubit gates; this is the postulates of quantum mechanics engineered into hardware, not a theoretical possibility. | Two-qubit gate errors below commonly cited code thresholds. One trapped-ion experiment estimates $8\times10^{-5}$ for its gate ([Hughes et al., 2025](https://arxiv.org/abs/2510.17286)); averaged over a whole 98-qubit trapped-ion processor the figure is $8\times10^{-4}$ ([Ransford et al., 2025](https://arxiv.org/abs/2511.05465)). Error rates during a long algorithm are typically worse than a best-case isolated gate. | Whether any platform can run a full, sustained, universal fault-tolerant computation (not an isolated demonstration) at the qubit counts and error rates a useful algorithm's own resource estimate requires. No device has done so yet. Raw physical qubit count, by itself, answers none of this. Scaling Challenges made that point about noisy qubits, and it applies with equal force to qubit-count headlines about "progress toward fault tolerance." |
+| **Hardware** | Multiple physical platforms (superconducting circuits, trapped ions, neutral atoms, photonics) can implement individually-characterized, coherent single- and two-qubit gates; this is the postulates of quantum mechanics engineered into hardware, not a theoretical possibility. | Two-qubit gate errors below commonly cited code thresholds (about $10^{-2}$ for the surface code). One trapped-ion experiment estimates $8\times10^{-5}$ for its gate ([Hughes et al., 2025](https://arxiv.org/abs/2510.17286)); averaged over a whole 98-qubit trapped-ion processor the figure is $8\times10^{-4}$ ([Ransford et al., 2025](https://arxiv.org/abs/2511.05465)). Error rates during a long algorithm are typically worse than a best-case isolated gate. | Whether any platform can run a full, sustained, universal fault-tolerant computation (not an isolated demonstration) at the qubit counts and error rates a useful algorithm's own resource estimate requires. No device has done so yet. Raw physical qubit count, by itself, answers none of this. Scaling Challenges made that point about noisy qubits, and it applies with equal force to qubit-count headlines about "progress toward fault tolerance." |
 | **Algorithms** | Grover's $\Theta(\sqrt N)$ optimality (proven twice, independently, in the black-box model; Query Complexity and Lower Bounds); Shor's algorithm runs in polynomial time on a quantum computer (a proven fact about the algorithm itself). | Factoring's classical intractability (the live cryptographic assumption Shor's significance depends on): the largest RSA challenge number factored so far has 896 bits ([Weis, 2026](https://saweis.net/posts/rsa-896.html)), against the 2048 of a common key. Quantum speedups for particular problems the quantum singular value transformation solves, such as simulating sparse Hamiltonians, where the block encoding is cheap and no efficient classical method is known (a block encoding alone is not enough: dequantization removes the exponential gap for some low-rank problems, [Tang, 2019](https://arxiv.org/abs/1807.04271)). | The ceiling on achievable quantum advantage for problems people actually want solved (chemistry, optimization, materials science), as opposed to problems engineered specifically to be classically hard. This is Quantum Complexity Theory's open question at the scale of the whole field. |
 | **Error correction** | The threshold theorem: for noise that is local and only weakly correlated, below a threshold physical error rate, a code of sufficient distance suppresses logical error rate arbitrarily far below the physical rate, at only polylogarithmic qubit overhead. | More than one hardware group has reported the qualitative signature the threshold theorem predicts on real devices: logical error rate going *down*, not up, as code distance increases. Each step of two in surface-code distance divided it by 2.14 at Google ([Nature 638, 920](https://arxiv.org/abs/2408.13687), 2025) and by 1.40 at USTC ([He et al., 2025](https://journals.aps.org/prl/abstract/10.1103/rqkg-dw31)). That is real evidence of operating below threshold, not a simulation of it. | Whether that favorable scaling can be sustained through a complete, universal, fault-tolerant computation at the code distances, magic-state supply rates, and decoder throughput a real algorithm's resource estimate (Fault Tolerance Frontiers' own capstone) actually requires, as opposed to isolated research demonstrations of its ingredients. |
 | **Simulation & chemistry** | A quantum computer can, in principle, efficiently simulate the time evolution of any local Hamiltonian: a proven complexity-theoretic fact, and a BQP-complete problem. | Simulating the real-time dynamics of some strongly interacting molecules and materials is believed to need exponential classical resources (Simulation & Compilation Frontiers' classical-simulability boundary) while staying efficient for a quantum computer: chemistry's original, Feynman-era motivating argument for building one at all. For ground-state energies the case is weaker: the quantum methods need a good starting state, and a general exponential advantage there is disputed ([Lee et al., 2023](https://arxiv.org/abs/2208.02199)). | Whether, and when, a quantum simulation reaches a molecule or material that is simultaneously large enough to be classically intractable and practically significant. No demonstration to date has clearly met both conditions. Molecular calculations so far stay within classical reach (a 77-qubit study of iron–sulfur clusters is still checked against classical results, [Robledo-Moreno et al., 2024](https://arxiv.org/abs/2405.05068)). The beyond-classical claims made for simulating other physical systems are either contested ([King et al., 2024](https://arxiv.org/abs/2403.00910), answered by [Tindall et al.](https://arxiv.org/abs/2503.05693) and [Mauron and Carleo](https://arxiv.org/abs/2503.08247), 2025) or about quantities with no practical use yet ([Google's correlator experiment](https://arxiv.org/abs/2506.10191), 2025). That is why the work counts as evidence for the *promise* of the approach rather than proof that the promise has been cashed in. |
@@ -65,6 +72,11 @@ Each row has the same shape: a proof at one end, a piece of evidence (sometimes 
 very exciting one) in the middle, and an unresolved question at the other end,
 usually "does this work *at the scale that would matter*?" Look for the same
 three parts in areas this table does not cover.
+
+The two error-correction factors show why scale matters. Over ten steps of two
+in code distance, from $7$ to $27$, a factor of $2.14$ per step would divide the
+logical error rate by $2.14^{10} \approx 2000$, and $1.40$ by only
+$1.40^{10} \approx 29$. Whether either factor holds that far is the open part.
 
 Try it on the headline about the 1,200-qubit processor before reading further.
 
@@ -137,8 +149,9 @@ relevant" mean the molecule is large enough to be classically
 intractable, or merely large enough to sound impressive while remaining
 classically checkable, which, per the table above, is where the
 molecular demonstrations to date sit? A real advantage claim
-here would need to state its classical baseline as carefully as
-Google's Sycamore paper stated its polynomial-hierarchy assumption; the
+here would need to name its classical method, hardware and estimated
+runtime, as Google's 2019 Sycamore paper did (a hybrid
+Schrödinger–Feynman algorithm, a million cores, 10,000 years); the
 absence of that statement is itself informative.
 
 **Claim 3: "fault-tolerant quantum computing is five years away."**

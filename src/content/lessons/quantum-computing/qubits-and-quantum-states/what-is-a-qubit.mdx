@@ -40,6 +40,12 @@ export const lessonMeta = {
 In 1922, Otto Stern and Walther Gerlach fired a beam of silver atoms through a magnet <Sym name="instrument" /> whose field was stronger at the top than at the bottom, and looked at where the atoms landed.
 </LessonHook>
 
+A qubit, short for quantum bit, is a system with two basis states, written
+$|0\rangle$ and $|1\rangle$, that can also be in a combination of the two,
+$\alpha|0\rangle + \beta|1\rangle$. Measuring it in that basis returns one
+ordinary bit, 0 or 1, and the numbers $\alpha$ and $\beta$ set how likely each
+result is. Their experiment shows why a bit cannot describe such a system.
+
 ## The <span className="whitespace-nowrap">Stern-Gerlach</span> experiment
 
 Every bit in your phone or laptop has a definite value right now. Nobody needs
@@ -57,8 +63,8 @@ continuous band <Sym name="classical" /> on the far screen.
 
 Stern and Gerlach got two spots, one up <Sym name="up" /> and one
 down <Sym name="down" />, with nothing between them. Measure an atom's compass needle along any axis you
-like and you get one of only two answers. Their beam passed through narrow
-slits, so each "spot" is a line. On the 1922 plate the two lines are curved,
+like and you get one of only two answers. Their beam was shaped by a narrow
+slit, so each "spot" is a line. On the 1922 plate the two lines are curved,
 apart in the middle and joined at the ends, like the outline of a pair of lips.
 
 Two spots could still have an easy explanation. Maybe each atom was born
@@ -121,6 +127,7 @@ never produce.
 
 We write a qubit's state in <Term id="dirac-notation">Dirac notation</Term>. The
 two basis states are written <span className="zero">$|0\rangle$</span> and <span className="one">$|1\rangle$</span>,
+read aloud as "ket zero" and "ket one",
 for the classical bit values 0 and 1, and a general qubit state $|\psi\rangle$ is
 a linear combination of the two:
 
@@ -256,6 +263,16 @@ the probability is still a positive $\tfrac12$. The sign disappears once you
 square it, but it isn't irrelevant: it affects how this state interferes with
 others later on.
 </Callout>
+
+## How many states does a qubit have?
+
+Two basis states, and infinitely many combinations of them, because $\alpha$
+and $\beta$ can vary continuously. One qubit still cannot store an unlimited
+message. A measurement gives a single 0 or 1 and leaves the qubit in that basis
+state, so nothing more about the old $\alpha$ and $\beta$ can be learned from it.
+
+What grows quickly is the description. A general state of $n$ qubits needs one
+amplitude for each of $2^n$ basis states: 4 for two qubits, 1,024 for ten.
 
 ## Practice questions
 

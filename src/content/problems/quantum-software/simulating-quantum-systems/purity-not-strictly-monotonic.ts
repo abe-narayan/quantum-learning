@@ -24,7 +24,7 @@ export const purityNotStrictlyMonotonic: ConceptualProblem = {
         phrases: [
           "exactly equal", "are equal", "is equal", "equal after", "the same value", "the same number",
           "is the same", "are the same", "0.82", "identical value", "stayed the same", "stays at",
-          "both times", "no change", "same as after one",
+          "both times", "no change", "same as after one", "unchanged",
         ],
         missingFeedback:
           "Go back to the two purities. Say how the one-gate and two-gate values compare with each other.",
@@ -35,7 +35,9 @@ export const purityNotStrictlyMonotonic: ConceptualProblem = {
           "did not decrese", "didnt drop", "didnt lower", "didnt decrease", "didnt decrese",
           "doesnt always", "does not always", "not always", "depends on", "interaction with the noise",
           "on the z axis", "onto the z axis", "z axis", "nothing to act on", "already diagonal",
-          "diagonal", "no off diagonal", "no coherence", "does nothing",
+          "diagonal", "no off diagonal", "no coherence", "does nothing", "along z", "can not touch",
+          "does not affect", "not strict", "does not have to",
+          "not go down", "can not affect",
         ],
         missingFeedback:
           "The counterexample is half of it. The other half is what it implies about what governs a single step's effect on purity.",

@@ -7,6 +7,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeMath from "./src/lib/mdx/rehypeMath.mjs";
 import rehypeAnswers from "./src/lib/mdx/rehypeAnswers.mjs";
 import remarkCurlyQuotes from "./src/lib/mdx/remarkCurlyQuotes.mjs";
+import remarkSimulatorLinks from "./src/lib/mdx/remarkSimulatorLinks.mjs";
 
 // Vite/Vitest has no built-in .mdx loader (that's Next's @next/mdx +
 // @mdx-js/loader, which is webpack-only). This plugin recompiles .mdx files
@@ -23,7 +24,7 @@ function mdx(): Plugin {
         { value: code, path: id },
         {
           jsx: false,
-          remarkPlugins: [remarkGfm, remarkMath, remarkCurlyQuotes],
+          remarkPlugins: [remarkGfm, remarkMath, remarkCurlyQuotes, remarkSimulatorLinks],
           // Kept in step with next.config.ts (including rehype-slug, so
           // heading ids exist in test renders) so `lessonRender.test.ts`
           // exercises the real output rather than a pipeline the site never

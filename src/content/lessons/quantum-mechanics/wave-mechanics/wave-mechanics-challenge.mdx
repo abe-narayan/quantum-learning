@@ -98,7 +98,7 @@ this course.
 | $[\hat x,\hat p]=i\hbar$ (stated) | $[\hat x,\hat p]=i\hbar$ (derived from $\hat p=-i\hbar\,d/dx$) |
 | Change of basis via inner products | Momentum space $\phi(k)$ via the Fourier transform |
 | $i\hbar\,d\lvert\psi\rangle/dt=H\lvert\psi\rangle$, $H$ a matrix | Same equation, $H=-\tfrac{\hbar^2}{2m}\tfrac{d^2}{dx^2}+V(x)$ |
-| Harmonic oscillator via ladder operators | Same spectrum, via direct substitution of a Gaussian ansatz |
+| Harmonic oscillator via ladder operators | Same spectrum, via direct substitution of a Gaussian times a polynomial |
 | $U(t)=e^{-iHt/\hbar}$, exact for 2-level systems | Split-operator numerical approximation, exact only as $\Delta t\to0$ |
 
 Only the last row brings something new. Finite-dimensional
@@ -270,9 +270,9 @@ is exact.
    \langle p\rangle \approx \left(P_T - P_R\right)p_0
    $$
 
-   which for a typical barrier, where $P_R$ is close to $1$, is *negative*.
-   The packet's average momentum has reversed. The barrier pushed back on
-   it, and $-\langle V'\rangle$ integrated over the interaction is the
+   which is *negative* whenever more than half of the packet is reflected.
+   Then the packet's average momentum has reversed. The barrier pushed back
+   on it, and $-\langle V'\rangle$ integrated over the interaction is the
    impulse that did so.
 
    The average energy, unlike $\langle p\rangle$, is constant throughout,
@@ -361,6 +361,30 @@ is exact.
 
    </details>
 
+5. The oscillator curve in the figure above is
+   $\psi_0\propto e^{-\omega x^2/2}$ with $\omega=0.16$ and $\hbar=m=1$. Find
+   $\Delta x$, $\Delta p$, and the average kinetic and potential energies.
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The density $|\psi_0|^2\propto e^{-\omega x^2}$ has variance
+   $1/(2\omega)=3.125$, so $\Delta x\approx1.77$. The Fourier transform is
+   $\phi(k)\propto e^{-k^2/2\omega}$, so $|\phi(k)|^2$ has variance
+   $\omega/2=0.08$ and, with $p=k$, $\Delta p\approx0.283$. Both means are
+   zero, so each average square equals its variance:
+
+   $$
+   \begin{aligned}
+   \frac{\langle p^2\rangle}{2} &= \frac{0.08}{2} = 0.04 \\
+   \frac{\omega^2\langle x^2\rangle}{2} &= \frac{0.0256\times3.125}{2} = 0.04
+   \end{aligned}
+   $$
+
+   The sum is $0.08=\omega/2$, the ground-state energy.
+
+   </details>
+
 <PracticeLinks problems={practiceProblems} />
 
 ## Summary
@@ -368,8 +392,9 @@ is exact.
 - The wavefunction, momentum space, the Schrödinger equation, bound states
   and tunneling all follow from the postulates of From Classical to Quantum,
   carried to continuous position by a continuum limit, a Fourier transform
-  and calculus.
-- The one new ingredient is numerical: continuous-position time
+  and calculus. What is put in by hand is $p=\hbar k$, which fixes $\hat p$,
+  and the choice $H=\hat p^2/2m+V$.
+- The one new tool is numerical: continuous-position time
   evolution generally has no closed form, so we used the split-operator method, which has limits of its own.
 - Energy eigenstates (of the well and the oscillator) are stationary; superpositions of
   distinct energies beat at a frequency set exactly by the energy gap;

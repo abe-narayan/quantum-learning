@@ -26,9 +26,9 @@ export const eulersIdentity: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Check the sign: $\\cos(\\pi)$ is -1, not 1.",
+      b: "$1 = e^{0}$ is where the circle starts, at $\\theta = 0$. Taking $\\cos\\pi$ to be the same as $\\cos 0$ skips the half turn. Ask where the point is after it.",
       c: "That would be $e^{i\\pi/2}$, not $e^{i\\pi}$.",
-      d: "That is a quarter turn past the answer, at $\\theta = 3\\pi/2$ (equivalently $-\\pi/2$). At $\\theta = \\pi$ you have gone half way round the circle and landed on the negative real axis, where sin vanishes, so the answer has no imaginary part at all.",
+      d: "$-i$ is three quarters of a turn, at $\\theta = 3\\pi/2$ (the same point as $-\\pi/2$). $\\theta = \\pi$ is half a turn, where $\\sin\\theta = 0$, so the answer has no imaginary part.",
     },
     defaultIncorrectFeedback: "Apply Euler's formula: $e^{i\\theta} = \\cos(\\theta) + i\\sin(\\theta)$, with $\\theta = \\pi$.",
   },
@@ -45,7 +45,7 @@ export const eulersIdentity: MultipleChoiceProblem = {
     finalAnswer: "$e^{i\\pi} = -1$",
   },
   explanation: {
-    correctIdea: "Euler's identity, $e^{i\\pi}+1=0$, is just Euler's formula evaluated at $\\theta = \\pi$.",
+    correctIdea: "$e^{i\\theta}$ is the point at angle $\\theta$ on the unit circle, and half a turn from $1$ lands on $-1$. This is Euler's identity, $e^{i\\pi}+1=0$.",
     whyCorrect: "$\\cos(\\pi) = -1$ and $\\sin(\\pi) = 0$, so the imaginary part vanishes and only -1 remains.",
     whyWrong: [
       { optionId: "b", text: "Takes $\\cos(\\pi)$ as +1. It is −1; +1 is the value at $\\theta = 0$ or $\\theta = 2\\pi$." },

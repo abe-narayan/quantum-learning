@@ -50,18 +50,18 @@ export const capstoneLandscapeTimelinePredictionEvaluation: ConceptualProblem = 
           "consistently wrong",
           "slipped",
           "can slip",
-          "missed before",
+          "missed before", "didnt happen", "often too early", "have come and gone", "missed dates", "dates have failed", "dates in quantum have been wrong", "dates were often not reached", "not reached", "usually postponed", "postponed", "predictions in this field were wrong", "old timelines failed", "poor record", "overoptimism", "old predictions missed", "dates were wrong", "guessed dates before and been wrong",
         ],
         missingFeedback:
           "One piece is missing: confident dates in this field have slipped before, even at short range, which is an empirical reason to discount the confident phrasing.",
       },
       {
-        phrases: ["roadmap", "engineering target", "not a theorem", "not proven", "not a proven", "aspirational goal", "internal target", "not evidence", "no evidence", "isnt proof", "is not proof", "forecast", "a guess", "an opinion", "just opinion", "projection", "unverified"],
+        phrases: ["roadmap", "engineering target", "not a theorem", "not proven", "not a proven", "aspirational goal", "internal target", "not evidence", "no evidence", "isnt proof", "is not proof", "forecast", "a guess", "an opinion", "just opinion", "projection", "unverified", "just a guess", "its a guess", "speculation", "an estimate", "just estimation", "no proof", "nobody can prove", "nobody proved", "nobody can know", "company goal", "not a result", "not a proven thing", "its a prediction", "only projection"],
         missingFeedback:
           "You have called the field's forecasting record into question. Now classify the claim itself: what kind of statement is a date, and what is it if it began life as one company's internal plan?",
       },
       {
-        phrases: ["resource estimate", "assumptions", "error rate assumptions", "qubit count needed", "what basis", "extrapolation", "magic state", "code distance", "error rate", "qubit count", "qubit numbers", "how many qubits", "based on", "rests on", "rest on", "what data", "rate of improvement"],
+        phrases: ["resource estimate", "assumptions", "error rate assumptions", "qubit count needed", "what basis", "extrapolation", "magic state", "code distance", "error rate", "qubit count", "qubit numbers", "how many qubits", "based on", "rests on", "rest on", "what data", "rate of improvement","how big", "which assumptions", "assumptions about", "hardware progress", "hardware trend", "hardware trajectory", "they are improving", "machines improving", "qubits needed", "number of qubits", "scaling model", "method behind", "growth assumption", "what evidence", "where is the evidence", "where come", "who was surveyed", "what are they basing", "is this one based"],
         missingFeedback:
           "You have classified the claim. Now say what you would actually ask for before crediting it, in terms of the numbers such a forecast has to be built on.",
       },

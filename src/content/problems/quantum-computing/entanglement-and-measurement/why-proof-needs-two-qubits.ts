@@ -22,12 +22,12 @@ export const whyProofNeedsTwoQubits: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["four amplitudes", "4 amplitudes", "four-amplitude", "a,b,c,d", "only four", "exactly four", "four coefficients", "just four numbers", "4 terms", "four terms", "built for 4", "built for four", "the four", "not 4", "just ad bc", "only ad bc"],
+        phrases: ["four amplitudes", "4 amplitudes", "four-amplitude", "a,b,c,d", "only four", "exactly four", "four coefficients", "just four numbers", "4 terms", "four terms", "built for 4", "built for four", "the four", "not 4", "just ad bc", "only ad bc", "only 4", "knows 4", "instead of four", "instead of 4", "ad bc", "four numbers", "not four", "not 2x2", "writes 4", "ad - bc", "assumed 4", "four coefficient"],
         missingFeedback:
           "Say how many numbers the two-qubit pure state the proof starts from has. The whole identity is built around that count.",
       },
       {
-        phrases: ["eight amplitude", "8 amplitude", "eight coefficients", "different formula", "different derivation", "more terms", "bigger sum", "larger sum", "more than four", "no longer four", "four is not enough", "8 coefficients", "eight numbers", "eight entries", "no determinant", "no longer a determinant", "no 2x2", "no longer a 2x2", "six minors", "six determinants", "sum of six", "have eight", "has eight", "have 8", "there are 8", "there are eight", "8 instead", "too many amplitudes", "several determinants"],
+        phrases: ["eight amplitude", "8 amplitude", "eight coefficients", "different formula", "different derivation", "more terms", "bigger sum", "larger sum", "more than four", "no longer four", "four is not enough", "8 coefficients", "eight numbers", "eight entries", "no determinant", "no longer a determinant", "no 2x2", "no longer a 2x2", "six minors", "six determinants", "sum of six", "have eight", "has eight", "have 8", "there are 8", "there are eight", "8 instead", "too many amplitudes", "several determinants", "has 8", "now 8", "theres 8", "three give eight", "e f g h", "no longer square", "not square", "2x4", "would write 8", "need eight", "2 by 4"],
         missingFeedback:
           "The two-qubit count is covered. Now say what that count becomes with a third qubit, and what that does to the expression the proof is built around.",
       },

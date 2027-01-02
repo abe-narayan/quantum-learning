@@ -21,13 +21,13 @@ export const whyHalfIntegerLExcluded: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["e^{i pi} = -1", "e^{ipi}", "e^ipi", "eipi", "minus one", "equals -1", "equals minus 1", "is -1", "negative one", "minus 1 not 1", "not equal to 1", "does not equal 1", "doesn't equal 1", "is not 1", "isn't 1", "not 1 but", "minus 1", "negative sign", "minus sign", "opposite sign", "flips sign", "flips its sign", "flips the sign", "changes sign", "sign flip", "picks up a sign", "get -1", "=-", "negative of", "flips the function", "flips"],
+        phrases: ["e^{i pi} = -1", "e^{ipi}", "e^ipi", "eipi", "minus one", "equals -1", "equals minus 1", "is -1", "negative one", "minus 1", "negative sign", "minus sign", "opposite sign", "flips sign", "flips its sign", "flips the sign", "changes sign", "sign flip", "picks up a sign", "get -1", "=-", "negative of", "flips the function", "flips", "with minus", "-Phi(0)", "-psi(phi)", "-1 = 1", "minus 1 not 1", "not equal to 1", "does not equal 1", "doesn't equal 1", "is not 1", "isn't 1", "not 1 but", "acquires -1", "-1 after", "minus what you started", "with the opposite", "sign changes"],
         anchors: { "=-": "A typed equals sign followed by a minus is the sign flip written in symbols." },
         missingFeedback:
           "Do the substitution and evaluate. Say what number the phase comes out to after a full turn when m is a half, and how that compares with what it has to be.",
       },
       {
-        phrases: ["multi-valued", "multivalued", "multi valued", "double-valued", "double valued", "two values", "two different values", "different value", "not single-valued", "not single valued", "fails single", "disagree", "inconsistent", "ill-defined", "not well-defined", "not well defined", "ambiguous", "not unique", "contradict", "does not return", "does not come back", "not return to", "two values at", "same point must", "must give the same", "not allowed"],
+        phrases: ["multi-valued", "multivalued", "multi valued", "double-valued", "double valued", "two values", "two different values", "different value", "not single-valued", "not single valued", "fails single", "disagree", "inconsistent", "ill-defined", "not well-defined", "not well defined", "ambiguous", "not unique", "contradict", "does not return", "does not come back", "not return to", "two values at", "same point must", "must give the same", "not allowed", "not equal to itself", "antiperiodic", "not a legit", "not a valid", "not a legitimate", "inadmissible", "need +1", "needs +1", "has to be 1", "must be 1", "must come back", "forbidden", "periodicity requires", "contradicting", "not a well-defined"],
         missingFeedback:
           "The number is only half the argument. Now say what having that value after a full turn in $\\varphi$ does to the wavefunction at one and the same physical point.",
       },

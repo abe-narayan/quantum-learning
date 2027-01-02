@@ -42,7 +42,7 @@ export const rzPiOnPlusState: MultipleChoiceProblem = {
   hints: [
     { text: "A rotation about $z$ leaves the latitude $\\theta$ fixed and adds the rotation angle to the longitude $\\varphi$." },
     { text: "$|+\\rangle$ has $\\varphi = 0$. Adding $\\pi$ gives $\\varphi = \\pi$, still on the equator." },
-    { text: "Which of the equatorial states $(|+\\rangle,|-\\rangle,|{+i}\\rangle,|{-i}\\rangle)$ sits at $\\varphi = \\pi$?" },
+    { text: "An equatorial state can be written $\\frac{1}{\\sqrt2}(|0\\rangle + e^{i\\varphi}|1\\rangle)$. Put $\\varphi = \\pi$ into this and compare it with the named states." },
   ],
   solution: {
     steps: [

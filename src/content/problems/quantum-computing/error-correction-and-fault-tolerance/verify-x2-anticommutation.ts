@@ -28,7 +28,7 @@ export const verifyX2Anticommutation: MultipleChoiceProblem = {
     optionFeedback: {
       b: "$Z_0Z_1$ doesn't touch qubit 2 at all, so it trivially commutes with anything acting only on qubit 2.",
       c: "$Z_0Z_1$ has no operator on qubit 2, so it cannot anticommute with $X_2$.",
-      d: "$X$ and $Z$ anticommute when they act on the same qubit, and $Z_1Z_2$ does carry a $Z$ on qubit 2, so it anticommutes with $X_2$.",
+      d: "$X$ and $Z$ anticommute when they act on the same qubit, and the subscripts in a stabilizer's name say which qubits carry its $Z$s. Look for one with a $Z$ on the qubit the error hits.",
     },
     defaultIncorrectFeedback: "Check which stabilizer contains a Z operator on qubit 2.",
   },

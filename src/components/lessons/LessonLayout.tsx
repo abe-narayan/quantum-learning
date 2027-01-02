@@ -86,7 +86,9 @@ function firstLessonOf(targetCourse: Course, allLessons: LessonMetaWithSlug[]): 
  * When *no* dependent is startable, the reverse edge has no usable answer at
  * all, and the courses the closure has just opened are the better one, same
  * substitution and same suppression rule the course page uses. Those do not
- * build on the finished course, so the rows say which kind they are.
+ * build on the finished course, so the rows say which kind they are. An
+ * introduction that no other course builds on is left out of them: it would be
+ * the first offer after every graduate course.
  */
 export function nextCoursesAfter(
   finishedCourse: Course,
@@ -122,6 +124,8 @@ export function nextCoursesAfter(
     (candidate) =>
       !behind.has(candidate.slug) &&
       !dependentSlugs.has(candidate.slug) &&
+      (candidate.prerequisites.length > 0 ||
+        COURSES.some((other) => other.prerequisites.includes(candidate.slug))) &&
       candidate.prerequisites.every((prereqSlug) => behind.has(prereqSlug)),
   )
     .map((candidate) => withLesson(candidate, []))

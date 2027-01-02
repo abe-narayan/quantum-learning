@@ -48,6 +48,11 @@ export const lessonMeta = {
   computation.
 </LessonHook>
 
+The standard way to supply it is a **magic state**, one specially prepared
+qubit that a simple circuit uses up to apply $T$ to a logical qubit. Fresh
+magic states are noisy, so **distillation** spends many noisy copies, 15 in
+the standard protocol, to make one better copy.
+
 ## Why CNOT is not enough for universality
 
 A fault-tolerant CNOT does not finish a universal gate set.
@@ -168,7 +173,10 @@ $$
 $$
 is prepared as an ordinary, non-fault-tolerant physical qubit. Its
 preparation can be rough, because distillation cleans up its
-imperfections separately. The injection circuit has the structure of a
+imperfections separately. Checks switched on around that one qubit then
+grow it into a surface-code patch (a step also called **state injection**),
+so the ancilla below is a logical qubit, though its error rate is still of
+the order of the physical one. The injection circuit has the structure of a
 gate-teleportation gadget: a Clifford-only controlled operation couples
 the noisy $|T\rangle$ ancilla to the logical data qubit, the ancilla is
 measured, and depending on the measurement outcome a Clifford (Pauli, or
@@ -251,6 +259,24 @@ checks and spoil the output, and those 35 are the coefficient in
 $35\epsilon^3$.
 
 <DistillationRound />
+
+<details className="answer-reveal">
+<summary>Counting the 35 triples by hand</summary>
+
+Every faulty input can be taken to be $Z|T\rangle$, because applying a
+suitable Clifford gate to each input at random turns any noise into that
+kind. Number the inputs 1 to 15 and write each number in four bits. Check
+$k$ reads the inputs whose number has bit $k$ set, and it reads 1 when an odd
+number of those are faulty. So all four checks read 0 only when the faulty
+numbers, added bit by bit without carrying, give 0000. One number never
+does, and neither do two different ones. Three do when the third is the
+bit-by-bit sum of the first two, as in 1, 2, 3 (0001, 0010, 0011). There are
+$15\times14$ ordered choices of the first two, and each triple is counted
+$6$ times, so there are $15\times14/6=35$. Each is an odd number of $Z$
+errors, which anticommutes with the code's logical $X$ (an $X$ on all 15
+qubits) and so flips the output.
+
+</details>
 
 ## The resource cost of magic-state distillation
 

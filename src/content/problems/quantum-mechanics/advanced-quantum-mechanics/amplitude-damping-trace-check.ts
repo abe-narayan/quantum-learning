@@ -20,7 +20,7 @@ export const amplitudeDampingTraceCheck: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For the amplitude damping channel with $\\gamma = 0.4$, the bottom-right entry of $K_{0}^{\\dagger} K_{0}$ is $1-\\gamma$ and that of $K_{1}^{\\dagger} K_{1}$ is $\\gamma$. What is their sum?",
+    prompt: "For the amplitude damping channel with $\\gamma = 0.4$ and Kraus operators $K_{0}$ (no decay) and $K_{1}$ (decay), the bottom-right entry of $K_{0}^{\\dagger} K_{0}$ is $1-\\gamma$ and that of $K_{1}^{\\dagger} K_{1}$ is $\\gamma$. What is their sum?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -30,7 +30,7 @@ export const amplitudeDampingTraceCheck: NumericProblem = {
     nearMisses: [
       { value: 0.4, tolerance: 0.005, feedback: "0.4 is $\\gamma$ on its own, the second term only. The completeness condition sums the contributions of both Kraus operators." },
       { value: 0.6, tolerance: 0.005, feedback: "0.6 is $1-\\gamma$ on its own, the first term only. The second Kraus operator still contributes to the same entry." },
-      { value: 0, tolerance: 0.005, feedback: "0 would come from subtracting the two terms. Completeness is a sum over Kraus operators, and it has to land on the identity for the channel to preserve trace." },
+      { value: 0.2, tolerance: 0.005, feedback: "0.2 is the difference of the two entries. Completeness is a sum over Kraus operators, so the second entry is added to the first, not subtracted." },
     ],
     incorrectFeedback: "If your sum depends on $\\gamma$, revisit the algebra: the $\\gamma$ pieces cancel when the two entries are added. That cancellation is the trace-preservation property itself, and it holds for every $\\gamma$.",
   },

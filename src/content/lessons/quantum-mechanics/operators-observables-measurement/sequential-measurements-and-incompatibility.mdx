@@ -60,7 +60,7 @@ every step.
   src="/images/photos/experience-a-3-polarisants.webp"
   width={1280}
   height={970}
-  alt="Three polarizing filters demonstrating that light blocked by two crossed polarizers is partly restored by inserting a third filter at 45 degrees between them"
+  alt="A lit screen, a black area where a film crossed with it blocks the light, and a diagonal gray strip over both: a third filter at 45 degrees between the two, which lets some light back through the black area"
   caption="A classical analogue. Two crossed polarizers block light completely, and inserting a third at 45° between them lets light back through. Here the first polarizer is built into a screen, the black area is a film crossed with it, and the gray diagonal strip is a film at 45° between the two. Adding a filter increases transmission, which is the same 'measuring in between changes the outcome' structure as the Z-then-X-then-Z sequence below."
   title="Expérience à 3 polarisants"
   credit="Camion / Wikimedia Commons"
@@ -158,8 +158,8 @@ P(X{=}{+}1\text{ first, then }Z{=}0) = \frac12\times\frac12 = \frac14
 $$
 
 The two outcomes and the starting state are the same, and the probability is
-halved when $X$ goes first. That factor of two is what "order matters" means
-for incompatible observables.
+halved when $X$ goes first. That is a concrete case of "order matters" for
+incompatible observables.
 
 <Figure caption="The same pair of results, Z = 0 and X = +1, for a qubit that starts in |0⟩. Measuring X first halves its probability, from one half (50%) to one quarter (25%).">
   <BarChart
@@ -221,8 +221,8 @@ final $Z$ measurement. The $X{=}{-}1$ case is worked out below.
 
 In the lab, measuring $X$ forces the state into an $X$-eigenstate, and an
 $X$-eigenstate is (by the basis-change formulas for a qubit) an *equal*
-superposition in the $Z$-basis, as far from a $Z$-eigenstate as a
-normalized state can get. "Disturbance" here means this change of state,
+superposition in the $Z$-basis, as far from both $Z$-eigenstates at once as a
+qubit state can be. "Disturbance" here means this change of state,
 which the projective measurement of an incompatible observable produces by
 itself. A clumsy apparatus or measurement noise has nothing to do with it.
 
@@ -246,9 +246,22 @@ equally far (in this precise sense) from either $Z$-eigenstate.
 **Thinking the disturbance is somehow avoidable with a "gentler"
 measurement.** For this pair, any projective measurement that extracts
 $X$'s definite value leaves $Z$ at 50/50, because the $X$ and $Z$
-eigenbases are as far apart as two bases can be. This is a feature of the
-state, not an artifact of a particular measuring apparatus.
+eigenbases are as far apart as two bases can be. This comes from the two
+observables, not from any particular measuring apparatus.
 </Callout>
+
+The word *projective* matters. A less sharp reading of $X$ can disturb less,
+but it also tells less. Suppose a meter is right 80% of the time on
+$|+\rangle$ and $|-\rangle$. Reading $+1$ on $|0\rangle$, it can leave the
+qubit in
+
+$$
+\sqrt{0.8}\,|+\rangle + \sqrt{0.2}\,|-\rangle
+$$
+
+A $Z$ measurement then gives 0 with probability
+$(\sqrt{0.8}+\sqrt{0.2})^2/2=0.9$, against 0.5 after a meter that is always
+right.
 
 <Callout type="mistake">
 **Forgetting to renormalize (or re-expand) between steps.** Each
@@ -411,5 +424,5 @@ probabilities come from $|+\rangle$, not from $|0\rangle$ directly.
 - This is the abstract $[X,Z]\ne0$ result from
   [Simultaneous Eigenstates and Compatible Observables](/lessons/quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables) with numbers attached.
 
-Energy and time also obey an uncertainty bound, but it can't come from a
-commutator, since time isn't an operator.
+Energy and time also obey an uncertainty bound, but time isn't an operator,
+so it cannot come from a commutator of energy with time.

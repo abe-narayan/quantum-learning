@@ -40,7 +40,7 @@ export const plusMinusMixtureIdentity: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "That would make the mixture pure. Mixing two different pure states, each with nonzero probability, gives a mixed result.",
-      c: "That is $\\rho$ for $|-\\rangle$ alone. In an equal mixture of $|+\\rangle$ and $|-\\rangle$ the off-diagonal contributions cancel.",
+      c: "That is $\\rho$ for $|-\\rangle$ alone, so the $|+\\rangle$ half of the mixture is missing. Add $0.5\\,|+\\rangle\\langle+|$ to $0.5\\,|-\\rangle\\langle-|$ entry by entry.",
       d: "$\\rho$ must have trace 1, never 0; the zero matrix is not a valid density matrix.",
     },
     defaultIncorrectFeedback: "Add the two density matrices $|+\\rangle\\langle +|$ and $|-\\rangle\\langle -|$, each weighted by 0.5, and simplify.",
@@ -48,7 +48,7 @@ export const plusMinusMixtureIdentity: MultipleChoiceProblem = {
   hints: [
     { text: "Write out $|+\\rangle\\langle +|$ and $|-\\rangle\\langle -|$ explicitly as 2×2 matrices." },
     { text: "Their off-diagonal entries have opposite signs (+0.5 vs −0.5)." },
-    { text: "Averaging them cancels the off-diagonal terms entirely." },
+    { text: "Take half of each matrix, add them entry by entry, and compare the result with the four options." },
   ],
   solution: {
     steps: [

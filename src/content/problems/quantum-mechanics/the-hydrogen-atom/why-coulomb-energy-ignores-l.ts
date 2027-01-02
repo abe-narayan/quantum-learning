@@ -21,12 +21,12 @@ export const whyCoulombEnergyIgnoresL: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["changes the wavefunction", "changes the wave function", "change the effective potential", "changes the effective potential", "changes the shape", "changes the radial", "different wavefunction", "wave function depends on l", "wavefunction depends on l", "affects the effective potential", "affects the solutions", "affects the wave", "changes the states", "matters for where", "change the orbital", "changes the orbital"],
+        phrases: ["changes the wavefunction", "changes the wave function", "change the effective potential", "changes the effective potential", "changes the shape", "changes the radial", "different wavefunction", "wave function depends on l", "wavefunction depends on l", "affects the effective potential", "affects the solutions", "affects the wave", "changes the states", "matters for where", "change the orbital", "changes the orbital", "changes what the wave", "shape of the radial", "radial eigenfunctions", "l does matter", "enters the operator", "different for each l", "orbit shapes are different", "changes the radial solution", "eigenfunctions depend on l", "look really different", "different eigenfunctions"],
         missingFeedback:
           "Say what $l$ does change. Look at the effective potential and at the solutions it gives.",
       },
       {
-        phrases: ["specific to", "1/r", "comes out the same", "same for every l", "same for all l", "only for Coulomb", "only for the Coulomb", "exact form", "special", "accidental", "hidden symmetry", "extra degeneracy", "for coulomb", "for the coulomb", "happen to be the same", "coincidence", "inverse r"],
+        phrases: ["specific to", "1/r", "comes out the same", "same for every l", "same for all l", "only for Coulomb", "only for the Coulomb", "exact form", "special", "accidental", "hidden symmetry", "extra degeneracy", "for coulomb", "for the coulomb", "happen to be the same", "coincidence", "inverse r", "speciality", "peculiar", "runge lenz", "so(4)", "only true for", "only because of", "happen to", "inverse square", "kepler", "not a general", "exactly compensated", "n_r+l+1", "nr + l + 1", "sum stays"],
         missingFeedback:
           "Now say what it is about this one potential that makes the energy come out independent of l, and whether the same would happen for a different central potential.",
       },

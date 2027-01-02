@@ -41,7 +41,7 @@ export const wernerConcurrenceAtHalf: NumericProblem = {
     finalAnswer: "$C(0.5) = 0.25$.",
   },
   explanation: {
-    correctIdea: "The Werner-state concurrence formula is linear in $p$ above the $p = 1/3$ separability threshold.",
+    correctIdea: "The singlet carries the entanglement and the identity term is unentangled noise. At $p = 0.5$ the singlet weight is still above the threshold $p = 1/3$, so some entanglement survives the noise.",
     whyCorrect: "The result sits below the lesson's own value at $p = 0.7$ $(C = 0.55)$, which is the right direction of travel: a smaller mixing weight leaves less entanglement for the concurrence to find.",
   },
 };

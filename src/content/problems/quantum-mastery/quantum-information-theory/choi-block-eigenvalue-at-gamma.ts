@@ -6,7 +6,7 @@ export const choiBlockEigenvalueAtGamma: NumericProblem = {
     title: "Amplitude Damping's Choi-Matrix Block Eigenvalue",
     course: "quantum-information-theory",
     lesson: "quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["choi-matrix", "amplitude-damping"],
@@ -22,7 +22,7 @@ export const choiBlockEigenvalueAtGamma: NumericProblem = {
     type: "numeric",
     value: 1.4,
     tolerance: 0.001,
-    incorrectFeedback: "With the determinant identically zero, the eigenvalues are the trace and zero, so the nonzero one is $2-\\gamma$. If you solved a quadratic and got something else, recheck the determinant: the square root squares back exactly, so it vanishes for every $\\gamma$.",
+    incorrectFeedback: "With the determinant identically zero, the eigenvalues are the trace and zero, so the nonzero one is the sum of the two diagonal entries. If you solved a quadratic and got something else, recheck the determinant: the square root squares back exactly, so it vanishes for every $\\gamma$.",
     nearMisses: [
       { value: 0.6, feedback: "0.6 is $\\gamma$ itself. The nonzero eigenvalue is the block's trace, $1 + (1 - \\gamma)$." },
       { value: 0.4, feedback: "0.4 is $1 - \\gamma$, the block's lower-right entry. The trace adds the upper-left entry of 1 to it." },
@@ -30,7 +30,7 @@ export const choiBlockEigenvalueAtGamma: NumericProblem = {
     ],
   },
   hints: [
-    { text: "The two eigenvalues of a 2×2 block always sum to its trace; check that against the zero determinant." },
+    { text: "The two eigenvalues of a 2×2 matrix add up to its trace and multiply to its determinant. Work out the determinant first." },
   ],
   solution: {
     steps: [

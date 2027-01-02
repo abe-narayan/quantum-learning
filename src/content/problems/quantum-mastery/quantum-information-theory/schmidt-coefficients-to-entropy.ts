@@ -6,7 +6,7 @@ export const schmidtCoefficientsToEntropy: NumericProblem = {
     title: "Entanglement Entropy from Schmidt Coefficients",
     course: "quantum-information-theory",
     lesson: "quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["schmidt-decomposition", "entanglement-entropy"],
@@ -39,7 +39,7 @@ export const schmidtCoefficientsToEntropy: NumericProblem = {
     steps: [
       { description: "$\\rho_A$ is diagonal in the Schmidt basis with eigenvalues 0.8 and 0.2 (proved in Schmidt Decomposition and Purification, not merely asserted)." },
       { description: "$S(\\rho_A) = -0.8\\log_2(0.8) - 0.2\\log_2(0.2)$" },
-      { description: "$= 0.8(0.321928) + 0.2(2.321928) \\approx 0.257542 + 0.464386$" },
+      { description: "$= 0.8(0.321928) + 0.2(2.321928) \\approx 0.257542 + 0.464386 = 0.721928$ bits." },
     ],
     finalAnswer: "$S(\\rho_A) \\approx 0.721928$ bits.",
   },

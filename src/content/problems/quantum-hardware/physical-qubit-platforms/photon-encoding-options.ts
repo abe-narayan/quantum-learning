@@ -26,16 +26,15 @@ export const photonEncodingOptions: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Polarization is a standard encoding, and it is what real BB84 hardware sends down a fiber.",
+      b: "Polarization is a standard encoding, and one of the ways BB84 hardware sends its qubits.",
       c: "Path encoding is another standard option: a photon in superposition across two waveguides is a photonic qubit.",
-      d: "Time-bin encoding is a working photonic qubit encoding, standard in fiber links. Arrival time is a two-valued property all the same.",
+      d: "Time-bin encoding is a working photonic qubit encoding, standard in fiber links. Arrival time is continuous, but two well-separated time bins give two distinguishable values.",
     },
-    defaultIncorrectFeedback: "An encoding needs a property that takes two distinguishable values. Ask which of these four takes only one value, the same value, for every photon in vacuum.",
+    defaultIncorrectFeedback: "An encoding needs a property that takes two distinguishable values. For each property, ask whether two photons in vacuum could differ in it.",
   },
   hints: [
     { text: "An encoding needs a property with two distinguishable settings, one for $|0\\rangle$ and one for $|1\\rangle$." },
-    { text: "Three of these four properties differ from photon to photon. One is the same number for every photon in vacuum." },
-    { text: "Every photon in vacuum travels at c. There is no slow photon to pair against a fast one." },
+    { text: "For each property, ask whether two photons in vacuum could differ in it." },
   ],
   solution: {
     steps: [{ description: "Every photon in vacuum travels at c, so speed takes one value and cannot label two basis states. Polarization, path and arrival time each take two distinguishable settings, which is what an encoding needs." }],

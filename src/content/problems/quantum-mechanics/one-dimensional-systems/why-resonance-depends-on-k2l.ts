@@ -22,7 +22,7 @@ export const whyResonanceDependsOnK2L: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["sin^2(k2*L)", "only appears through this combination", "only appears through", "enters only through", "enters only as", "L enters only", "the formula only depends on the product", "only depends on the product", "only through the product", "only the product matters", "appears only as a product", "always together", "never separately", "through k2 alone", "k2 times l", "k2 multiplied by l", "product of k2 and l", "k2 and l together", "k2l", "k2 l", "k_2l", "k_2 l", "only enter through", "multiplied together", "l times root", "l times sqrt", "l*sqrt", "kl where"],
+        phrases: ["sin^2(k2*L)", "only appears through this combination", "only appears through", "enters only through", "enters only as", "L enters only", "the formula only depends on the product", "only depends on the product", "only through the product", "only the product matters", "appears only as a product", "always together", "never separately", "through k2 alone", "k2 times l", "k2 multiplied by l", "product of k2 and l", "k2 and l together", "k2l", "k2 l", "k_2l", "k_2 l", "only enter through", "multiplied together", "l times root", "l times sqrt", "l*sqrt", "kl where", "l multiplied by", "wavenumber times the width", "wave number times the width", "wave number inside times", "k2 times the width", "k2 times the length", "product k2", "width times the wave", "l times square root", "l times the square root"],
         missingFeedback:
           "Look at where the barrier width appears in the transmission formula. Say whether it ever appears on its own, and what it is invariably attached to.",
       },
@@ -47,6 +47,8 @@ export const whyResonanceDependsOnK2L: ConceptualProblem = {
           "phase gained",
           "round trip is a multiple",
           "interfere",
+          "wave turns while crossing", "wiggles fit", "phase that the wave collects", "phase the wave collects", "bounces cancel", "reflections cancel", "echoes",
+          "phase", "half waves", "half wavelength", "half wiggles",
         ],
         missingFeedback:
           "You have shown the formula sees only one quantity. Now say what that quantity is physically: what does a wave acquire while it traverses the barrier and returns, and what does it mean for two such traversals to line up? Optics has a familiar name for the same effect.",

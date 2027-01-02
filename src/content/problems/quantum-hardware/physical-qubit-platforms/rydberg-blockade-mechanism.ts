@@ -34,8 +34,8 @@ export const rydbergBlockadeMechanism: MultipleChoiceProblem = {
   },
   hints: [
     { text: "A Rydberg state has an enormous electron orbit, giving it a strong interaction with a nearby atom." },
-    { text: "Ask what that interaction changes about the neighbor: its position, or where its energy levels sit." },
-    { text: "A drive tuned to an unshifted transition no longer matches a shifted one, and the effect lasts only while the first atom stays excited." },
+    { text: "Ask what that interaction changes about the neighbor while the first atom is in the Rydberg state." },
+    { text: "A laser excites an atom efficiently only when its frequency matches the energy gap between two levels. Ask what happens to the neighbor if its gap changes while the laser stays as it was." },
   ],
   solution: {
     steps: [{ description: "One atom's Rydberg excitation shifts its neighbor's energy levels through a strong dipole interaction. The drive that was resonant with the neighbor's transition is now off resonance, so the neighbor cannot be excited while the first atom is up. Making the neighbor's response conditional on the first atom's state is what builds the entangling gate." }],

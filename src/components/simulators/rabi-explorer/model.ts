@@ -27,10 +27,20 @@ export const turnAngle = (t: number, omega: number, detuning: number) => 2 * rab
 export const blochVector = (t: number, omega: number, detuning: number): Vec3 =>
   rotate([0, 0, 1], turnAxis(omega, detuning), turnAngle(t, omega, detuning));
 
-/** A probability as a percentage that never rounds up to 100% or down to 0%. */
+/** The turn in whole degrees, for a pulse of any length but zero never "0°". */
+export function turnText(t: number, omega: number, detuning: number) {
+  const degrees = Math.round((turnAngle(t, omega, detuning) * 180) / Math.PI);
+  return degrees === 0 && t > 0 ? "under 1°" : `${degrees}°`;
+}
+
+/**
+ * A probability as a percentage that never rounds up to 100% or down to 0%.
+ * The two limits are those of the sphere beside the readout (`percent` in
+ * figure/Bloch), so that the two never disagree about certainty.
+ */
 export function chance(p: number) {
-  if (p < 1e-5) return "0%";
-  if (p > 1 - 1e-6) return "100%";
+  if (p < 1e-9) return "0%";
+  if (p > 1 - 1e-9) return "100%";
   if (p < 0.005) return "under 1%";
   if (p > 0.99995) return "over 99.99%";
   if (p > 0.995) return `${(100 * p).toFixed(2)}%`;

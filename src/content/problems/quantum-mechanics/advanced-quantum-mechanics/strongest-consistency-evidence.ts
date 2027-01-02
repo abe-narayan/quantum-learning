@@ -21,12 +21,12 @@ export const strongestConsistencyEvidence: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["chapman-kolmogorov", "two-slice", "discretized", "composition", "semigroup", "semi-group", "convolution identity", "convolution property", "compose into", "kolmogorov", "chapman"],
+        phrases: ["chapman-kolmogorov", "two-slice", "discretized", "composition", "semigroup", "semi-group", "convolution identity", "convolution property", "compose into", "kolmogorov", "chapman", "two steps", "two hops", "one long propagation", "in one go", "going straight", "over all middles", "the middle", "split the time", "K(t)K(s)"],
         missingFeedback:
           "Name the identity. It says that propagating in one step or in two shorter steps must give the same answer.",
       },
       {
-        phrases: ["machine precision", "machine epsilon", "rounding", "round-off", "roundoff", "floating point", "floating-point", "10^-15", "10^{-15}", "1e-15", "fifteen digits", "15 digits", "agree exactly", "exactly equal", "rounding error", "up to rounding", "round off", "essentially exact", "basically exact", "exact up to", "exact to rounding"],
+        phrases: ["machine precision", "machine epsilon", "rounding", "round-off", "roundoff", "floating point", "floating-point", "10^-15", "10^{-15}", "1e-15", "fifteen digits", "15 digits", "agree exactly", "exactly equal", "rounding error", "up to rounding", "round off", "essentially exact", "basically exact", "exact up to", "exact to rounding", "decimal places", "almost exactly", "computer precision", "basically perfectly", "double precision level", "double-precision level", "computer rounding", "last digit", "15 digit", "1e-12", "1e-13", "1e-14", "1e-16", "10^-12", "10^-13", "10^-14", "10^-16", "10^{-12}", "10^{-13}", "10^{-14}", "10^{-16}", "at double precision", "to double precision", "within double precision", "essentially identical", "apart from numerical error", "up to numerical error", "within numerical error"],
         missingFeedback:
           "Say how well the two sides agree. The identity is exact, so ask what is left over on a fine grid.",
       },
@@ -40,7 +40,7 @@ export const strongestConsistencyEvidence: ConceptualProblem = {
   },
   hints: [
     { text: "One side computes a single quantity in one step. The other splits the time interval and integrates over where the particle is in between." },
-    { text: "The identity that says these two routes must agree carries the names of Chapman and one other mathematician." },
+    { text: "The identity that says these two routes must agree is met first for random walks and diffusion, where a Euclidean propagator plays the part of a transition probability. Recall the name it has there." },
     { text: "For Gaussians the identity is exact. Ask what kind of error a fine grid in double precision still leaves." },
   ],
   solution: {

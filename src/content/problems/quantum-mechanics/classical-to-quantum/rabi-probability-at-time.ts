@@ -30,11 +30,12 @@ export const rabiProbabilityAtTime: NumericProblem = {
   },
   hints: [
     { text: "The formula from the lesson is $P(t) = \\cos^{2}(\\omega t/2)$." },
-    { text: "With $\\omega t = \\pi/3$, the argument of cosine is $\\pi/6$." },
-    { text: "$\\cos(\\pi/6) = \\sqrt{3}/2$. Square it." },
+    { text: "The cosine takes half of $\\omega t$, not $\\omega t$ itself. Work out that angle." },
+    { text: "Evaluate the cosine at that angle. The probability is its square, not the cosine itself." },
   ],
   solution: {
     steps: [
+      { description: "The two components of $|+\\rangle$ pick up the phases $e^{\\mp i\\omega t/2}$, and the overlap of the evolved state with $|+\\rangle$ is their average.", latex: "\\begin{aligned} \\langle+|\\psi(t)\\rangle &= \\tfrac12\\left(e^{-i\\omega t/2}+e^{i\\omega t/2}\\right) = \\cos(\\omega t/2) \\\\ P(t) &= \\cos^2(\\omega t/2) \\end{aligned}" },
       { description: "Apply the formula with $\\omega t/2 = \\pi/6$.", latex: "P = \\cos^2(\\pi/6) = \\left(\\frac{\\sqrt3}{2}\\right)^2" },
       { description: "Simplify.", latex: "P = \\frac34 = 0.75" },
     ],
@@ -43,6 +44,6 @@ export const rabiProbabilityAtTime: NumericProblem = {
   explanation: {
     correctIdea: "Time evolution under this Hamiltonian precesses the state, and the probability of returning to $|+\\rangle$ follows $\\cos^{2}(\\omega t/2)$.",
     whyCorrect: "Direct substitution and the standard value $\\cos(\\pi/6) = \\sqrt{3}/2$ give 0.75.",
-    whyWrong: ["Using $\\omega t$ directly instead of $\\omega t/2$ inside the cosine is the most common slip here."],
+    whyWrong: ["Using $\\omega t$ directly instead of $\\omega t/2$ inside the cosine gives 0.25 instead of 0.75."],
   },
 };

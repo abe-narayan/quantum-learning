@@ -22,14 +22,15 @@ export const whyMoreIterationsIsntAlwaysBetter: ConceptualProblem = {
     requiredConceptGroups: [
       // "sin(" and "sin²" both strip to "sin", which the validator finds inside
       // "using", so "Using more iterations drops the probability" used to grade
-      // as fully correct. "sin^2" keeps a second token and does not.
+      // as fully correct. "sin^2" is no cure: the prompt supplies it, so naming
+      // it says nothing about the shape.
       {
-        phrases: ["periodic", "oscillat", "sine function", "sine curve", "a sine", "sinusoid", "sin^2", "sin squared", "past π/2", "past pi/2", "beyond π/2", "beyond pi/2", "past 90", "comes back around", "wraps around", "cycles", "repeats", "up and down", "sinusoidal", "trigonometric", "wave", "rotat", "sine"],
+        phrases: ["periodic", "oscillat", "sine function", "sine curve", "a sine", "sinusoid", "after pi/2", "after π/2", "past π/2", "past pi/2", "beyond π/2", "beyond pi/2", "past 90", "comes back around", "wraps around", "cycles", "repeats", "up and down", "sinusoidal", "trigonometric", "wave", "rotat", "sine", "angle passes", "passes pi/2", "passes π/2", "passes 90", "half pi", "angle keeps growing", "angle is growing", "angle grows", "angle gets bigger", "angle is bigger", "turns it a", "turns the state", "turn too far", "swing", "up and then", "going up and after", "not monotonic"],
         missingFeedback:
           "Say what it is about the closed form that makes the probability fall off: what kind of function is being evaluated at an argument that keeps growing?",
       },
       {
-        phrases: ["decreas", "goes back down", "go back down", "comes back down", "back toward", "overshoot", "gets worse", "drops", "falls", "shrinks", "moves away", "away from the marked", "past the answer", "past the target", "past the marked", "past the optim", "turns it away", "away from", "smaller", "lower", "goes down", "comes down", "back down"],
+        phrases: ["decreas", "goes back down", "go back down", "comes back down", "back toward", "overshoot", "gets worse", "drops", "falls", "shrinks", "moves away", "away from the marked", "past the answer", "past the target", "past the marked", "past the optim", "turns it away", "away from", "smaller", "lower", "goes down", "comes down", "back down", "past the peak", "past the top", "past the good", "reducing", "starts coming back", "pointing away", "going down", "near zero", "toward zero", "towards zero", "back to zero", "back to 0", "close to zero", "become small", "becomes small", "gets small", "dropping", "turns around", "goes far", "passes the target", "leaves it"],
         missingFeedback:
           "Now say what the shape of that function means for the state itself once you run well past the optimal count.",
       },

@@ -32,7 +32,7 @@ export const ghzMeasurementProbability111: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Apply the Born rule directly to the $|111\\rangle$ term's amplitude in the GHZ state.",
     nearMisses: [
-      { value: 0.125, feedback: "1/8 spreads probability over all eight three-qubit outcomes. Six of them have zero amplitude in the GHZ state, so only two share the total." },
+      { value: 0.125, feedback: "1/8 spreads probability evenly over all eight three-qubit outcomes. Look at which basis states actually appear in the GHZ state written in the question." },
       { value: Math.SQRT1_2, tolerance: 0.01, feedback: "$1/\\sqrt{2}$ is the amplitude on $|111\\rangle$. Squaring it gives the probability." },
     ],
   },

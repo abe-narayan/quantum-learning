@@ -114,9 +114,11 @@ a state's entanglement, measured by the bond dimension $\chi$ needed at each
 cut, controls how expensive it is to simulate classically. The other comes
 from the stabilizer formalism of
 [Stabilizer Formalism Basics](/lessons/quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics),
-a compact description of certain highly structured states and circuits. One
-is about entanglement and the other about gate sets, and neither implies the
-other. They are the first two checks to run on a claimed "quantum
+a compact description of certain highly structured states and circuits. By
+the Gottesman-Knill theorem, a circuit of $H$, $S$, $\mathrm{CNOT}$ and Pauli
+measurements, started from $|0\cdots0\rangle$, can be simulated efficiently
+however much entanglement it creates. The first reason is about entanglement
+and the second about gate sets, and neither implies the other. They are the first two checks to run on a claimed "quantum
 advantage", and the circuits in quantum-supremacy-style experiments are
 designed so that neither applies.
 
@@ -155,6 +157,13 @@ Simulation of Stabilizer Circuits," *Physical Review A* **70**, 052328,
 </TheoremBox>
 
 ### The stabilizer tableau
+
+If $g$ stabilizes $|\psi\rangle$, then after a gate $U$ the new state
+$U|\psi\rangle$ is stabilized by $UgU^\dagger$. For a Clifford gate that is
+again a Pauli string, up to sign: $H$ turns $X$ into $Z$, $S$ turns $X$ into
+$Y$, and $\mathrm{CNOT}$ turns $X$ on its control into $X$ on both qubits. The
+$T$ gate breaks this, since $TXT^\dagger=(X+Y)/\sqrt2$ is a sum of two Pauli
+strings.
 
 The algorithm never touches the $2^n$ amplitudes. It tracks only the
 state's $n$ independent stabilizer generators,
@@ -205,6 +214,13 @@ rules, which brings each measurement down to $O(n^2)$. With that addition,
 a circuit with $m$ gates and $p$ measurements simulates in
 $O(nm+n^2p)$ time total, polynomial in every parameter, as the theorem
 claims.
+
+For example, measure $Z_0$ on the Bell state, with generators $X_0X_1$ and
+$Z_0Z_1$. Two Pauli strings anticommute when they have different Paulis on an
+odd number of the qubits where both act, so $Z_0$ anticommutes with $X_0X_1$
+and the outcome is random. Say it is $-1$. The row $X_0X_1$ becomes $-Z_0$,
+and its product with $Z_0Z_1$ is $-Z_1$, so measuring qubit 1 must now give
+$-1$ too, as it should for $(|00\rangle+|11\rangle)/\sqrt2$.
 
 <Callout type="note">
 The three-qubit bit-flip code's correction cycle is already a stabilizer

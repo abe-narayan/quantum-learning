@@ -21,12 +21,12 @@ export const whyNisqFavorsVqeQaoa: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["shallow", "few gates", "short circuit", "low depth", "need a few", "want few", "keep n small", "not deep", "small number of gates"],
+        phrases: ["shallow", "few gates", "short circuit", "low depth", "need a few", "want few", "keep n small", "circuits not deep", "not too deep", "not very deep","small number of gates", "small depth", "modest depth", "depth small", "few layers", "few steps", "quick and small", "n is small", "circuit short"],
         missingFeedback:
           "Say what is distinctive about the circuits VQE and QAOA actually run, as circuits.",
       },
       {
-        phrases: ["compounding error", "compounding", "stays tolerable", "decays exponentially", "exponential in the depth", "exponentially with depth", "multiplies", "p^n", "errors multiply", "pile up", "dont pile up", "don't pile up", "build up", "errors grow", "grow with every gate"],
+        phrases: ["compounding error", "compounding", "stays tolerable", "decays exponentially", "exponential in the depth", "exponentially with depth", "multiplies", "p^n", "errors multiply", "pile up", "dont pile up", "don't pile up", "build up", "errors grow", "grow with every gate", "errors to add up", "errors add up", "not accumulate", "accumulate", "accumulated error", "little error", "errors compound", "compounds", "product of gate fidelities", "p to the n", "success probability", "chances stack", "error grows", "grows exponentially", "noise doesnt get time", "on every step", "total fidelity", "overall fidelity", "fidelity stays", "noise has not destroyed"],
         missingFeedback:
           "You have named the circuit property. Now connect it to the Scaling Challenges lesson: say how total fidelity behaves as gates are added, and why that makes the property matter.",
       },

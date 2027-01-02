@@ -21,12 +21,12 @@ export const isolationVsCouplingTradeoff: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["isolated", "isolation", "well-shielded", "atomic levels", "not easily perturbed", "shield", "insulated", "cut off", "hidden inside", "held in vacuum", "away from everything", "noise is small", "coupling to anything outside"],
+        phrases: ["isolated", "isolation", "well-shielded", "atomic levels", "not easily perturbed", "shield", "insulated", "cut off", "hidden inside", "held in vacuum", "away from everything", "noise is small", "coupling to anything outside", "protected from", "noise cant get in", "noise from reaching", "keeps outside noise", "noise out", "nothing outside", "kept away from", "ignores its surroundings", "to their surroundings", "talk to the environment", "external fields", "decoupled from everything", "vacuum", "quiet", "can not touch", "soundproof", "nobody bothers", "barely couple to the environment"],
         missingFeedback:
           "Start with the coherence side. Say what it is about a trapped ion that keeps the environment from disturbing it.",
       },
       {
-        phrases: ["slow", "weak coupling", "laser-driven", "microseconds", "barely feel each other", "barely feel another", "take a long time", "takes a long time", "coupling is weak", "weakly", "hardly talk", "barely talk", "barely interact", "takes ages", "weak handle", "weak interaction"],
+        phrases: ["slow", "weak coupling", "laser-driven", "microseconds", "barely feel each other", "barely feel another", "take a long time", "takes a long time", "coupling is weak", "weakly", "hardly talk", "barely talk", "barely interact", "takes ages", "weak handle", "weak interaction", "hardly feel", "takes a while", "link is weak", "interact very weak", "no direct", "almost no direct", "not talk much", "crawl", "ignores the other", "keeps the other ion out", "ignores its neighbour", "ignores its neighbor", "costs gate speed", "takes forever", "much time", "shared vibration", "shared shaking", "shared motion", "speed of gate is low"],
         missingFeedback:
           "Say what the isolation that protects one ion costs when two ions have to interact, and how it shows up in the gate time.",
       },
@@ -39,7 +39,7 @@ export const isolationVsCouplingTradeoff: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "A trapped ion's energy levels sit deep inside the atom and the surroundings barely reach them. That is where the long coherence comes from." },
+    { text: "A trapped ion's qubit is a pair of internal atomic states that the surroundings barely reach. That is where the long coherence comes from." },
     { text: "A two-qubit gate needs one ion's qubit to feel another's. Ask what the same protection does to that." },
     { text: "The result is an entangling mechanism that is comparatively feeble, relying on a drive and on collective motion rather than on a strong direct link. Ask what that means for gate duration." },
   ],

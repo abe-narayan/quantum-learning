@@ -89,11 +89,16 @@ export const lessonMeta = {
 
 ## What is a coherent state?
 
+A **coherent state** $|\alpha\rangle$ is an eigenstate of the oscillator's
+lowering operator, $a|\alpha\rangle=\alpha|\alpha\rangle$: a wave packet as
+wide as the ground state, whose center swings back and forth like a classical
+mass on a spring. At $\alpha=0$ it is the ground state itself.
+
 The lesson [The Quantum Harmonic Oscillator](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator) built the energy eigenstates $|n\rangle$
 algebraically. They have definite energy, but $\langle x\rangle=\langle
 p\rangle=0$ for every $|n\rangle$, nothing like a classical
-oscillator sweeping back and forth in time. **Coherent states** are not
-energy eigenstates. They are the states that follow a classical trajectory
+oscillator sweeping back and forth in time. Coherent states with
+$\alpha\neq0$ are not energy eigenstates. They are the states that follow a classical trajectory
 most closely, and the ones real laser light approximates. They come straight
 out of $a$ and $a^\dagger$, with no new postulate.
 
@@ -110,7 +115,7 @@ $\sin\omega t$.
 Define $|\alpha\rangle$ (for any complex $\alpha$) by
 $a|\alpha\rangle=\alpha|\alpha\rangle$. Since $a$ is *not* Hermitian, this
 eigenvalue equation is perfectly consistent with a complex eigenvalue,
-unlike anything from Hermitian Operators. Expanding
+unlike anything from [Hermitian Operators](/lessons/quantum-mechanics/mathematical-foundations/hermitian-operators). Expanding
 $|\alpha\rangle=\sum_nc_n|n\rangle$ in the Fock basis and using
 $a|n\rangle=\sqrt n|n-1\rangle$:
 
@@ -145,6 +150,23 @@ $\alpha=1.5$ they look like this:
   />
 </InteractiveSection>
 
+### How does a coherent state change in time?
+
+It stays a coherent state, and only the number $\alpha$ moves. Each
+$|n\rangle$ has energy $(n+\tfrac12)\hbar\omega$, so it picks up the phase
+$e^{-i(n+1/2)\omega t}$. The part $e^{-in\omega t}$ joins $\alpha^n$ in the
+sum above, which gives
+
+$$
+|\alpha(t)\rangle = e^{-i\omega t/2}\,|\alpha e^{-i\omega t}\rangle
+$$
+
+In units $m=\omega=\hbar=1$, $\langle x\rangle$ is $\sqrt2$ times the real
+part of $\alpha$ and $\langle p\rangle$ is $\sqrt2$ times its imaginary part.
+A start at $\alpha=1.5$ gives $\langle x\rangle=2.12\cos t$ and
+$\langle p\rangle=-2.12\sin t$, the motion of a classical oscillator released
+from rest at $x=2.12$.
+
 ### Coherent states saturate the uncertainty bound
 
 Write $x=\sqrt{\tfrac1{2}}(a+a^\dagger)$, $p=i\sqrt{\tfrac12}(a^\dagger-a)$
@@ -168,8 +190,8 @@ $$
 \Delta x\,\Delta p = \tfrac12
 $$
 
-That is the Heisenberg minimum from Expectation Values and
-Uncertainty, and $\Delta x=\Delta p=1/\sqrt2$: identical to the ground
+That is the minimum allowed by the
+[uncertainty principle](/lessons/quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty), and $\Delta x=\Delta p=1/\sqrt2$: identical to the ground
 state $|0\rangle$'s own spread. This is the coherent state's defining
 feature: it's a *displaced* vacuum, same shape, shifted mean position and
 momentum, which is why it tracks a classical trajectory (the
@@ -209,7 +231,11 @@ level.
   explanation="Squeezed states are built from an operator $b$ that obeys the identical commutator $[b,b^{\dagger} ] = 1$ that $a$ does, so they saturate the uncertainty bound the same way coherent states do. $\Delta x$ and $\Delta p$ come out as $\exp(\mp r)/\sqrt{2}$, and the exponentials cancel in the product no matter how large the squeeze parameter $r$ gets."
 />
 
-### Squeezed states
+### What is a squeezed state?
+
+A **squeezed state** is one in which one quadrature ($x$, $p$, or a mix of
+the two) has a spread below the ground-state value, $1/\sqrt2$ in these
+units.
 
 Coherent states are not the *only* minimum-uncertainty states, just the
 ones with $\Delta x=\Delta p$. Define a new operator via a **Bogoliubov
@@ -228,6 +254,11 @@ This identity holds at *any* truncation, because it is linear in the
 matrices and never uses the commutator, so the corrupted last row of
 $[a,a^\dagger]$ never enters. The claim $[b,b^\dagger]=1$ above does rest on
 the commutator, so no truncation reproduces it exactly.
+
+The state with $\beta=0$, the **squeezed vacuum**, is not empty. There $b$
+gives zero, so $a$ acts as $-b^\dagger\sinh r$ and
+$\langle a^\dagger a\rangle=\sinh^2r\,\langle bb^\dagger\rangle=\sinh^2r$,
+about $1.38$ photons at $r=1$.
 
 Substituting into $x=\sqrt{\tfrac12}(a+a^\dagger)$:
 $a+a^\dagger=(\cosh r-\sinh r)(b+b^\dagger)=e^{-r}(b+b^\dagger)$ (using
@@ -256,7 +287,8 @@ $\Delta x$ it gives to $\Delta p$.
 At $r=0.5$ the position spread shrinks to about $61\%$ of the
 coherent-state value and the momentum spread grows to about $165\%$. In the
 $(x,p)$ plane, the circle of uncertainty is compressed along one quadrature
-and stretched along the other, with its *area* fixed by Heisenberg.
+and stretched along the other, with its *area* staying at the smallest value
+the uncertainty bound allows.
 Squeezed light is a laboratory tool: LIGO's gravitational-wave detectors
 use it to push measurement noise on the compressed quadrature below what any
 classical light, a coherent state included, could achieve, at the cost of
@@ -327,7 +359,7 @@ contradictions.
    parameter, so $\langle N\rangle=|\alpha|^2$.
 
    At $\lambda=4$ the distribution has two equal modes, $n=3$ and $n=4$,
-   with $P(3)=P(4)=0.1954$, and asymmetric about the mean: $P(2)=0.1465$ but
+   with $P(3)=P(4)=0.1954$, and is asymmetric about the mean: $P(2)=0.1465$ but
    $P(6)=0.1042$, and the right tail runs much further than the left. The
    tie is exact whenever $\lambda$ is a whole number, since
    $P(\lambda)/P(\lambda-1)=\lambda/\lambda=1$.
@@ -348,14 +380,13 @@ contradictions.
    is the standard dividing line: light with Fano factor above $1$ is
    super-Poissonian (thermal light, where the distribution is
    Bose-Einstein and much broader), below $1$ is sub-Poissonian and has no
-   classical description at all (a Fock state $|n\rangle$ sits at the
-   extreme, Fano factor $0$).
+   classical description at all (a Fock state $|n\rangle$ with $n\geq1$
+   sits at the extreme, Fano factor $0$).
 
    All this assumes an ideal single-mode coherent state. Calling a real laser beam Poissonian
    is a very good approximation well above threshold and a poor one near
-   it, and any loss the beam suffers keeps it Poissonian while shrinking
-   $|\alpha|$, which is a special property of coherent states rather than
-   a general fact about attenuated light.
+   it. Any linear loss the beam suffers leaves it a coherent state with a smaller
+   $|\alpha|$, so it stays Poissonian, a special property of coherent states.
 
    </details>
 
@@ -446,15 +477,15 @@ contradictions.
    the coefficient of $|0\rangle$ on the left is zero, forcing $\beta
    c_0=0$, and the coefficient of $|n+1\rangle$ gives
    $c_{n+1}=c_n\sqrt{n+1}/\beta$. So for $\beta\neq0$ we get $c_0=0$ and
-   the recursion propagates that zero to every $c_n$; for $\beta=0$ the
-   recursion runs the same way with the same conclusion. The point spectrum
-   is empty. $b=a\cos\vartheta+a^\dagger\sin\vartheta$ with
-   $\vartheta>45°$ falls into this case, which is why the hyperbolic functions
+   the recursion propagates that zero to every $c_n$; for $\beta=0$ the same
+   coefficient reads $c_n\sqrt{n+1}=0$, so every $c_n$ is zero again. The point
+   spectrum is empty. $b=a\cos\vartheta+a^\dagger\sin\vartheta$ with
+   $45°<\vartheta<135°$ falls into this case, which is why the hyperbolic functions
    and not the trigonometric ones are the right parametrization.
 
-   If $\kappa=0$, then $u=v$ and $b=u(a+a^\dagger)=u\sqrt2\,x$ is
+   If $\kappa=0$, then $u=\pm v$. For $u=v$, $b=u(a+a^\dagger)=u\sqrt2\,x$ is
    proportional to the position operator: Hermitian, with purely
-   continuous spectrum. Its "eigenvectors" are the position kets, which
+   continuous spectrum. (For $u=-v$ it is proportional to $p$ instead.) Its "eigenvectors" are the position kets, which
    are not vectors in the Hilbert space at all, only elements of the
    larger distribution space that Continuous Spectra and Rigged Hilbert
    Space sets up. The eigenvalue equation still has solutions in that
@@ -467,9 +498,10 @@ contradictions.
    abstract Fock-space object. It is, for every finite $r$, because
    $b=S(r)\,a\,S^\dagger(r)$ with $S(r)=\exp[\tfrac r2(a^2-(a^\dagger)^2)]$
    unitary, so the $b$-Fock basis is the image of the ordinary one under a
-   unitary map and the squeezed vacuum's Fock coefficients (which go like
-   $\tanh^n r$) are square-summable whenever $|\tanh r|<1$. Take $r$ to
-   infinity and that fails, which is the finite-dimensional shadow of a
+   unitary map and the squeezed vacuum's Fock coefficients (the one for
+   $|2m\rangle$ is at most $\tanh^m r$ in size, and the odd ones vanish) are
+   square-summable whenever $|\tanh r|<1$. Take $r$ to
+   infinity and that fails, which is the single-oscillator shadow of a
    real phenomenon: in quantum field theory, Bogoliubov transformations
    that are not unitarily implementable produce inequivalent
    vacua.

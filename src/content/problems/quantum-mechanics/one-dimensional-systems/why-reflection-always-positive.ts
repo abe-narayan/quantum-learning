@@ -22,12 +22,12 @@ export const whyReflectionAlwaysPositive: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["k1=k2 only when", "k1 = k2 only when", "only when v0=0", "only when v0 = 0", "only if v0 is zero", "numerator nonzero", "nonzero numerator", "numerator is nonzero", "different wavenumbers", "wavenumbers differ", "the two wavenumbers are not equal", "a step changes the wavenumber", "k1 and k2 are different", "k1 and k2 differ", "k1 is not equal to k2", "k1 does not equal k2", "k1 never equals k2", "k1 != k2", "k2 is smaller than k1", "k2 is less than k1", "k1 k2 never becomes", "wave numbers differ", "wavenumbers are different", "difference isnt zero", "difference is not zero", "difference is nonzero", "only zero when v0", "only zero if v0"],
+        phrases: ["k1=k2 only when", "k1 = k2 only when", "only when v0=0", "only when v0 = 0", "only if v0 is zero", "numerator nonzero", "nonzero numerator", "numerator is nonzero", "different wavenumbers", "wavenumbers differ", "the two wavenumbers are not equal", "a step changes the wavenumber", "k1 and k2 are different", "k1 and k2 differ", "k1 is not equal to k2", "k1 does not equal k2", "k1 never equals k2", "k1 != k2", "k2 is smaller than k1", "k2 is less than k1", "k1 k2 never becomes", "wave numbers differ", "wavenumbers are different", "difference isnt zero", "difference is not zero", "difference is nonzero", "only zero when v0", "only zero if v0", "only happens with no step", "only with no step", "only vanishes with no step", "would need v0=0", "requires v0 = 0", "only if k1 equals k2", "only for k1=k2", "v0 is nonzero", "speed is different", "never equal k2", "two numbers are the same", "nonvanishing numerator", "changes speed", "nonzero difference", "never nothing", "cant be equal", "can not be equal", "wave numbers are never equal", "sqrt(e) is not", "for nonzero v0"],
         missingFeedback:
           "Look at the numerator. Say under exactly what circumstance those two quantities would come out the same, and whether that ever happens for a real step.",
       },
       {
-        phrases: ["squared", "square", "never zero", "cannot vanish", "can not vanish", "always positive", "positive whatever the sign", "sign does not matter", "strictly positive", "greater than zero", "above zero"],
+        phrases: ["squared", "square", "never zero", "cannot vanish", "can not vanish", "always positive", "positive whatever the sign", "sign does not matter", "strictly positive", "greater than zero", "above zero", "more than zero", "never becomes zero", "never exactly zero", "r>0"],
         missingFeedback:
           "You have said the two wavenumbers differ for any real step. Finish it: apply the operation the formula performs on that difference, and say what that operation can never produce from a nonzero real input.",
       },

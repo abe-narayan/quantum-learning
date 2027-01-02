@@ -19,7 +19,7 @@ export const lessonMeta = {
   module: "tensor-network-methods",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 30,
+  estimatedMinutes: 35,
   prerequisites: ["quantum-software/simulating-quantum-systems/computational-cost-and-scaling"],
   objectives: [
     "Explain what a tensor network representation exploits (limited entanglement) that a generic state-vector cannot",
@@ -57,7 +57,7 @@ entangled.
 
 ### Entanglement entropy across a cut
 
-Entanglement, Mixed States & Bell Tests built **entanglement entropy**
+Entanglement, Mixed States & Bell Tests built [**entanglement entropy**](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
 as a precise measure of how "spread out" correlations are between parts
 of a system. Split a generic $n$-qubit state down the middle and the entanglement
 entropy across that cut can run all the way up to $n/2$ (near-maximal,
@@ -95,6 +95,29 @@ what their cuts can carry.
   ariaLabel="Structural comparison of a generic state vector versus a matrix-product-state tensor network, with an adjustable bond dimension D"
   n={20}
 />
+
+### A matrix product state written out
+
+In a matrix product state each amplitude is a product of small matrices,
+one per qubit, chosen by that qubit's bit $s_k$:
+
+$$
+\psi(s_1s_2\cdots s_n)=A_1^{s_1}A_2^{s_2}\cdots A_n^{s_n}
+$$
+
+$A_1^{s}$ is a row of $D$ numbers, $A_n^{s}$ is a column, and the ones
+between are $D\times D$ matrices. The GHZ state
+$(|00\cdots0\rangle+|11\cdots1\rangle)/\sqrt2$ needs only $D=2$, with the
+same pair of matrices for every middle qubit:
+
+$$
+A^0=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad A^1=\begin{pmatrix}0&0\\0&1\end{pmatrix}
+$$
+
+The left end is the row $(1,\ 0)$ for bit 0 and $(0,\ 1)$ for bit 1, and the
+right end is the same as a column, divided by $\sqrt2$. All zeros multiply
+out to $1/\sqrt2$, and so do all ones; a mixed string gives zero. For 50
+qubits this is $4+48\times8+4=392$ complex numbers in place of $2^{50}$.
 
 ### When tensor networks do not help
 
@@ -186,6 +209,16 @@ On the same log scale from 10 to 50 qubits:
 Raise the true entanglement past what $D=16$ can represent and the
 required $D$ climbs back toward $2^{n/2}$, so the matrix product state
 curve would swing back up to meet the state-vector curve or pass it.
+
+### How is a gate applied to a matrix product state?
+
+A gate on one qubit changes only that qubit's two matrices. For a gate on
+two neighbors, multiply their two tensors into one block, apply the
+$4\times4$ gate, and split the block again with a singular value
+decomposition: a sum of up to $2D$ left times right terms, each with a
+weight. To hold the bond at $D$, keep the $D$ largest weights and drop the
+rest. With the rest of the chain in orthonormal form, the fidelity lost is
+the sum of the squares of the dropped weights.
 
 ## Which systems tensor networks handle well
 

@@ -36,7 +36,7 @@ export const capstoneLandscapeLogicalQubitsFromAPhysicalCount: NumericProblem = 
       {
         value: 7,
         feedback:
-          "7 is the division rounded the wrong way: 1,121/161 = 6.96. The 155 qubits left after six patches are six short of a seventh, and a patch missing six qubits is not a distance-9 patch. Partial patches do not correct partial errors.",
+          "7 is the division rounded the wrong way: 1,121/161 = 6.96, and seven patches would need $7\\times 161 = 1127$ physical qubits, six more than the chip has. A patch missing six qubits is not a distance-9 patch.",
       },
       {
         value: 1121,
@@ -51,7 +51,7 @@ export const capstoneLandscapeLogicalQubitsFromAPhysicalCount: NumericProblem = 
     ],
   },
   hints: [
-    { text: "The landscape capstone's Hardware row and Scaling Challenges before it make the same point about a raw component count: before dividing, work out what one unit of the thing you actually want costs." },
+    { text: "A count of physical qubits is not a count of logical ones. Before dividing anything, work out what one logical qubit costs in physical qubits." },
     { text: "Write down the physical-qubit cost of a single distance-9 rotated patch from the two counts the prompt gives, then set that against the chip's budget as a division." },
     { text: "The division does not come out whole. Decide which way a leftover fraction of a patch has to be resolved before reporting an integer." },
   ],
@@ -79,12 +79,12 @@ export const capstoneLandscapeLogicalQubitsFromAPhysicalCount: NumericProblem = 
   },
   explanation: {
     correctIdea:
-      "A logical qubit is not a qubit; it is a patch whose size is set by the code distance the target error rate demands, and converting a headline physical count into logical qubits is a division by that patch's full cost.",
+      "A logical qubit here is a whole patch of physical qubits, data and measurement ancillas together, sized by the code distance, so a headline physical count has to be divided by the full cost of a patch.",
     whyCorrect:
       "Both halves of the patch are real hardware. The $d^2$ data qubits hold the encoded state and the $d^2-1$ ancillas are what make the stabilizers measurable at all, so a chip cannot buy the first without the second. Dividing the budget by the whole 161 and discarding the remainder is the only reading under which every counted patch is actually a distance-9 patch.",
     whyWrong: [
       "Counting data qubits and treating syndrome extraction as free. Nothing about the code works without repeated stabilizer measurement, and the qubits that perform it sit on the same chip as the data.",
-      "Rounding a fractional patch up. Code distance is not an average; a patch six qubits short has a shorter minimum-weight logical operator and therefore a different, worse error rate.",
+      "Rounding a fractional patch up. Code distance is not an average; a patch six qubits short cannot be built as a distance-9 patch, and a smaller one has a higher logical error rate.",
       "Reading the headline number as logical. That substitution is a common way for a hardware announcement to outrun its evidence, and it is the first thing the landscape capstone tells you to check.",
     ],
   },

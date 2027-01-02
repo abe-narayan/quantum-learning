@@ -62,6 +62,9 @@ export const lessonMeta = {
 Can two people agree on a secret string of bits over a channel anyone might be listening to, in a way that makes listening detectable? BB84 says yes, and the reason is the no-cloning theorem.
 </LessonHook>
 
+BB84 does not send the message itself. It gives two people, Alice and Bob, the
+same random string of bits, a key, which then encrypts an ordinary message.
+
 ## The idea: two bases and no copying
 
 The lesson [The No-Cloning Theorem](/lessons/quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem) proved that an unknown qubit state can't be copied, so
@@ -75,7 +78,7 @@ encoding a bit in a basis, changing basis with $H$, and measuring.
   src="/images/photos/high-speed-quantum-key-system-wins-research-award.webp"
   width={1280}
   height={886}
-  alt="NIST laboratory photograph of a high-speed fiber-optic quantum key distribution system"
+  alt="Two equipment racks of white panels, black units and cables, one labeled Alice and the other Bob: NIST's high-speed fiber-optic quantum key distribution system"
   caption="NIST's high-speed fiber-optic quantum key distribution hardware. NIST's fiber systems ran BB84 and its two-state relative B92, sending heavily attenuated laser pulses (about 0.1 photon per pulse on average) in place of true single photons."
   title="High-Speed Quantum Key System Wins Research Award"
   credit="NIST"
@@ -94,9 +97,10 @@ she picks a random bit and a random basis for every qubit she sends. Bob
 picks his own random basis to measure in. Neither of them knows in advance
 whether their bases will match, but afterward they can compare *which
 basis* they each used, in public, for every qubit, without ever saying what
-the bit values were. Wherever the bases matched, Bob's measurement recovered
-Alice's bit exactly; wherever they didn't, the result is discarded. What's
-left is a shared, secret string: the key.
+the bit values were. Wherever the bases matched and nothing disturbed the
+qubit on the way, Bob's measurement recovered Alice's bit exactly; wherever
+the bases didn't match, the result is discarded. What's left is a shared,
+secret string: the key.
 
 ## The protocol step by step
 
@@ -135,9 +139,9 @@ throughout this course.
 Alice encodes bit $1$; suppose Bob happens to measure in the *same* basis
 she encoded in. In the Z/Z case, Bob measures $|1\rangle$ directly:
 certainty. In the X/X case, Bob applies $H$ to $|-\rangle$, getting back
-$|1\rangle$, so again certainty. Matching bases always reproduce Alice's
-bit with probability 1, for any bit value, since the basis-change gate is
-applied and then undone.
+$|1\rangle$, so again certainty. With nothing touching the qubit on the way,
+matching bases reproduce Alice's bit with probability 1, for any bit value,
+since the basis-change gate is applied and then undone.
 
 ### What happens when Bob's basis doesn't match
 
@@ -171,6 +175,18 @@ What remains, the **sifted key**, is identical on both sides on a noiseless,
 unattacked channel, by the matching-basis case derived above, and unknown to anyone
 who wasn't measuring the actual qubits.
 
+Four qubits, with nobody listening, might go like this:
+
+| Qubit | Alice's bit | Alice's basis | Bob's basis | Bob reads | Kept? |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0 | Z | Z | 0 | yes |
+| 2 | 1 | Z | X | 1 | no |
+| 3 | 1 | X | X | 1 | yes |
+| 4 | 0 | X | Z | 1 | no |
+
+Both now hold the sifted key 01. In rows 2 and 4 Bob's result is a coin flip,
+so the agreement in row 2 is chance.
+
 ### The intercept-resend attack
 
 Suppose an eavesdropper Eve intercepts each qubit in transit, measures it
@@ -203,7 +219,7 @@ above.
     { label: "50%", value: "50" },
   ]}
   correctValue="25"
-  explanation="Eve guesses the wrong basis with probability 1/2. When she does, Bob's measurement, in the basis Alice used, disagrees with Alice's bit with probability 1/2, the mismatch case derived above. Multiplying the two independent halves, $\tfrac12\times\tfrac12=\tfrac14$, gives a 25% error rate on the sifted key, well above the 0% an untouched channel produces, so Eve can be detected."
+  explanation="Eve guesses the wrong basis with probability 1/2. When she does, Bob's measurement, in the basis Alice used, disagrees with Alice's bit with probability 1/2, the mismatch case derived above. Multiplying the two independent halves, $\tfrac12\times\tfrac12=\tfrac14$, gives a 25% error rate on the sifted key, well above the 0% an untouched, noiseless channel produces, so Eve can be detected."
 />
 
 The same count for one sifted position, branch by branch:
@@ -242,10 +258,10 @@ $$
 
 Alice and Bob don't need to inspect every bit to catch the error rate: they sacrifice
 a random public sample of their sifted key, compare it bit by bit, and
-count disagreements. An honest channel gives $0\%$ mismatches (the
-matching-basis case is exact, probability 1); a full intercept-resend
-attack gives the elevated mismatch rate predicted above, unmistakably
-above noise. They discard the sample and, if the error rate is too high, discard
+count disagreements. A noiseless channel with nobody listening gives $0\%$
+mismatches (the matching-basis case is exact, probability 1). A full
+intercept-resend attack gives the elevated mismatch rate predicted above,
+which a large enough sample shows clearly above ordinary noise. They discard the sample and, if the error rate is too high, discard
 the whole key and try again over a cleaner channel.
 
 Intercept-resend is only the simplest attack, and proving security against
@@ -276,18 +292,20 @@ though one short round can land well above or below that.
 
 The security comes from one fact: the $Z$ and $X$ bases are *conjugate*. They
 are the eigenbases of two observables that do not commute, and a state that is
-certain in one is a fair coin in the other. Measuring one disturbs the other,
-the physics that the <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>
-expresses.
+certain in one is a fair coin in the other. Measuring one therefore disturbs a
+state that was certain in the other. The
+<Term id="heisenberg-uncertainty-principle">uncertainty principle</Term> is a
+related statement, about how sharp both can be in one state.
 
 No-cloning closes the one loophole that would otherwise defeat all of it.
 Without it, Eve could copy each qubit as many times as she liked, measure
 the copies in every basis, reconstruct the state, and never touch the qubit
 Alice and Bob use. Because copying is impossible, whatever she learns has
-to be drawn from the one qubit in transit, and drawing it out disturbs the
-qubit. If she measures it, a measurement in the wrong basis is what
-introduces the detectable disturbance. Entangling a probe with it and
-measuring the probe later disturbs it too.
+to be drawn from the one qubit in transit, and without knowing its basis she
+cannot do that to every qubit and disturb none of them. If she measures them, a
+measurement in the wrong basis is what introduces the detectable disturbance.
+Entangling a probe with each one and measuring it later does not get around
+this.
 
 ## Worked example: one intercepted qubit
 
@@ -319,6 +337,27 @@ guesses right, and causes no error, gives $25\%$. Her other outcome,
 $|0\rangle$, would have given Bob the same $50\%$.
   </DerivationStep>
 </DerivationSteps>
+
+## How much error can BB84 tolerate?
+
+About 11%, by the proof below. Real fibers and detectors make errors with nobody listening, and
+Alice and Bob cannot tell those from Eve's, so they assume every error is hers.
+They correct the errors over the public channel and hash the string down to a
+shorter one, about which Eve knows almost nothing (privacy amplification). In
+[Shor and Preskill's security proof](https://arxiv.org/abs/quant-ph/0003004),
+for a perfect single-photon source and long keys, an error rate $Q$ leaves this
+fraction of the unsampled sifted bits as secret key:
+
+$$
+\begin{aligned}
+r &= 1 - 2h(Q) \\
+h(Q) &= -Q\log_2 Q \\
+&\quad - (1-Q)\log_2(1-Q)
+\end{aligned}
+$$
+
+At $Q=5\%$ that is $r\approx0.43$, and at $11\%$ it reaches zero. Intercepting
+every qubit causes $25\%$, far above the limit.
 
 ## Two common mistakes
 
@@ -365,8 +404,8 @@ information about whether the underlying bit was $0$ or $1$.
 
    It is a mistake to report the mismatched case as "Bob usually gets 0,
    since Alice sent 0". There is no residual bias: all of the information is
-   gone. The protocol is built on that total loss, which is why announcing
-   bases in public is safe and why Eve, in the wrong basis, learns nothing.
+   gone. The protocol is built on that total loss, which is why Eve, in the
+   wrong basis, learns nothing, even after the bases are announced.
 
    </details>
 
@@ -380,7 +419,7 @@ information about whether the underlying bit was $0$ or $1$.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Eve guesses correctly on exactly half of all qubits: her basis is always
+   Eve guesses correctly on half of all qubits on average: her basis is always
    Z, Alice's is Z half the time, so they match with probability
    $\tfrac12$, the same fraction a randomizing Eve gets.
 
@@ -451,17 +490,17 @@ information about whether the underlying bit was $0$ or $1$.
    $m = 49$ suffices, where the value is $7.6\times10^{-7}$. Forty-eight
    bits is just short, at $1.007\times10^{-6}$.
 
-   Fifty sacrificed bits is very little. Detection confidence grows
-   exponentially in the sample size while the cost grows linearly, so a key of ten thousand sifted bits can buy near-certainty
+   Fifty sacrificed bits is very little. The chance of being fooled falls
+   exponentially with the sample size while the cost grows linearly, so a key of ten thousand sifted bits can buy near-certainty
    against a full intercept-resend attack for half a percent of its length.
 
    The sample has to be random because Eve chooses which qubits to attack.
    If Alice and Bob always compared, say, the first hundred sifted
    positions, Eve would pass those through untouched and attack the rest,
    and the test would certify a key she holds half of. Randomizing the
-   sample after the fact means any attack on a fraction $f$ of the qubits
-   is caught with probability $1 - (1 - f/4)^m$, and Eve has no way to
-   arrange to be in the unsampled part.
+   sample after the fact means an intercept-resend attack on a fraction $f$ of
+   the qubits is caught with probability about $1 - (1 - f/4)^m$, and Eve has
+   no way to arrange to be in the unsampled part.
 
    The sample has to be discarded because comparing it made it public.
    Announcing those bit values over the classical channel hands them to
@@ -475,8 +514,8 @@ information about whether the underlying bit was $0$ or $1$.
    honest channel to give exactly $0\%$. Real hardware has loss and noise,
    so practical QKD sets a threshold error rate and runs privacy
    amplification below it, rather than aborting on a single disagreement.
-   The calculation above is the idealized case that sets where that
-   threshold can sit.
+   The calculation above is the idealized case with no noise. The threshold
+   itself comes from a security proof, about $11\%$ for the one in the lesson.
 
    </details>
 
@@ -553,12 +592,12 @@ information about whether the underlying bit was $0$ or $1$.
 
 - Alice encodes each random bit in a randomly chosen basis (Z or X); Bob
   measures each qubit in his own randomly chosen basis.
-- Matching bases recover Alice's bit with certainty (probability 1);
-  mismatched bases give a uniformly random result (probability $1/2$ each
-  way).
+- On an undisturbed qubit, matching bases recover Alice's bit with certainty
+  (probability 1); mismatched bases give a uniformly random result
+  (probability $1/2$ each way).
 - Sifting (publicly comparing bases, never bits) keeps only the
   matching-basis positions, producing an identical shared key on both
-  sides.
+  sides when the channel is noiseless and nobody interferes.
 - An intercept-resend eavesdropper, unable to clone the qubit (no-cloning),
   must guess a basis. She guesses wrong half the time, and each wrong guess
   makes Bob's bit wrong half the time, so $25\%$ of the sifted key comes out

@@ -86,9 +86,9 @@ wave partially reflects wherever its wavenumber changes discontinuously.
 Let $V(x)=0$ for $x<0$ and $V(x)=V_0>0$ for $x\ge0$, with a particle of
 energy $E>V_0$ incident from the left (over-the-step scattering: the
 particle has enough energy to classically continue past $x=0$).
-Define $k_1=\sqrt{2E}$ (region 1) and $k_2=\sqrt{2(E-V_0)}$ (region 2, a
-real, smaller wavenumber since $E>V_0$). The general stationary-state
-solutions:
+In natural units ($\hbar=m=1$) define $k_1=\sqrt{2E}$ (region 1) and
+$k_2=\sqrt{2(E-V_0)}$ (region 2, a real, smaller wavenumber since $E>V_0$).
+The general stationary-state solutions:
 
 $$
 \begin{aligned}
@@ -110,7 +110,8 @@ the step, where $k_2<k_1$.
 
 ### Matching at $x=0$
 
-Continuity of $\psi$ and $\psi'$ at $x=0$ gives two equations.
+Continuity of $\psi$ and $\psi'$ at $x=0$ gives two equations. The slope
+cannot jump, because $\psi''=2(V-E)\psi$ stays finite even where $V$ jumps.
 
 <DerivationSteps>
   <DerivationStep annotation="Continuity of $\psi$ at $x=0$: both pieces must agree at the boundary.">
@@ -314,6 +315,20 @@ $$
 
 So even with the particle's energy $2.5\times$ the step height, about
 $1.6\%$ of an incident beam still reflects.
+
+## Below the step
+
+For $E<V_0$ the wavenumber past $x=0$ is imaginary, $k_2=i\kappa$ with
+$\kappa=\sqrt{2(V_0-E)}$, and the matching goes through unchanged:
+
+$$
+\psi_2(x)=t\,e^{-\kappa x}, \qquad t=\frac{2k_1}{k_1+i\kappa}
+$$
+
+The wavefunction falls by a factor of $e$ over the penetration depth
+$1/\kappa$, which is $0.5$ for $E=2$ and $V_0=4$. The particle can be found
+where a classical ball could never be. Question 5 below asks how much of the
+beam comes back.
 
 ## Common mistakes
 

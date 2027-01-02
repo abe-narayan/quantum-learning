@@ -270,7 +270,7 @@ closed form for $C(\mathcal N)$ is known. Whether $\chi^*$ is additive
 for *every* channel was a famous open conjecture until Hastings
 constructed an explicit counterexample in 2009 disproving it in general.
 For specific, highly symmetric channels, including the depolarizing and
-dephasing channels used here, $\chi^*$ **is** known to be
+dephasing channels, $\chi^*$ **is** known to be
 additive (a theorem, not an assumption), so $C(\mathcal N)=\chi^*(\mathcal N)$
 single-letter, with no regularization needed. That is why the worked
 example below can compute it.
@@ -354,7 +354,16 @@ capacity vanishes.
 
 ### The classical side: $\chi(p)$ for a non-orthogonal ensemble
 
-The von Neumann entropies of the output states give
+Both inputs are pure, so each output has eigenvalues $1-p/2$ and $p/2$ and
+entropy $H_2(p/2)$, where $H_2(x)=-x\log_2x-(1-x)\log_2(1-x)$ is the binary
+entropy. The average input has Bloch vector $(\tfrac12,0,\tfrac12)$, which the
+channel shrinks to length $(1-p)/\sqrt2$. Therefore
+
+$$
+\chi(p)=H_2\!\left(\frac12+\frac{1-p}{2\sqrt2}\right)-H_2\!\left(\frac p2\right)
+$$
+
+At zero noise this gives
 
 $\chi(0) =$ {chiAt0.toFixed(5)} bits.
 
@@ -380,7 +389,7 @@ This $\chi(p)$ is one ensemble's number. The *actual* classical capacity
 is $C(p)=\chi^*(p)$, because $\chi^*$ is additive for the depolarizing
 channel (King's theorem, 2003), and $\chi^*$ is reached by an
 **orthogonal** ensemble (a symmetry result, cited here):
-$C(p)=1-S(\mathcal N_p(|0\rangle\langle0|))$, giving
+$C(p)=1-S(\mathcal N_p(|0\rangle\langle0|))=1-H_2(p/2)$, giving
 $C(0.2)=$ {capacityAt02.toFixed(5)}, $C(0.5)=$ {capacityAt05.toFixed(5)},
 $C(0.8)=$ {capacityAt08.toFixed(5)}, strictly positive for every
 $p<1$, hitting exactly zero only at full depolarization $p=1$.
@@ -424,7 +433,7 @@ output, and every entanglement-breaking channel has $Q(\mathcal N)=0$
 exactly, since no entanglement, hence no quantum information, survives
 even in principle. Building the Choi-like state
 $(1-p)|\Phi^+\rangle\langle\Phi^+|+p\,I_4/4$ and taking the
-partial transpose over the channel's output qubit, gives (by the
+partial transpose over the channel's output qubit gives (by the
 Peres-Horodecki criterion, exact for two qubits) eigenvalues
 $\tfrac12-\tfrac p4$ (three-fold) and $\tfrac{3p}4-\tfrac12$ (the
 singlet direction). The singlet eigenvalue is the only candidate for
@@ -478,6 +487,23 @@ The lower bound on $Q$ reaches zero about a quarter of the way across.
 $C(p)$ is still clearly positive there and reaches zero only at $p=1$. So
 from $p=\tfrac13$ up to $p=1$ the channel still carries classical bits and
 carries no quantum information at all.
+
+## A channel where both capacities are known
+
+The **erasure channel** loses the qubit with probability $\varepsilon$ and
+tells Bob when it has. Its capacities are known exactly (Bennett, DiVincenzo
+and Smolin, 1997):
+
+$$
+C=1-\varepsilon,\qquad Q=\max(0,\,1-2\varepsilon)
+$$
+
+The classical rate is the fraction of qubits that arrive. The quantum rate is
+lower because each erased qubit has gone to the environment. At
+$\varepsilon=\tfrac12$ Bob and the environment are equally likely to hold it,
+so a code that served Bob would serve the environment too, and that would
+clone the state. The channel then carries $0.5$ bits per use and no qubits; at
+$\varepsilon=0.25$ it carries $0.75$ bits or $0.5$ qubits.
 
 ## What a capacity bound does not say
 
@@ -645,14 +671,14 @@ from $p=\tfrac13$.
 
 3. Explain why $Q(\mathcal N)=0$ is a much stronger, more final
    statement about a channel than "error correction for this channel
-   would need a very high-rate code": connect your answer to the
+   would need a very low-rate code": connect your answer to the
    quantum noisy-channel coding theorem's converse direction.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    Because the two statements quantify differently. "Would need a very
-   high-rate code" is about the codes we currently have, and might be
+   low-rate code" is about the codes we currently have, and might be
    overturned tomorrow. $Q(\mathcal N)=0$ quantifies over *every* code, at
    every rate, at every block length, forever.
 

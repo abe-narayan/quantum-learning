@@ -15,7 +15,7 @@ export const jxJyCommutatorJ2: NumericProblem = {
     title: "The (0,0) Entry of [Jx,Jy] − iJz at j=2",
     course: "angular-momentum-and-spin",
     lesson: "quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["angular-momentum", "commutators"],
@@ -32,8 +32,8 @@ export const jxJyCommutatorJ2: NumericProblem = {
     tolerance: 0.001,
     nearMisses: [
       { value: 1, tolerance: 0.01, feedback: "1 would be a surviving discrepancy of order the matrix entries themselves. The commutation relation is an exact operator identity, so the difference has to vanish rather than merely be small." },
-      { value: 6, tolerance: 0.01, feedback: "6 is $j(j+1)$ at $j = 2$, the eigenvalue of $J^{2}$. It belongs to a different operator than the one this difference is built from." },
-      { value: 2, tolerance: 0.01, feedback: "2 is the (0,0) entry of $J_z$ at $j = 2$. The prompt asks for the difference between two matrices that agree in that entry, not for the entry itself." },
+      { value: 6, tolerance: 0.01, feedback: "A 6 appears when the factor 1/2 is missing from both $J_x = (J_+ + J_-)/2$ and $J_y = (J_+ - J_-)/(2i)$. Put both halves back and take the difference again." },
+      { value: 2, tolerance: 0.01, feedback: "2 is the size of the (0,0) entry of $J_z$, and of $[J_x,J_y]$ on its own, at $j = 2$. The question asks for $[J_x,J_y]$ minus $iJ_z$. If you did subtract, check that both $J_x$ and $J_y$ carry their factor of 1/2." },
     ],
     incorrectFeedback: "The check asks for the difference between two things the algebra says are equal. If you computed something nonzero, compare orderings: the commutator is $J_xJ_y$ minus $J_yJ_x$, in that order, and the right side carries the factor of i.",
   },
@@ -43,7 +43,11 @@ export const jxJyCommutatorJ2: NumericProblem = {
     { text: "Build $[J_x,J_y] - iJ_z$ at $j = 2$ and read off its (0,0) entry, remembering the commutator is $J_xJ_y$ minus $J_yJ_x$ in that order and the right side carries the $i$." },
   ],
   solution: {
-    steps: [{ description: "Since $[J_x,J_y] = iJ_z$ holds exactly for any $j$ (derived from the ladder-operator matrix elements), every matrix entry of the difference is exactly 0." }],
+    steps: [
+      { description: "With the basis ordered $m = 2, 1, 0, -1, -2$, the only nonzero entries in the first row and column of $J_x$ and $J_y$ link $m = 2$ with $m = 1$: $(J_x)_{01} = (J_x)_{10} = 1$, $(J_y)_{01} = -i$ and $(J_y)_{10} = i$." },
+      { description: "So $[J_x,J_y]_{00} = i - (-i) = 2i$. Since $(J_z)_{00} = 2$, $(iJ_z)_{00} = 2i$ too, and the difference is 0." },
+      { description: "This is no accident: $[J_x,J_y] = iJ_z$ holds for any $j$, so every entry of the difference is 0." },
+    ],
     finalAnswer: "0",
   },
   explanation: {

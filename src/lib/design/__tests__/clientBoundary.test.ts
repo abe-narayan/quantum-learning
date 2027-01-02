@@ -192,8 +192,13 @@ const ALLOWED_BUDGET_KB: Record<string, number> = {
  *
  * To 131 on 2026-12-29, measured at 130.2: the names of the visit counts
  * (`lib/visitCounts.ts`) and the check for an app's own browser (`lib/inApp.ts`).
+ *
+ * To 133 on 2027-01-02, measured at 132.5: the black-body and photoelectric
+ * formulas of one more course (`lib/quantum/lightQuanta.ts`, 0.5), and about 1
+ * of corrected sentences and readouts in eight simulators. All of it is drawn or
+ * said while the reader moves something, so none of it can stay on the server.
  */
-const CLIENT_DATA_TOTAL_CEILING_KB = 131;
+const CLIENT_DATA_TOTAL_CEILING_KB = 133;
 
 /**
  * The same sum, following `import()` as well: every non-component module that
@@ -227,8 +232,17 @@ const CLIENT_DATA_TOTAL_CEILING_KB = 131;
  * of writing a right answer (numeric.ts 0.9 and conceptual.ts 0.4 KB) and runs
  * in the browser because the site has no grading server. No unused code was
  * found to take out: what only tests call, a build already drops.
+ *
+ * To 160 the same day: `wordFamilies.ts` (5.1) and its use in conceptual.ts
+ * (0.6), with which a written answer counts in other words than the listed
+ * ones. Most of it is the table of words; a family that no student answer on
+ * record had used was taken out.
+ *
+ * To 162 the same day, measured at 161.5: the 1.5 KB named above for the new
+ * course and the simulators, and 0.2 in `lib/search/pack.ts`, which works out
+ * addresses that the search index no longer stores (3.9 KB less to download).
  */
-const CLIENT_CODE_WITH_LAZY_CEILING_KB = 154;
+const CLIENT_CODE_WITH_LAZY_CEILING_KB = 162;
 
 /**
  * The other thing this app ships to a browser, which none of the budgets above
@@ -275,6 +289,11 @@ const CLIENT_CODE_WITH_LAZY_CEILING_KB = 154;
  * and rejected when this budget was set (appending each lesson's deduplicated
  * vocabulary) is 1.27MB raw / 316KB gzip. This is a 5KB step taken with the
  * sweep written down, not a slope.
+ *
+ * On 2027-01-02 one more course and longer glossary entries took it to 148.9KB
+ * gzip. The ceiling stayed: an address that its title spells is no longer
+ * stored, nor a keyword that is a word of a longer keyword of the same lesson.
+ * That is 143.0KB, with the same results for every query on file.
  */
 const SEARCH_INDEX_PATH = "public/search-index.json";
 const SEARCH_INDEX_RAW_CEILING_KB = 560;

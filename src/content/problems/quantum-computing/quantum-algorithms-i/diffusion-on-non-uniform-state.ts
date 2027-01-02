@@ -20,7 +20,7 @@ export const diffusionOnNonUniformState: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Apply the diffusion operator to $|00\\rangle$ directly (not the uniform superposition $|s\\rangle$). What is P(measuring $|00\\rangle$) afterward?",
+    prompt: "Grover's diffusion operator is $2|s\\rangle\\langle s| - I$, where $|s\\rangle$ is the uniform superposition of all two-qubit basis states. Apply it to $|00\\rangle$ directly (not to $|s\\rangle$). What is P(measuring $|00\\rangle$) afterward?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -29,15 +29,15 @@ export const diffusionOnNonUniformState: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Diffusion fixes $|s\\rangle$ alone. $|00\\rangle$ is a different state, so nothing guarantees it comes back unchanged.",
     nearMisses: [
-      { value: 1, feedback: "Probability 1 would mean diffusion is the identity. It fixes $|s\\rangle$ alone; on $|00\\rangle$ it returns $|s\\rangle  -|00\\rangle$, whose $|00\\rangle$ amplitude is −1/2." },
-      { value: 0, feedback: "The $|00\\rangle$ amplitude does not vanish: $2|s\\rangle\\langle s| - I$ sends $|00\\rangle$ to $|s\\rangle  -|00\\rangle$, leaving −1/2 on $|00\\rangle$. Square that magnitude." },
+      { value: 1, feedback: "Probability 1 would mean $|00\\rangle$ came back unchanged, as if diffusion were the identity. It leaves $|s\\rangle$ unchanged, not every state. Apply $2|s\\rangle\\langle s| - I$ to $|00\\rangle$ and read the coefficient left on $|00\\rangle$." },
+      { value: 0, feedback: "0 would mean the two terms of $|s\\rangle  -|00\\rangle$ cancel on $|00\\rangle$. That would need $|s\\rangle$ to put a whole unit there, but it spreads its amplitude over four basis states." },
       { value: 0.5, feedback: "0.5 is the surviving amplitude's magnitude, not its square. The probability is that magnitude squared." },
     ],
   },
   hints: [
-    { text: "The 'fixes $|s\\rangle$ exactly' guarantee only applies to $|s\\rangle$ itself, not to an arbitrary input like $|00\\rangle$." },
+    { text: "$|00\\rangle$ is not $|s\\rangle$, so it need not come back unchanged. Apply $2|s\\rangle\\langle s| - I$ to it one term at a time; the first term needs the overlap $\\langle s|00\\rangle$." },
     { text: "$|00\\rangle$ has overlap with $|s\\rangle$ of exactly $1/\\sqrt{N}$ ($N = 4$ here), not 1." },
-    { text: "Work through $H^{\\otimes 2}$, the reflection, and $H^{\\otimes 2}$ again applied to $|00\\rangle$ specifically." },
+    { text: "Collect both contributions to the coefficient of $|00\\rangle$, one from the $|s\\rangle$ term and one from $-|00\\rangle$. Then square its magnitude." },
   ],
   solution: {
     steps: [
@@ -49,7 +49,7 @@ export const diffusionOnNonUniformState: NumericProblem = {
   },
   explanation: {
     correctIdea: "The '$2|s\\rangle\\langle s|-I$ fixes $|s\\rangle$' identity is specific to $|s\\rangle$. It does not make diffusion the identity operator on every state.",
-    whyCorrect: "Computing it directly gives only 0.25 probability remaining on $|00\\rangle$, confirming that diffusion moves this state.",
+    whyCorrect: "Diffusion is a reflection about $|s\\rangle$: it keeps the part of a state along $|s\\rangle$ and flips the sign of the rest. $|00\\rangle$ has both parts, so it comes out as a different state.",
     whyWrong: ["Assuming diffusion always returns 1.0 confuses 'fixes the state $|s\\rangle$' with 'is the identity on every state'. Those are different claims."],
   },
 };

@@ -78,8 +78,8 @@ control and target exchanged. So instead of rewriting gates one by one,
 you put the whole bit-flip pipeline between two Hadamard layers, and the
 CNOTs in between are the bit-flip code's own. The result is a code that corrects $Z$ errors, with
 the same CNOT structure underneath and the same decode table.
-Concretely: encode with the bit-flip encoder, then apply $H$ to every
-qubit; to correct, undo the Hadamards, run the ordinary bit-flip
+Concretely: encode with the bit-flip encoder, then apply $H$ to each of the
+three data qubits; to correct, undo the Hadamards, run the ordinary bit-flip
 correction cycle, then apply the Hadamards again.
 
 What do the codewords themselves become? Working that out is the quickest way
@@ -114,6 +114,18 @@ of them or on all three.
   <LazySyndromeExplorer mode="phase-flip" />
 </InteractiveSection>
 
+With the Hadamards around them, the two checks measure $X_0X_1$ and $X_1X_2$ on
+the encoded qubits, because $HZH=X$ on each qubit. They compare the signs of
+neighboring qubits.
+
+## What the code gives up
+
+A bit flip is now the error the code cannot see. Since $X|+\rangle=|+\rangle$
+and $X|-\rangle=-|-\rangle$, one $X$ on any qubit changes the sign of the
+$\beta$ term and no check responds. If each qubit suffers an $X$ error with
+probability $0.01$, the encoded qubit picks up this logical phase error with
+probability about $0.029$, three times worse than a bare qubit.
+
 ## Common mistakes
 
 <Callout type="mistake">
@@ -125,7 +137,7 @@ that the $HXH=Z$ identity does in one line.
 
 <Callout type="mistake">
 **Forgetting to un-Hadamard before running the ordinary bit-flip
-correction cycle.** Apply $H$ to every qubit *before* the bit-flip
+correction cycle.** Apply $H$ to every data qubit *before* the bit-flip
 correction logic and again *after* it. Skip the first layer and the bit-flip
 syndrome extraction runs on a state in the wrong basis; skip the second and
 the corrected state is left in the bit-flip code's basis.

@@ -27,7 +27,8 @@ export const qspD1PhaseSumRealPart: NumericProblem = {
     nearMisses: [
       {
         value: 0.4 * Math.sin(Math.PI / 3),
-        feedback: "That is $\\operatorname{Im}(P(0.4))$, built from sin of the phase sum. The real part uses the cosine.",
+        feedback:
+          "Two slips give this number: taking $\\operatorname{Im}(P(0.4))$, built from the sine of the phase sum, or keeping only one phase, $0.4\\cos(\\pi/6)$. The real part is the cosine of the whole sum $\\phi_0+\\phi_1$.",
       },
       {
         value: 0.4,
@@ -39,13 +40,13 @@ export const qspD1PhaseSumRealPart: NumericProblem = {
   hints: [
     { text: "Start from the lesson's derived closed form $P(x) = e^{i(\\phi_0+\\phi_1)}\\, x$, valid for any phase choice at $d = 1$." },
     { text: "$\\phi_0 + \\phi_1 = \\pi/6 + \\pi/6 = \\pi/3$." },
-    { text: "$x$ is real, so $\\mathrm{Re}(P(x)) = x\\cos(\\phi_0+\\phi_1)$. The $\\sin(\\pi/3)$ piece is the imaginary part and is not what the question asks for." },
+    { text: "$x$ is real, so only the real part of the phase factor $e^{i(\\phi_0+\\phi_1)}$ reaches $\\mathrm{Re}(P(x))$. Write the factor as a cosine plus $i$ times a sine and see which piece that is." },
   ],
   solution: {
     steps: [
       { description: "The lesson's degree-1 closed form is $P(x) = e^{i(\\phi_0+\\phi_1)}x$, derived by direct $2\\times 2$ matrix multiplication of $e^{i\\phi_0 Z}W(x)e^{i\\phi_1 Z}$." },
       { description: "With $\\phi_0=\\phi_1=\\pi/6$: $\\phi_0+\\phi_1=\\pi/3$, so $e^{i(\\phi_0+\\phi_1)}=\\cos(\\pi/3)+i\\sin(\\pi/3)=0.5+i(\\sqrt3/2)$." },
-      { description: "$\\mathrm{Re}(P(0.4)) = 0.4\\times\\mathrm{Re}(e^{i\\pi/3}) = 0.4\\times0.5$" },
+      { description: "$\\mathrm{Re}(P(0.4)) = 0.4\\times\\mathrm{Re}(e^{i\\pi/3}) = 0.4\\times0.5 = 0.2$." },
     ],
     finalAnswer: "$\\operatorname{Re}(P(0.4)) = 0.200$",
   },

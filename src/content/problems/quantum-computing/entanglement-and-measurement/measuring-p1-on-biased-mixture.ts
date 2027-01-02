@@ -31,15 +31,15 @@ export const measuringP1OnBiasedMixture: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.005,
-    incorrectFeedback: "For a diagonal $\\rho$, $\\operatorname{Tr}(\\rho P_1)$ just picks out $\\rho$'s bottom-right entry.",
+    incorrectFeedback: "Write $P_1 = |1\\rangle\\langle1|$ as a 2×2 matrix, form the product $\\rho P_1$, and add the two diagonal entries of that product.",
     nearMisses: [
-      { value: 0.75, feedback: "0.75 is $p_0$, the weight on $|0\\rangle$. $P_1$ projects onto $|1\\rangle$, so it reads the other diagonal entry." },
+      { value: 0.75, feedback: "0.75 is $p_0 = \\operatorname{Tr}(\\rho P_0)$, the weight on $|0\\rangle$. The question asks about $P_1$, which projects onto $|1\\rangle$: build its matrix and redo the product." },
     ],
   },
   hints: [
     { text: "$P_1$ projects onto $|1\\rangle$, so it is diag(0,1)." },
-    { text: "$\\rho P_1$ zeroes out $\\rho$'s first row/column contribution, leaving only the bottom-right entry." },
-    { text: "$\\operatorname{Tr}(\\rho P_1) = \\rho$'s own bottom-right entry, directly." },
+    { text: "Multiply the two matrices, $\\rho P_1$, row by column." },
+    { text: "The trace adds the two diagonal entries of that product. Work out both, then add them." },
   ],
   solution: {
     steps: [{ description: "For diagonal $\\rho$ and $P_1 = \\operatorname{diag}(0,1)$, $\\operatorname{Tr}(\\rho P_1)$ is exactly $\\rho$'s bottom-right entry, 0.25." }],

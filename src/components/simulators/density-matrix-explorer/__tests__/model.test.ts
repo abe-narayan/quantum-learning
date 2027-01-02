@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { blochStateFromAngles } from "@/lib/quantum/bloch";
-import { convexCombination, pureStateDensityMatrix } from "@/lib/quantum/densityMatrix";
+import {
+  convexCombination,
+  eigenvaluesHermitian2x2,
+  pureStateDensityMatrix,
+  purity,
+  vonNeumannEntropy,
+} from "@/lib/quantum/densityMatrix";
 import {
   anglesFromDegrees,
   degreesFromAngles,
   degreesOf,
+  linkedDegrees,
   nudgeDegrees,
   otherEnd,
+  radiusText,
+  readoutText,
   rim,
   triangleWeights,
   weightAt,
@@ -78,7 +87,30 @@ describe("arrow keys on a state", () => {
   });
 });
 
+describe("numbers that round to 0 or 1", () => {
+  it("print 1.000, 0.000 and 1.00 only for a pure state", () => {
+    const nearlyPure = mix(0, 1, 0.5);
+    expect(eigenvaluesHermitian2x2(nearlyPure).map(readoutText)).toEqual([">0.999", "<0.001"]);
+    expect(readoutText(purity(nearlyPure))).toBe(">0.999");
+    expect(readoutText(vonNeumannEntropy(nearlyPure))).toBe("<0.001");
+    expect(radiusText(Math.hypot(...balance(0, 10, 0.5)))).toBe("more than 0.99");
+
+    const pure = mix(37, 37, 0.5);
+    expect(eigenvaluesHermitian2x2(pure).map(readoutText)).toEqual(["1.000", "0.000"]);
+    expect(readoutText(purity(pure))).toBe("1.000");
+    expect(readoutText(vonNeumannEntropy(mix(90, 270, 0.5)))).toBe("1.000");
+  });
+});
+
 describe("angles on the slice", () => {
+  it("come back from a link as the whole degrees they were, so opposite states stay opposite", () => {
+    for (let degrees = 0; degrees < 360; degrees++) {
+      const { theta, phi } = anglesFromDegrees(degrees);
+      const linked = { theta: Math.min(Math.PI, Number(theta.toFixed(3))), phi: Number(phi.toFixed(3)) };
+      expect(linkedDegrees(degreesFromAngles(linked))).toBe(degrees);
+    }
+  });
+
   it("round-trips through θ and φ", () => {
     for (let degrees = 0; degrees < 360; degrees += 7.5) {
       expect(degreesFromAngles(anglesFromDegrees(degrees))).toBeCloseTo(degrees, 9);

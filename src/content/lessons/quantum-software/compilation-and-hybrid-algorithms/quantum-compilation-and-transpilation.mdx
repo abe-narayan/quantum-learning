@@ -36,7 +36,8 @@ are wired. Physical Qubit Platforms already noted real hardware often only
 supports gates between *specific*, physically adjacent qubit pairs.
 **<Term id="quantum-compilation-transpilation">Transpilation</Term>** is the
 compilation step that bridges this gap: rewriting a logical circuit into one
-that a specific device's connectivity can execute.
+that a specific device's connectivity can execute. A logical qubit
+here is one wire of the circuit you wrote, not an error-corrected qubit.
 
 Transpilation runs in stages, and each one narrows what the circuit is
 allowed to be. The SWAP networks come from step 3, routing.
@@ -56,6 +57,10 @@ allowed to be. The SWAP networks come from step 3, routing.
 Only routing is forced on the circuit by the chip's wiring. The other stages
 would exist even on a hypothetical fully-connected device.
 
+Translation is one of those: a chip performs only a short list of gates, its
+native set, and every other gate has to be
+[rewritten in terms of them](/lessons/quantum-software/compilation-and-hybrid-algorithms/gate-decomposition).
+
 ## Connectivity and SWAP overhead
 
 ### The connectivity problem
@@ -69,8 +74,10 @@ where qubit $i$ can only directly interact with qubit $i\pm1$. A
 The standard fix is to move the control qubit's data with
 <Term id="qubit-routing-swap-overhead">SWAP gates</Term>, one step at a
 time, until it sits next to the target, apply the CNOT there, and swap back
-to the original qubit ordering. Nothing beyond SWAP and CNOT gates is needed
-(both are built in Quantum Gates & Circuits). For control=0, target=3, this
+to the original qubit ordering. A SWAP exchanges the states of two qubits.
+Nothing beyond SWAP and CNOT gates is needed (both are built in
+[Controlled Gates and CNOT](/lessons/quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot)).
+For control=0, target=3, this
 network gives the same final state as an idealized, connectivity-ignoring
 CNOT between qubits 0 and 3, whatever state you start from. The logical
 result is right, and it costs extra gates that you can count.
@@ -208,6 +215,29 @@ are overhead that this method pays for the wiring. Swapping there and back is
 the simplest method, and there are cheaper ones: a ladder of CNOTs between
 neighbors performs the same CNOT(0, 5) exactly with 16 CNOTs instead of 25.
 
+<details className="answer-reveal">
+<summary>How the ladder works, on three qubits</summary>
+
+For CNOT(0, 2), apply CNOT(1, 2), CNOT(0, 1), CNOT(1, 2) and CNOT(0, 1), in
+that order. On a basis state, with $\oplus$ meaning addition modulo 2, the four
+steps give
+
+$$
+\begin{aligned}
+|a,b,c\rangle &\to |a,\;b,\;c\oplus b\rangle \\
+&\to |a,\;a\oplus b,\;c\oplus b\rangle \\
+&\to |a,\;a\oplus b,\;c\oplus a\rangle \\
+&\to |a,\;b,\;c\oplus a\rangle
+\end{aligned}
+$$
+
+The middle qubit ends as it began, and the last one has been flipped exactly
+when $a=1$, which is CNOT(0, 2). It takes 4 CNOTs, where swapping there and
+back takes $2\times3+1=7$. On a longer chain the ladder takes $4(d-1)$ CNOTs,
+which is 16 at $d=5$.
+
+</details>
+
 ## Common mistakes
 
 <Callout type="mistake">
@@ -314,9 +344,9 @@ outcome doesn't.
    and *track* the permutation, relabelling for the rest of the
    circuit, and often the next gate is happier with the new arrangement
    anyway. Then the cost is $d-1$ rather than $2(d-1)$, amortized across
-   the circuit rather than paid per gate. So $2(d-1)$ is the cost
-   of one isolated CNOT, and an upper bound on the marginal cost inside a
-   longer circuit.
+   the circuit rather than paid per gate. So $2(d-1)$ SWAPs is what this
+   method pays for one isolated CNOT, and an upper bound on the marginal cost
+   inside a longer circuit.
 
    </details>
 

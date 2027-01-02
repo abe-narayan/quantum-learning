@@ -14,7 +14,7 @@ export const connectingBackToShorsAlgorithm: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Why does factoring a cryptographically relevant number via Shor's algorithm specifically require operating below the fault-tolerance threshold, in a way VQE does not?",
+    prompt: "Why does factoring a cryptographically relevant number via Shor's algorithm specifically require operating below the fault-tolerance threshold, in a way the variational quantum eigensolver (VQE) does not?",
     options: [
       { id: "a", text: "Shor's needs one long coherent run, with no outer classical optimizer to absorb errors between short runs" },
       { id: "b", text: "Shor's algorithm runs on classical hardware, so quantum error correction does not apply" },
@@ -26,16 +26,16 @@ export const connectingBackToShorsAlgorithm: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Shor's algorithm is a quantum circuit built from qubits and gates, so error correction bears on it directly.",
+      b: "Only the arithmetic before and after period finding is classical. Period finding itself is a quantum circuit built from qubits and gates, so error correction bears on it directly.",
       c: "No quantum algorithm is immune to physical errors. VQE is more structurally tolerant of them, not exempt from them.",
-      d: "This directly contradicts both this course's and Quantum Algorithms II's explicit circuit-depth and error-tolerance comparison.",
+      d: "The two make very different demands: factoring a large number needs a very deep circuit, while VQE uses much shallower ones.",
     },
     defaultIncorrectFeedback: "Recall the specific structural difference (single long circuit vs. many short repeated ones) between the two algorithm families.",
   },
   hints: [
-    { text: "Shor's period-finding circuit is one long sequence that must work correctly all at once." },
-    { text: "VQE reruns a short circuit many times, with a classical loop adjusting parameters between runs." },
-    { text: "Only the first structure needs one execution to stay coherent from start to finish." },
+    { text: "Compare the shape of the two computations: how long is a single circuit in each, and how is the final result obtained from the runs?" },
+    { text: "VQE averages many measurements and hands the average to a classical optimizer, which changes the circuit's parameters and runs it again. Ask whether period finding has any such loop." },
+    { text: "Errors build up with circuit depth. Ask which of the two must get through the deeper circuit in one go, and what outside that circuit could make up for its errors." },
   ],
   solution: {
     steps: [{ description: "Shor's algorithm is one long circuit, so errors build up inside it with nothing outside to absorb them, and they must be corrected as it runs. VQE repeats short circuits and lets a classical optimizer work with the noisy averages." }],

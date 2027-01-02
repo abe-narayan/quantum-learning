@@ -122,6 +122,7 @@ export function BornRuleArrow() {
   return (
     <Figure panel className="not-prose">
       <FigureCanvas
+        shrink
         role="group"
         draw={draw}
         label={`A state of length 1 drawn at ${angle} degrees from the axis of the first eigenvector. Its overlaps with the two eigenvectors are the two legs of a right triangle. A bar of length 1 is divided into their squares: ${said}.`}

@@ -50,7 +50,7 @@ export const forcedCloneStateProbability: NumericProblem = {
   hints: [
     { text: "Write $|i\\rangle\\otimes|0\\rangle$ $= \\frac{1}{\\sqrt2}(|0\\rangle+i|1\\rangle)\\otimes|0\\rangle$ $= \\frac{1}{\\sqrt2}(|00\\rangle+i|10\\rangle)$." },
     { text: "Apply $U$ term by term using linearity: $U$ is already fixed to act as $U(|00\\rangle)=|00\\rangle$ and $U(|10\\rangle)=|11\\rangle$." },
-    { text: "The forced output is $\\frac{1}{\\sqrt2}(|00\\rangle+i|11\\rangle)$. Square the magnitude of the $|11\\rangle$ coefficient." },
+    { text: "Add the two outputs with the coefficients from the first hint. Then apply the Born rule to the coefficient of $|11\\rangle$: square its magnitude." },
   ],
   solution: {
     steps: [

@@ -35,7 +35,8 @@ What chemistry calls an orbital is a hydrogen wavefunction $\psi_{nlm}(r,\theta,
 ## Radial functions times spherical harmonics
 
 Each orbital's <Term id="wavefunction">wavefunction</Term> is a product of two
-pieces. The angular factors are Angular Momentum & Spin's spherical harmonics,
+pieces. The angular factors are Angular Momentum & Spin's
+[spherical harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics),
 which came from commutation relations with no atom involved. The radial factors
 for 1s, 2s and 2p solve the Coulomb boundary-value problem in
 [Hydrogen Energy Levels](/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels)
@@ -57,15 +58,23 @@ $$
 
 Every allowed $(n,l,m)$ triple names one orbital. "2p" means $n=2,l=1$
 (with $m=-1,0,1$ giving three degenerate 2p orbitals); "1s" means
-$n=1,l=0,m=0$, the only orbital allowed at $n=1$. Hydrogen has infinitely many orbitals, because $n$ has no largest value. Each
+$n=1,l=0,m=0$, the only orbital allowed at $n=1$.
+
+### How many orbitals does hydrogen have?
+
+Hydrogen has infinitely many orbitals, because $n$ has no largest value. Each
 $n$ has $n^2$ of them, since every $l$ from $0$ to $n-1$ brings $2l+1$ values of
 $m$. At $n=2$ that is $1+3=4$: the 2s orbital and the three 2p orbitals. The
-electron's spin has two states, so each level has $2n^2$ states in all. In the
-ground state, hydrogen's one electron is in the 1s orbital. When an atom drops from one
-$n$ to a lower one it gives off the energy difference as light, and you can see
-that light in a hydrogen discharge tube.
+electron's spin has two states, labeled by the fourth quantum number of
+chemistry courses, $m_s=\pm\tfrac12$, so each level has $2n^2$ states in all.
 
-The three radial functions this lesson uses, with $r$ measured in Bohr
+In the ground state, hydrogen's one electron is in the 1s orbital. When an atom
+drops from one $n$ to a lower one it gives off the energy difference as light.
+The drops that end at $n=2$ give the light you see in a hydrogen discharge tube.
+
+### The radial functions for $n=1$ and $n=2$
+
+The radial functions of 1s, 2s and 2p, with $r$ measured in Bohr
 radii ($a_0=1$), are
 
 $$
@@ -128,10 +137,11 @@ Plotted, the three radial distributions look quite different.
 <RadialDistributions />
 
 Compare 1s and 2p directly: 1s peaks once, close to the origin (at $r=1$,
-computed above); 2p peaks once too, but farther out and only a third as
-tall, since the factor of $r$ in $R_{21}\propto r\,e^{-r/2}$ makes the
-plotted $r^2|R|^2$ start off as $r^4$ near the origin rather than $r^2$,
-pushing its weight away from the nucleus in a way 1s's is not.
+computed above); 2p peaks once too, but farther out (at $r=4$) and only about a
+third as tall. In $R_{21}\propto r\,e^{-r/2}$ the exponential falls half as
+fast as 1s's $e^{-r}$, and the factor of $r$ makes the plotted $r^2|R|^2$ start
+off as $r^4$ near the origin rather than $r^2$, pushing its weight away from the
+nucleus.
 
 2s has a **node**, a radius where the distribution touches zero before rising
 again, because the $(2-r)$ factor in $R_{20}$ changes sign at $r=2$. It
@@ -140,6 +150,19 @@ outside. In general $R_{nl}$ has $n-l-1$ radial nodes, which gives $0$ for
 1s, $0$ for 2p, and $1$ for 2s. 2s and 2p have different node counts and the
 same energy, a degeneracy that we traced, in Hydrogen Energy Levels, to the
 exact $1/r$ form of the potential.
+
+<details className="answer-reveal">
+<summary>The radial functions of 3s, 3p and 3d</summary>
+
+With $r$ in Bohr radii again:
+
+| Orbital | $R_{3l}(r)$ | Radial nodes at |
+|---|---|---|
+| 3s | $\dfrac{2}{81\sqrt3}\,(27-18r+2r^2)\,e^{-r/3}$ | $r\approx1.90$ and $7.10$ |
+| 3p | $\dfrac{4}{81\sqrt6}\,r\,(6-r)\,e^{-r/3}$ | $r=6$ |
+| 3d | $\dfrac{4}{81\sqrt{30}}\,r^2\,e^{-r/3}$ | none |
+
+</details>
 
 ## Why s orbitals are round and p orbitals point
 
@@ -208,8 +231,7 @@ $$
 \end{aligned}
 $$
 
-None of them depends on $m$. For the three radial functions of this lesson they
-give:
+None of them depends on $m$. For 1s, 2s and 2p they give:
 
 | State | $\langle r\rangle$ | $\langle 1/r\rangle$ | $\langle 1/r^2\rangle$ |
 |---|---|---|---|
@@ -277,7 +299,7 @@ Pick any of the fourteen real orbitals with $n \le 3$ and drag the cloud to turn
 
    There is no "3f," because $l\le n-1$. The reason is in the derivation in
    Hydrogen Energy Levels, where $n$ was
-   *defined* as $j_{\max}+l+1$ with $j_{\max}\ge0$ counting the terms of
+   *defined* as $j_{\max}+l+1$ with $j_{\max}\ge0$ the degree of
    the terminating polynomial, so $l$ can never reach $n$. Equivalently,
    $n-l-1$ is the number of radial nodes and cannot be negative. So the
    rule is the series-termination condition restated, with no separate
@@ -386,7 +408,8 @@ Pick any of the fourteen real orbitals with $n \le 3$ and drag the cloud to turn
    angular momentum $|\vec L|=\hbar$, by construction: quantized circular
    motion was the whole postulate. The true $1s$ state has $l=0$, so
    $\vec L^{\,2}=0$ and every component of angular momentum is zero. The
-   real ground state has no orbital motion at all. Bohr got the right
+   real ground state has kinetic energy, $13.6\text{ eV}$ on average, but no
+   orbital angular momentum. Bohr got the right
    energy from a picture whose central quantity has the wrong value.
 
    The number also hides two things. The distribution is broad: $r=a_0$ is

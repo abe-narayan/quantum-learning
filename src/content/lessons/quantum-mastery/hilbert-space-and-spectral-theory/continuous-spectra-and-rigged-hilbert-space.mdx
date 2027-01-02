@@ -120,7 +120,7 @@ vanishing-at-infinity issue in the lesson
 [Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness): $\phi_p$ doesn't even decay, let alone vanish; $|\phi_p|^2$ is a
 nonzero constant everywhere on the line.
 
-So $\hat p$ has no eigenvectors, and yet the PVM of [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)
+So $\hat p$ has no eigenvectors, and yet the projection-valued measure (PVM) of [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)
 assigns it a spectrum filling all of $\mathbb R$. Both statements are
 true, so "spectrum" cannot mean "set of eigenvalues" here. It means this:
 
@@ -259,6 +259,19 @@ $\langle p|p\rangle$ itself (pairing $|p\rangle$ against itself, which
 isn't in $\Phi$) is not defined this way at all. This is how
 $|p\rangle$ can be used constantly and rigorously against physical
 states $\psi$, while never being a vector of $\mathcal H$ itself.
+
+The functional is an eigenstate of $\hat p$ in this sense: integrating by
+parts, with no boundary term because $\psi$ is Schwartz, gives
+
+$$
+\begin{aligned}
+\langle p|\hat p\,\psi\rangle&=\int\phi_p^*(x)\,\big(-i\hbar\,\psi'(x)\big)\,dx \\
+&=p\,\langle p|\psi\rangle
+\end{aligned}
+$$
+
+for every $\psi\in\Phi$. The position state $|x_0\rangle$ works the same way:
+it is the functional that returns $\psi(x_0)$.
 
 ### The Gelfand–Maurin theorem
 
@@ -527,7 +540,7 @@ projectors.
    integral over $p$ cancels against itself. The width of the support sets
    how fast that happens. A bounded weight on a bounded support already
    gives enough decay for $L^2$ membership, and here it is only just
-   enough: the box weight decays like $1/|x|$, which is square-integrable
+   enough: the packet from the box weight decays like $1/|x|$, which is square-integrable
    and not integrable. Making $c$ *smooth* as well upgrades the decay to
    faster than every power, landing $\psi$ in $\Phi$ rather than merely in
    $\mathcal H$.

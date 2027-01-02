@@ -43,7 +43,7 @@ const noSubscribe = () => () => {};
  * An SVG drawn at true pixel size, so type never scales.
  *
  * `draw` must be a pure function of the frame that works for any width from
- * 280 (or the first of `widths`, if smaller) up to the last of `widths`. The server runs it at every one of `widths`,
+ * 280 (or the first of `widths`, if smaller or with `shrink`) up to the last of `widths`. The server runs it at every one of `widths`,
  * and CSS shows the one that fits; after hydration, and on a mount in the
  * browser, it runs at the measured width. So that nothing jumps, the height and the layout may change only at a
  * server width (the last one counts from `wideFrom`, 92% of it by default) or
@@ -58,6 +58,7 @@ export function FigureCanvas({
   widths = SERVER_WIDTHS,
   wideFrom,
   smallest,
+  shrink = false,
   role = "img",
   className,
 }: {
@@ -73,6 +74,9 @@ export function FigureCanvas({
   /** One more server drawing, for containers well under the phone width. Only for
       a figure that wraps, whose height would otherwise jump on hydration. */
   smallest?: number;
+  /** For a `draw` that needs the whole phone width, the first of `widths`: a
+      narrower box shrinks that drawing to fit, so its edge cuts nothing off. */
+  shrink?: boolean;
   role?: "img" | "group";
   className?: string;
 }) {
@@ -84,7 +88,7 @@ export function FigureCanvas({
      browser, so nothing is drawn until the box has been read, before paint. */
   const [measured, setMeasured] = useState<number | null>(inBrowser ? 0 : null);
   // A figure made for a narrow column says so with a first width under 280.
-  const floor = Math.min(280, widths[0]);
+  const floor = shrink ? widths[0] : Math.min(280, widths[0]);
 
   useLayoutEffect(() => {
     if (measured !== 0) return;

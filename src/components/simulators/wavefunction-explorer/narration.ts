@@ -23,9 +23,11 @@ export type Moment = {
 
 export type Words = { sentence: string; tryThis: string };
 
-/** A share as a percentage, never "0.0%" for something that is there. */
+/** A share as a percentage, never "0.0%" for something that is there or "100.0%" with something missing. */
 export function percent(share: number) {
   const value = 100 * share;
+  if (value > 0 && value < 0.005) return "<0.01%";
+  if (value >= 99.95 && share < 1 - 1e-6) return ">99.9%";
   return `${value > 0 && value < 0.1 ? value.toFixed(2) : value.toFixed(1)}%`;
 }
 
@@ -37,9 +39,10 @@ export function fixed(value: number, digits: number) {
 
 export function barrierPhase({ near, far, meanMomentum }: Pick<Moment, "near" | "far" | "meanMomentum">) {
   if (1 - near - far > 1e-3) return "crossing";
-  // A packet that bounced off whole has nothing past the barrier, like one that
-  // has not arrived. Its direction tells the two apart.
-  return far > 1e-3 || meanMomentum < 0 ? "settled" : "approaching";
+  // A packet that bounced off is nearly all on the near side, like one that has
+  // not arrived. Its direction tells the two apart. The front of a packet can be
+  // through a thin barrier before 0.1% is inside it, so `far` cannot.
+  return near > 0.9 && meanMomentum > 0 ? "approaching" : "settled";
 }
 
 function free({ state, view, start, mean, spread, play }: Moment): Words {
@@ -56,8 +59,21 @@ function free({ state, view, start, mean, spread, play }: Moment): Words {
   }
   if (view === "real-imaginary") {
     if (p === 0) {
+      // A packet wider than this has not spread enough for ripples when its run ends.
+      const ripples = width <= 2;
+      if (!start && spread < 2.5 * width) {
+        return {
+          sentence: `With zero momentum, ripples appear only as the packet spreads, and it’s ${fixed(spread / width, 2)} times as wide as it started.`,
+          tryThis: ripples ? "Keep going and watch them appear on both sides." : "Make the packet narrower and run it again, because a narrower start spreads faster.",
+        };
+      }
       return start
-        ? { sentence: "With zero momentum the packet starts with no ripples.", tryThis: `Press ${play} and watch them appear as it spreads.` }
+        ? {
+            sentence: "With zero momentum the packet starts with no ripples.",
+            tryThis: ripples
+              ? `Press ${play} and watch them appear as it spreads.`
+              : `Make the packet narrower, then press ${play} and watch them appear as it spreads.`,
+          }
         : { sentence: "Ripples have appeared on both sides, because the parts moving fastest have gotten farthest out.", tryThis: "Set the momentum to 2 and run it again." };
     }
     return start
@@ -110,11 +126,11 @@ function barrier(moment: Moment): Words {
         }
       : {
           sentence: `This is the packet sorted by momentum, centered on ${fixed(p, 1)}.`,
-          // A barrier far below the packet's energy turns almost nothing back.
+          // A barrier far below the packet's energy turns less than a fifth of it back.
           tryThis:
             height > 0.6 * ball
               ? `Press ${play} and watch for a second hump at negative momentum.`
-              : `Press ${play}. This barrier is low for a packet so fast, and almost all of it keeps going right.`,
+              : `Press ${play}. This barrier is low for a packet so fast, and most of it keeps going right.`,
         };
   }
   if (view === "real-imaginary") {
@@ -183,7 +199,8 @@ function barrier(moment: Moment): Words {
       far < 0.4
         ? // Thinner, because a barrier lowered to the ball's energy lets most through over the top.
           state.params.barrierHalfWidth > limits.barrierHalfWidth.min
-          ? "Make the barrier thinner and watch how fast the share that gets through rises."
+          ? // Near the ball's energy one step off a wide barrier can even lower the share; the thinnest raises it.
+            `Make the barrier thinner, down to ${fixed(limits.barrierHalfWidth.min, 2)}, and watch how fast the share that gets through rises.`
           : "Drag the top of the barrier down and watch more get through."
         : height < limits.barrierHeight.max
           ? "Raise the barrier and watch how fast the share that gets through falls."
@@ -247,8 +264,8 @@ function well({ state, view, start, play }: Moment): Words {
     tryThis: start
       ? `Press ${play} and watch the shape move while the energy stays put.`
       : halfWidth > limits.halfWidth.min
-        ? "Drag the wall inward and watch the energies go up and the motion speed up."
-        : "Drag the wall outward and watch the energies come down and the motion slow.",
+        ? "Drag the wall inward and watch the energies go up and the period get shorter."
+        : "Drag the wall outward and watch the energies come down and the period get longer.",
   };
 }
 
@@ -291,8 +308,8 @@ function level({ state, view, play }: Moment): Words {
       sentence: "Sorted by momentum, this level has the same shape as it does in position.",
       tryThis:
         omega < max
-          ? "Raise ω: this shape widens while the one in position narrows."
-          : "Lower ω: this shape narrows while the one in position widens.",
+          ? "Raise ω: Δp grows while the shape in position narrows."
+          : "Lower ω: Δp shrinks while the shape in position widens.",
     };
   }
   if (view === "real-imaginary") {
@@ -307,8 +324,8 @@ function level({ state, view, play }: Moment): Words {
       n < 3
         ? "Raise n by one and the energy goes up by ω."
         : omega < max
-          ? "Drag the turning point inward to raise ω and watch the levels spread apart."
-          : "Drag the turning point outward to lower ω and watch the levels close up.",
+          ? "Drag the turning point inward to raise ω, and read the wider spacing of the levels off the energy axis, which rescales to fit."
+          : "Drag the turning point outward to lower ω, and read the closer spacing of the levels off the energy axis, which rescales to fit.",
   };
 }
 

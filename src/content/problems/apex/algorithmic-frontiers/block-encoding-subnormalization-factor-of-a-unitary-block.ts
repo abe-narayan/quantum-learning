@@ -6,7 +6,7 @@ export const blockEncodingSubnormalizationFactorOfAUnitaryBlock: NumericProblem 
     title: "Reading the Subnormalization Factor Off a Block",
     course: "algorithmic-frontiers",
     lesson: "apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 8,
     problemType: "numeric",
     tags: ["block-encoding", "lcu", "subnormalization", "operator-norm"],

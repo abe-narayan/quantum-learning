@@ -34,7 +34,7 @@ export const oneQueryInformationLimit: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Measurement of a superposition collapses it to exactly one branch." },
-    { text: "That one branch is one specific $(x, f(x))$ pair." },
+    { text: "Both registers are measured. Ask how the two readings from one surviving branch are related, and what decided which $x$ you got." },
     { text: "Compare this to a single classical query at a chosen x." },
   ],
   solution: {

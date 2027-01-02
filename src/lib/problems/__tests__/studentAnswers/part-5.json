@@ -8,13 +8,27 @@
       "Pure dephasing is just random phase kicks with no energy transfer. T1 is different, the emitted energy tells the environment which state the qubit was in, so coherence dies",
       "Yes, if the qubit decays you learn it was excited, that is which state information and it destroys the phase. Noise can also shift the phase while the qubit keeps its energy",
       "if the 1 state empties out then the coherence between 0 and 1 has to shrink as well. pure dephasing changes only the phase not the probabilites",
-      "a relaxation leaks a photon into the enviroment which now knows the qubit state so phase is gone. in pure dephasing nothing is emitted"
+      "a relaxation leaks a photon into the enviroment which now knows the qubit state so phase is gone. in pure dephasing nothing is emitted",
+      "if the qubit drops down it spits out energy and the world can tell it was up, so the mixing thing gets ruined. but you can also just wiggle the timing without taking any energy",
+      "ok so T1 moves population, and the environment gets which-path info from the emitted quantum, so off diagonals go. Tphi is elastic, no energy swapped",
+      "When qubit relax, it give energy to environment and environment know in which state it was, so the phase is also lost. Pure dephasing only make phase random, energy stay same.",
+      "Amplitude damping entangles the qubit with the emitted excitation, so tracing out the bath suppresses rho01 by sqrt of the survival probability. Pure dephasing commutes with H and leaves the diagonal untouched.",
+      "decay tells the environment which state it was in, dephasing need not move any energy",
+      "if the qubit falls down there is no 1 left to be in a mix with 0. but you can scramble the phase and it still has the same chance of being 1",
+      "T1 leaks which state information into the bath so coherence has to die with it, dephasing is elastic",
+      "energy going out is basically a measurement of the qubit. pure dephasing is just the splitting wobbling so nothing is exchanged"
     ],
     "wrong": [
       "T1 and T2 are completely independent so relaxing does not affect the phase at all",
       "Pure dephasing takes energy out of the qubit and that is why it relaxes. T1 only changes the phase",
       "because noise from the environment messes up the qubit",
-      "a T1 process necessarily disturbs phase coherence while pure dephasing need not involve any energy exchange"
+      "a T1 process necessarily disturbs phase coherence while pure dephasing need not involve any energy exchange",
+      "pure dephasing needs the qubit to give energy to the bath, that is why T2 is short",
+      "relaxation only changes the populations and has nothing to do with phase, so T1 and T2 are separate",
+      "they are two different time constants measured in the lab and T2 is usually shorter",
+      "dephasing always causes relaxation because a random phase makes the qubit fall to the ground state",
+      "T1 disturbs phase because the drive pulse that causes it is never perfect",
+      "T2 is at most 2 T1 because energy is conserved"
     ]
   },
   "isolation-vs-coupling-tradeoff": {
@@ -26,13 +40,28 @@
       "trapped ions are held in vacuum away from everything so coherence is long, but entangling them needs lasers and the motion which takes microseconds",
       "Yes, being cut off from the world means long coherence but also a weak handle to control them, so operations are slower than superconducting",
       "the internal states are very insulated from the environment so they stay coherant for long, the downside is two qubits interact only weakly",
-      "the same thing causes both: a small coupling to anything outside. noise is small but so is the interaction between ions, so two qubit gates are slow"
+      "the same thing causes both: a small coupling to anything outside. noise is small but so is the interaction between ions, so two qubit gates are slow",
+      "the ions are kept away from everything so they last long, but that also means they can hardly feel each other so the gates are slow",
+      "clock states are super shielded from fields, same shielding means basically no direct qubit qubit interaction, you borrow the motional mode and wait like 100 us",
+      "Trapped ion is very good isolated so coherence time is long. But because of same isolation, two ions interact very weak and the gate must be slow.",
+      "Coherence requires small couplings of the internal states to external fields; the same small matrix elements imply no appreciable direct spin-spin interaction, so entanglement is mediated by the collective motion at a rate well below the trap frequency, giving slow gates.",
+      "whatever keeps the noise out also keeps the other ion out, so gates crawl",
+      "its shielded so well that the only way two of them can talk is by shaking the whole chain with lasers and that is slow",
+      "what protects the qubit from stray fields also stops the two qubits feeling each other directly, hence weak effective coupling and slow gates",
+      "isolated internal states mean no direct coupling, so you go through phonons at like 100 microseconds",
+      "the same thing that keeps outside noise from reaching an ion also means two ions hardly feel each other, so they have to communicate through shared shaking with lasers, which takes a while"
     ],
     "wrong": [
       "trapped ions are isolated which makes their gates very fast",
       "ions interact strongly with their environment so they lose coherence quickly and gates are slow",
       "because there is always a tradeoff in physics",
-      "strong environmental isolation tends to work against strong fast coupling"
+      "strong environmental isolation tends to work against strong fast coupling",
+      "ions are isolated so the gates are very fast with no noise",
+      "trapped ions are slow because the atoms are heavy and take time to move",
+      "the ions have long coherence times and slow gates, that is just how the platform is",
+      "isolation is good for coherence and bad for gate speed",
+      "the lasers are too weak, with better lasers the isolation would not matter at all",
+      "strong coupling between the ions is what keeps them isolated from noise"
     ]
   },
   "loss-vs-decoherence": {
@@ -44,13 +73,27 @@
       "T1 T2 is a smooth decay, loss is sudden. either you get the photon or you get nothing",
       "No, they are not the same. A lost photon takes the qubit with it, while decoherence keeps the qubit but corrupts it little by little",
       "decoherence is a countinuous process so the qubit fades, a photon cant half arrive so it is lost or not",
-      "in loss the information disappears entirely with the photon, in dephasing it fades gradually while the system stays"
+      "in loss the information disappears entirely with the photon, in dephasing it fades gradually while the system stays",
+      "with T1 and T2 the qubit slowly gets worse but its still there. with photons either it shows up or its totally gone",
+      "T1/T2 = continuous degradation of the state inside the qubit space. loss = qubit leaves the space entirely, yes or no event, and you can see it happened",
+      "Decoherence is happening little by little, the information is become worse with time. Photon loss is sudden: the photon is there or it is not there.",
+      "T1/T2 processes are channels within the two-level space whose effect grows continuously with time, whereas loss maps the state to a vacuum outside the computational space: a heralded erasure with binary outcome.",
+      "decoherence is gradual, loss is all or nothing",
+      "one kind slowly messes up what the photon or qubit is saying, the other one just loses the whole thing so you get nothing",
+      "T1 and T2 make the state worse bit by bit. losing a photon means it just isnt there when you look",
+      "with loss the qubit is gone so you at least know where the error is, decoherence quietly damages a qubit that is still there"
     ],
     "wrong": [
       "photon loss is just a very fast kind of T2 decoherence, the photon stays but loses its phase slowly",
       "decoherence is all or nothing while photon loss is gradual",
       "one is loss and the other is noise",
-      "photon loss and T1 T2 decoherence are structurally different in what happens to the qubit information"
+      "photon loss and T1 T2 decoherence are structurally different in what happens to the qubit information",
+      "photon loss is a gradual decay of the qubit just like T1",
+      "T1 and T2 destroy the whole qubit at once while photon loss slowly blurs the phase",
+      "photons do not interact with the environment so they have no errors",
+      "photon loss is worse because photons move fast",
+      "both slowly reduce the information, loss is just faster",
+      "decoherence can be detected by a missing click and loss cannot be detected at all"
     ]
   },
   "manufacturability-isnt-automatically-decisive": {
@@ -62,13 +105,27 @@
       "reproducibility. the dots need to be identical and that is hard. also addressing each qubit on its own since they sit so close together",
       "they struggle to fabricate consistent dots and to target just one qubit with a control pulse",
       "uniform fabricaton across a big array, and selective control so nearby qubits are left alone",
-      "dot to dot variability, and wiring up individual adressing"
+      "dot to dot variability, and wiring up individual adressing",
+      "making all the dots come out the same, and controlling one dot without bumping the ones next to it",
+      "uniform dot fabrication (device to device variation is bad) and individual addressing w/o disturbing neighbouring qubits",
+      "The first problem is to fabricate many dots which are the same. The second problem is to control each spin alone without disturb the neighbor.",
+      "Device-to-device uniformity of the confinement potential over a large array, and individual addressability of each spin without crosstalk to its neighbours.",
+      "uniform dots, and addressing one without disturbing its neighbours",
+      "its hard to make all the dots the same and hard to control one without messing up the ones next door",
+      "dots come out different from one another, and addressing a single spin tends to disturb the neighbours",
+      "uniformity of fabrication, individual control without crosstalk"
     ],
     "wrong": [
       "they cant be made in normal chip factories and they need to be cold",
       "short coherence times and photon loss",
       "there are still open engineering challenges in making and controlling the dots",
-      "the dots are all identical automatically so the only problem is cost"
+      "the dots are all identical automatically so the only problem is cost",
+      "they need very low temperatures and they are expensive",
+      "making all the dots identical is the only challenge, control is easy",
+      "crosstalk between neighbours, which is the only thing left to solve",
+      "the fabs cannot make anything that small and the coherence time is short",
+      "photon loss and weak interaction between the spins",
+      "more research is needed on both fabrication and control"
     ]
   },
   "quantum-dot-particle-in-box-parallel": {
@@ -80,13 +137,28 @@
       "the dot walls are finite so the electron can tunnel out, in the box it cant. both have quantised levels because the electron is trapped",
       "they both confine the particle which makes the energy come in steps. main difference the box is idealised",
       "in a quantum dot you control the shape of the potential with electrodes, in particle in a box it is fixed and infinitely high. both give discreet levels",
-      "Yes they are parallel: a trapped electron with standing waves and discrete energies. The dot potential is not a perfect square well"
+      "Yes they are parallel: a trapped electron with standing waves and discrete energies. The dot potential is not a perfect square well",
+      "both trap a particle in a small space so it can only have certain energies. the homework box has walls that go up forever, the real dot has walls made with voltages",
+      "confinement -> quantised levels in both. difference: ideal infinite walls vs finite electrostatic potential set by gates",
+      "In both the electron is confined in small region, so the energy is discrete. The difference is the box has infinite walls, but quantum dot has walls from electric voltage.",
+      "In each case spatial confinement imposes boundary conditions that yield a discrete spectrum; the idealisation differs in that the dot's electrostatic barriers are finite, gate-tunable and smooth rather than an infinite square well.",
+      "both are confinement giving discrete levels, but the dot's walls are finite",
+      "same confinement physics and discrete levels, except the dot walls are set by gate voltages",
+      "an electron trapped by electrodes acts like the box problem. the box is idealized, the dot is a real device",
+      "confinement quantizes energy in each. the real barrier is finite so the wavefunction can leak out a bit",
+      "a dot is basically a tiny real life box for an electron, so only certain energies fit. the textbook box has infinitely high walls and the real one doesnt"
     ],
     "wrong": [
       "they are exactly the same, a quantum dot has infinite walls just like the box",
       "confinement makes the energy levels continuous and the difference is the dot is smaller",
       "both involve a particle confined by something and there is one main difference",
-      "the parallel between a quantum dot confining an electron and the particle in a box is physical"
+      "the parallel between a quantum dot confining an electron and the particle in a box is physical",
+      "both have walls that are infinitely high so the energies are continuous",
+      "the dot is like the box because the electron moves freely with any energy it wants, the difference is voltage",
+      "they are the same thing with no difference at all",
+      "the box confines photons while the dot confines electrons",
+      "both give discrete energy levels",
+      "the difference is that a dot has infinite walls and the textbook box has finite ones"
     ]
   },
   "why-josephson-junction-needed": {
@@ -98,13 +170,28 @@
       "with a harmonic oscillator every step costs the same energy. the junction makes each step different",
       "you cant isolate two states in an LC circuit since all transitions have the same frequency, the junction makes it anharmonic",
       "levels in LC are equaly spaced which is bad. junction gives anharmonicty",
-      "No it is not a good qubit, driving it pushes it into higher states because the gaps match. The JJ makes the 1 to 2 gap smaller than the 0 to 1 gap"
+      "No it is not a good qubit, driving it pushes it into higher states because the gaps match. The JJ makes the 1 to 2 gap smaller than the 0 to 1 gap",
+      "in a normal circuit all the steps are the same size so you cant pick just the first one. the junction makes the steps different sizes",
+      "LC = harmonic oscillator, equal spacing, drive also hits 1->2. JJ gives anharmonicity so 01 is at its own frequency",
+      "In LC circuit the distance between energy levels is always same, so the pulse excite also higher levels. Josephson junction make the distances different.",
+      "A linear LC resonator has a uniformly spaced ladder, so a resonant drive produces a coherent state spread over many levels; the junction's cosine potential gives anharmonicity, detuning the 1-2 transition from 0-1.",
+      "LC levels are evenly spaced, the junction makes them uneven",
+      "a harmonic oscillator has equal spacing so the drive goes straight on up to 2 and 3. the junction gives anharmonicity",
+      "every transition is at the same frequency, no way to isolate a two level system, JJ is a nonlinear element that fixes that",
+      "The LC circuit is linear, so levels are equal spaced. Josephson junction is nonlinear and spacing becomes not equal.",
+      "in a plain circuit every step up costs the same so a pulse keeps pushing it higher. the junction changes the step sizes so you can work with only the bottom two"
     ],
     "wrong": [
       "the LC circuit levels are unevenly spaced and the junction makes them evenly spaced",
       "the junction reduces resistance so the circuit can be superconducting",
       "a plain LC circuit makes a poor qubit and the josephson junction changes that",
-      "a harmonic oscillator has only two levels so the junction adds more"
+      "a harmonic oscillator has only two levels so the junction adds more",
+      "the LC circuit has resistance and loses energy, the junction removes the resistance",
+      "the LC circuit levels are uneven and the junction makes them evenly spaced",
+      "the junction adds superconductivity so the qubit can work",
+      "an LC circuit is classical and the junction makes it quantum",
+      "the junction makes the spacing equal so one frequency drives the whole qubit",
+      "the LC circuit has only one energy level and the junction adds a second"
     ]
   },
   "why-optical-tweezers-work-for-neutral-atoms": {
@@ -116,13 +203,27 @@
       "ion traps work on charged particles only. for atoms you use a laser beam focused to a point which shifts the atom energy and traps it there",
       "because it is not charged. instead lasers make a potential well from the light intensity",
       "no charge so no force from the feild. the tweezer light makes the electrons shift and the atom sits at the brightest part",
-      "Yes, the problem is the atom is uncharged. Optical tweezers use the light shift of a far detuned laser to hold it"
+      "Yes, the problem is the atom is uncharged. Optical tweezers use the light shift of a far detuned laser to hold it",
+      "the atom has no charge so electric traps cant grab it. the laser makes the atom a tiny bit lopsided and then pulls it to the brightest spot",
+      "net charge zero so no coulomb force. tweezers = AC stark shift, red detuned focused beam, atom sits at intensity max",
+      "Neutral atom does not have charge, so electric field of ion trap can not push it. Optical tweezer use focused laser light which make a small dipole in atom and attract it to the strongest light.",
+      "With vanishing monopole moment the atom feels no net trapping force from the ion trap fields; a far red-detuned tightly focused beam produces an AC Stark shift whose intensity gradient forms a potential minimum at the focus.",
+      "no charge to pull on, so use a focused laser that induces a dipole",
+      "a neutral atom doesnt have a charge for the electric field to pull. a focused laser makes it slightly polar and it goes where the light is brightest",
+      "ion traps need charge, this has none. tweezers use the dipole force from light intensity",
+      "no net charge means no force in the ion trap. light induces a dipole and the atom sits in the focus"
     ],
     "wrong": [
       "neutral atoms have a positive charge so electric fields push them away, tweezers use magnets",
       "tweezers physically pinch the atom like real tweezers",
       "an electric field ion trap cant confine a neutral atom the way it confines an ion",
-      "the atom is neutral so tweezers give it a charge and then trap it with an electric field"
+      "the atom is neutral so tweezers give it a charge and then trap it with an electric field",
+      "the atom is too heavy for electric fields, the laser pushes harder",
+      "neutral atoms have a positive charge so the electric field repels them, lasers cool them instead",
+      "tweezers use magnetic fields to grip the atom",
+      "the atom is neutral so you need a stronger electric field",
+      "optical tweezers squeeze the atom mechanically with radiation pressure from both sides",
+      "the ion trap cannot hold it because it has no charge"
     ]
   },
   "why-photon-photon-gates-are-hard": {
@@ -134,13 +235,29 @@
       "trapped ion: collective motion. neutral atom: rydberg. spin qubits: exchange. photonics has nothing like that because light doesnt affect light",
       "the other platforms have a force between qubits like coulomb between ions or a resonator between transmons but photons dont talk to each other",
       "ions share a motional mode and atoms get excited to rydberg levels. for photons there is no direct interaction so you need measurment tricks",
-      "Photons are very weakly interacting, almost not at all. Others use Coulomb force, Rydberg blockade and microwave resonators"
+      "Photons are very weakly interacting, almost not at all. Others use Coulomb force, Rydberg blockade and microwave resonators",
+      "ions wobble together, neutral atoms puff up and block each other, superconducting ones are wired up. but two light beams just go straight through each other",
+      "ions: motional bus. atoms: rydberg blockade. SC: capacitive coupler. spins: exchange. photons: basically no photon-photon interaction",
+      "Ions use common vibration, neutral atoms use Rydberg interaction, superconducting use capacitor. But photons do not interact with each other, so gate is difficult.",
+      "Ions: Coulomb-coupled normal modes; Rydberg atoms: van der Waals blockade; transmons: capacitive or tunable couplers; spins: Heisenberg exchange. Free-space QED is linear at these energies, so there is no photon-photon coupling to exploit.",
+      "ions shake together, atoms block, photons just ignore each other",
+      "ions shake together, atoms block each other with rydberg states, chips use wires and capacitors. light beams just ignore each other",
+      "trapped ions: motion. neutral atoms: rydberg. superconducting: coupling capacitors. photons: no interaction in vacuum",
+      "spin qubits have exchange, ions have phonons. two photons have no force between them so you cant get a natural two qubit gate",
+      "trapped ions shake together, atoms block each other when excited, superconducting qubits are wired together, electron spins swap through overlap. light just passes through light",
+      "Ions use shared motional modes, neutral atoms Rydberg blockade, superconducting qubits capacitive or inductive coupling, spin qubits exchange interaction. Photons only interact through optical nonlinearities that are extremely weak at single photon level, so no direct two qubit gate."
     ],
     "wrong": [
       "photons interact very strongly so gates are too fast to control. ions use vibrations and atoms use rydberg",
       "photons are too fast to catch",
       "every platform uses some interaction and photons lack an equivalent",
-      "trapped ions use light and neutral atoms use magnets so photons cant use anything"
+      "trapped ions use light and neutral atoms use magnets so photons cant use anything",
+      "photons interact very strongly with each other so gates are hard to control",
+      "ions use a shared motional mode, neutral atoms use Rydberg blockade and photons use the same thing with light",
+      "photons move too fast to do gates on",
+      "light beams pass through each other without interacting",
+      "ions use lasers, atoms use lasers and photons are lasers so there is nothing to shine on them",
+      "photons lack an equivalent because they get lost in the fibre"
     ]
   },
   "why-static-fields-cant-trap": {
@@ -152,13 +269,28 @@
       "Laplace equation means if it is trapped in two directions it is pushed out in the third. RF fields average to a trap",
       "the ion always slides off somewhere. the paul trap uses radio frequency so it cant slide far before the push reverses",
       "Earnshaw. paul trap changes the feild with time so the average force points inward",
-      "No static field can hold it because the charge can always escape along one axis, but an AC field that switches fast enough can"
+      "No static field can hold it because the charge can always escape along one axis, but an AC field that switches fast enough can",
+      "with fields that stay still the ion can always slip out some side. if you keep flipping them fast it gets pushed back to the middle on average",
+      "earnshaw: laplace equation so no potential minimum in free space. paul trap uses RF, time averaged pseudopotential is a minimum",
+      "Static electric field can not make stable point in all three directions, the ion will always escape in one. Paul trap use field which oscillate fast, and in average it push ion to center.",
+      "Laplace's equation requires the Hessian of the electrostatic potential to be traceless, so its curvatures cannot all be positive; an RF drive yields a ponderomotive potential proportional to the field amplitude squared, which has a true minimum.",
+      "static fields always leave a way out, oscillating ones trap on average",
+      "earnshaws theorem means no stable point with static fields. rf oscillation makes an effective potential well",
+      "a static potential can only be a saddle, so the ion leaks along one axis. flipping the saddle quickly holds it on average",
+      "With constant fields the ion escape in one direction. When field alternate quickly, ion does not have time to escape.",
+      "a fixed electric field always leaves one way out for the ion to slide. flipping the field very fast pushes it back on average from all sides"
     ],
     "wrong": [
       "static fields trap ions fine in 3D, the oscillating field just makes it colder",
       "the static field is too weak so the paul trap uses a stronger one",
       "static electric fields alone cannot hold an ion in three dimensions",
-      "the ion is neutral so a static field has no effect, oscillating fields give it charge"
+      "the ion is neutral so a static field has no effect, oscillating fields give it charge",
+      "static fields can trap the ion in 3d but the oscillating field makes it escape less often",
+      "static fields are too weak, the paul trap uses a much stronger field",
+      "the ion is neutral so static fields do nothing",
+      "a static field has a stable minimum in all three directions but it heats the ion, oscillating cools it",
+      "Earnshaw theorem says oscillating fields cannot trap a charge",
+      "the paul trap adds a magnetic field which bends the ion in a circle"
     ]
   },
   "why-shors-evades-wall-one": {
@@ -170,13 +302,28 @@
       "Shor knows exactly what f is. it is a real function you compile into gates, and the speed comes from periodicity",
       "factoring reduces to period finding which has number theory structure. nothing is hidden in a box",
       "factoring is a concrete problem not a promise about an unknown function. the speedup uses the periodicty",
-      "the input is just the integer so the whole function is public, and it has a repeating pattern the quantum fourier transform picks up"
+      "the input is just the integer so the whole function is public, and it has a repeating pattern the quantum fourier transform picks up",
+      "factoring isnt a mystery box, you can see exactly how the function works because you build it from the number. and it repeats, which shor uses",
+      "not black box: circuit for a^x mod N is explicit from N. not unstructured: function is periodic, QFT gets the period. caveat classical hardness unproven",
+      "Factoring is not black box problem, because we know the number N and we can construct the circuit ourself. Also the function has period, this is structure that BBBV does not talk about.",
+      "The input is an explicit instance, a bit string N, so no relativised statement is involved; and the multiplicative order is a global algebraic property accessible to Fourier sampling, outside the scope of the unstructured-search lower bound.",
+      "the function is built from N, not hidden in a box, and its periodicity is what the QFT exploits",
+      "the computer isnt guessing at a secret box, it knows the number and builds the function itself, and the function repeats",
+      "factoring gives you an explicit function with a period. the oracle limits are only about unknown functions with no structure",
+      "no black box here, a^x mod N is something you can write as a circuit, and the qft pulls out its period",
+      "factoring isnt hidden in a mystery box. you know the number and can build the circuit, and it has a repeating pattern to exploit, unlike plain searching. the catch is nobody proved factoring is hard normally"
     ],
     "wrong": [
       "shor is also a black box search so BBBV applies but quantum computers are just faster",
       "shors algorithm uses an oracle that hides the factors and searches all of them at once",
       "factoring is different from an unstructured black box promise problem so shor is not vulnerable",
-      "because factoring has been proven to be impossible classically"
+      "because factoring has been proven to be impossible classically",
+      "Shor is safe because factoring was proven classically hard",
+      "factoring is an oracle problem just like Simon but with a bigger oracle",
+      "Shor searches all the factors in parallel so it beats the black box bound",
+      "it uses the quantum fourier transform",
+      "factoring has no structure so the bound does not apply",
+      "the function is hidden from the algorithm but Shor guesses it with superposition"
     ]
   },
   "symmetric-versus-self-adjoint": {
@@ -188,13 +335,27 @@
       "the adjoint cant be defined on more vectors than A. with finite matrices both are defined on all of C^n",
       "Yes symmetric is weaker. its domain can be smaller than the adjoints. self adjoint needs them to be identical. in finite dim they are both the full space",
       "the domians have to match exactly, which is automatic for a matrix",
-      "symmetric only gives A contained in A dagger, self adjoint needs equality including domains. finite dimensional operators are defined everywhere"
+      "symmetric only gives A contained in A dagger, self adjoint needs equality including domains. finite dimensional operators are defined everywhere",
+      "self adjoint also needs the adjoint to live on exactly the same set of functions. for matrices everything works on every vector so you get it for free",
+      "need D(A dagger) = D(A), not just D(A) inside D(A dagger). in C^n both are all of C^n",
+      "Self adjoint needs also that domain of A and domain of adjoint are equal. In finite dimension every matrix is defined on whole space, so it is automatic.",
+      "Symmetry gives A as a restriction of its adjoint; self-adjointness demands D(A*) = D(A). In finite dimensions every densely defined operator has domain equal to the whole space, as does its adjoint.",
+      "D(A)=D(A dagger), trivially true in finite dimensions",
+      "for self adjoint the operator and its adjoint need the exact same domain. a matrix works on every vector so thats free",
+      "symmetric only says A is inside A dagger, you also need the domains equal. in finite dimensions everything is defined everywhere",
+      "Self adjoint need additionally D(A)=D(A*). In finite dimension both domain are full space."
     ],
     "wrong": [
       "self adjoint just means the matrix is real, and matrices are always real",
       "self adjoint requires the domain of A to be contained in the domain of the adjoint but they can be different. matrices are finite",
       "self adjointness requires an additional condition beyond symmetry which is automatic in finite dimensions",
-      "there is no difference, symmetric and self adjoint are the same thing for every operator"
+      "there is no difference, symmetric and self adjoint are the same thing for every operator",
+      "self adjoint means the matrix equals its conjugate transpose, and symmetric means transpose, and matrices are always that",
+      "self adjoint needs D(A) to be contained in D(A dagger), which symmetric operators may not satisfy",
+      "in finite dimensions the eigenvalues are real so it is automatic",
+      "self adjoint requires the operator to be bounded, and all matrices are bounded",
+      "the domains must be equal",
+      "symmetric operators on finite spaces are defined everywhere"
     ]
   },
   "why-p-p-diverges": {
@@ -206,13 +367,28 @@
       "modulus squared is 1/2 pi hbar everywhere so integral is infinite. rigged hilbert space makes it rigorous",
       "the probability density is flat and goes on forever so the total is infinite. |p> lives outside the hilbert space but <p|psi> is finite for good psi",
       "a plane wave doesnt decay so its norm is infinte. we always integrate it against a wave packet",
-      "No it was not unsound. |phi_p|^2 is constant so the norm is infinite, but the momentum space wavefunction <p|psi> is what we compute and that is fine"
+      "No it was not unsound. |phi_p|^2 is constant so the norm is infinite, but the momentum space wavefunction <p|psi> is what we compute and that is fine",
+      "the wave e^ipx has size 1 everywhere so adding it up over all space gives infinity. but we only ever use it together with wave packets that die off, and then its fine",
+      "|phi|^2 = 1, integral of 1 over R diverges. but only <p|psi> with psi in Schwartz space ever shows up and that converges",
+      "The modulus squared is equal to 1 for all x, so integral is infinite. But in calculations p is always used with a wave packet which goes to zero, so result is finite.",
+      "|phi_p(x)|^2 = 1 identically, so the integral diverges linearly in the cutoff. |p> belongs to the dual of the Schwartz space and is only evaluated on test functions, where the pairing is finite.",
+      "|phi|^2=1 everywhere so the integral is infinite, but it was only ever used against wave packets",
+      "the wave never fades, its size is 1 everywhere, so the area is infinite. its fine because you only use it inside integrals with wave packets",
+      "|phi|^2 is constant so integrating over everything blows up. but only overlaps with normalizable states are ever physical",
+      "integral of 1 from minus infinity to infinity diverges. p states are a basis to expand real wavefunctions, not states themselves",
+      "|phi|^2=1 so the integral is infinite. but we only ever used it against decaying packets"
     ],
     "wrong": [
       "it diverges because the plane wave grows bigger and bigger at large x",
       "the integral is 1 since the plane wave is normalized",
       "<p|p> diverges but this does not mean that using |p> was mathematically unsound",
-      "it is infinite so the introductory results were all wrong"
+      "it is infinite so the introductory results were all wrong",
+      "it diverges because momentum is not bounded so intro QM was wrong",
+      "|phi|^2 decays too slowly, like 1/x, so the integral is infinite but that is fine",
+      "the integral is infinite",
+      "|p> is normalizable if you pick the right constant in front, so there is no problem",
+      "<p|p> diverges because exp(ipx) grows without limit as x goes to infinity",
+      "it is sound because the integral of an oscillating wave is zero on average"
     ]
   },
   "why-staircase-gives-a-sum": {
@@ -223,13 +399,29 @@
       "staircase means jumps of size P_i, that turns the integral into a sum. for x the projector E(lambda) grows continuously",
       "the spectral measure sits on isolated points so integral = sum. for position it is spread over an interval with no atoms",
       "E(lambda) is constant except where it jumps, so riemann stieltjes becomes a sum. for position it isnt a staircase, it changes continously so you integrate",
-      "Yes, discrete means steps, and each step gives one term of the sum. For position no single point carries any weight so there is no sum"
+      "Yes, discrete means steps, and each step gives one term of the sum. For position no single point carries any weight so there is no sum",
+      "if the energies are separate then E only goes up in jumps like stairs, so only the jumps count and you add them. position has no jumps, it grows smoothly so you keep the integral",
+      "E(lambda) is a step function with jumps P_i, stieltjes integral picks only the jumps => sum. position E is multiplication by indicator, continuous in lambda, no atoms, stays integral",
+      "For discrete spectrum E is like staircase, it change only at eigenvalues, so integral becomes sum. For position E change continuously, there is no jump, so it stays integral.",
+      "The Stieltjes integral against a pure step function reduces to the sum of the integrand at the discontinuities weighted by the jumps P_i. For position the spectral family is strongly continuous with no atoms, so no such reduction exists.",
+      "jumps give a sum; position has no jumps so it stays an integral",
+      "E stays the same until you hit an eigenvalue then it jumps, so only the jumps count. position doesnt jump, it changes smoothly",
+      "its a step function so the integral only sees the steps. for x the projector grows continuously and you get an ordinary integral",
+      "dE is nonzero only at isolated points for discrete spectrum. position has continuous spectrum, no jumps",
+      "E only jumps at eigenvalues so the integral is the sum of value times jump. position has no jumps",
+      "with discrete levels the projector function looks like stairs, flat except steps, so only the steps count. for position it grows smoothly so you keep an integral",
+      "E(lambda) is the sum of P_i for lambda_i <= lambda, constant between eigenvalues. A Stieltjes integral against it gives sum lambda_i P_i. For position, <psi|E(lambda)psi> is a continuous integral of |psi|^2, so there are no jumps and the integral does not reduce to a sum."
     ],
     "wrong": [
       "the integral is always just an approximation of the sum so position works the same way",
       "position has a discrete spectrum too with jumps at every point so it is a bigger sum",
       "the integral collapses to the discrete sum exactly when the spectrum is discrete",
-      "for discrete spectrum E is continuous and for position it is a staircase"
+      "for discrete spectrum E is continuous and for position it is a staircase",
+      "the integral is approximated by a sum when you take small enough steps, for position you need smaller steps",
+      "position has a staircase too with infinitely many tiny jumps so it is also a sum",
+      "E only jumps at eigenvalues so you get a sum",
+      "it collapses because the projectors are orthogonal",
+      "the spectrum of position is discrete if you measure carefully so nothing changes"
     ]
   },
   "why-the-shortcuts-never-failed": {
@@ -241,13 +433,28 @@
       "both reasons set the boundary term to zero. half-line momentum is different because its deficiency indices are unequal, and the earlier problems were about the hamiltonian",
       "the edge terms vanish so its automatically hermitian. the half line case doesnt matter because none of the earlier answers used momentum there",
       "physicists conditions kill the boundry term. half line momentum has no self adjoint extension and that just means it is not a measurable quantity there, earlier answers used energy",
-      "Yes they agree because both kill the boundary term. The half line momentum failure is a real exception but no earlier problem involved it"
+      "Yes they agree because both kill the boundary term. The half line momentum failure is a real exception but no earlier problem involved it",
+      "those rules happen to make the leftover edge bit equal zero, which is the same thing the maths wants. the half line momentum one breaks it but beginner problems never use it",
+      "all those BCs make the surface term from integration by parts vanish = self adjointness. p on half line has deficiency (1,0) but intro QM only uses H with p^2, never bare p there",
+      "Because physical boundary conditions make the boundary term zero, and this is exactly what self adjoint operator need. Half line momentum is exception but it was never used in introduction course.",
+      "Normalisability, Dirichlet and regularity conditions each annihilate the boundary form, which is precisely the criterion for self-adjoint domains. The momentum operator on the half line has unequal deficiency indices, but no introductory problem invokes it as an observable.",
+      "they all kill the boundary term; the half-line momentum exception never came up in a first course",
+      "those boundary conditions made the leftover term zero which is what self adjoint needs. the half line momentum thing never showed up in the problems we did",
+      "physical conditions happen to make surface terms vanish. the exception is an operator the course never used",
+      "its the same boundary term vanishing, so not luck. first year problems never ask for momentum on a half line",
+      "the physics rules like vanishing at walls happen to cancel the same leftover edge piece that math needs cancelled. the half line momentum case breaks it but intro problems only use p squared"
     ],
     "wrong": [
       "the boundary conditions were just lucky, and the half line momentum shows the earlier answers were wrong",
       "every operator is self adjoint so any boundary condition works",
       "every physically motivated boundary condition turned out to make the operator self adjoint",
-      "self adjointness does not depend on boundary conditions at all"
+      "self adjointness does not depend on boundary conditions at all",
+      "physical boundary conditions always make every operator self adjoint, including momentum on the half line",
+      "they worked by luck, and the half line momentum shows all the earlier answers were wrong",
+      "the boundary term vanishes",
+      "normalizable functions are automatically eigenfunctions, and half line momentum is fine if psi(0)=0",
+      "the half line momentum operator is unphysical because walls do not exist, so ignore it",
+      "because hermitian operators have real eigenvalues, which the boundary conditions guarantee"
     ]
   },
   "why-u-zero-kills-the-boundary-term": {
@@ -258,13 +465,27 @@
       "the bracket is u2 u1' - u1 u2'. with u=0 at the origin both pieces are 0",
       "because each product contains a function that is zero there, p=1 doesnt need to vanish",
       "both functions vanish at zero so the whole thing is 0 - 0",
-      "since both eigenfunctons are zero at the orgin the two products die"
+      "since both eigenfunctons are zero at the orgin the two products die",
+      "the bracket has u1(0) in one part and u2(0) in the other, and both of those are zero, so you get zero minus zero",
+      "p=1 so need the wronskian u2 u1' - u1 u2' to vanish at 0. each term contains u(0)=0, derivatives finite",
+      "The term is p(u2 u1' - u1 u2'). At r=0 both u1 and u2 are zero, so both parts are zero, also the derivative is finite.",
+      "The boundary form at the origin is u2(0)u1'(0) - u1(0)u2'(0). The Dirichlet condition on both eigenfunctions makes each product vanish, the derivatives being finite for regular solutions behaving as r^(l+1).",
+      "both u vanish at 0 and every term has one of them",
+      "u1(0) and u2(0) are zero so every product in the bracket is zero, no need for p to be zero",
+      "Both u1 and u2 are zero at r=0, so the two products are zero, and p=1 do not matter.",
+      "Because the value of both functions is zero there, each term has a zero factor."
     ],
     "wrong": [
       "p vanishes at r=0 so the whole term is zero",
       "the derivatives are zero at the origin so each term vanishes",
       "the boundary condition u(0)=0 is enough to make the term vanish at r=0",
-      "the two terms are equal and cancel each other whatever u is at zero"
+      "the two terms are equal and cancel each other whatever u is at zero",
+      "p(0) is zero at the origin so the whole term vanishes",
+      "the derivatives u1'(0) and u2'(0) are both zero so the bracket vanishes",
+      "the two terms are equal and cancel each other for any boundary condition",
+      "u(0)=0 so the term vanishes",
+      "because the eigenfunctions are orthogonal at r=0",
+      "only u1 needs to vanish, then the whole bracket is zero"
     ]
   },
   "coherence-decay-rate-half-population": {
@@ -276,13 +497,28 @@
       "only rho P survives in the 01 entry because P rho gives zero there",
       "P rho has nothing in the top right, so just one term times the half. the jump term doesnt touch the coherence",
       "one index of rho01 is excited and one is ground, so the anticommutator counts once not twice",
-      "only one of the terms contibutes to the off diagonal element so it keeps the factor of half"
+      "only one of the terms contibutes to the off diagonal element so it keeps the factor of half",
+      "for the corner number only one of the two halves of the curly bracket gives anything, the other gives zero. so you get one half times the rate. the middle number gets both",
+      "{|1><1|,rho} has 01 element rho01 (only from rho|1><1|) but 11 element 2 rho11. times -1/2 gives -Gamma/2 vs -Gamma",
+      "In the element 01 only one term of anticommutator contributes, so the factor 1/2 is not cancelled. In element 11 both terms contribute.",
+      "With L†L = |1><1|, the (0,1) element of the anticommutator is (n0 + n1) rho01 = rho01, whereas the (1,1) element is (1+1) rho11; the explicit 1/2 then yields Gamma/2 and Gamma respectively.",
+      "only one of the two terms hits rho01, so the 1/2 is not doubled",
+      "in the off diagonal spot only one of the two products is not zero, so it gets half as much as the excited spot which gets both",
+      "rho|1><1| keeps rho01 but |1><1|rho kills it. so only one copy times the half",
+      "anticommutator gives 1 x rho01 and 2 x rho11, half of that is 1/2 and 1",
+      "in the corner entry just one side of the product keeps rho01, the other gives zero, so you get half. the jump part adds nothing there",
+      "sigma-dagger sigma- is |1><1|. In |1><1|rho the (0,1) entry is zero, in rho|1><1| it is rho01. So the anticommutator has (0,1) entry rho01, and with the -1/2 prefactor d rho01/dt = -Gamma/2 rho01. The jump term does not contribute."
     ],
     "wrong": [
       "both terms contribute to the coherence and they cancel half of each other",
       "its because of the 1/2 in front of the anticommutator, so everything decays at half the rate",
       "the coherence rho01 decays at half the rate of the population because of the anticommutator",
-      "the jump term feeds the coherence back at half the rate"
+      "the jump term feeds the coherence back at half the rate",
+      "because coherence is the square root of population",
+      "both terms of the anticommutator contribute to rho01 and they partly cancel",
+      "the jump term adds back half of the decay in the off diagonal entry",
+      "there is a minus one half written in front of the anticommutator",
+      "the off diagonal is complex so it decays at half the speed"
     ]
   },
   "css-commutation-condition": {
@@ -294,13 +530,26 @@
       "Hg = 0 for any g in C1 and C2 is in C1. so the number of shared positions is even",
       "parity checks of C1 are satisfied by every word of C2 since those words are in C1. that makes the dot product zero so the generators commute",
       "C2 inside C1 means each g passes all the C1 checks, so g and h overlap on an even number of qubits",
-      "they commute if the overlap is even. that holds since g belongs to C1 and h is in C1 perp"
+      "they commute if the overlap is even. that holds since g belongs to C1 and h is in C1 perp",
+      "X and Z bits clash wherever both have a 1, and they only commute if that happens an even number of times. g is a word of the big code too, and h checks the big code, so g times h is 0",
+      "X^g Z^h commute iff g.h=0 mod 2. h in C1 perp, g in C2 subset of C1, done",
+      "X and Z operators commute if g·h is 0 mod 2. Because every g from C2 is also in C1, and h is orthogonal to all C1, it is automatically zero.",
+      "The symplectic product of X(g) and Z(h) is g·h over F2; C2 ⊆ C1 is equivalent to C1-perp ⊆ C2-perp, so it vanishes for all generator pairs.",
+      "g is also in C1 and h is orthogonal to C1, so g.h = 0 and they commute",
+      "g is inside C1 because C2 is, and h is zero on all of C1, so g.h is 0 and they commute",
+      "X and Z commute if they share an even number of spots. h checks C1 and every g is a C1 word so the count is even",
+      "h in C1 perp, g in C2 which is in C1, dot product vanishes mod 2"
     ],
     "wrong": [
       "C2 contained in C1 makes g dot h equal 1 so they anticommute",
       "X and Z always commute so nothing is needed",
       "C2 being contained in C1 is exactly what is needed for every X type and Z type generator to commute",
-      "because C1 is inside C2 every h is orthogonal to g"
+      "because C1 is inside C2 every h is orthogonal to g",
+      "C2 inside C1 means X and Z act on different qubits so they never overlap",
+      "the overlap has to be even",
+      "C2 is contained in C1",
+      "X and Z always anticommute so the code needs an odd overlap which the dual gives",
+      "because C1 and C2 are both linear codes their words are orthogonal to each other"
     ]
   },
   "fuchs-van-de-graaf-pure-equality": {
@@ -312,13 +561,28 @@
       "pure states dont need a reference system, so the bound comes from the states themselves with no loss",
       "B is one dimensional so tracing over it changes nothing",
       "if rho is pure any purification is rho times a fixed state on B, so tracing B keeps the distance the same",
-      "Yes because they are pure already, nothing gets discarded and the inequalty is saturated"
+      "Yes because they are pure already, nothing gets discarded and the inequalty is saturated",
+      "a pure state doesnt need any extra helper system, so there is nothing to throw away and nothing gets lost, so the less-or-equal becomes equal",
+      "pure states purify with a trivial B, so partial trace does nothing and contractivity is saturated",
+      "When states are pure, they are purification of themselves, so the system B is trivial. Then partial trace does nothing and the inequality is equality.",
+      "The Uhlmann purifications of pure states are product states with a common reference vector, so the partial trace preserves trace distance and the sole inequality in the proof is saturated.",
+      "pure states are their own purifications so tracing out B loses nothing",
+      "the only inequality was tracing out the purifying system. nothing to trace out, so equality",
+      "a pure state is its own purification, so the bound is saturated",
+      "For pure states the purification is the state itself, so there is no loss in partial trace step.",
+      "if both states are already pure there is no extra system to throw away, so the only inequality in the proof becomes equal"
     ],
     "wrong": [
       "pure states have fidelity 1 so both sides are always zero",
       "for pure states the partial trace throws away the most information so the bound is loose",
       "the bound is always an equality when rho and sigma are both already pure",
-      "because trace distance is contractive under partial trace"
+      "because trace distance is contractive under partial trace",
+      "for pure states the fidelity is zero so both sides equal one",
+      "because pure states are orthogonal the bound is tight",
+      "trace distance is always preserved under partial trace so the bound is always an equality",
+      "for pure states the purification needs a very large system B so nothing is lost",
+      "the states are pure",
+      "pure states have no partial trace so the upper bound does not apply to them"
     ]
   },
   "purification-unitary-freedom": {
@@ -329,13 +593,28 @@
       "when you trace over B, W dagger W = identity. U on A stays outside the trace and conjugates the state",
       "B gets traced away so the unitary there disappears. on A the unitary survives and changes the reduced state unless it commutes with rho",
       "W only rotates the basis of B which the partial trace sums over anyway, a unitary on A rotates the eigenvectors of rho",
-      "the trace over B kills W. for A there is no trace to absorb it so rho changes in genral"
+      "the trace over B kills W. for A there is no trace to absorb it so rho changes in genral",
+      "rho of A comes from ignoring B, and spinning B around and then ignoring it does nothing. if you spin A itself you can see it change",
+      "Tr_B is cyclic for B operators so W†W = I drops out. U on A comes outside the trace: U rho_A U†, different unless [U,rho_A]=0",
+      "Because rho_A is partial trace over B, the unitary W can move cyclically and W dagger W is identity. But unitary on A stays outside and changes rho_A in general.",
+      "Tr_B[(1⊗W) ψψ† (1⊗W†)] = Tr_B[(1⊗W†W) ψψ†] = rho_A by partial cyclicity; for U on A one gets U rho_A U†, equal to rho_A only if U commutes with it.",
+      "tracing out B cancels W W dagger; U on A survives as U rho U dagger",
+      "inside the trace over B the W and W dagger cancel. U on A stays outside as U rho U dagger",
+      "partial trace over B is cyclic so W disappears, a unitary on A conjugates rho_A",
+      "W acts only on B and we trace B out, so W cancel with W dagger. U on A rotates rho.",
+      "anything done only to the other system gets washed out when you ignore that system. doing it to A changes what you see in A, U rho U dagger",
+      "Tr_B[(I x W)|psi><psi|(I x W†)] equals Tr_B|psi><psi| by cyclicity within B and W†W=I. A unitary U on A instead gives U rho_A U†, which differs from rho_A unless U commutes with it."
     ],
     "wrong": [
       "a unitary never changes anything so rho_A stays the same whether it acts on A or B",
       "W on B changes rho_A but a unitary on A cancels in the partial trace",
       "acting with W only on B can never change rho_A while a unitary on A generally would",
-      "because the purifications are the same state"
+      "because the purifications are the same state",
+      "W cannot change rho_A because B is not entangled with A",
+      "W is unitary so it preserves the norm, so rho_A stays the same",
+      "you take the partial trace over B",
+      "W cancels because B is traced out and U on A cancels the same way because U U dagger is the identity",
+      "unitaries on B commute with rho_A so nothing happens, unitaries on A destroy the purity"
     ]
   },
   "zero-eigenvalue-still-cp": {
@@ -347,13 +626,28 @@
       "non negative is the rule not strictly positive. the zero ones give kraus operators that are just zero so you can drop them",
       "Yes its fine, the theorem says eigenvalues can be zero. the kraus operators are scaled by the square root of the eigenvalue so those vanish and you have two",
       "psd allows zeros. rank 2 means two kraus operaters",
-      "nothing borderline, CP means nonnegative. two of the four directions drop out so 2 Kraus operators are enough"
+      "nothing borderline, CP means nonnegative. two of the four directions drop out so 2 Kraus operators are enough",
+      "the rule is only that no eigenvalue is negative, zero is allowed. a zero just means you dont need that kraus operator so only 2",
+      "CP iff J >= 0 (PSD), zeros allowed. Kraus rank = rank of J = 2",
+      "Condition for complete positivity is Choi matrix positive semidefinite, so zero eigenvalue is allowed. The number of Kraus operators is equal to number of nonzero eigenvalues, which is 2.",
+      "Complete positivity is equivalent to J ≥ 0, a closed condition; vanishing eigenvalues lie within it and simply reduce the Choi rank, hence the minimal Kraus number, to two.",
+      "CP needs eigenvalues >= 0, so zero is fine and the rank 2 gives two Kraus operators",
+      "the rule is not negative, and zero isnt negative. zero just means one less kraus operator each, so two",
+      "positive semidefinite allows zero eigenvalues, rank is 2 so two kraus ops",
+      "zeros are fine, they only tell you the minimal number of kraus operators is 2",
+      "CP only needs eigenvalues >= 0, zero means fewer Kraus ops, here 2"
     ],
     "wrong": [
       "a zero eigenvalue means the map is barely CP and could become negative, you need all four kraus operators",
       "complete positivity needs all eigenvalues strictly positive so this is a problem",
       "eigenvalue zero is consistent with complete positivity and affects the number of kraus operators needed",
-      "you need four kraus operators because the choi matrix is 4 by 4"
+      "you need four kraus operators because the choi matrix is 4 by 4",
+      "CP needs strictly positive eigenvalues so amplitude damping is only borderline CP",
+      "zero eigenvalues are allowed, and you still need four Kraus operators",
+      "a zero eigenvalue means the channel is not CP in those directions",
+      "amplitude damping needs two Kraus operators",
+      "negative eigenvalues are allowed too as long as the trace is one",
+      "the choi matrix is positive semidefinite"
     ]
   }
 }

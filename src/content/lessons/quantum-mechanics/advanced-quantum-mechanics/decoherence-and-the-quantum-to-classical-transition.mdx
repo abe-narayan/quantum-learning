@@ -87,6 +87,9 @@ Why don't we see cats in superpositions of alive and dead, or coins spinning in 
 The <Term id="kraus-operators-cptp-maps">Kraus channels</Term> from [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) are enough to answer it
 with numbers, and no measurement or observer appears anywhere in the answer.
 
+Quantum decoherence is the loss of a superposition's ability
+to interfere because its surroundings have become correlated with it.
+
 The argument runs in two parts. First, repeated contact with an
 environment drives a superposition's off-diagonal density-matrix entries,
 called its coherences, to zero, step by step. Second, the rate at which that happens grows steeply
@@ -97,6 +100,8 @@ observe in the first place.
 
 No law forbids a cat from being in a superposition. One would lose its
 coherence far too quickly for anyone to see it.
+[Schrödinger's Cat and Measurement](/lessons/quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement)
+tells what Schrödinger wrote about the cat and why, without density matrices.
 
 ## Repeated dephasing of a superposition
 
@@ -195,6 +200,34 @@ tracking, and tracing those out leaves the system's own density matrix
 without off-diagonal terms. The information is still in the universe, out of
 the experimenter's reach.
 
+Let the environment start in a state $|E\rangle$, and let the interaction
+leave the qubit's $|0\rangle$ and $|1\rangle$ alone while changing the
+environment differently for each:
+
+$$
+\begin{aligned}
+&(\alpha|0\rangle+\beta|1\rangle)|E\rangle \\
+&\quad\to\;\alpha|0\rangle|E_0\rangle+\beta|1\rangle|E_1\rangle
+\end{aligned}
+$$
+
+The [partial trace](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states)
+over the environment leaves the diagonal alone and multiplies the
+off-diagonal entry by the overlap of the two environment states:
+
+$$
+\rho_{01}=\alpha\beta^*\,\langle E_1|E_0\rangle
+$$
+
+At overlap $0$ the environment holds a complete record of the qubit, and the
+coherence is gone. One step of the dephasing channel above corresponds to an
+overlap of $1-\lambda=0.7$.
+
+A larger object meets more air molecules and photons, and their overlaps
+multiply. If $N$ of them each leave an overlap of $0.99$, the coherence
+shrinks by $0.99^N$: about $0.37$ for $N=100$ and $4\times10^{-5}$ for
+$N=1000$.
+
 For the cat, what counts is how fast this happens. A trapped-ion qubit, the
 kind held on the NIST chip below, can keep its coherence for seconds.
 
@@ -202,7 +235,7 @@ kind held on the NIST chip below, can keep its coherence for seconds.
   src="/images/photos/quantum-computing-ion-trapping.webp"
   width={1280}
   height={874}
-  alt="A NIST trapped-ion apparatus: two beryllium ions held roughly 40 micrometers apart above a gold-plated chip trap, surrounded by a copper enclosure and gold wire mesh"
+  alt="A square gold-plated chip trap wired to rows of contacts inside a round copper enclosure, with a fine gold mesh over its center: a NIST apparatus that holds two beryllium ions roughly 40 micrometers apart above the chip"
   caption="A NIST chip trap, in its copper enclosure, that holds two beryllium ions about 40 micrometers apart above its gold surface. Trapped ions are among the best-isolated systems there are, so decoherence can be turned on in them deliberately and watched. With the ions well shielded, coherence survives for seconds. Let in stray field noise and the off-diagonal decay computed above becomes a measured curve."
   title="Quantum Computing; Ion Trapping"
   credit="Y. Colombe / NIST"

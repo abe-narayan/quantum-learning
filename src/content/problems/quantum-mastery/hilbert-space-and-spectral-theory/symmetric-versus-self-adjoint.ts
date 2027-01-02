@@ -47,12 +47,18 @@ export const symmetricVersusSelfAdjoint: ConceptualProblem = {
           "cant be defined on more vectors",
           "=D(A*)",
           "=D(A†)",
+          "including domains",
+          "no proper extension",
+          "exactly D(A)",
+          "allow the same",
+          "not be bigger than",
+          "more vectors not allowed",
         ],
         missingFeedback:
           "Symmetry is checked on the vectors $A$ itself is defined on, and nothing more. Self-adjointness compares that collection with a second one belonging to $A^{\\dagger}$. Name the standard word for such a collection, and say exactly what relation the two must have.",
       },
       {
-        phrases: ["finite", "matrix", "matrices", "automatic", "whole space", "entire space", "full space", "everywhere", "all vectors", "every vector", "all of c"],
+        phrases: ["automatic","whole space", "entire space", "full space", "everywhere", "all vectors", "every vector", "all of c", "C^n", "any vector", "all of space", "both are C^n", "trivially true"],
         missingFeedback:
           "You have the extra condition. Now say why nobody ever meets it in a linear algebra course: on what set of vectors is an operator in n dimensions defined, and on what set is its adjoint?",
       },

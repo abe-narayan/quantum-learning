@@ -14,7 +14,7 @@ export const fineStructureTwoEffects: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Which two of the main effects combine to produce hydrogen's fine structure?",
+    prompt: "Which two main effects combine to produce hydrogen's fine structure?",
     options: [
       { id: "a", text: "Spin-orbit coupling and a relativistic kinetic energy correction" },
       { id: "b", text: "The Pauli exclusion principle and electron-electron repulsion" },
@@ -27,7 +27,7 @@ export const fineStructureTwoEffects: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "Exclusion and electron-electron repulsion require more than one electron. Hydrogen has only one, so neither bears on hydrogen's own fine structure.",
-      c: "Fine structure needs no external field and no nuclear spin. It arises from the electron's own spin coupling to its orbital motion, and is present with no external field at all.",
+      c: "Fine structure needs no external field and no nuclear spin. Both of its main effects come from the electron's own motion and spin, so they are there in an isolated atom.",
       d: "Both of these are already accounted for in the non-relativistic treatment, so neither is one of the corrections fine structure adds.",
     },
     defaultIncorrectFeedback: "Fine structure's two main effects are spin-orbit coupling and the leading relativistic kinetic-energy correction.",
@@ -41,7 +41,7 @@ export const fineStructureTwoEffects: MultipleChoiceProblem = {
     finalAnswer: "Spin-orbit coupling and the leading relativistic kinetic energy correction.",
   },
   explanation: {
-    correctIdea: "Both pieces of fine structure are single-electron effects, present in isolated hydrogen with no external field and no second electron.",
+    correctIdea: "Both main pieces of fine structure are single-electron effects, present in isolated hydrogen with no external field and no second electron.",
     whyCorrect: "Both corrections come from taking the electron's own relativity seriously: one from the momentum expansion of the relativistic kinetic energy, the other from the field the electron sees in its own rest frame coupling to its spin. Neither needs a second electron or an applied field. A complete accounting adds a third term of the same order, the Darwin term, which affects only s states.",
     whyWrong: [
       { optionId: "b", text: "Needs more than one electron. Hydrogen has one, so neither effect has anything to act on." },

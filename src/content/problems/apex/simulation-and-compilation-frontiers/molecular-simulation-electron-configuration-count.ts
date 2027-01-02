@@ -55,18 +55,18 @@ export const molecularSimulationElectronConfigurationCount: NumericProblem = {
   hints: [
     { text: "Each basis state of the fixed-particle-number sector is specified by which orbitals are occupied, and the order of choosing them does not matter. That makes this a combination count, not a permutation count." },
     { text: `The count is the binomial coefficient C(${numSpinOrbitals}, ${numElectrons}) = ${numSpinOrbitals}! / (${numElectrons}! · ${numSpinOrbitals - numElectrons}!).` },
-    { text: `Building it up multiplicatively: C(${numSpinOrbitals},1)=10, C(${numSpinOrbitals},2)=45, C(${numSpinOrbitals},3)=120, C(${numSpinOrbitals},4)=210. One more multiplicative step, a factor of (${numSpinOrbitals}-4)/${numElectrons}, gives the count you want.` },
+    { text: `Write the factorials out and cancel one factor of ${numElectrons}! against the top. What is left on top is 10 · 9 · 8 · 7 · 6, still to be divided by the other ${numElectrons}!.` },
   ],
   solution: {
     steps: [
       { description: `Each of the ${numSpinOrbitals} spin-orbitals is either occupied or empty, and exactly ${numElectrons} of them must be occupied, so a basis state of this sector is exactly a choice of which ${numElectrons} orbitals are occupied.` },
       { description: `The number of such choices is $\\binom{${numSpinOrbitals}}{${numElectrons}} = ${value}$.` },
-      { description: "This is the growth that makes the classical problem hard: doubling the active space multiplies the count combinatorially rather than linearly, which is why exact diagonalization (full configuration interaction) stops being possible once the active space grows." },
+      { description: "This growth is what makes the classical problem hard: doubling to 20 spin-orbitals and 10 electrons takes the count from 252 to 184756, which is why exact diagonalization (full configuration interaction) stops being possible as the active space grows." },
     ],
     finalAnswer: `${value}`,
   },
   explanation: {
-    correctIdea: `The fixed-particle-number sector of a ${numSpinOrbitals}-spin-orbital, ${numElectrons}-electron system has dimension $\\binom{${numSpinOrbitals}}{${numElectrons}}=${value}$, growing combinatorially in the active space size.`,
+    correctIdea: `Electrons are identical and at most one fits in each spin-orbital, so a basis state is fixed by which orbitals are occupied, giving $\\binom{${numSpinOrbitals}}{${numElectrons}}=${value}$ states.`,
     whyCorrect: "The antisymmetric many-electron space is spanned by the ways of placing the electrons among the orbitals, so its dimension is a binomial coefficient rather than a linear function of the orbital count. That is the whole classical-hardness argument, and it is why a modest enlargement of the active space is not a modest increase in cost.",
     whyWrong: [`A count that treats the orbitals as ordered (a permutation count, ${numSpinOrbitals}!/${numSpinOrbitals - numElectrons}!) overcounts, since two orbital assignments that occupy the same set of orbitals in a different order are the same physical state.`],
   },

@@ -134,9 +134,17 @@ export function BlochSphereExplorer() {
         />
         <div className="flex justify-between gap-2 text-t1 leading-tight text-ink-2">
           {angles.pole ? (
-            <span>
-              At a pole <i className="font-serif leading-none">φ</i> moves nothing.
-            </span>
+            /* At |1⟩ the arrow stays, but β is e^(iφ). At |0⟩ there is no β to turn. */
+            zero > 0.5 ? (
+              <span>
+                At |0⟩ <i className="font-serif leading-none">φ</i> moves nothing.
+              </span>
+            ) : (
+              <span>
+                At |1⟩ <i className="font-serif leading-none">φ</i> turns <i className="font-serif leading-none">β</i>, not
+                the arrow.
+              </span>
+            )
           ) : (
             <>
               <span aria-hidden>0°</span>

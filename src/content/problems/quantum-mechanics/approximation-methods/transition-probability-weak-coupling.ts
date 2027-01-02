@@ -35,8 +35,8 @@ export const transitionProbabilityWeakCoupling: NumericProblem = {
   },
   hints: [
     { text: "The argument of the sine is $\\omega t/2$, which is 1.5 radians here, not 3." },
-    { text: "$\\sin(1.5\\text{ rad}) \\approx 0.9975$, so $\\sin^2$ of it is very close to 1: the whole answer is set by the $4|V|^{2}/\\omega^{2}$ prefactor." },
-    { text: "Evaluate $4|V|^{2}/\\omega^{2}$ and scale it by that $\\sin^2$ factor. The result should match the lesson's worked-example table entry for $V = 0.01$, $t = 3$." },
+    { text: "$\\sin(1.5\\text{ rad}) \\approx 0.9975$, so $\\sin^2$ of it is a little less than 1. Keep that factor: it changes the sixth decimal place of the answer." },
+    { text: "Evaluate the prefactor $4|V|^{2}/\\omega^{2}$, then multiply it by the square of $\\sin(1.5)$. The result comes out slightly below the prefactor." },
   ],
   solution: {
     steps: [{ description: "$P(3) = 4(0.01)^{2}\\sin^{2}(1.5)/1^{2} \\approx 4(0.0001)(0.995) \\approx 0.000398$." }],

@@ -10,7 +10,18 @@ export type Words = { sentence: string; tryThis: string };
 /** Radians to whole degrees, with a real minus sign. */
 export const degreesText = (radians: number) => `${Math.round((radians * 180) / Math.PI) + 0}°`.replace("-", "−");
 
-export const percent = (value: number) => Math.round(value * 100);
+const percent = (value: number) => Math.round(value * 100);
+
+/** A probability as printed: 0% and 100% only for an outcome that is impossible or certain. */
+export function chance(p: number) {
+  if (p < 1e-6) return "0%";
+  if (p > 1 - 1e-6) return "100%";
+  // A half goes to the even number, so that 12.5% and 87.5% still add to 100%.
+  const down = Math.floor(100 * p);
+  const half = Math.abs(100 * p - down - 0.5) < 1e-9;
+  const whole = half ? down + (down % 2) : percent(p);
+  return whole === 0 ? "under 1%" : whole === 100 ? "over 99%" : `${whole}%`;
+}
 
 const EMPTY = 0.005;
 
@@ -23,7 +34,7 @@ export function oneAmplitudeWords(z: Complex): Words {
     };
   }
   return {
-    sentence: `The arrow is ${size.toFixed(2)} long at ${degreesText(z.phase())}. The outcome it belongs to has probability ${percent(z.magnitudeSquared())}%.`,
+    sentence: `The arrow is ${size.toFixed(2)} long at ${degreesText(z.phase())}. The outcome it belongs to has probability ${chance(z.magnitudeSquared())}.`,
     tryThis: "Turn the phase slider all the way round and watch the bar.",
   };
 }
@@ -49,7 +60,7 @@ export function sumWords(alpha: Complex, beta: Complex): Words {
 /** α|0⟩ + β|1⟩ measured in the |+⟩, |−⟩ basis. */
 export function basisWords(alpha: Complex, beta: Complex): Words {
   return {
-    sentence: `This state gives + with probability ${percent(crossBasisProbability(alpha, beta))}% in the |+⟩, |−⟩ basis, and 0 with probability ${percent(alpha.magnitudeSquared())}% in the |0⟩, |1⟩ basis.`,
+    sentence: `This state gives + with probability ${chance(crossBasisProbability(alpha, beta))} in the |+⟩, |−⟩ basis, and 0 with probability ${chance(alpha.magnitudeSquared())} in the |0⟩, |1⟩ basis.`,
     tryThis: lengthen(alpha, beta) ?? "Turn β and watch which bars move.",
   };
 }

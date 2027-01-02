@@ -35,9 +35,9 @@ export const noiseAwareCompilationSuccessProbabilityMc: MultipleChoiceProblem = 
       "Compare the two mappings' operation tallies per coupler: naive puts 7 of 17 operations on the flagged worst coupler, while noise-aware puts only 2 of 17 there, with the same 8 on the middle coupler in both cases. Nothing about the gate count or the hardware itself changed.",
   },
   hints: [
-    { text: "Count the total CNOT-equivalent operations in each compilation first. The lesson is explicit that both equal 17." },
-    { text: "Since the circuit size is identical, the success-probability difference must come from where each operation physically runs, not how many there are." },
-    { text: "Recall the device's three couplers have different, individually calibrated error rates (0.5%, 1%, and 3%), and mapping choice determines which coupler absorbs the heaviest load." },
+    { text: "Write the estimated success probability as a product with one factor, 1 minus an error rate, for each two-qubit operation." },
+    { text: "Both products have 17 factors. Ask what sets the size of each factor, and what a compiler can change about that without touching the hardware." },
+    { text: "The three couplers have different error rates. One operation contributes 0.97 on the 3% coupler and 0.995 on the 0.5% coupler. Compare the four explanations with that in mind." },
   ],
   solution: {
     steps: [
@@ -45,6 +45,7 @@ export const noiseAwareCompilationSuccessProbabilityMc: MultipleChoiceProblem = 
       { description: "The device itself is unchanged between the two compilations: no recalibration, no different native gate set." },
       { description: "The only thing that differs is the logical-to-physical qubit mapping, which changes which physical coupler each operation uses, and the device's couplers have different, non-uniform error rates." },
       { description: "The naive mapping happens to route 7 of 17 operations through the flagged 3%-error coupler; the noise-aware mapping routes only 2 of 17 through it, moving the heavy load onto the well-calibrated 0.5%-error coupler instead." },
+      { description: "The 1% coupler carries 8 operations in both. So the naive estimate is $0.97^7 \\times 0.99^8 \\times 0.995^2 \\approx 0.738$ and the noise-aware one is $0.97^2 \\times 0.99^8 \\times 0.995^7 \\approx 0.838$." },
     ],
     finalAnswer: "The noise-aware mapping routes fewer operations through the device's known worst coupler, at the same total gate count.",
   },

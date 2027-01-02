@@ -11,7 +11,7 @@ export const capstoneToolboxTrotterStepsT10: NumericProblem = {
     title: "First-Order Trotter Steps at t=10",
     course: "algorithmic-frontiers",
     lesson: "apex/algorithmic-frontiers/capstone-the-toolbox-that-ate-quantum-algorithms",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["capstone", "synthesis", "hamiltonian-simulation", "trotterization"],
@@ -48,7 +48,7 @@ export const capstoneToolboxTrotterStepsT10: NumericProblem = {
   },
   hints: [
     { text: "The formula is $n \\ge t^2\\Vert [A,B]\\Vert/(2\\epsilon)$, then round up to the nearest integer." },
-    { text: "$t^2 = 100$, and $2\\epsilon = 0.002$, so compute 100 × 5.656854 / 0.002." },
+    { text: "Work out the two pieces that depend on your inputs first: $t^2 = 100$ and $2\\epsilon = 0.002$." },
     { text: "Multiply out the numerator, divide by 0.002, and round up. Expect something large: quadratic-in-t scaling is expensive at $t = 10$." },
   ],
   solution: {

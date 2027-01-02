@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FigureLink } from "./FigureLink";
 import type { CheckpointMath } from "./mathRuns";
 import { RenderedScrollableMathText } from "./RenderedMathText";
 import type { Problem } from "@/lib/problems/types";
@@ -68,8 +69,11 @@ export function CourseCheckpoint({
               {/* The row's own rule closes the problem, so the solution drops its one. */}
               {isOpen ? (
                 <div id={panelId} className="pt-1 [&_section:last-child]:border-b-0">
-                  <div className="mb-6 max-w-measure text-t3 leading-normal">
-                    <RenderedScrollableMathText runs={math[problem.meta.slug].prompt} />
+                  <div className="mb-6">
+                    <div className="max-w-measure text-t3 leading-normal">
+                      <RenderedScrollableMathText runs={math[problem.meta.slug].prompt} />
+                    </div>
+                    <FigureLink problem={problem} />
                   </div>
                   <ProblemViewClient problem={problem} math={math[problem.meta.slug].problem} />
                 </div>

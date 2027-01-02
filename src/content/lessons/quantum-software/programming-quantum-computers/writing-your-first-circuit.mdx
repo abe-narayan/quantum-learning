@@ -47,7 +47,8 @@ A 3-qubit GHZ circuit gives `000` and `111` with probability one half each. Samp
 ### Step 1: Build the circuit
 
 A **GHZ state** ($\frac1{\sqrt2}(|000\rangle+|111\rangle)$, a 3-qubit
-generalization of the Bell state) takes three gates. The code is
+generalization of the Bell state, named for Greenberger, Horne and Zeilinger)
+takes three gates. The code is
 TypeScript that calls a small simulator written for this course, which you
 can't install as a package (the Qiskit version comes further down):
 
@@ -121,6 +122,22 @@ differently: Qiskit puts qubit 0 in the rightmost place, and this course puts
 it in the leftmost. `000` and `111` read the same either way, but most strings
 do not.
 
+To get counts from Qiskit without any hardware, use its ideal sampler, which
+does what Step 3 below does:
+
+```python
+# For comparison only.
+from qiskit.primitives import StatevectorSampler
+
+sampler = StatevectorSampler()
+job = sampler.run([qc], shots=5000)
+data = job.result()[0].data
+# meas: bits from measure_all()
+print(data.meas.get_counts())
+# one run printed:
+# {'111': 2483, '000': 2517}
+```
+
 ### Step 2: Run it exactly
 
 <PredictBeforeReveal
@@ -141,6 +158,19 @@ const state = runCircuit(circuit);
 Running the GHZ circuit, `state.probabilities()` gives `[0.5, 0, 0, 0, 0, 0, 0, 0.5]`: probability $0.5$ each for
 $|000\rangle$ and $|111\rangle$, zero everywhere else, matching the GHZ
 state.
+
+By hand, with qubit 0 written leftmost:
+
+$$
+\begin{aligned}
+|000\rangle &\xrightarrow{H} \tfrac1{\sqrt2}\left(|000\rangle+|100\rangle\right) \\
+&\xrightarrow{\mathrm{CNOT}(0,1)} \tfrac1{\sqrt2}\left(|000\rangle+|110\rangle\right) \\
+&\xrightarrow{\mathrm{CNOT}(1,2)} \tfrac1{\sqrt2}\left(|000\rangle+|111\rangle\right)
+\end{aligned}
+$$
+
+A CNOT flips its target only in the term where its control is 1, so the
+$|000\rangle$ term never changes.
 
 ### Step 3: Sample it like real hardware would
 

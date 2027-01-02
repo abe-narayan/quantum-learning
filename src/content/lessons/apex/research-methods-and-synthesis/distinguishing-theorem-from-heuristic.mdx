@@ -52,6 +52,12 @@ warned that a numerical experiment and a proven bound are different kinds
 of evidence. The checklist below sharpens that warning into four questions
 you can ask of any single sentence.
 
+In short, a theorem has a proof that covers every case it names. A heuristic
+has worked on the cases tried, with no proof that it must. A conjecture is
+believed for stated reasons and not yet proven. Checking more cases does not
+prove a general claim: $n^2 + n + 41$ is prime for every whole number $n$ from
+$0$ to $39$, and at $n = 40$ it is $41^2$.
+
 Pick an answer before you read the checklist.
 
 <PredictBeforeReveal
@@ -123,9 +129,9 @@ underlying "not yet proven" status.
 
 ### (a) Grover's algorithm's optimality: Theorem
 
-**The claim:** No black-box quantum algorithm can search an unsorted
-list of size $N$ in fewer than $\Theta(\sqrt N)$ queries, so Grover's
-algorithm is optimal.
+**The claim:** Every black-box quantum algorithm that searches an unsorted
+list of size $N$ needs $\Omega(\sqrt N)$ queries, which Grover's algorithm
+already achieves, so Grover's algorithm is optimal.
 
 **Checklist:** Question 1: yes. The adversary method and the polynomial
 method each give a complete, checkable proof of the bound.
@@ -339,9 +345,10 @@ claim.
   specific $\sim1\%$ figure: a well-supported, decoder-specific
   numerical estimate, resting on (but not equal to) a proof that a
   threshold exists.
-- **Step 6, what would move it up a tier:** An analytic derivation of
-  the *exact* threshold value for a fully specified decoder and noise
-  model, from first principles rather than from simulation. That is a
+- **Step 6, what would move it up a tier:** A rigorous proof that pins
+  the threshold near $1\%$ for a fully specified decoder and noise model,
+  by matching upper and lower bounds or by an exact derivation, rather
+  than an estimate from simulation. That is a
   much harder target than proving that a threshold exists, which is
   already done.
 
@@ -459,9 +466,8 @@ effect size, an economic model's prediction.
    settled by a different kind of result. Question 3: yes. There is a
    real motivating basis, namely centuries of number theory that has
    produced nothing better than the subexponential general number field
-   sieve, plus the largest adversarial test ever conducted, which is that
-   public-key infrastructure has stood on the assumption in the open for
-   decades. **Conjecture.**
+   sieve, plus a long public test, which is that public-key infrastructure
+   has stood on the assumption in the open for decades. **Conjecture.**
 
    What would move it up: an unconditional superpolynomial lower bound.
    That would be a very large result, since factoring's decision version is
@@ -641,7 +647,7 @@ effect size, an economic model's prediction.
   general derivation behind it. That is not a criticism of the claim.
   The failure mode is repeating a heuristic in the language of a theorem, and
   the only reliable defense is having named the tier out loud once.
-  Finish by answering Question 4: name the specific result that would
+  Finish with the question after the four: name the specific result that would
   move it up.
 </ChallengePrompt>
 

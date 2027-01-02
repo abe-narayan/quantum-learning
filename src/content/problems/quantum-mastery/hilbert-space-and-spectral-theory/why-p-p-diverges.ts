@@ -22,17 +22,17 @@ export const whyPPDiverges: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["magnitude 1", "modulus squared is 1", "squared magnitude is 1", "constant", "never decays", "is 1 everywhere", "equals 1 everywhere", "1 at every", "size 1", "1 everywhere", "flat", "never dies", "not die off", "not decay", "doesnt decay", "hbar everywhere", "same everywhere"],
+        phrases: ["magnitude 1", "modulus squared is 1", "squared magnitude is 1", "constant", "never decays", "is 1 everywhere", "equals 1 everywhere", "1 at every", "size 1", "1 everywhere", "flat", "never dies", "not die off", "not decay", "doesnt decay", "hbar everywhere", "same everywhere", "it is just 1", "|^2 = 1", "integral of 1", "integral of one", "uniform", "never gets smaller", "line equally"],
         missingFeedback:
           "Compute the modulus squared of the momentum eigenfunction first. Say what it equals at each point and how it behaves far from the origin.",
       },
       {
-        phrases: ["diverges", "infinite", "not finite", "infinity", "infinte", "blows up"],
+        phrases: ["diverges", "infinite", "not finite", "infinity", "infinte", "blows up", "no convergence", "not converge", "not square integrable", "endless"],
         missingFeedback:
           "You have the integrand. Now say what integrating it over all of space gives you.",
       },
       {
-        phrases: ["Schwartz", "test function", "wave packet", "nice function", "Gelfand", "rigged", "normalizable", "normalisable", "superposition", "overlap with", "<p|psi>", "against a wave", "paired with"],
+        phrases: ["Schwartz", "test function", "wave packet", "nice function", "Gelfand", "rigged", "normalizable wave", "normalizable function", "normalisable function", "normalizable psi", "with normalizable", "against normalizable", "physical states are normalizable", "superposition", "overlap with", "<p|psi>", "against a wave", "paired with", "real particle state", "packets", "eigenvector", "normal wavefunction", "real states"],
         missingFeedback:
           "You have the divergence. Now defend the everyday use of $|p\\rangle$: say what $|p\\rangle$ was ever actually paired with in a real calculation, and why that pairing stays finite.",
       },

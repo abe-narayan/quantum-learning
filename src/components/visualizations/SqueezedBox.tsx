@@ -160,9 +160,9 @@ export function SqueezedBox({ ariaLabel }: { ariaLabel: string }) {
     <Figure
       panel
       className="not-prose"
-      caption="Drag the right-hand wall of the fermion box to squeeze both boxes. Every level rises as 1 over the length squared, and the fermions, stacked up to n = 5, have eleven times as much energy to raise. Particles on one level are drawn side by side only so they can be counted. Left out: forces between the particles, and temperature."
+      caption="Drag the right-hand wall of the fermion box to squeeze both boxes. Every level rises as 1 over the length squared, and the fermions, stacked up to n = 5, have eleven times as much energy to raise. Particles on one level are drawn side by side, or in two rows, only so they can be counted. Left out: forces between the particles, and temperature."
     >
-      <FigureCanvas role="group" label={ariaLabel} draw={draw} widths={[350, 900]} />
+      <FigureCanvas shrink role="group" label={ariaLabel} draw={draw} widths={[350, 900]} />
       <Readouts
         className="mt-4 max-w-md"
         items={[

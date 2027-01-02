@@ -26,19 +26,23 @@ export const psi1sNormalizationFromFactors: NumericProblem = {
     tolerance: 0.01,
     nearMisses: [
       { value: 0.564, tolerance: 0.002, feedback: "0.564 is $1/\\sqrt{\\pi}$, the constant in front of $e^{-r}$. The question asks for the integral of $|\\psi_{100}|^2$ over all space." },
-      { value: 2, tolerance: 0.02, feedback: "2 adds the two normalization integrals. The 3D integral factorizes into a product of the radial and angular pieces, not a sum of them." },
-      { value: 12.566370614359172, tolerance: 0.05, feedback: "$4\\pi$ is the total solid angle. $Y_{0}^{0}$ carries the $1/\\sqrt{4\\pi}$ that cancels it, which is why the angular integral comes out at 1 rather than $4\\pi$." },
-      { value: 0.5, tolerance: 0.01, feedback: "0.5 would leave the state half-normalized. Each factor is separately normalized to 1, so their product cannot come out below either of them." },
+      { value: 2, tolerance: 0.02, feedback: "2 usually comes from adding the two integrals instead of multiplying them, or from leaving the $r^{2}$ of the volume element out of the radial integral." },
+      { value: 12.566370614359172, tolerance: 0.05, feedback: "$4\\pi$ is the total solid angle. The angular integrand is $|Y_{0}^{0}|^{2} = 1/(4\\pi)$, not 1, so include that factor." },
+      { value: 0.5, tolerance: 0.01, feedback: "0.5 comes from leaving the 2 in $R_{10}$ unsquared: $R_{10}^{2}$ is $4e^{-2r}$, not $2e^{-2r}$." },
     ],
-    incorrectFeedback: "The radial and angular factors are each separately normalized, and the full 3D norm is their product. A result far from that product points at one of the underlying checks, not at $\\psi = R\\cdot Y$ itself.",
+    incorrectFeedback: "Work out the two integrals one at a time, $\\int_0^\\infty R_{10}^{2}\\,r^{2}\\,dr$ and $\\int |Y_{0}^{0}|^{2}\\,d\\Omega$ over the whole sphere, and then multiply them.",
   },
   hints: [
-    { text: "No new integral is needed here: both factors were normalized separately in earlier lessons. The question is what happens to normalization when two independently normalized factors are multiplied." },
-    { text: "The 3D integral factorizes into the radial integral times the angular integral, so the full norm is the product of the two norms." },
-    { text: "Multiply the two norms together." },
+    { text: "In spherical coordinates $dV = r^{2}\\,dr\\,d\\Omega$, so the integral over all space splits into a radial integral times an angular one." },
+    { text: "For the radial part, $R_{10}^{2} = 4e^{-2r}$, and $\\int_0^\\infty r^{n}e^{-ar}\\,dr = n!/a^{n+1}$." },
+    { text: "For the angular part, $|Y_{0}^{0}|^{2}$ is the same in every direction, and the whole sphere has solid angle $4\\pi$." },
   ],
   solution: {
-    steps: [{ description: "1 (radial norm) × 1 (angular norm) = 1: the full 3D wavefunction is automatically normalized." }],
+    steps: [
+      { description: "The radial integral, using $\\int_0^\\infty r^{2}e^{-2r}\\,dr = 2!/2^{3} = 1/4$.", latex: "\\int_0^\\infty 4e^{-2r}\\,r^{2}\\,dr = 4\\cdot\\tfrac14 = 1" },
+      { description: "The angular integral: a constant integrated over the whole solid angle.", latex: "\\int |Y_{0}^{0}|^{2}\\,d\\Omega = \\frac{1}{4\\pi}\\cdot 4\\pi = 1" },
+      { description: "The 3D integral is their product, $1 \\times 1 = 1$, so $\\psi_{100}$ needs no extra constant." },
+    ],
     finalAnswer: "1",
   },
   explanation: {

@@ -36,14 +36,14 @@ export const threeComponentMixtureEntry: NumericProblem = {
     incorrectFeedback: "Among the three components, only $|+\\rangle\\langle +|$ contributes a nonzero (0,1) entry; $|0\\rangle\\langle 0|$ and $|1\\rangle\\langle 1|$ are both diagonal.",
     nearMisses: [
       { value: 0.5, feedback: "0.5 is $|+\\rangle\\langle +|$'s own (0,1) entry. In the mixture it enters weighted by its 0.25 probability." },
-      { value: 0.25, feedback: "0.25 is the probability of the $|+\\rangle$ component. It multiplies that component's (0,1) entry, which is 0.5, rather than being the answer itself." },
+      { value: 0.25, feedback: "0.25 is the probability of the $|+\\rangle$ component. It multiplies that component's own (0,1) entry, which you get from the amplitudes of $|+\\rangle$." },
       { value: 0, feedback: "A zero (0,1) entry would mean no coherence at all. The $|+\\rangle$ component carries off-diagonal weight, and mixing dilutes it without removing it." },
     ],
   },
   hints: [
     { text: "$|0\\rangle\\langle 0|$ and $|1\\rangle\\langle 1|$ are diagonal, so they contribute 0 to the (0,1) entry." },
     { text: "Only the $|+\\rangle\\langle +|$ term, weighted by its probability, contributes to (0,1)." },
-    { text: "$|+\\rangle\\langle +|$'s (0,1) entry is 0.5; scale it by the $|+\\rangle$ component's probability, 0.25." },
+    { text: "Work out the (0,1) entry of $|+\\rangle\\langle +|$ from the amplitudes of $|+\\rangle$, then weight it as the mixture weights that component." },
   ],
   solution: {
     steps: [

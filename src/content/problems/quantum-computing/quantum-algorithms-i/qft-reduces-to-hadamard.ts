@@ -21,7 +21,7 @@ export const qftReducesToHadamard: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["e^0", "e^{0}", "exponent is 0", "exponent is zero", "zero exponent", "phase factor", "every phase", "each phase", "phases are 1", "phases are all 1", "phases are one", "phases all", "exp(0)", "both with coefficient","phase is 1", "phase equals 1", "no phase", "both terms 1", "all terms equal", "e^(0)", "exponent vanishes", "exponent becomes 0", "exponentials equal 1", "all ones"],
+        phrases: ["e^0", "e^{0}", "exponent is 0", "exponent is zero", "zero exponent", "phase factor", "every phase", "each phase", "phases are 1", "phases are all 1", "phases are one", "phases all", "exp(0)", "both with coefficient","phase is 1", "phase equals 1", "no phase", "both terms 1", "all terms equal", "e^(0)", "exponent vanishes", "exponent becomes 0", "exponentials equal 1", "all ones", "turns into 1", "exponential 1", "omega^0", "jk=0", "root of unity", "first column",],
         missingFeedback:
           "Substitute the values in and look at the exponent. Say what number each term of the sum gets multiplied by when $j = 0$.",
       },

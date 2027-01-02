@@ -26,9 +26,9 @@ export const qaoaApproximationRatio: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.0002,
-    incorrectFeedback: "Two numbers are needed: the expected cut at these angles, which the lesson on this graph works out, and the largest cut a triangle allows. Divide the first by the second.",
+    incorrectFeedback: "Two numbers are needed: the expected cut at these angles, and the largest cut a triangle allows. For the first, find how likely the strings $000$ and $111$ are in the final state, since every other string cuts two edges.",
     nearMisses: [
-      { value: 1, tolerance: 0.0002, feedback: "The ratio is just below 1, not equal to it. Give four decimal places." },
+      { value: 1, tolerance: 0.0002, feedback: "1 would mean the strings $000$ and $111$, which cut no edge, never occur. They keep a small probability at these angles, so give four decimal places." },
       {
         value: achieved,
         tolerance: 0.05,
@@ -38,17 +38,22 @@ export const qaoaApproximationRatio: NumericProblem = {
     ],
   },
   hints: [
-    { text: "An approximation ratio compares what the algorithm achieves with the best possible, so it needs two numbers: QAOA's expected cut size at these angles, and the triangle's true maximum cut." },
-    { text: "The triangle's maximum cut is 2: with three mutually adjacent nodes, any two-coloring must leave one edge with both ends the same color." },
-    { text: "Divide the expected cut size by that maximum. These angles came from a grid search, so expect a number just under 1 rather than well below it." },
+    { text: "On a triangle a bit string cuts two edges, except $000$ and $111$, which cut none. So the expected cut follows from the probabilities of those two strings in the final state." },
+    { text: "The cost unitary leaves the amplitude $1/\\sqrt8$ of $000$ and $111$ alone and multiplies the other six by $e^{-2i\\gamma}$. The mixer then applies $\\cos\\beta\\, I - i\\sin\\beta\\, X$ to each qubit." },
+    { text: "Into the final amplitude of $000$, a string with $k$ ones feeds its amplitude times $\\cos^{3-k}\\beta\\,(-i\\sin\\beta)^k$. Add all eight and square the magnitude; $111$ has the same probability. The expected cut is $2\\,(1 - 2P(000))$." },
   ],
   solution: {
-    steps: [{ description: `Ratio ≈ ${achieved.toFixed(4)} / 2 ≈ ${value.toFixed(4)}.` }],
+    steps: [
+      { description: "$C$ is 0 on $000$ and $111$ and 2 on the other six strings, so the expected cut is $2\\,(1 - P(000) - P(111))$, and by symmetry $P(000) = P(111)$." },
+      { description: "With $c = \\cos\\beta$ and $s = \\sin\\beta$, adding the contributions of the eight strings gives the final amplitude of $000$.", latex: "\\begin{aligned} A &= \\tfrac{1}{\\sqrt8}\\big(c^3 + is^3 \\\\ &\\qquad - 3cs\\,e^{-2i\\gamma}(s + ic)\\big) \\\\&\\approx \\tfrac{1}{\\sqrt8}(0.0270 - 0.0341i) \\end{aligned}" },
+      { description: `So $P(000) = |A|^2 \\approx 0.000237$, and the expected cut is $2\\,(1 - 2 \\times 0.000237) \\approx ${achieved.toFixed(4)}$.` },
+      { description: `Ratio ≈ ${achieved.toFixed(4)} / 2 ≈ ${value.toFixed(4)}.` },
+    ],
     finalAnswer: `≈${value.toFixed(4)}`,
   },
   explanation: {
     correctIdea: "The approximation ratio is the standard way to measure how close a heuristic optimization algorithm gets to the true optimum.",
-    whyCorrect: "The state vector at these angles gives an expected cut of 1.99905, and the largest cut on a triangle is 2.",
+    whyCorrect: "At these angles interference leaves very little probability on $000$ and $111$, the two colorings that cut no edge, so the expected cut is 1.99905 out of a largest possible 2.",
     whyWrong: ["A ratio noticeably below 1 would mean the chosen angles are far from optimal, and these came from a grid search."],
   },
 };

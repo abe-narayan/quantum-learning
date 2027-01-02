@@ -21,12 +21,12 @@ export const encodingCircuitTrace: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["110", "b110", "1,1,0", "one one zero", "flips the second qubit", "flips qubit 1"],
+        phrases: ["110", "b110", "one one zero", "flips the second qubit", "flips qubit 1"],
         missingFeedback:
           "Take it one gate at a time. Write the state immediately after the first gate, and say which term of the superposition it touched.",
       },
       {
-        phrases: ["111", "b111", "1,1,1", "one one one", "flips the third qubit", "flips qubit 2", "all three"],
+        phrases: ["111", "b111", "one one one", "flips the third qubit", "flips qubit 2", "all three"],
         missingFeedback:
           "You have the state after one gate. Apply the next one to it and write the result out in full.",
       },

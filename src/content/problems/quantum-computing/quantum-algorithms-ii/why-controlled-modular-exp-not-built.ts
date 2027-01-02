@@ -21,12 +21,12 @@ export const whyControlledModularExpNotBuilt: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["mathematically identical", "mathematically equivalent", "mathematically the same", "identical state", "identical result", "identical amplitudes", "same amplitudes either way", "the same state either way", "same state you would get", "exactly the state", "exact state", "exactly what", "no difference", "indistinguishable", "equivalent", "exactly the same", "same input", "same as the circuit", "same as what", "equals what", "identical either way", "doesnt matter how", "does not matter how", "not how you got", "only skips", "same spacing", "keeps that spacing"],
+        phrases: ["mathematically identical", "mathematically equivalent", "mathematically the same", "identical state", "identical result", "identical amplitudes", "same amplitudes either way", "the same state either way", "same state you would get", "exactly the state", "exact state", "exactly what", "no difference", "indistinguishable", "equivalent", "exactly the same", "same input", "same as the circuit", "same as what", "equals what", "identical either way", "doesnt matter how", "does not matter how", "not how you got", "only skips", "same spacing", "keeps that spacing", "same ones", "same numbers", "same thing", "same starting point", "gives the same", "same state in", "same vector", "reproduce", "state was prepared", "state was made", "state was built", "how it was prepared", "preparation history", "like in the real", "like the real circuit", "is equal", "are equal", "exact output", "are the same"],
         missingFeedback:
           "You have said which part of the mechanism survives. Now say what is true of the object the skipped circuit would have produced, set beside the one the demonstration writes down.",
       },
       {
-        phrases: ["interference", "qft step", "qft", "downstream", "what actually matters", "the mechanism", "real mechanism", "still genuine", "fully real", "fourier", "afterwards", "everything after", "after that"],
+        phrases: ["interference", "qft step", "qft", "downstream", "what actually matters", "the mechanism", "real mechanism", "still genuine", "fully real", "fourier", "afterwards", "everything after", "after that", "peaks depend", "peaks only depend", "peaks come from the state", "periodicity", "periodic", "real work", "waves add"],
         missingFeedback:
           "You have said the two agree. Now say what happens after the state is built, and why that later part is where the physics being demonstrated actually lives.",
       },

@@ -30,7 +30,7 @@ export const lessonMeta = {
   module: "capstone-fault-tolerant-thresholds-and-resource-overhead",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 30,
+  estimatedMinutes: 35,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction"],
   objectives: [
     "Explain the threshold theorem's qualitative logic: why larger distance only helps below a critical physical error rate, and why it makes things worse above one",
@@ -58,7 +58,8 @@ It can. Correcting errors has a cost the codes so far have ignored, and the
 **<Term id="quantum-threshold-theorem">threshold theorem</Term>** says when
 the protection is worth it. Below a threshold physical error rate,
 more code distance suppresses the logical error rate, and above it, more
-distance makes it worse. Knowing this also lets you say what was left open in
+distance makes it worse. For the surface code the threshold is commonly
+quoted as roughly $0.5$ to $1\%$ error per gate. Knowing this also lets you say what was left open in
 the Quantum Algorithms II capstone. It named fault-tolerant hardware as the
 missing ingredient for factoring at cryptographic scale without saying what
 that would cost.
@@ -125,6 +126,14 @@ make a call.
   />
 </InteractiveSection>
 
+Concatenation puts the same crossover in numbers. A fault-tolerant circuit
+built on a code that corrects one error fails only when at least two of its
+operations are faulty, so one level of encoding turns an error rate $p$ into
+at most about $Cp^2$, where $C$ counts the pairs that can do it. Suppose
+$C=100$. Then $p=10^{-3}$ becomes $10^{-4}$ after one level and $10^{-6}$
+after two, while $p=0.02$ becomes $0.04$, then $0.16$. The dividing line is
+$p=1/C=0.01$, where $Cp^2=p$.
+
 ### Where the threshold value comes from
 
 The threshold's numeric value depends on the specific code, the physical
@@ -155,6 +164,15 @@ $2d^2-1$ physical qubits. Move the distance past what was built to see what
 the same factor would buy.
 
 <LogicalErrorScaling />
+
+The straight line in that figure follows the usual rule of thumb
+$p_L\propto(p/p_{\text{th}})^{(d+1)/2}$ for the logical error rate $p_L$.
+Each step of 2 in $d$ then divides $p_L$ by
+$\Lambda\approx p_{\text{th}}/p$, so $\Lambda=2.14$ suggests that this device
+ran at roughly half its threshold. Going from $0.143\%$ at $d=7$ to $10^{-6}$
+per cycle is a factor of $1430$, which takes ten steps
+($2.14^{10}\approx2000$). That means $d=27$, or $2\cdot27^2-1=1457$ physical
+qubits for one logical qubit, if nothing new limits the error on the way.
 
 ## What Shor's algorithm needs
 
@@ -293,7 +311,7 @@ literature.
    the probability of every error consistent with each possible
    correction, does better, at a far higher computational cost. Published
    thresholds for one and the same
-   surface code span roughly an order of magnitude across the range from
+   surface code span more than an order of magnitude across the range from
    simple decoders under idealized noise to practical decoders under
    circuit-level noise with faulty measurements. The $0.5$ to $1\%$ figure
    quoted above sits at the pessimistic end of that range. Quoting a threshold without naming the decoder and the noise model is
@@ -301,10 +319,11 @@ literature.
 
    The decoder also enters through speed. A decoder that is accurate but
    slower than the syndrome measurement rate accumulates a backlog that
-   grows without bound, and by the time a correction is computed the
-   state it applied to has moved on. In practice that behaves exactly
-   like a worse threshold, since the useful figure is the logical error
-   rate of the running machine, not of an offline analysis of its logs.
+   grows without bound. A stored qubit's corrections can be worked out
+   afterwards, but a computation has to wait for the decoder before each $T$
+   gate, and each wait is longer than the one before. So a running machine
+   needs a fast decoder, and speed is often bought with a somewhat lower
+   threshold.
 
    So the threshold theorem is a statement about a
    *scheme*: a code, a noise model, and a decoder, together. Change any

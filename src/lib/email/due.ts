@@ -86,8 +86,9 @@ export function planEmail(candidate: Candidate, changes: readonly Change[]): Pla
           last ? localDay(last, timeZone) : 0,
         ),
       );
+      // Lessons only: that is what the reader agreed to (accounts/emailChoices.ts).
       const items = changes.filter(
-        (change) => change.kind.startsWith("new ") && change.date > from && change.date <= dayString(today),
+        (change) => change.kind === "new lesson" && change.date > from && change.date <= dayString(today),
       );
       if (items.length > 0) return { kind: "lessons", period: month, items };
     }

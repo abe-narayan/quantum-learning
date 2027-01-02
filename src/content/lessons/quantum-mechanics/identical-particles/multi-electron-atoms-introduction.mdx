@@ -83,7 +83,7 @@ row later than a shell count alone would put it, and $32$ two rows later.
   src="/images/photos/glowing-noble-gases.webp"
   width={1280}
   height={256}
-  alt="Five glass discharge tubes glowing with the characteristic colors of ionized helium, neon, argon, krypton, and xenon"
+  alt="Five glass discharge tubes each glowing in the color of its ionized gas: pink-violet helium, orange-red neon, violet argon, pale gray krypton and blue xenon"
   caption="Helium, neon, argon, krypton and xenon, left to right, each glowing its own color in a discharge tube. Every one has its outer s and p orbitals completely full (for helium, the whole first shell), with the next empty orbital far above in energy, which is why the group is so unreactive. Neon is second from the left."
   title="Glowing noble gases"
   credit="Alchemist-hp (composite); individual gas photographs by Jurii"
@@ -114,11 +114,19 @@ $$
 
 Within a shell, chemists split the $n^2$ orbitals by $l$ into
 **subshells** labeled s, p, d, f ($l=0,1,2,3$), each holding $2(2l+1)$
-electrons; the shell totals below are just those pieces added up.
-$n=1$: $2(1)^2=2$ electrons, filling 1s. $n=2$: $2(2)^2=8$, filling 2s
-and 2p together. $n=3$: $2(3)^2=18$, and this is where filling order
-starts to depart from shell order in real atoms, for reasons taken up
-below.
+electrons; the shell totals below are just those pieces added up. At $n=3$
+the filling order starts to depart from shell order in real atoms, for
+reasons taken up below.
+
+| Shell | Subshells | Shell total |
+| --- | --- | --- |
+| 1 | 1s holds 2 | 2 |
+| 2 | 2s holds 2, 2p holds 6 | 8 |
+| 3 | 3s holds 2, 3p holds 6, 3d holds 10 | 18 |
+| 4 | 4s holds 2, 4p holds 6, 4d holds 10, 4f holds 14 | 32 |
+
+A configuration such as $1s^2\,2s^1$ lists the occupied subshells, with the
+number of electrons in each as the raised figure.
 
 Finite capacity is most of chemistry's answer to why noble gases exist.
 Helium ($1s^2$) has a full first shell, and neon ($2s^2\,2p^6$) and the
@@ -179,6 +187,11 @@ new row starts when an s subshell starts to fill.
 
 Screening is why the real filling order is 1s, 2s, 2p, 3s, 3p, 4s, 3d, ...
 rather than simply increasing $n$.
+
+School charts list potassium as 2, 8, 8, 1, which can read as if shell 3
+were full at 8. It is not: the 19th electron sits in 4s while all ten places
+in 3d are empty. They start to fill at scandium, 2, 8, 9, 2, and shell 3
+reaches its 18 at copper, 2, 8, 18, 1.
 
 ## Filling six electrons into carbon
 
@@ -352,7 +365,8 @@ only as an approximate starting basis.
    \end{aligned}
    $$
 
-   Everything in the first sum is a sum of independent single-particle
+   Here $Z$ is the number of protons in the nucleus and $r_i$ is the distance
+   of electron $i$ from it. The first sum is made of independent single-particle
    Hamiltonians, and for that piece alone the eigenstates are
    antisymmetrized products of hydrogen-like orbitals, with energies that
    add. The second sum is what spoils it: it depends on two positions at

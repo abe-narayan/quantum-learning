@@ -112,6 +112,7 @@ export function SycamoreTimeline() {
       }
     >
       <FigureCanvas
+        shrink
         label="Running times of the 2019 sampling task on a logarithmic time axis. Classical figures fall from an estimated 10,000 years in 2019, to an estimated 2.5 days the same year, to a run of about 15 hours in 2021, to a run of 86 seconds in 2024. The quantum processor took 200 seconds for one million samples and 600 seconds for three million, so only the 2024 classical run is faster than the processor."
         draw={draw}
         widths={[350, 760]}

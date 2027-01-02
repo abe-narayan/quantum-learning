@@ -311,9 +311,17 @@ where $d=\sqrt{1-0.6^2-0.3^2-0.2^2}\approx0.714143$ normalizes it.
 
 $\rho_A=MM^\dagger$ comes out
 to $\begin{pmatrix}0.45&0.334243\\0.334243&0.55\end{pmatrix}$ (shown
-above). Its eigenvalues are the Schmidt coefficients, from the closed-form
-$2\times2$ formula that Entanglement Entropy for Pure Bipartite States used
-on the same matrix:
+above). Its eigenvalues are the Schmidt coefficients. For a $2\times2$
+matrix of trace $1$ they are
+
+$$
+\begin{gathered}
+\lambda_{1,2}=\tfrac12\left(1\pm\sqrt{1-4\det\rho_A}\right), \\
+\det\rho_A=|ad-bc|^2\approx0.135782
+\end{gathered}
+$$
+
+which gives
 
 $$
 \begin{gathered}
@@ -337,6 +345,16 @@ bits, the von Neumann entropy of $\rho_A$. In the special case $b=c=0$,
 $M$ is already diagonal, $u_k,w_k$ are the computational basis vectors and
 $\lambda_k=\cos^2\theta,\sin^2\theta$, which is the formula in Entanglement
 Entropy for Pure Bipartite States.
+
+The same steps work for any two-qubit state:
+
+1. Form $M$ and $\rho_A=MM^\dagger$, and take $\lambda_1,\lambda_2$ from the
+   formula above.
+2. Normalize $\big((\rho_A)_{01},\ \lambda_k-(\rho_A)_{00}\big)$ to get
+   $u_k$. If $(\rho_A)_{01}=0$, use $|0\rangle$ and $|1\rangle$, the one with
+   the larger diagonal entry first.
+3. Set $w_k=M^\top\overline{u_k}/\sqrt{\lambda_k}$ for each nonzero
+   $\lambda_k$.
 
 ### Purification: the direct corollary
 
@@ -469,6 +487,18 @@ coefficients $\{\lambda_k\}$ themselves (and quantities built only from
 them, like entanglement entropy) are the well-defined, basis-independent
 content; the individual vectors $|u_k\rangle,|w_k\rangle$ are not unique
 whenever a degeneracy occurs.
+</Callout>
+
+<Callout type="mistake">
+**Expecting the same form for three systems.** A pure state of three qubits
+need not be $\sum_k c_k|a_k\rangle|b_k\rangle|c_k\rangle$ with each set
+orthonormal. If it were, tracing out $C$ would leave a mixture with product
+eigenvectors $|a_kb_k\rangle$. For
+$|W\rangle=(|001\rangle+|010\rangle+|100\rangle)/\sqrt3$ it leaves
+$\tfrac13|00\rangle\langle00|+\tfrac23|\Psi^+\rangle\langle\Psi^+|$, whose
+eigenvector $|\Psi^+\rangle=(|01\rangle+|10\rangle)/\sqrt2$ is entangled.
+Splitting the three qubits into two parts, $A$ against $BC$, still gives an
+ordinary Schmidt decomposition.
 </Callout>
 
 ## Practice questions

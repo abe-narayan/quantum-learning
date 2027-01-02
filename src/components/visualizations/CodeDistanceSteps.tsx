@@ -48,8 +48,10 @@ const count = (logN: number) => Number((10 ** logN).toPrecision(2));
 export function CodeDistanceSteps() {
   const [logN, setLogN] = useState(TOY);
   const gates = count(logN);
-  const d = distance(logN, 1);
-  const dLower = distance(logN, 2);
+  // From the printed count, so that "100 gates" has the distance of 100 gates.
+  const at = Math.log10(gates);
+  const d = distance(at, 1);
+  const dLower = distance(at, 2);
 
   const draw = ({ width, narrow }: Frame) => {
     const height = narrow ? 300 : 340;
@@ -95,7 +97,7 @@ export function CodeDistanceSteps() {
             total gates N
           </Label>
 
-          <line x1={x(logN)} y1={bottom} x2={x(logN)} y2={y(d)} {...axis} strokeDasharray={LEVEL_DASH} />
+          <line x1={x(at)} y1={bottom} x2={x(at)} y2={y(d)} {...axis} strokeDasharray={LEVEL_DASH} />
           <path d={stairs(1)} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.curve} />
           <path d={stairs(2)} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.curve} strokeDasharray="10 5" />
           <Tex x={x(4.4)} y={y(distance(4.4, 1)) - 12} anchor="end" halo="ground">
@@ -104,12 +106,12 @@ export function CodeDistanceSteps() {
           <Tex x={x(5.6)} y={y(distance(5.6, 2)) + 24} anchor="middle" halo="ground">
             {"p = p_{th}/100"}
           </Tex>
-          <circle cx={x(logN)} cy={y(d)} r={5} fill={COLOR.ink} />
-          <circle cx={x(logN)} cy={y(dLower)} r={5} fill={COLOR.ground} stroke={COLOR.ink} strokeWidth={STROKE.curve} />
+          <circle cx={x(at)} cy={y(d)} r={5} fill={COLOR.ink} />
+          <circle cx={x(at)} cy={y(dLower)} r={5} fill={COLOR.ground} stroke={COLOR.ink} strokeWidth={STROKE.curve} />
 
           <Handle
             axis="x"
-            x={x(logN)}
+            x={x(at)}
             y={bottom}
             label="Total gates"
             valueText={`${gates.toLocaleString("en-US")} gates, distance ${d}`}

@@ -124,14 +124,15 @@ export function EquipotentialCompare() {
       caption={
         <>
           The <i>x</i>-<i>z</i> plane, with the equipotentials <i>V</i> = 1, 4 and 9. The dot stays at distance{" "}
-          <i>r</i> = 2 from the origin while you turn it, and only the potential on the right changes with it. The
-          constant in front of each potential is set to 1.
+          <i>r</i> = 2 from the origin while you turn it, and only <i>x</i>
+          <sup>2</sup> + <i>y</i>
+          <sup>2</sup> changes with it. The constant in front of each potential is set to 1.
         </>
       }
     >
       <FigureCanvas
         role="group"
-        label="Two drawings of the x-z plane. On the left the equipotentials of x squared plus y squared plus z squared are three circles of radius 1, 2 and 3. On the right the equipotentials of x squared plus y squared are vertical straight lines at x equals plus and minus 1, 2 and 3. A dot at distance 2 from the origin can be turned from the z axis."
+        label="Two drawings of the x-z plane. In the first the equipotentials of x squared plus y squared plus z squared are three circles of radius 1, 2 and 3. In the second the equipotentials of x squared plus y squared are vertical straight lines at x equals plus and minus 1, 2 and 3. A dot at distance 2 from the origin can be turned from the z axis."
         draw={draw}
       />
       <Slider

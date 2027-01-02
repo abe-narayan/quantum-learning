@@ -207,6 +207,19 @@ describe("fractions and multiples of pi", () => {
     expect(validateNumeric(absoluteAnswer, "1/2")).toMatchObject({ status: "correct", note: "1/2 was read as 0.5." });
   });
 
+  it("asks for a decimal where the root of the whole fraction would be right", () => {
+    const rootOf = (value: number) => ({ ...absoluteAnswer, value });
+    for (const [typed, value] of [["√1/2", 0.7071], ["√3/4", 0.866], ["-√1/2", -0.7071], ["2√1/2", 1.4142], ["√1/2.", 0.7071]] as const) {
+      const result = validateNumeric(rootOf(value), typed);
+      expect(result, typed).toMatchObject({ status: "incorrect", unread: true });
+      expect(result.message, typed).toContain("two ways");
+    }
+    // The usual reading still counts, and a wrong value is still wrong.
+    expect(validateNumeric(rootOf(0.7071), "√2/2").status).toBe("correct");
+    expect(validateNumeric(rootOf(0.5), "√1/2").status).toBe("correct");
+    expect(validateNumeric(rootOf(0.3), "√1/2").unread).toBeUndefined();
+  });
+
   it("still fails the inverse, the wrong sign and the wrong multiple", () => {
     for (const typed of ["2/1", "-1/2", "1/3", "pi/2", "π", "sqrt(2)/2"]) {
       expect(validateNumeric(absoluteAnswer, typed).status, typed).toBe("incorrect");

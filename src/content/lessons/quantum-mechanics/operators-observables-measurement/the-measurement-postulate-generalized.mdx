@@ -182,6 +182,13 @@ throwing away the information that was there.
 Projecting keeps the part of $|\psi\rangle$ consistent with the observed
 outcome, and discards only the part the outcome ruled out.
 
+A measurement that finds out more leaves a different state. Take two qubits in
+$(|00\rangle+|11\rangle)/\sqrt2$, and let $Z$ be $+1$ on $|0\rangle$ and $-1$
+on $|1\rangle$. Measuring only the product $Z\otimes Z$ gives $+1$ with
+certainty and changes nothing, since both terms lie in the $+1$ eigenspace.
+Measuring $Z$ on each qubit and multiplying also gives $+1$ every time, but
+leaves $|00\rangle$ or $|11\rangle$.
+
 ## Example: measuring a degenerate eigenvalue
 
 **For $N=\mathrm{diag}(1,1,2)$ and $|\psi\rangle=\tfrac{1}{\sqrt3}
@@ -264,6 +271,10 @@ The axes of this diagram are not the basis kets $|0\rangle,|1\rangle$.
 Each axis tracks the *total* amplitude within one whole eigenspace, so the
 picture hides the superposition of $|0\rangle$ and $|1\rangle$ that survives
 inside $|\psi'\rangle$.
+
+Measuring one qubit of two is a degenerate measurement of the same kind;
+[Degeneracy in Practice](/lessons/quantum-mechanics/operators-observables-measurement/degeneracy-in-practice)
+works it out.
 
 ## Common mistakes about collapse
 

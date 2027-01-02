@@ -39,8 +39,8 @@ export const capstoneClassifyRcsClaimMc: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "The scope caveat is right and the tier is not. The classical-hardness argument for this sampling task is conditional on the polynomial hierarchy not collapsing and on average-case hardness of the output probabilities, so nothing in it is unconditionally proven.",
-      c: "The tier is right and the scope is not. The hardness argument is built around this particular circuit family, chosen for that property; nothing in it carries over to a task anyone wanted the answer to.",
+      b: "Look again at the tier. The classical-hardness argument for this sampling task is conditional on the polynomial hierarchy not collapsing and on average-case hardness of the output probabilities, so nothing in it is unconditionally proven, even for this one task.",
+      c: "Look again at how wide the claim is. The hardness argument is built around this particular circuit family, chosen for that property; nothing in it carries over to a task anyone wanted the answer to, let alone to quantum computing in general.",
       d: "A contested runtime margin is ordinary self-correction, and it lowers confidence in one number rather than emptying the evidence. Tier 3 is for questions with no strong evidence either way, which is not this one.",
     },
     defaultIncorrectFeedback:
@@ -61,7 +61,7 @@ export const capstoneClassifyRcsClaimMc: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea:
-      "A random circuit sampling experiment is strong empirical evidence for a real but unproven complexity-theoretic conjecture, on one specific task. It is neither a proof nor noise.",
+      "The case that this sampling is classically hard rests on two unproven assumptions and covers only this circuit family, so the experiment is strong evidence about one task and not a proof.",
     whyCorrect:
       "The Tier 2 reading names the conjecture at stake, names the real theoretical basis for it (the polynomial hierarchy not collapsing, plus average-case hardness), and declines to call the experiment an unconditional proof, as the capstone's worked example does.",
     whyWrong: [

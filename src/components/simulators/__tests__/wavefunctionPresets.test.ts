@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { Complex } from "@/lib/quantum/complex";
 import { createGrid, Wavefunction1D } from "@/lib/quantum/wavefunction";
+import { barrierPhase, percent } from "../wavefunction-explorer/narration";
 import {
   SplitOperatorEvolver,
   probabilityLeftAndRightOf,
@@ -300,6 +302,31 @@ describe("tunneling phase detection", () => {
     const { left, right } = probabilityLeftAndRightOf(psi, setup.boundary!);
     expect(right).toBeGreaterThan(1e-3);
     expect(left).toBeGreaterThan(1e-3);
+  });
+
+  it("does not call a packet settled before it has met a thin barrier", () => {
+    for (const [momentum, barrierHeight] of [[1, 0.5], [1.2, 2], [3, 1], [6, 0.5]]) {
+      const run = makeRun({ kind: "tunneling", params: { momentum, barrierHeight, barrierHalfWidth: 0.25 } });
+      const seen: string[] = [];
+      for (let frame = 0; frame <= run.last; frame++) {
+        const psi = run.psi(frame);
+        const phase = barrierPhase({ ...measure(psi, 0.25), meanMomentum: momentumSpectrum(psi).mean });
+        if (seen.at(-1) !== phase) seen.push(phase);
+      }
+      expect(seen, `p ${momentum} V ${barrierHeight}`).toEqual(["approaching", "crossing", "settled"]);
+    }
+  });
+
+  it("splits a grid point on the barrier's edge between the two sides", () => {
+    // A flat density of 1/12.8 on a grid with points at -0.5 and 0.5.
+    const grid = createGrid(128, 0.1);
+    const flat = new Wavefunction1D(grid, grid.x.map(() => new Complex(1 / Math.sqrt(12.8))));
+    const { near, far } = measure(flat, 0.5);
+    expect(1 - near - far).toBeCloseTo(1 / 12.8, 9);
+  });
+
+  it("prints 100.0% and 0.00% for no share that is not one", () => {
+    expect([0, 1e-6, 0.0008, 0.199, 0.99963, 0.99999, 1].map(percent)).toEqual(["0.0%", "<0.01%", "0.08%", "19.9%", ">99.9%", ">99.9%", "100.0%"]);
   });
 
   it("counts only the barrier region, wherever the barrier is put", () => {

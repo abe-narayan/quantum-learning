@@ -18,7 +18,7 @@ export const groundEnergyOfPauliX: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "What is the ground state energy $E_0$ of the Hamiltonian $H = X$?",
+    prompt: "What is the ground state energy $E_0$ of the Hamiltonian $H = X$, where $X$ is the Pauli $X$ matrix?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -28,16 +28,16 @@ export const groundEnergyOfPauliX: NumericProblem = {
     incorrectFeedback: "Since $X^2 = I$, X's eigenvalues are the two square roots of 1. Which of the two is the ground energy?",
     nearMisses: [
       { value: 1, feedback: "+1 is X's other eigenvalue, the highest energy. The ground state is the minimum, so take the other one." },
-      { value: 0, feedback: "0 is $\\langle X\\rangle$ in the $|0\\rangle$ or $|1\\rangle$ state, not an eigenvalue of $X$. $X^2 = I$ forces its eigenvalues to be ±1." },
+      { value: 0, feedback: "0 is $\\langle X\\rangle$ in the $|0\\rangle$ or $|1\\rangle$ state, not an eigenvalue of $X$. An energy level is an eigenvalue: look for the states that $X$ returns multiplied by a number." },
     ],
   },
   hints: [
-    { text: "X's eigenstates are $|+\\rangle$ and $|-\\rangle$." },
-    { text: "$X|+\\rangle = +|+\\rangle$ and $X|-\\rangle = -|-\\rangle$." },
-    { text: "The ground energy is the smaller of the two eigenvalues." },
+    { text: "The ground energy is the smallest eigenvalue of $H$, so find the eigenvalues of $X$." },
+    { text: "$X$ swaps $|0\\rangle$ and $|1\\rangle$. Look for combinations of the two that the swap returns unchanged apart from an overall factor." },
+    { text: "Apply $X$ to $|+\\rangle$ and to $|-\\rangle$, the equal sum and difference of $|0\\rangle$ and $|1\\rangle$. Read off the factor each one picks up and take the smaller." },
   ],
   solution: {
-    steps: [{ description: "X's eigenvalues are +1 and −1; the ground energy is the smaller one, −1." }],
+    steps: [{ description: "$X|+\\rangle = |+\\rangle$ and $X|-\\rangle = -|-\\rangle$, so the eigenvalues of $X$ are +1 and −1. The ground energy is the smaller one, −1." }],
     finalAnswer: "$E_0 = -1$",
   },
   explanation: {

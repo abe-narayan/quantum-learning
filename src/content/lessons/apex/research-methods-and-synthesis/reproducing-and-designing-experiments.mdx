@@ -198,6 +198,23 @@ some other way, typically by repeating the whole experiment after a
 recalibration and seeing how far the answer moves.
 </Callout>
 
+## How many shots do you need?
+
+Decide how far the 95% interval may reach on each side of $\hat p$, call that
+half-width $h$, and solve $1.96\sqrt{p(1-p)/N}=h$ for the shot count:
+
+$$
+N = \frac{1.96^2\,p(1-p)}{h^2}
+$$
+
+You do not know $p$ before the run, so plan with the worst case, $p=1/2$, where
+$N\approx0.96/h^2$. For $h=0.01$ that is $9{,}604$ shots. If theory says $p$
+is near $0.85$, $4{,}898$ are enough.
+
+If $\hat p$ is the fraction of shots that give $0$ on one qubit, the estimate
+of $\langle Z\rangle$ is $2\hat p-1$, and its standard error is twice that of
+$\hat p$.
+
 ## What a reproducible claim has to report
 
 <InsightBlock>
@@ -275,6 +292,12 @@ confident it's between $0.83$ and $0.87$". In Paper B the same number means
 something closer to "it's probably somewhere between $0.7$ and $1$, and we
 can't say much more precisely". **The shot count decides whether the headline
 number means anything.**
+
+The approximation fails worst when every shot gives the same outcome: for $20$
+successes in $20$ shots the formula returns a standard error of zero. With few
+shots, use the Wilson score interval instead. It keeps every $p$ with
+$|\hat p-p|\le1.96\sqrt{p(1-p)/N}$, which gives $[0.839,\ 1]$ for $20$ out of
+$20$ and $[0.640,\ 0.948]$ for Paper B.
 
 ### Design exercise: a complete benchmark for a QAOA claim
 

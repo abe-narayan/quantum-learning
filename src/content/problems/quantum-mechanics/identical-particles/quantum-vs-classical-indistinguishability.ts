@@ -26,14 +26,14 @@ export const quantumVsClassicalIndistinguishability: ConceptualProblem = {
       // groups along the classical/quantum line also stops a quantum-only
       // answer from satisfying both.
       {
-        phrases: ["classical", "could be tracked", "could follow", "watch which one", "paint a dot", "billiard"],
+        phrases: ["classical track", "classical follow", "classical watch", "classical trace", "classical told apart", "classical tell", "classical distinguish", "classical keep an eye", "classical trajector", "classically", "in classical physics", "in classical mechanics", "could be tracked", "could follow", "watch which one", "paint a dot", "billiard"],
         missingFeedback:
           "Start with the classical picture. Say what you would be able to do, at least in thought, to tell two identical balls apart.",
       },
       {
         // No bare "cannot": "classical particles cannot be tracked" is the claim
         // reversed.
-        phrases: ["no trajector", "no continuous path", "no well-defined path", "no definite path", "no path", "no paths", "no definite trajector", "do not have trajector", "don't have trajector", "do not have a path", "do not have a definite", "dont have a path", "dont have a definite", "dont have paths", "dont have trajector", "lack trajector", "electrons cannot", "electrons cant", "quantum particles cannot be", "impossible", "not even in theory", "not even in principle", "nothing to trace", "nothing to follow", "no dot to paint", "position is not defined", "position isnt defined", "lose track"],
+        phrases: ["no trajector", "no continuous path", "no well-defined path", "no definite path", "no path", "no paths", "no definite trajector", "do not have trajector", "don't have trajector", "do not have a path", "do not have a definite", "dont have a path", "dont have a definite", "dont have paths", "dont have trajector", "lack trajector", "electrons cannot", "electrons cant", "quantum particles cannot be", "quantum impossible","not even in theory", "not even in principle", "nothing to trace", "nothing to follow", "no dot to paint", "position is not defined", "position isnt defined", "lose track", "trajectory does not exist", "trajectories do not exist", "no particle histories", "quantum ones don't", "cant know which", "never know which", "no way to say which", "no way to know which", "particles have no", "quantum there is no", "electrons have no", "electrons dont", "no definite position", "doesnt have a definite", "assigns none", "no such trajectories", "no such path"],
         missingFeedback:
           "You have the classical side. Now say what quantum particles lack that rules the same trick out entirely, rather than merely making it hard.",
       },

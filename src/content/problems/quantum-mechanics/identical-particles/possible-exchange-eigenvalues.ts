@@ -38,11 +38,11 @@ export const possibleExchangeEigenvalues: MultipleChoiceProblem = {
     { text: "You are left with an equation in $\\lambda$ alone. Solve it over the complex numbers." },
   ],
   solution: {
-    steps: [{ description: "Applying $P_{12}$ twice to an eigenstate gives $\\lambda^{2}\\psi$, and $P_{12}^{2} = I$ gives $\\psi$. So $\\lambda^{2} = 1$, whose only solutions are $\\lambda = +1$ and $\\lambda = -1$. Those two eigenvalues are what bosons and fermions are." }],
+    steps: [{ description: "Applying $P_{12}$ twice to an eigenstate gives $\\lambda^{2}\\psi$, and $P_{12}^{2} = I$ gives $\\psi$. So $\\lambda^{2} = 1$, whose only solutions are $\\lambda = +1$ and $\\lambda = -1$. Bosons are the particles with $+1$ and fermions those with $-1$." }],
     finalAnswer: "+1 and −1, the only solutions of $\\lambda^{2} = 1$.",
   },
   explanation: {
-    correctIdea: "One algebraic constraint, $P_{12}^{2} = I$, is what leaves exactly two kinds of identical particle in three dimensions. Anyons in two dimensions escape it only because a physical exchange there is more than this relabeling.",
+    correctIdea: "$P_{12}^{2} = I$ limits the eigenvalues to +1 and −1. That every physical state is an exchange eigenstate is a further assumption, the symmetrization postulate, and together they leave exactly two kinds of identical particle in three dimensions. Anyons in two dimensions escape only because a physical exchange there is more than this relabeling.",
     whyCorrect: "$\\lambda^{2} = 1$ has precisely two solutions.",
     whyWrong: [
       { optionId: "b", text: "Applies the weaker constraint. Unitarity gives $|\\lambda| = 1$; squaring to the identity gives $\\lambda^{2} = 1$, which is stronger." },

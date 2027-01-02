@@ -252,8 +252,15 @@ ideal value $1$, but not exactly on it: the residual gap
 ($\approx0.37\%$) is the $O(p^2)$ curvature the linear approximation
 drops. A **third** measurement (at $\lambda=5$, say) and a quadratic fit
 would shrink that residual further, the usual trade of more data points for a
-higher-order fit, here applied to noise instead of, say, the time-stepping
-error in the Wave Mechanics course.
+higher-order fit.
+
+The price is scatter. An average of $Z$ over $N$ shots has standard deviation
+$\sqrt{(1-\langle Z\rangle^2)/N}$, and the weights in the extrapolation enlarge
+it. With 10,000 shots at each noise level in this model, the raw value at
+$\lambda=1$ is off by 0.0500 with a scatter of 0.0031. Two points leave a bias
+of 0.0037 with a scatter of 0.0053, and three leave 0.0003 with 0.0090. At this
+shot count the third point makes the estimate worse, because it adds more
+scatter than it removes bias.
 
 In the grid-search VQE loop of Variational Algorithm Implementation, a real
 deployment would plug zero-noise extrapolation in: run the ansatz circuit at several folded noise
@@ -279,7 +286,7 @@ decay to $|0\rangle$ during the measurement pulse) than a $|0\rangle$ is
 to be misread as $1$. Whatever raw distribution the device reports,
 $\vec p_{\text{meas}}$, relates to the true distribution by
 $\vec p_{\text{meas}} = M\vec p_{\text{true}}$, so **inverting $M$
-recovers the true distribution from the raw one**:
+recovers the true distribution from the raw one** (readout unfolding):
 
 $$
 \vec p_{\text{true}} = M^{-1}\vec p_{\text{meas}}
@@ -345,6 +352,17 @@ $|1\rangle$. The extra $14$ points came entirely from the asymmetric
 misread rate, not from the circuit, and a VQE cost function computed from the
 raw (uncorrected) $80\%$ would be measurably biased.
 
+### Finite shots and many qubits
+
+With a finite number of shots, inverting $M$ can give a negative probability.
+If a true $|1\rangle$ happens to be read as 0 in 14% of the shots instead of
+15%, the result is $(-0.012,\,1.012)$. A common repair is to take the nearest
+allowed distribution, here $(0, 1)$.
+
+With $n$ qubits $M$ is $2^n\times2^n$, which is 1,024 rows for 10 qubits. If
+each qubit is misread independently of the others, $M$ is the tensor product of
+$n$ matrices of size $2\times2$, and only those need calibrating.
+
 ## Common mistakes
 
 <Callout type="mistake">
@@ -367,8 +385,8 @@ and no scalable alternative to fault tolerance.
 **Assuming the two-point extrapolation formula is exact.** It's the
 first-order (linear) approximation to a curve that's
 exponential, $(1-p)^\lambda$. The $p=0.05$ numbers above leave a
-nonzero residual ($\approx0.37\%$) even in a clean, noiseless-simulation
-test case; on real hardware, with additional noise sources beyond a
+nonzero residual ($\approx0.37\%$) even when the expectation values are exact,
+with no shot noise; on real hardware, with additional noise sources beyond a
 single depolarizing channel, the residual is generally larger still.
 "Extrapolated" means "a corrected estimate with reduced bias," not "the
 exact answer."

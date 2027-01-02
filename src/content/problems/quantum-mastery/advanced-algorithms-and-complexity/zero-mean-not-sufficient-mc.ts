@@ -34,7 +34,7 @@ export const zeroMeanNotSufficientMc: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Think of an ordinary bowl-shaped (convex) cost function symmetric around its minimum. Its gradient also averages to zero over a symmetric domain." },
-    { text: "What actually prevents an optimizer from finding a useful direction is the gradient being small everywhere, not just balanced on average." },
+    { text: "Picture two landscapes whose gradients both average to zero, one easy to train and one not. Ask what else about their gradients differs." },
     { text: "The lesson's variance result is what's specifically tied to qubit count and circuit depth." },
   ],
   solution: {
@@ -47,7 +47,7 @@ export const zeroMeanNotSufficientMc: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Barren plateaus are a variance (typical-magnitude) phenomenon, not a mean phenomenon.",
-    whyCorrect: "The lesson proves two different things: one elementary and fully general, one deep and n-dependent. Reading the first as though it delivered the second is the mistake.",
+    whyCorrect: "The lesson states two different things: one elementary, fully general and derived, one deep, n-dependent and cited. Reading the first as though it delivered the second is the mistake.",
     whyWrong: [
       { optionId: "b", text: "Relocates the problem to how many parameters are varied. Zero mean and vanishing variance both hold parameter by parameter, so the plateau is there either way." },
       { optionId: "c", text: "Gets the dependence the wrong way round. Either a global cost or enough depth and expressivity can drive the variance down; shallow circuits with local costs are where gradients survive." },

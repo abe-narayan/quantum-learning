@@ -240,6 +240,26 @@ angles to that plane.
   />
 </InteractiveSection>
 
+## Spectral decomposition of a non-diagonal matrix
+
+**Decompose the matrix with $2$ on the diagonal and $1$ everywhere else.**
+
+$$
+M = \begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}
+$$
+
+$M$ multiplies the vector $(1,1,1)$ by $4$. It returns unchanged every
+vector whose three entries add to zero, such as $(1,-1,0)$, so eigenvalue
+$1$ owns a whole plane. $P_4$ is the outer product of $(1,1,1)/\sqrt3$ with
+itself, with every entry $1/3$. Completeness then gives the other projector
+without choosing any basis in the plane:
+
+$$
+P_1 = I - P_4 = \frac13\begin{pmatrix}2&-1&-1\\-1&2&-1\\-1&-1&2\end{pmatrix}
+$$
+
+So $M = 1\cdot P_1 + 4\cdot P_4$.
+
 ## Common mistakes with projectors
 
 <Callout type="mistake">
@@ -408,9 +428,9 @@ projectors. Pauli-$Z$ is Hermitian but $Z^2=I\ne Z$. Idempotence is an
   multiplication.
 
 [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators),
-in the Quantum Mastery track, proves $A=\sum_i\lambda_iP_i$ as a special case of
-the projection-valued-measure spectral theorem, which also covers operators like
-$\hat x$ with a continuous spectrum.
+in the Quantum Mastery track, recovers $A=\sum_i\lambda_iP_i$ as a special case
+of the projection-valued-measure spectral theorem, which it states without proof
+and which also covers operators like $\hat x$ with a continuous spectrum.
 
 ## Splitting five dimensions between two eigenspaces
 

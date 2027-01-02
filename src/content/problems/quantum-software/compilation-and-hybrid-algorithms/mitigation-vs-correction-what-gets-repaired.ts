@@ -26,7 +26,11 @@ export const mitigationVsCorrectionWhatGetsRepaired: ConceptualProblem = {
           "not less noisy", "no cleaner", "not cleaner", "not any cleaner", "still noisy", "still noisey",
           "unchanged", "exactly as noisy", "just as noisy", "as noisy as", "no single run",
           "isnt any cleaner", "isnt less noisy", "not the state", "not the quantum state",
-          "not the qubits",
+          "not the qubits", "as messy", "stays noisy", "stay noisy", "as mixed as before",
+          "never restores", "no better", "not any better", "no mitigation fixes", "no mitigation only",
+          "no only the", "same noise", "stay bad", "stays bad", "no individual",
+          "as bad as",
+          "any less noisy than before", "as bad as before",
         ],
         missingFeedback:
           "Answer the question first. Say what happens, or does not happen, to the state on one individual run.",
@@ -35,6 +39,9 @@ export const mitigationVsCorrectionWhatGetsRepaired: ConceptualProblem = {
         phrases: [
           "the average", "expectation value", "the number", "statistics", "post-processing",
           "classically corrected", "computed value", "estimate", "the results", "the data",
+          "answer you calculate", "answer you compute", "answer you get", "better average",
+          "better number", "estimator", "observable",
+          "guess of the answer",
         ],
         missingFeedback:
           "Say what mitigation does repair, and at what stage of the process it does it.",
@@ -44,7 +51,9 @@ export const mitigationVsCorrectionWhatGetsRepaired: ConceptualProblem = {
           "extra qubits", "more qubits", "spare qubits", "physical state", "physical qubits",
           "actual qubits", "quantum state itself", "state itself", "ancilla", "syndrome",
           "repairs the state", "fixes the state", "corrects the state", "protects the state",
-          "fixes the qubits",
+          "fixes the qubits", "repairs the qubits", "corrects the qubits", "thing in the computer",
+          "encoded state", "logical state", "stabilizer", "the actual state", "on the state",
+          "repairing the quantum state", "repairing the state",
         ],
         missingFeedback:
           "Draw the contrast: say what error correction operates on instead, and what extra hardware it needs in order to do so.",

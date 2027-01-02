@@ -38,7 +38,7 @@ A trapped-ion qubit stays coherent for about 1 s, a superconducting qubit for 10
 
 ## Comparing the five platforms
 
-Put superconducting circuits, trapped ions, <Term id="neutral-atoms">neutral atoms</Term>, photons and <Term id="spin-qubits">spin
+Put [superconducting circuits](/lessons/quantum-hardware/physical-qubit-platforms/superconducting-qubits), [trapped ions](/lessons/quantum-hardware/physical-qubit-platforms/trapped-ions), <Term id="neutral-atoms">neutral atoms</Term>, photons and <Term id="spin-qubits">spin
 qubits</Term> side by side on the same five axes (coherence time, gate
 speed, two-qubit gate fidelity, connectivity, and scaling path) and none
 of them beats the others on every one. Choosing between them is an
@@ -55,15 +55,15 @@ engineering decision about which tradeoff you can live with.
   explanation="One pattern runs under every row of the table below. Trapped ions and neutral atoms isolate their qubits extremely well (seconds-long coherence) and pay for it when two qubits have to interact: ions go through a weak mechanical coupling that typically takes tens of microseconds or more, and neutral atoms get a strong one only by lifting the qubit out of its protected states into a fragile Rydberg state. Superconducting and spin qubits accept noisier, shorter-lived qubits in exchange for the strong, fast coupling a solid-state circuit or gate voltage can provide directly. What keeps the environment out also makes a controlled coupling harder to get."
 />
 
-Coherence time and gate speed move in opposite directions. That pattern
-has a physical cause, and once you know it you can predict where a
+Coherence time and gate speed tend to move in opposite directions. That pattern
+has a physical cause, and once you know it you can often guess where a
 platform you have never met will sit.
 
 ## Comparison table
 
 | Platform | Coherence time | Gate speed | Two-qubit gate fidelity | Connectivity | Scaling path |
 |---|---|---|---|---|---|
-| Superconducting | ~10-100 μs | ~nanoseconds (fast) | ~99.5-99.9% | mostly nearest-neighbor | lithographic fabrication, many labs/companies actively scaling |
+| Superconducting | ~10-100 μs | ~tens of nanoseconds (fast) | ~99.5-99.9% | mostly nearest-neighbor | lithographic fabrication, many labs/companies actively scaling |
 | Trapped ions | ~seconds (long) | ~tens to hundreds of microseconds (slow) | ~99.9% | all-to-all within a trap | chain length limited; modular/networked traps an active research direction |
 | Neutral atoms | ~seconds (long) | ~microseconds | ~99.5% | flexible, reconfigurable geometry | thousands of atoms already trapped (6,100 in one 2025 array); the largest current counts, though trapped-atom count is not yet gate-ready qubit count |
 | Photonic | effectively no decoherence in flight; loss-limited instead | very fast per operation | probabilistic fusion gates: succeed or fail heralded, a different regime from a fidelity spec | naturally networked (light travels) | strong for communication/networking; two-qubit gates remain the hard problem |
@@ -158,7 +158,7 @@ two atomic platforms holds a record.
 
 <Term id="photonic-qubits">Photonic qubits</Term> aren't on this chart. $T_1$/$T_2$ decay is a *rate*,
 something that happens gradually and can be assigned a time constant. "No
-decoherence in flight" means that gradual mechanism is absent altogether,
+decoherence in flight" means that gradual mechanism is essentially absent,
 which is different from having a very long time constant like the atomic
 platforms. A large placeholder number would make it look merely longer,
 when its dominant error, loss, is a different kind of failure: it is
@@ -179,7 +179,7 @@ vibrational mode, and superconducting qubits get nearest-neighbor coupling
 from fixed, lithographically drawn wires. Neutral atoms fall in between.
 At any instant their graph is sparse, but it can be *redrawn*, between runs
 or partway through a circuit, because each atom sits in its own
-independently steerable tweezer:
+tweezer and movable tweezers can carry it elsewhere:
 
 <div className="not-prose my-(--gap-figure) grid grid-cols-1 items-end gap-x-4 gap-y-8 sm:grid-cols-2 [&_figure]:my-0 [&>div]:min-w-0">
 
@@ -266,7 +266,25 @@ isn't set at fabrication.
 Beyond coherence and speed, neutral atoms get a flexible geometry.
 Photons swap decoherence for a different error, loss, and face a much
 harder gate mechanism. Spin qubits get small, standard fabrication and are
-intermediate on the other axes.
+intermediate in coherence and speed.
+
+## Superconducting or ion trap: which is better?
+
+Neither in general. Superconducting chips are far faster. Trapped ions
+hold their state far longer, can pair any two qubits in one trap, and are
+usually at least as accurate per gate.
+
+Take one gate between the two end qubits of the five-qubit chain above. On
+the superconducting chip, three SWAPs bring them together, and each SWAP
+is three CNOT gates, so the job costs 10 two-qubit gates. At 99.5% each,
+with independent errors, all ten succeed with probability
+$0.995^{10} \approx 95\%$, and at 100 ns each they take 1 μs. The ions need
+one gate: 99.9%, in 100 μs. Routing costs the chip accuracy, and the ions
+still take 100 times longer.
+
+The cooling differs too. Superconducting chips run in a dilution
+refrigerator at about 10 mK, as most spin qubits do. Trapped ions and neutral
+atoms are held in vacuum and need no dilution refrigerator.
 
 ## Which platforms suit a long computation?
 
@@ -287,7 +305,9 @@ Coherence is only one ceiling. At the table's two-qubit fidelity of about
 99.9%, a trapped-ion gate fails about once in a thousand, and at 99.5% a
 neutral-atom gate fails about once in two hundred. Without error correction,
 gate error therefore limits the circuit first, at roughly a thousand
-two-qubit gates on the ions and a couple of hundred on the atoms.
+two-qubit gates on the ions and a couple of hundred on the atoms. On these
+figures the better choice for a long run is the ions: the atoms get no
+further than a superconducting chip at 99.5%.
 
 Spin qubits sit on the same $10^4$ line as the ions, but at the table's
 two-qubit fidelity of about 99% a gate fails about once in a hundred, so
@@ -367,11 +387,11 @@ two-qubit gates.
 
    **Trapped ions.** The qubit lives in two internal
    levels of a single atom, floating in ultra-high vacuum, physically
-   touching nothing. Nothing in its surroundings couples to it, which is
+   touching nothing. Its surroundings couple to it only very weakly, which is
    exactly why coherence reaches seconds. Now try to entangle it with
    another ion. There is no wire to run between them and no direct
    interaction between two sets of internal atomic levels micrometers
-   apart. The only channel available is indirect: the chain's collective
+   apart. The practical channel is indirect: the chain's collective
    mechanical motion, reached through laser sidebands. Excite it
    conditionally on one ion, sense it with the other. It works, and it
    typically takes tens to hundreds of microseconds, because you are steering
@@ -419,8 +439,8 @@ two-qubit gates.
    **The numbers would change, and that matters.** A superconducting
    device with, say, a millisecond of coherence at 10 ns gates would have
    a $10^5$ gate budget, ten times the trapped-ion figure, with gates ten
-   thousand times faster. For a great many workloads that would settle
-   the platform question outright. Nothing rules out such an improvement.
+   thousand times faster. Gate errors would still cap a circuit without
+   error correction, but on coherence the chip would lead by far. Nothing rules out such an improvement.
    Every platform's numbers have improved substantially and continue to,
    which is why the table is not a permanent specification.
 
@@ -470,8 +490,8 @@ two-qubit gates.
    graph is whatever the current arrangement of the tweezers makes it,
    which is sparse. What the platform buys instead is the ability to
    *choose that sparse graph* and to change it, between runs or in the
-   middle of a circuit, because every atom sits at its own separately
-   steerable focus.
+   middle of a circuit, because movable tweezers can carry atoms from
+   place to place.
 
    **The difference.** Ions have a fixed graph that is complete. Atoms have
    a sparse graph that can be redrawn. Those are different advantages with
@@ -501,7 +521,8 @@ two-qubit gates.
    takes the time of a move. Superconducting qubits have neither
    mechanism: their graph is drawn in lithography, so it is neither complete
    nor changeable afterwards, which is why the routing overhead the
-   Quantum Software track develops falls hardest on that platform.
+   Quantum Software track develops falls hardest on that platform and on
+   spin qubits, whose coupling is nearest-neighbor too.
 
    </details>
 

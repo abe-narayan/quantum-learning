@@ -21,12 +21,12 @@ export const decoherenceVsCollapse: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["mixture", "probabilistic", "both possibilities", "odds over", "unresolved", "statistical mixture", "weighted list", "classical probabilities", "not yet decided", "still both open", "gives probabilities", "only probabilities", "just probabilities", "lists probabilities", "mixed state", "mixture of", "probabilities", "possibilities", "possibilites", "still possible", "chances", "odds", "ensemble", "both outcomes", "interference but"],
+        phrases: ["mixture", "probabilistic", "both possibilities", "odds over", "unresolved", "statistical mixture", "weighted list", "classical probabilities", "not yet decided", "still both open", "gives probabilities", "only probabilities", "just probabilities", "lists probabilities", "mixed state", "mixture of", "probabilities", "possibilities", "possibilites", "still possible", "chances", "odds", "ensemble", "both outcomes", "interference but", "either one", "either result", "prefers neither", "could be either", "both cases", "ignorance about", "gives odds", "remains a superposition", "both options", "both alternatives", "improper mixture", "weight one half", "50% to each"],
         missingFeedback:
           "Say what kind of object the decohered state actually is. Its diagonal entries are odds, so what is the state a description of?",
       },
       {
-        phrases: ["single outcome", "one specific result", "not yet realized", "one realized", "realized result", "actually happened", "has occurred", "one branch has occurred", "a fact of the matter", "definite result", "definite outcome has", "does not say which", "does not pick", "one specific outcome", "one outcome", "one result", "single result", "has happened", "not pick", "doesnt pick", "doesnt say which", "not say which", "selected", "says up or down", "up or down happened", "one is real", "means one of them", "one of them being", "which one happened", "which one you got"],
+        phrases: ["single outcome", "one specific result", "not yet realized", "one realized", "realized result", "actually happened", "has occurred", "one branch has occurred", "a fact of the matter", "definite result", "definite outcome has", "does not say which", "does not pick", "one specific outcome", "one outcome", "one result", "single result", "has happened", "not pick", "doesnt pick", "doesnt say which", "not say which", "selected", "says up or down", "up or down happened", "one is real", "means one of them", "one of them being", "which one happened", "which one you got", "not a result", "actual result", "which one is actual", "not which one", "one particular value", "never selects one", "see only one", "names one", "is realized", "is realised", "already happened", "singles out", "picks an outcome", "what did happen", "actualised", "actualized", "actual answer"],
         missingFeedback:
           "The mixture describes odds. The other claim asserts something on top of that, and a list of odds never amounts to it.",
       },
@@ -41,11 +41,11 @@ export const decoherenceVsCollapse: ConceptualProblem = {
   hints: [
     { text: "Read diag(0.5, 0.5) aloud as an English sentence about the system. What does it commit you to, and what does it leave unsaid?" },
     { text: "Now read 'the apparatus registered a result' aloud as an English sentence. What does that commit you to?" },
-    { text: "Put the two sentences side by side. One of them names a particular thing that occurred; the other supplies odds. Say which is which, and what would have to be added to the first to get the second." },
+    { text: "Put the two sentences side by side. Ask whether the first, if true, tells you what the apparatus showed, and if it does not, what would have to be added to it." },
   ],
   solution: {
     steps: [
-      { description: "The fully-decohered diagonal state diag(0.5,0.5) is a probabilistic mixture: it assigns 50% to each of $|0\\rangle$ and $|1\\rangle$ and does not specify which, if either, has occurred. Reading it as 'the system is in one of them and we do not know which' is one interpretation, since the reduced state of a system entangled with its environment is an improper mixture." },
+      { description: "The fully-decohered diagonal state diag(0.5,0.5) is a probabilistic mixture: it assigns 50% to each of $|0\\rangle$ and $|1\\rangle$ and does not specify which, if either, has occurred. The matrix alone does not license reading it as 'the system is in one of them and we do not know which': the system is entangled with its environment, and the two together are still in a superposition of both branches. A reduced state of this kind is called an improper mixture." },
       { description: "An actual measurement outcome is a single, definite, realized result: the measurement apparatus shows '0' or shows '1', not 'both, with some probability.'" },
       { description: "Decoherence's Kraus-channel math produces exactly the mixture description, which is this lesson's numerical result. It does not, by itself, contain any mechanism that selects or realizes one specific outcome." },
     ],

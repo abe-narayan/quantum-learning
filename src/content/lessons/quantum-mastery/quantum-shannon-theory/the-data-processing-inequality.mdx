@@ -36,7 +36,7 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement",
-      note: "That lesson proves $S(\\rho\\|\\sigma) \\ge 0$ for a fixed pair of states via Klein's inequality; this lesson proves the strictly stronger, dynamical statement that any physical channel can only push that same quantity further toward zero, never away from it.",
+      note: "That lesson proves $S(\\rho\\|\\sigma) \\ge 0$ for a fixed pair of states via Klein's inequality; this lesson states, with the proof cited, the stronger fact that no physical channel can raise that quantity, and applies it to mutual information.",
     },
   ],
 };
@@ -118,7 +118,7 @@ an inequality for relative entropy.
 <TheoremNote>
 
 **Hypotheses.** $\rho$ and $\sigma$ are density matrices on the same
-finite-dimensional Hilbert space, and $\mathcal N$ is CPTP. Nothing is
+finite-dimensional Hilbert space, and $\mathcal N$ is completely positive and trace preserving (CPTP). Nothing is
 assumed about commutation or purity, and the supports need not nest: if
 $\text{supp}(\rho)\not\subseteq\text{supp}(\sigma)$ the right-hand side
 is $+\infty$ by the convention of [Relative Entropy and Mixed-State Entanglement](/lessons/quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement) and the inequality
@@ -139,8 +139,7 @@ Relative entropy is
 $S(\rho\|\sigma)=\mathrm{Tr}(\rho\log_2\rho)-\mathrm{Tr}(\rho\log_2\sigma)$.
 
 For any two density matrices $\rho,\sigma$ on a system, and any
-completely positive trace-preserving (CPTP) map $\mathcal N$ (any
-physical channel, in the sense of
+CPTP map $\mathcal N$ (any physical channel, in the sense of
 [Stinespring dilation](/lessons/quantum-mastery/quantum-shannon-theory/stinespring-dilation-and-channel-purification): a unitary on a larger space followed by discarding an ancilla):
 
 <EquationReveal
@@ -283,6 +282,9 @@ about mutual information.
   separate monotonicity result, proved for measures such as the
   entanglement entropy of a pure state, and the mutual information is
   not one of them.
+- **Discarding a system is processing too.** If Bob holds $B$ and $C$ and
+  drops $C$, the corollary gives $I(A:BC)\geq I(A:B)$. In entropies this is
+  strong subadditivity, $S(AB)+S(BC)\geq S(B)+S(ABC)$.
 - **QKD security proofs use this inequality.** In a
   protocol like BB84, an eavesdropper ends up holding some quantum system
   $E$ that interacted with the transmitted qubits. Whatever she does to it
@@ -319,6 +321,11 @@ for its $I(A:B)=2$ bits maximum. Apply the
 dephasing channel with parameter $\lambda$ from
 [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) to qubit $B$ **only**, using $I\otimes K$ for each
 Kraus operator $K$.
+
+With $K_0=\sqrt{1-\lambda/2}\,I$ and $K_1=\sqrt{\lambda/2}\,\sigma_z$, a
+coherence $|0\rangle\langle1|$ is multiplied by
+$(1-\lambda/2)-\lambda/2=1-\lambda$. At $\lambda=1$ the channel amounts to
+measuring $B$ in the computational basis and forgetting the result.
 
 Because the dephasing channel's Kraus operators are themselves diagonal in
 the computational basis ($K_0\propto I$, $K_1\propto\sigma_z$),
@@ -375,7 +382,7 @@ The inequality says $I(A:B')$ can never sit above the noiseless value of
 <ParametricCurve
   frames={dataProcessingFrames}
   xAxisLabel="dephasing strength λ"
-  yAxisLabel="mutual information after dephasing (bits)"
+  yAxisLabel="mutual information, in bits"
   caption="I(A:B′) for the Bell pair after dephasing B, from the eigenvalues above. It stays below 2 bits and stops at 1 bit, the classical correlation that dephasing cannot remove."
   ariaLabel="Mutual information I(A:B') between qubit A and dephased qubit B', against the dephasing strength lambda from 0 to 1. It starts at 2 bits and falls steadily to 1 bit."
   referenceLines={[{ y: 0, label: "" }, { y: 2, label: "noiseless, 2 bits" }, { y: 1, label: "1 bit" }]}

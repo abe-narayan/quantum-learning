@@ -22,7 +22,7 @@ export const synthesisNotAStrictGeneralization: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["energy-time", "energy time", "energy and time", "time energy", "delta e delta t", "de dt", "delta t pair", "last pair", "last row", "last one"],
+        phrases: ["energy-time", "energy time", "energy and time", "time energy", "delta e delta t", "de dt", "delta t pair", "last pair", "last row", "last one", "mandelstam"],
         missingFeedback:
           "Name the pair. Among those listed, one right-hand entry has no earlier special case beside it.",
       },
@@ -62,6 +62,9 @@ export const synthesisNotAStrictGeneralization: ConceptualProblem = {
           "new thing",
           "separate result",
           "own argument",
+          "time is a parameter", "is a parameter", "says nothing about x", "not among its instances", "not a version of", "different meaning", "different derivation",
+          "not a bigger version", "different sort", "different statement", "does not include", "doesnt include", "not obtained from", "time is just", "separate statement", "parallel result",
+          "isnt the uncertainty", "its a timescale",
         ],
         missingFeedback:
           "The pair is named; its status is missing. Ask whether anything earlier in the course is an instance of it, and if the answer is nothing, say what that makes the result rather than a broadened version of an older one.",
@@ -81,7 +84,7 @@ export const synthesisNotAStrictGeneralization: ConceptualProblem = {
   solution: {
     steps: [
       { description: "The Energy-Time Uncertainty Relation is the odd one out: $\\Delta x\\Delta p\\ge\\hbar/2$ (Wave Mechanics) is a specific instance of the general operator uncertainty bound, but $\\Delta E\\Delta t_A\\ge\\hbar/2$ does not generalize it. There is no time operator, so it applies the general bound to $H$ and $A$ and combines the result with Ehrenfest's theorem." },
-      { description: "Every other pair stays with its left-hand statement:three make it correct for degeneracy, one turns a consequence into an equivalence, and one works it through in numbers. This one derives a new kind of bound from a different starting point." },
+      { description: "Every other pair stays with its left-hand statement: three make it correct for degeneracy, one turns a consequence into an equivalence, and one works it through in numbers. This one derives a new kind of bound from a different starting point." },
     ],
     finalAnswer: "The Energy-Time Uncertainty Relation lesson. Its entry neither contains nor illustrates the statement beside it; it derives a new kind of bound, because time is not an operator and the usual commutator route does not apply.",
   },

@@ -48,8 +48,8 @@ export const cliffordTSolovayKitaevVersusOptimalMc: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Ask what the $O(\\log^c(1/\\epsilon))$ bound promises: existence-and-efficiency, or optimality for a specific gate?" },
-    { text: "$R_{z}(\\theta)$ is a structured gate family, the kind of case a number-theoretic algorithm can specialize for." },
-    { text: "The lesson's worked numerical comparison at $\\epsilon = 10^{-10}$ is direct evidence for how large the resulting gap can be." },
+    { text: "Compare what each method uses about the target. One of them works the same way for any single-qubit unitary at all." },
+    { text: "Then compare how the two T-counts grow with $L = \\log_2(1/\\epsilon)$: the basic Solovay-Kitaev recursion pays about $L^{3.97}$, while Ross-Selinger pays about $3L$. Put in $\\epsilon = 10^{-10}$." },
   ],
   solution: {
     steps: [
@@ -61,7 +61,7 @@ export const cliffordTSolovayKitaevVersusOptimalMc: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea:
-      "Efficient synthesis (Solovay-Kitaev) and near-optimal synthesis for a specific structured gate family (Ross-Selinger) are two different real guarantees. The first does not imply the second.",
+      "Solovay-Kitaev works for any target by refining recursively, and its length grows as a power of $\\log(1/\\epsilon)$ above 1, while Ross-Selinger uses the arithmetic of Clifford+T matrices to find a nearly shortest sequence for a $z$ rotation.",
     whyCorrect:
       "Solovay-Kitaev establishes that an efficient synthesis always exists, with a polylogarithmic gate count. That is an existence result about the problem, not a promise that whatever routine you happen to run reaches near-optimal T-count on the circuits you actually compile.",
     whyWrong: [

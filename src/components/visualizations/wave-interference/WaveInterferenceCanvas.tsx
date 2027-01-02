@@ -90,7 +90,7 @@ function draw(phase: number, { width, narrow }: Frame) {
   // Under this much room past the band, the two names need a line each.
   const nameY = top - (right - x(CLASSICAL_SUM) < 140 ? 36 : 12);
 
-  // Crests of each wave: kr + φ = 2πm, so slit 2's run ahead by φ.
+  // Crests of each wave: kr + φ = 2πm, so slit 2's are smaller by φ/2π of a wavelength.
   const crests = (cy: number, shift: number) =>
     Array.from({ length: narrow ? 4 : 11 }, (_, m) => (m + 1 - shift / (2 * Math.PI)) * WAVELENGTH).map((r) => (
       <path key={r} d={`M${barrier} ${cy - r}A${r} ${r} 0 0 1 ${barrier} ${cy + r}`} />
@@ -195,7 +195,7 @@ function draw(phase: number, { width, narrow }: Frame) {
 export function WaveInterferenceCanvas({ phase }: { phase: number }) {
   const center = centerIntensity(phase);
   const label =
-    `Two slits, S1 and S2, send waves to a screen, the wave from S2 ahead by a phase of ${Math.round((phase * 180) / Math.PI)} degrees. ` +
+    `Two slits, S1 and S2, send waves to a screen, the wave from S2 with an extra phase of ${Math.round((phase * 180) / Math.PI)} degrees. ` +
     `The curve of the combined intensity has bright and dark fringes and reads ${center.toFixed(2)} A squared at the centre, out of at most ${MAX_INTENSITY}. ` +
     `Dots are single hits drawn from that curve. A flat band marks the classical sum, ${CLASSICAL_SUM} A squared everywhere.`;
   return <FigureCanvas label={label} draw={(frame) => draw(phase, frame)} />;

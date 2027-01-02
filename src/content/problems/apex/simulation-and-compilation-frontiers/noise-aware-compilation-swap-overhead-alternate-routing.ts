@@ -49,7 +49,7 @@ export const noiseAwareCompilationSwapOverheadAlternateRouting: NumericProblem =
   hints: [
     { text: "Three of the five pairs are already adjacent under the identity mapping: $(q_0,q_1)$, $(q_1,q_2)$, $(q_2,q_3)$ all have distance 1, so they contribute 0 SWAPs each." },
     { text: "$(q_0,q_3)$ spans the entire chain: distance 3. $(q_1,q_3)$ spans distance 2." },
-    { text: "Apply $2(d-1)$ to each of those two: $2(3-1) = 4$ for $(q_0,q_3)$, and $2(2-1) = 2$ for $(q_1,q_3)$, then add." },
+    { text: "Apply $2(d-1)$ to each of those two pairs, using its own distance, then add the two counts." },
   ],
   solution: {
     steps: [

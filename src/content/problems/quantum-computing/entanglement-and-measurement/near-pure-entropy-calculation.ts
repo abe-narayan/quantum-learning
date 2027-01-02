@@ -54,7 +54,7 @@ export const nearPureEntropyCalculation: NumericProblem = {
   hints: [
     { text: "Use $\\lambda_{\\pm} = (a+d)/2\\pm \\sqrt{((a-d)/2)^2 + z^2}$ with $a = 0.6$, $d = 0.4$, $z = 0.48$." },
     { text: "$(a+d)/2 = 0.5$, and $((a-d)/2)^2+z^2 = 0.01+0.2304 = 0.2404$." },
-    { text: "Take the square root and form both eigenvalues. They land very close to 1 and 0, so the smaller one dominates the entropy sum: the term $-\\lambda$ $\\log_2\\lambda$ goes to 0 at both ends, but far more slowly near $\\lambda = 0$, where $\\log_2\\lambda$ is large, than near $\\lambda = 1$." },
+    { text: "Take the square root and form both eigenvalues. They land very close to 1 and 0, and go into $S = -\\lambda_+\\log_2\\lambda_+ - \\lambda_-\\log_2\\lambda_-$. The smaller one dominates this sum: the term $-\\lambda$ $\\log_2\\lambda$ goes to 0 at both ends, but far more slowly near $\\lambda = 0$, where $\\log_2\\lambda$ is large, than near $\\lambda = 1$." },
   ],
   solution: {
     steps: [

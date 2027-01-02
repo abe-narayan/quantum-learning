@@ -32,26 +32,26 @@ export const minusStateXExpectationViaRho: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Recall that $|-\\rangle$ is an eigenstate of X. With which eigenvalue?",
     nearMisses: [
-      { value: 1, feedback: "+1 is $\\langle X\\rangle$ for $|+\\rangle$. The minus sign between $|0\\rangle$ and $|1\\rangle$ flips the eigenvalue: $X|-\\rangle = -|-\\rangle$." },
+      { value: 1, feedback: "+1 is $\\langle X\\rangle$ for $|+\\rangle$. $|-\\rangle$ has a minus sign between its two amplitudes, and $X$ swaps them: apply $X$ to $|-\\rangle$ and compare the result, sign included, with $|-\\rangle$." },
       { value: 0, feedback: "$\\langle X\\rangle = 0$ belongs to a state with no $X$-coherence, such as $|0\\rangle$ or $|1\\rangle$. $|-\\rangle$ is an $X$ eigenstate, so its $\\langle X\\rangle$ sits at an extreme of the range." },
     ],
   },
   hints: [
     { text: "Apply $X$ to $|-\\rangle$. It swaps $|0\\rangle$ and $|1\\rangle$: how does the result compare with the state you started with?" },
     { text: "For an eigenstate, $\\langle A\\rangle$ equals the eigenvalue directly." },
-    { text: "$\\operatorname{Tr}(\\rho X)$ must agree with this, since it's the same expectation-value formula in different notation." },
+    { text: "So find the number $c$ with $X|-\\rangle = c\\,|-\\rangle$. To check it with the trace, write $\\rho$ as a 2×2 matrix, multiply by $X$, and add the diagonal entries." },
   ],
   solution: {
     steps: [
       { description: "$|-\\rangle$ is an eigenstate of $X$ with eigenvalue −1: $X|-\\rangle=-|-\\rangle$." },
       { description: "So $\\langle X\\rangle=\\langle-|X|-\\rangle=\\langle-|(-|-\\rangle)=-\\langle-|-\\rangle=-1$." },
-      { description: "$\\text{Tr}(\\rho X)$ must give the same value, since Lesson 1 proved the two formulas are identical." },
+      { description: "The trace gives the same value. Here $\\rho = \\tfrac12\\begin{pmatrix}1&-1\\\\-1&1\\end{pmatrix}$, so $\\rho X = \\tfrac12\\begin{pmatrix}-1&1\\\\1&-1\\end{pmatrix}$ and $\\text{Tr}(\\rho X) = -1$." },
     ],
     finalAnswer: "$\\langle X\\rangle = -1$",
   },
   explanation: {
     correctIdea: "$|-\\rangle$ is an $X$-eigenstate with eigenvalue −1, so $\\langle X\\rangle = -1$ regardless of which formula computes it.",
-    whyCorrect: "$\\operatorname{Tr}(\\rho X)$ and $\\langle -|X|-\\rangle$ are proven identical in this course's first lesson.",
+    whyCorrect: "Every measurement of $X$ on $|-\\rangle$ returns $-1$, so the average is $-1$. $\\operatorname{Tr}(\\rho X)$ and $\\langle -|X|-\\rangle$ are two ways of writing that average.",
     whyWrong: ["Confusing $|-\\rangle$ with $|+\\rangle$ (eigenvalue +1) gives the wrong sign."],
   },
 };

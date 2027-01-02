@@ -84,8 +84,8 @@ the reduced fraction's denominator, $2$,
 undersells the true period, because $s=2$ and $r=4$ are both divisible
 by $2$. That is why real implementations run the circuit
 several times and combine results rather than trusting one shot. Trial
-multiplication confirms the true period independently:
-$r=4$.
+multiplication confirms the true period independently: modulo $15$,
+$7^2=49\equiv4$, $7^3\equiv28\equiv13$ and $7^4\equiv91\equiv1$, so $r=4$.
 
 The four outcomes are equally likely. Reducing $x/64$ and taking the
 denominator as the candidate for $r$, then checking it with $7^r\bmod 15$,
@@ -109,6 +109,10 @@ $\gcd(4-1,15)=\gcd(3,15)=3$, $\gcd(4+1,15)=\gcd(5,15)=5$.
 $$
 \boxed{15 = 3 \times 5}
 $$
+
+This works because $15$ divides $7^4-1=(7^2-1)(7^2+1)$ without dividing
+either bracket alone, so each bracket shares a prime with $15$. Of the other
+bases coprime to $15$, only $a=14$ (and the trivial $a=1$) fails.
 
 ## Which step was quantum?
 

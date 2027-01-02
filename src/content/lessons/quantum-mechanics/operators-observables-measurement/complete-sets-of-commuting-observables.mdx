@@ -62,7 +62,8 @@ of two orthogonal states you're in, only that you're *somewhere* in their <Term 
 If $N$ were the only observable you ever had access to, you'd have no way
 to fully label the state. The fix is a second observable that commutes with
 $N$ (so it's simultaneously measurable, by the theorem in [Simultaneous Eigenstates and Compatible Observables](/lessons/quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables)) and takes *different* values on the degenerate
-eigenvectors.
+eigenvectors. Commuting observables whose values together single out one state
+form a complete set of commuting observables (CSCO).
 
 ## Labeling states with two eigenvalues
 
@@ -127,11 +128,24 @@ to fully label a state as $|n,l,m\rangle$. A later course derives that. The
 reason one observable isn't enough is the same degeneracy you just
 resolved by hand.
 
+With spin left out, the $n=2$ level holds four states, all at $E_2=-3.40$ eV.
+$L^2$ takes the value $l(l+1)\hbar^2$ and $L_z$ the value $m\hbar$:
+
+| State | $H$ | $L^2$ | $L_z$ |
+|---|---|---|---|
+| $\lvert2,0,0\rangle$ | $E_2$ | $0$ | $0$ |
+| $\lvert2,1,-1\rangle$ | $E_2$ | $2\hbar^2$ | $-\hbar$ |
+| $\lvert2,1,0\rangle$ | $E_2$ | $2\hbar^2$ | $0$ |
+| $\lvert2,1,1\rangle$ | $E_2$ | $2\hbar^2$ | $\hbar$ |
+
+No two rows agree. Without $L_z$, the last three states would share a label;
+without $L^2$, $|2,0,0\rangle$ and $|2,1,0\rangle$ would.
+
 <ExternalFigure
   src="/images/photos/hydrogen-density-plots.webp"
   width={1280}
   height={1164}
-  alt="Grid of hydrogen electron probability density plots for several n, l, m quantum number combinations, showing distinct orbital shapes"
+  alt="Grid of glowing orange and white shapes on black, rings, lobes and clover patterns: hydrogen electron probability density plots, each labeled with its quantum numbers (n, ℓ, m)"
   caption="In the simplest model of hydrogen (no spin, no fine structure), every orbital shape pictured here at a given n shares the same energy eigenvalue, so H alone can't tell them apart. Adding orbital angular momentum squared and its z component resolves the same kind of degeneracy as the N, M example and labels which shape you're looking at."
   title="Hydrogen Density Plots"
   credit="PoorLeno / Wikimedia Commons"

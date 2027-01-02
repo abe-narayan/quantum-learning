@@ -90,6 +90,25 @@ each time the channel acts:
 
 <NoisyHadamards />
 
+### The same run, by hand
+
+For dephasing with $\lambda=0.2$ the Kraus operators are $\sqrt{0.9}\,I$
+and $\sqrt{0.1}\,Z$, so $\rho\to0.9\,\rho+0.1\,Z\rho Z$. That keeps the
+diagonal and multiplies the off-diagonal entries by $0.9-0.1=0.8$:
+
+$$
+\begin{aligned}
+\rho_0&=\begin{pmatrix}1&0\\0&0\end{pmatrix}\\
+H:\quad\rho_1&=\begin{pmatrix}0.5&0.5\\0.5&0.5\end{pmatrix}\\
+\text{noise}:\quad\rho_2&=\begin{pmatrix}0.5&0.4\\0.4&0.5\end{pmatrix}\\
+H:\quad\rho_3&=\begin{pmatrix}0.9&0\\0&0.1\end{pmatrix}
+\end{aligned}
+$$
+
+The last dephasing finds no off-diagonal entries to shrink. The diagonal
+holds the probabilities, so $P(0)=0.9$, and the purity is
+$0.9^2+0.1^2=0.82$.
+
 ### Why only one qubit?
 
 `runNoisyCircuit` handles single-qubit circuits only. Extending it correctly to multiple qubits
@@ -98,6 +117,17 @@ requires expanding each gate into a full $2^n\times2^n$ unitary (via
 it to a multi-qubit density matrix. This is well-understood machinery that
 nothing in this course needs, and production noise simulators do handle
 multi-qubit circuits. The single-qubit limit is a choice made here.
+
+### Can a state vector simulate noise?
+
+Yes, by sampling. A density matrix on 30 qubits has $4^{30}$ entries, about
+18 EB, against 17 GB for a state vector. A **trajectory** simulation keeps
+the state vector $|\psi\rangle$ and, at each noise step, applies one Kraus
+operator $K_i$ picked at random, with probability
+$\lVert K_i|\psi\rangle\rVert^2$, and renormalizes. The average over many
+runs approaches the density-matrix answer. In the circuit above, a $Z$
+after the first $H$, with probability $0.1$, makes $HZH=X$ and the run ends
+in $|1\rangle$. The other $90\%$ of runs end in $|0\rangle$, as before.
 
 ## How production noise models work
 
@@ -238,7 +268,7 @@ $|1\rangle$, and watch that state decay from the first step.
    *some* pure state, not how much information survives.
 
    So purity is not a running total of damage that only goes one way, like
-   entropy in a closed system. It is a property of the current state and
+   the entropy of an isolated system in thermodynamics. It is a property of the current state and
    nothing else. What accumulates is the channel's effect on the
    *information*, and purity is an imperfect proxy for that, informative
    when the geometry cooperates and misleading when it does not.

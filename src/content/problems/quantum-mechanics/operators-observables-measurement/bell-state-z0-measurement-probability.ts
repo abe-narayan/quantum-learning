@@ -24,7 +24,7 @@ export const bellStateZ0MeasurementProbability: NumericProblem = {
     incorrectFeedback: "$Z_0$'s +1 eigenspace is spanned by $|00\\rangle$ and $|01\\rangle$. Sum $|c|^2$ over the Bell state's components in that subspace.",
     nearMisses: [
       { value: 1, feedback: "Certainty would require the state to be $|00\\rangle$ alone. The $|11\\rangle$ component carries equal weight and lies in the −1 eigenspace of $Z_{0}$." },
-      { value: 0.25, feedback: "0.25 spreads weight over all four basis states. Only $|00\\rangle$ and $|11\\rangle$ appear in $|\\Phi^{+}\\rangle$, each with probability 1/2." },
+      { value: 0.25, feedback: "0.25 is $|1/2|^2$, or one basis state out of four. In $|\\Phi^{+}\\rangle$ the amplitude on $|00\\rangle$ is $1/\\sqrt{2}$, so that component alone has probability 1/2." },
     ],
   },
   hints: [
@@ -34,7 +34,7 @@ export const bellStateZ0MeasurementProbability: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "$P(Z_0{=}{+}1)$ $= |\\langle00|\\Phi^+\\rangle|^2 + |\\langle01|\\Phi^+\\rangle|^2$ $= \\left|\\frac1{\\sqrt2}\\right|^2 + 0 = 0.5$." },
+      { description: "The $+1$ eigenspace of $Z_0$ is spanned by $|00\\rangle$ and $|01\\rangle$, so $P(Z_0{=}{+}1)$ $=|\\langle00|\\Phi^+\\rangle|^2 + |\\langle01|\\Phi^+\\rangle|^2$ $= \\left|\\frac1{\\sqrt2}\\right|^2 + 0 = 0.5$." },
     ],
     finalAnswer: "$P(Z_0{=}{+}1) = 0.5$",
   },

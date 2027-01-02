@@ -10,7 +10,7 @@ import { Arrow, Label, labelWidth, Tex, type Point } from "@/components/figure/m
 import { COLOR, STROKE } from "@/components/figure/spec";
 import { classicalSumProbability, crossBasisProbability, interferenceProbability } from "@/lib/quantum/amplitude";
 import { Complex } from "@/lib/quantum/complex";
-import { degreesText, percent } from "./narration";
+import { chance, degreesText } from "./narration";
 
 const RAD = Math.PI / 180;
 /** Room for the bars beside the plane in a wide drawing. */
@@ -244,7 +244,7 @@ export function drawOne(
             move(hundredth(re + dx * step), hundredth(im - dy * step));
           }}
         />
-        <Bar {...bar} name="Probability" math="|z|^2" value={z.magnitudeSquared()} text={`${percent(z.magnitudeSquared())}%`} />
+        <Bar {...bar} name="Probability" math="|z|^2" value={z.magnitudeSquared()} text={chance(z.magnitudeSquared())} />
       </g>
     ),
   };
@@ -360,7 +360,6 @@ export function drawSum(
   };
 
   const plus = crossBasisProbability(alpha, beta);
-  const zero = percent(alpha.magnitudeSquared());
   const quantum = interferenceProbability(alpha, beta);
   const classical = classicalSumProbability(alpha, beta);
   const alphaColor = basis ? COLOR.zero : COLOR.ink2;
@@ -397,10 +396,10 @@ export function drawSum(
         )}
         {basis ? (
           <>
-            <Bar {...bar} math="P(0) = |α|^2" value={alpha.magnitudeSquared()} text={`${zero}%`} fill={COLOR.zero} />
-            <Bar {...bar} y={bar.y + BAR_STEP} math="P(1) = |β|^2" value={beta.magnitudeSquared()} text={`${100 - zero}%`} fill={COLOR.one} />
-            <Bar {...bar} y={bar.y + 2 * BAR_STEP} math="P(+)" value={plus} text={`${percent(plus)}%`} />
-            <Bar {...bar} y={bar.y + 3 * BAR_STEP} math="P(−)" value={1 - plus} text={`${100 - percent(plus)}%`} />
+            <Bar {...bar} math="P(0) = |α|^2" value={alpha.magnitudeSquared()} text={chance(alpha.magnitudeSquared())} fill={COLOR.zero} />
+            <Bar {...bar} y={bar.y + BAR_STEP} math="P(1) = |β|^2" value={beta.magnitudeSquared()} text={chance(beta.magnitudeSquared())} fill={COLOR.one} />
+            <Bar {...bar} y={bar.y + 2 * BAR_STEP} math="P(+)" value={plus} text={chance(plus)} />
+            <Bar {...bar} y={bar.y + 3 * BAR_STEP} math="P(−)" value={1 - plus} text={chance(1 - plus)} />
           </>
         ) : (
           <>
@@ -437,7 +436,6 @@ export function drawPhases(
   const r = narrow ? width / 4 - 26 : Math.min(width / 4 - 46, (tall - 170) / 2, 165);
   const height = narrow ? Math.round(2 * r + 138) : tall;
   const cy = narrow ? r + 60 : height / 2 - 18;
-  const zero = percent(alpha.magnitudeSquared());
 
   const dial = (ket: "0" | "1", z: Complex, angle: number) => {
     const o: Point = [px(width * (ket === "0" ? 0.25 : 0.75)), cy];
@@ -523,7 +521,7 @@ export function drawPhases(
           width={px(barWidth)}
           math={`P(${ket})`}
           value={z.magnitudeSquared()}
-          text={`${ket === "0" ? zero : 100 - zero}%`}
+          text={chance(z.magnitudeSquared())}
           fill={color}
         />
       </g>

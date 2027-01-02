@@ -23,12 +23,12 @@ export const theoremVsHeuristicClassifySurfaceCodeThreshold: ConceptualProblem =
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["heuristic", "heurstic", "empirical", "numerical", "simulation-based", "simulations", "simulated", "monte carlo", "computer runs", "not a theorem", "not a proven theorem", "not proven", "unproven", "tier 2"],
+        phrases: ["heuristic", "heurstic", "empirical", "numerical evidence", "numerical estimate", "numerical result", "numerical fit", "simulation-based", "simulations", "simulated", "monte carlo", "computer runs", "not a theorem", "not a proven theorem", "not proven", "unproven", "tier 2", "computer experiment", "computer tests", "just measured"],
         missingFeedback:
           "Name what kind of result the quoted number actually is, given how it was obtained, and whether that is the way a theorem is established.",
       },
       {
-        phrases: ["decoder", "noise model", "circuit noise", "simple noise", "circuit level", "threshold exists", "existence", "there is a threshold", "not the value", "not the number"],
+        phrases: ["decoder", "noise model", "circuit noise", "simple noise", "circuit level", "threshold exists", "existence", "there is a threshold", "not the value", "not the number", "tipping point", "not what number", "not where", "simplified noise", "easier noise", "simpler kind of noise", "iid noise", "a line exists"],
         missingFeedback:
           "Say why the phase-transition theory does not settle the quoted number: what does the theory establish, and what does the number depend on?",
       },
@@ -52,10 +52,10 @@ export const theoremVsHeuristicClassifySurfaceCodeThreshold: ConceptualProblem =
           "need a proof",
           "proof of the value",
           "prove a value",
-          "exact calculation",
+          "exact calculation", "proof of the exact", "proof of that number", "proof of this value", "calculate and prove", "prove analytically", "prove the value", "derivation", "someone derives", "rigorous determination", "rigorous theorem", "proof that the threshold", "math proof", "rigorous calculation", "rigorous computation", "proving it would", "need a rigorous", "derive it rigorously", "theorem that the threshold lies between", "theorem that the threshold is between", "matching upper and lower bounds",
         ],
         missingFeedback:
-          "The classification is right. Question 4 of the checklist is still unanswered: name the specific result that would move the number up a tier. More runs of the same kind will not do it, and neither will the already-settled existence of a threshold. Say what kind of argument would.",
+          "The classification is right. The last question of the checklist is still unanswered: name the specific result that would move the number up a tier. More runs of the same kind will not do it, and neither will the already-settled existence of a threshold. Say what kind of argument would.",
       },
     ],
     incorrectFeedback:
@@ -63,8 +63,8 @@ export const theoremVsHeuristicClassifySurfaceCodeThreshold: ConceptualProblem =
     partialFeedback:
       "Separate the two claims bundled in this sentence. One of them is fixed by theory; the other is a measured number that moves when the error model or the matching algorithm changes. Then name the specific result that would raise the second one's tier.",
     modelAnswers: [
-      "Heuristic. The 1% is an empirical number from simulating surface code patches, and it depends on the decoder and the noise model you simulated, so it is not a proven theorem even though the existence of a threshold is real theory. To upgrade it you would need an analytic, first-principles derivation of the exact threshold for a fully specified decoder.",
-      "It is a well-supported heuristic. The phase-transition argument says what a threshold is, not what its circuit-level value is; the number is simulation-based and specific to a decoder and noise model, so the specific number is not proven. A closed-form derivation of the exact threshold value would be needed.",
+      "Heuristic. The 1% is an empirical number from simulating surface code patches, and it depends on the decoder and the noise model you simulated, so it is not a proven theorem even though the existence of a threshold is real theory. To upgrade it you would need a rigorous proof that pins the value for a fully specified decoder, by matching bounds or an exact derivation.",
+      "It is a well-supported heuristic. The phase-transition argument says what a threshold is, not what its circuit-level value is; the number is simulation-based and specific to a decoder and noise model, so the specific number is not proven. A rigorous proof of the value, for example a closed-form derivation, would be needed.",
     ],
   },
   hints: [
@@ -75,7 +75,7 @@ export const theoremVsHeuristicClassifySurfaceCodeThreshold: ConceptualProblem =
       text: "Ask separately whether the existence of a nonzero threshold is proven, and whether the 1% number is proven. Do both questions have the same answer?",
     },
     {
-      text: "Recall the lesson's Question 4: whatever tier a claim lands in, name the specific additional result that would move it up, not just 'more research'.",
+      text: "Recall the last question of the lesson's checklist: whatever tier a claim lands in, name the specific additional result that would move it up, not just 'more research'.",
     },
   ],
   solution: {
@@ -98,11 +98,11 @@ export const theoremVsHeuristicClassifySurfaceCodeThreshold: ConceptualProblem =
       },
       {
         description:
-          "To upgrade the number to a theorem would require an analytic, first-principles derivation of the exact threshold value for a fully and explicitly specified decoder and noise model. That is a much harder target than proving that a threshold exists.",
+          "To upgrade the number to a theorem would require a rigorous proof that pins the threshold near 1% for a fully and explicitly specified decoder and noise model: matching upper and lower bounds would do, and so would an exact derivation. That is a much harder target than proving that a threshold exists.",
       },
     ],
     finalAnswer:
-      "Heuristic/empirical: the ~1% figure is a real, well-supported numerical/simulation-based estimate for a specific decoder and noise model, resting on (but not equal to) the theory that a nonzero threshold exists. It would need an analytic, first-principles derivation of the exact threshold value for a fully specified decoder and noise model to become a proven theorem.",
+      "Heuristic/empirical: the ~1% figure is a real, well-supported numerical/simulation-based estimate for a specific decoder and noise model, resting on (but not equal to) the theory that a nonzero threshold exists. It would need a rigorous proof that pins the threshold near 1% for a fully specified decoder and noise model, by matching upper and lower bounds or an exact derivation, to become a proven theorem.",
   },
   explanation: {
     correctIdea:

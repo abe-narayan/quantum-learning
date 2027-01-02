@@ -113,6 +113,18 @@ the second register alone, as in the real circuit.
   explanation="A period-r function's QFT concentrates amplitude at multiples of $2^t/r$. Here $r = 4$ and $2^t = 64$, so 64/4=16, and the peaks land at outcomes 0, 16, 32, 48, each with probability $1/r = 0.25$. The distribution below shows four sharp peaks with exact zeros between them. The spacing of the peaks carries $r$, so a measurement plus classical arithmetic can recover it."
 />
 
+The amplitude for reading $k$ in the counting register and $w$ in the work
+register is
+
+$$
+\frac{1}{2^t}\sum_{x\,:\,a^x\bmod N\,=\,w} e^{2\pi i xk/2^t}.
+$$
+
+The $x$ in this sum are $r$ apart, so the terms are evenly spaced arrows.
+When $r$ divides $2^t$ they go a whole number of times around the circle and
+add to zero, unless they all point the same way, which happens when $k$ is a
+multiple of $2^t/r$.
+
 You can watch the cancellation for $a=7$, $N=15$, $t=6$. The values of $x$
 that share one value of $a^x\bmod N$ are $0,4,8,\dots,60$, and for an outcome
 $k$ the QFT adds one unit arrow $e^{2\pi ixk/64}$ for each of them. Move $k$.
@@ -149,6 +161,19 @@ and the simulator below runs it on whichever outcome you read.
 The lesson [Worked Example: Factoring 15](/lessons/quantum-computing/quantum-algorithms-ii/worked-example-factoring-15)
 identifies $r$ directly from the observed peak locations instead,
 which is enough to show how the method works.
+
+To see it work by hand, take $a=2$, $N=21$, $t=6$, and suppose the run returns
+$11$. Dividing, $64=5\times11+9$, then $11=1\times9+2$, then $9=4\times2+1$.
+The quotients $5$, $1$ and $4$ begin the continued fraction
+
+$$
+\frac{11}{64}=\cfrac{1}{5+\cfrac{1}{1+\cfrac{1}{4+\frac{1}{2}}}}\,.
+$$
+
+Cutting it off after each quotient gives $1/5$, $1/6$ and $5/29$. The period
+is smaller than $N=21$, so keep the last fraction with a denominator below
+$21$, which is $1/6$. The candidate $r=6$ is right, since
+$2^6=64=3\times21+1$.
 
 ## What the algorithm exploits
 

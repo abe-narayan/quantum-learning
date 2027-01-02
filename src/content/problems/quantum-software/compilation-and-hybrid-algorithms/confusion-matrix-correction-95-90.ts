@@ -47,17 +47,18 @@ export const confusionMatrixCorrection9590: NumericProblem = {
     value: pTrue1,
     tolerance: 0.005,
     incorrectFeedback:
-      "First find $\\det(M) = (0.95)(0.90) -(0.10)(0.05)$, then use $M^{-1} = (1/\\det)$[[0.90,−0.10],[−0.05,0.95]] applied to (0.30,0.70).",
+      "First find $\\det M$, then apply $M^{-1} = \\frac{1}{\\det M}\\begin{pmatrix}0.90&-0.10\\\\-0.05&0.95\\end{pmatrix}$ to $(0.30,0.70)$ and read the second component.",
     nearMisses: [
       { value: 0.7, feedback: "0.70 is the raw measured value. Readout correction exists precisely to undo the bias in it." },
       { value: 0.235294, tolerance: 0.005, feedback: "That is the corrected P(true 0), the other component. The two sum to 1." },
-      { value: 0.645, tolerance: 0.005, feedback: "That applies $M$ rather than $M^{-1}$, simulating a further round of readout noise instead of undoing it." },
+      { value: 0.645, tolerance: 0.002, feedback: "That applies $M$ rather than $M^{-1}$, simulating a further round of readout noise instead of undoing it." },
+      { value: 0.65, tolerance: 0.002, feedback: "That is the numerator alone, $-0.05(0.30) + 0.95(0.70)$. Divide by $\\det M = 0.85$." },
     ],
   },
   hints: [
-    { text: "$\\det(M) = (0.95)(0.90) -(0.10)(0.05) = 0.855 - 0.005 = 0.850$." },
-    { text: "$M^{-1} = (1/0.850)$ × [[0.90, −0.10], [−0.05, 0.95]]." },
-    { text: "$p_{\\text{true}} = M^{-1} p_{\\text{meas}}$: the second component is (1/0.850) × (−0.05×0.30 + 0.95×0.70)." },
+    { text: "The device's readings are $\\vec p_{\\text{meas}} = M\\vec p_{\\text{true}}$. To run that backward you need $M^{-1}$, so start with $\\det M$." },
+    { text: "For a $2\\times 2$ matrix, swap the two diagonal entries, change the sign of the other two, and divide by the determinant." },
+    { text: "$P(\\text{true }1)$ is the second component of $M^{-1}\\vec p_{\\text{meas}}$: multiply the second row of $M^{-1}$ into $(0.30, 0.70)$." },
   ],
   solution: {
     steps: [

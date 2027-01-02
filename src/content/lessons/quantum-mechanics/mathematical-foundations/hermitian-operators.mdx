@@ -210,7 +210,8 @@ spin) is represented by one.
 
 Where a non-Hermitian operator does appear in physics, as with the effective
 Hamiltonians used to model a system leaking particles to its surroundings,
-the imaginary part is not a measurement outcome. It is a decay rate, and the
+the imaginary part of an eigenvalue is not a measurement outcome. It sets a
+decay rate, and the
 model is understood as an approximation to a larger Hermitian description.
 
 ## Worked example: Pauli-Z and the S gate
@@ -253,6 +254,25 @@ if you've seen quantum computing).
 
 For the S gate, $S^\dagger = \begin{pmatrix}1&0\\0&-i\end{pmatrix} \ne S$.
 
+## What is the Hermitian conjugate of an operator?
+
+It is another name for the adjoint $A^\dagger$. These rules give it without
+writing out a matrix:
+
+| Object | Hermitian conjugate |
+| --- | --- |
+| a number $c$ | $c^*$ |
+| a sum $A+B$ | $A^\dagger+B^\dagger$ |
+| a product $AB$ | $B^\dagger A^\dagger$ |
+| an outer product $\lvert u\rangle\langle v\rvert$ | $\lvert v\rangle\langle u\rvert$ |
+
+The momentum operator $\hat p=-i\hbar\,d/dx$ is Hermitian too, for wavefunctions
+on the whole line that vanish at infinity. The proof is in the lesson on
+[position and momentum operators](/lessons/quantum-mechanics/wave-mechanics/the-position-and-momentum-operators).
+Hard walls make the question harder, as
+[Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness)
+shows.
+
 ## Common mistakes
 
 <Callout type="mistake">
@@ -262,9 +282,9 @@ is $A=A^\dagger$, not that every entry is real.
 </Callout>
 
 <Callout type="mistake">
-Assuming every operator has real eigenvalues. This is a special
-property of Hermitian operators, not a general fact; plenty of
-non-Hermitian matrices have complex eigenvalues.
+Assuming every operator has real eigenvalues. Being Hermitian guarantees
+them; without it some matrices still have real eigenvalues, and plenty
+have complex ones.
 </Callout>
 
 <Callout type="warning">

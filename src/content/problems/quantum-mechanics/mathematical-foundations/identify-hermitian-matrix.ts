@@ -40,7 +40,7 @@ export const identifyHermitianMatrix: MultipleChoiceProblem = {
   solution: {
     steps: [
       {
-        description: "Compute the adjoint of $\\begin{pmatrix}1&i\\\\-i&1\\end{pmatrix}$: transpose, then conjugate.",
+        description: "Compute the adjoint $M^\\dagger$ of $M=\\begin{pmatrix}1&i\\\\-i&1\\end{pmatrix}$: transpose, then conjugate.",
         latex: "M^T = \\begin{pmatrix}1&-i\\\\i&1\\end{pmatrix} \\quad\\Longrightarrow\\quad M^\\dagger = \\begin{pmatrix}1&i\\\\-i&1\\end{pmatrix}",
       },
       { description: "$M^\\dagger$ matches $M$ entry for entry, so the matrix is Hermitian." },
@@ -48,7 +48,7 @@ export const identifyHermitianMatrix: MultipleChoiceProblem = {
     finalAnswer: "$\\begin{pmatrix}1&i\\\\-i&1\\end{pmatrix}$ is Hermitian.",
   },
   explanation: {
-    correctIdea: "Hermitian means $A = A^{\\dagger}$; real diagonal entries are a necessary (but not sufficient) quick check.",
+    correctIdea: "Hermitian means $A = A^{\\dagger}$: transposing and conjugating gives the matrix back. Observables are represented by such matrices because their eigenvalues, the possible results of a measurement, are real.",
     whyCorrect: "Direct computation of the adjoint reproduces the original matrix exactly.",
     whyWrong: [
       { optionId: "a", text: "The classic off-by-a-sign trap: its conjugate transpose carries -i in the off-diagonal spots, so it does not equal its own adjoint." },

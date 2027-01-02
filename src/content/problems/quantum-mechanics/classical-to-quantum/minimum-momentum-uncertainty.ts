@@ -22,10 +22,10 @@ export const minimumMomentumUncertainty: NumericProblem = {
     type: "numeric",
     value: 0.5,
     tolerance: 0.01,
-    incorrectFeedback: "Divide both sides of $\\Delta x\\cdot\\Delta p \\ge \\hbar/2$ by $\\Delta x$ to isolate $\\Delta p$. If you answered one, you dropped the factor of two in the denominator.",
+    incorrectFeedback: "Divide both sides of $\\Delta x\\cdot\\Delta p \\ge \\hbar/2$ by $\\Delta x$ to isolate $\\Delta p$, and keep the number that comes with $\\hbar$ in the bound.",
     nearMisses: [
-      { value: 1, feedback: "1 drops the factor of 2. The bound is $\\hbar/2$, not $\\hbar$, so dividing by $\\Delta x$ leaves a half in front." },
-      { value: 2, feedback: "2 inverts the fraction. The 2 sits in the denominator, alongside $\\Delta x$." },
+      { value: 1, feedback: "1 takes the bound to be $\\hbar$. The prompt's bound is $\\hbar/2$, and that 2 has to be carried through the division." },
+      { value: 2, feedback: "2 reads the bound as $2\\hbar$ instead of $\\hbar/2$. Dividing both sides by $\\Delta x$ leaves the 2 where it was, under $\\hbar$." },
     ],
   },
   hints: [
@@ -40,7 +40,7 @@ export const minimumMomentumUncertainty: NumericProblem = {
     finalAnswer: "$0.5$ (in units of $\\hbar/\\Delta x$)",
   },
   explanation: {
-    correctIdea: "The smallest allowed $\\Delta p$ is half of $\\hbar/\\Delta x$. Equality is reached only by special states, such as Gaussian wave packets.",
+    correctIdea: "A narrow spread in position forces a broad spread in momentum: $\\Delta p$ is at least $\\hbar/(2\\Delta x)$, and Gaussian wave packets reach that limit.",
     whyCorrect: "Direct algebraic rearrangement of the uncertainty relation.",
     whyWrong: ["Forgetting the factor of 1/2 (answering 1.0 instead of 0.5) is the most common slip."],
   },

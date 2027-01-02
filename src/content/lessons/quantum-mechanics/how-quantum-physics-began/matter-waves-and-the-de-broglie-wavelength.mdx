@@ -1,0 +1,505 @@
+import { PracticeLinks } from "@/components/problems/PracticeLinks";
+import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { ElectronBuildup } from "@/components/visualizations/ElectronBuildup";
+import { RowPathDifference } from "@/components/visualizations/RowPathDifference";
+import { WavelengthLadder } from "@/components/visualizations/WavelengthLadder";
+import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+
+export const practiceProblems = getProblemMetaForLesson(
+  "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"
+);
+
+export const lessonMeta = {
+  title: "Matter Waves and the de Broglie Wavelength",
+  searchTitle: "De Broglie Wavelength: Formula, Examples, Evidence",
+  description:
+    "The de Broglie wavelength of a moving object is λ = h/p. Examples for electrons and a baseball, and the experiments that show matter waves.",
+  course: "how-quantum-physics-began",
+  module: "matter-waves-and-the-de-broglie-wavelength",
+  order: 1,
+  difficulty: "foundational",
+  estimatedMinutes: 40,
+  prerequisites: [
+    "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering",
+    "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model",
+  ],
+  objectives: [
+    "Use $\\lambda = h/p$ to find the wavelength of a moving object from its speed, or of an electron from its voltage",
+    "Say when the wave behavior of matter can be seen, and why it is not seen for a baseball",
+    "Explain how electrons scattered by a nickel crystal confirmed the formula",
+    "Say what single electrons at a double slit show, and what they leave open",
+  ],
+  related: [
+    {
+      slug: "quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability",
+      note: "The double slit in numbers, and what a detector at the slits does to the pattern.",
+    },
+    {
+      slug: "quantum-mechanics/wave-mechanics/what-is-a-wavefunction",
+      note: "The function that describes a matter wave. It uses calculus and vectors.",
+    },
+    {
+      slug: "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
+      note: "The electron waves of hydrogen in three dimensions, which replace Bohr's orbits.",
+    },
+  ],
+};
+
+<LessonHook>
+Light behaves as a wave: two light waves can add up or cancel. Yet light gives up its energy in packets. In 1923 Louis de Broglie asked about the reverse. An electron arrives in one piece, like a particle. Does it also have a wavelength?
+</LessonHook>
+
+It does. So does everything else that moves, and one short formula gives the
+wavelength. This lesson uses the formula for electrons, neutrons and a baseball.
+Then it looks at the experiments that show the waves. You need school algebra and,
+in one place, a sine.
+
+## The de Broglie equation: λ = h/p
+
+A [photon](/lessons/quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering)
+is one of those packets. It has the momentum $p = h/\lambda$, where $\lambda$ is
+the wavelength of the light. De Broglie proposed that the same relation holds for
+matter. Solve it for the wavelength:
+
+<LabeledEquation labels={[
+  { term: "t-mw-h", symbol: "h", text: "Planck’s constant", narrow: "Planck’s constant", side: "above" },
+  { term: "t-mw-p", symbol: "p", text: "momentum of the particle", narrow: "momentum", side: "below" },
+  { term: "t-mw-lambda", symbol: "λ", text: "de Broglie wavelength", narrow: "wavelength", side: "below" },
+]}>
+
+$$
+\term{t-mw-lambda}{\lambda} = \frac{\term{t-mw-h}{h}}{\term{t-mw-p}{p}}
+$$
+
+</LabeledEquation>
+
+For anything much slower than light, the momentum is mass times speed, so
+
+$$
+\lambda = \frac{h}{mv}
+$$
+
+Here $h = 6.626\times10^{-34}$ J s. With $m$ in kilograms and $v$ in meters per
+second, $\lambda$ comes out in meters. A wave that belongs to a particle in this
+way is called a **matter wave**.
+
+<PredictBeforeReveal
+  question="An electron and a proton move at the same speed. Which one has the longer de Broglie wavelength?"
+  options={[
+    { label: "The proton, because it is heavier", value: "proton" },
+    { label: "Both the same, because the speed is the same", value: "same" },
+    { label: "The electron, because it is lighter", value: "electron" },
+  ]}
+  correctValue="electron"
+  explanation="The electron. The mass is in the denominator of $h/(mv)$, so less mass means a longer wave. A proton has 1836 times the mass of an electron. At the same speed the electron's wavelength is 1836 times as long."
+/>
+
+### Worked example: an electron at a million meters per second
+
+**Find the wavelength of an electron that moves at $1.00\times10^6$ m/s. The mass
+of an electron is $9.109\times10^{-31}$ kg.**
+
+First the momentum:
+
+$$
+\begin{aligned}
+p &= mv \\
+&= (9.109\times10^{-31}\text{ kg})(1.00\times10^{6}\text{ m/s}) \\
+&= 9.11\times10^{-25}\text{ kg m/s}
+\end{aligned}
+$$
+
+Then the wavelength:
+
+$$
+\begin{aligned}
+\lambda &= \frac{h}{p} = \frac{6.626\times10^{-34}\text{ J s}}{9.11\times10^{-25}\text{ kg m/s}} \\
+&= 7.27\times10^{-10}\text{ m} = 0.727\text{ nm}
+\end{aligned}
+$$
+
+That is a few times the size of an atom. Visible light has wavelengths of $400$ to
+$700$ nm, which is 500 to 1000 times longer.
+
+## De Broglie wavelength of an electron from the voltage
+
+In a laboratory, electrons usually get their speed from a voltage. A voltage is an
+energy for each unit of charge: 1 volt is 1 joule per coulomb. So an electron of
+charge $e$ that starts at rest and crosses a voltage $V$ gains the kinetic energy,
+or energy of motion, $eV$. In electronvolts the number equals the number of volts:
+after $54$ V an electron has $54$ eV. Kinetic energy and momentum are linked by
+
+$$
+eV = \frac{mv^2}{2} = \frac{(mv)^2}{2m} = \frac{p^2}{2m}
+$$
+
+Solve for the momentum and put it into $\lambda = h/p$:
+
+$$
+p = \sqrt{2meV}, \qquad \lambda = \frac{h}{\sqrt{2meV}}
+$$
+
+With the values for an electron, this becomes a short form:
+
+$$
+\lambda \approx \frac{1.226\text{ nm}}{\sqrt{V}} \qquad (V \text{ in volts})
+$$
+
+**Example: $100$ V.** The square root of $100$ is $10$, so
+$\lambda = 1.226\text{ nm}/10 = 0.123$ nm.
+
+The same steps work for any particle much slower than light. If its kinetic energy
+is $K$, then $p = \sqrt{2mK}$ and $\lambda = h/\sqrt{2mK}$.
+
+<Callout type="warning">
+Capital $V$ is the voltage and small $v$ is the speed. The $e$ is the charge
+$1.602\times10^{-19}$ C. The formula is for electrons much slower than light. At
+$20{,}000$ V it is off by $1\%$, and above that the error grows.
+</Callout>
+
+## When does matter show its waves?
+
+A slit is a narrow opening. Send a light wave through two slits a distance $d$
+apart. Behind them the waves from the two slits overlap. Where crest meets crest
+they add, and you see a bright band. Where crest meets trough they cancel, and you
+see a dark one. This is called **interference**. For a wavelength much shorter
+than $d$, the directions of neighboring bright bands differ by the angle
+
+$$
+\theta \approx \frac{\lambda}{d}
+$$
+
+in radians, where 1 radian is about 57°. The nickel crystal below shows where this
+comes from. If $\lambda$ is tiny compared with $d$,
+the bands lie so close together that nobody can tell them apart. Then the matter
+seems to travel in straight lines, like ordinary particles.
+
+To see the waves, you need gaps that are not too many times larger than the
+wavelength. For electrons and slow neutrons, nature supplies them: the atoms
+in a crystal are a few tenths of a nanometer apart.
+
+| What moves | Speed | $\lambda$ |
+| --- | --- | --- |
+| Electron after $54$ V | $4.36\times10^6$ m/s | $0.167$ nm |
+| Neutron from a reactor, slowed down | $2200$ m/s | $0.180$ nm |
+| Baseball, $0.145$ kg | $40$ m/s | $1.1\times10^{-34}$ m |
+
+<WavelengthLadder />
+
+### Why don't we see the wave nature of a baseball?
+
+Its wavelength is
+
+$$
+\lambda = \frac{6.626\times10^{-34}\text{ J s}}{(0.145\text{ kg})(40\text{ m/s})} = 1.1\times10^{-34}\text{ m}
+$$
+
+An atomic nucleus is about $10^{-14}$ m across, $10^{20}$ times larger. Suppose
+you try two openings for the ball. They must be at least $7$ cm apart, since the
+ball itself is that wide. The bright bands would then differ in direction by
+$1.6\times10^{-33}$ radians. On a wall $1$ km away they would be
+$1.6\times10^{-30}$ m apart. No instrument comes near to that.
+
+So the formula does not say that a baseball has no wave. It says that the wave
+makes no difference you could measure.
+
+## The Davisson-Germer experiment
+
+In 1927 Clinton Davisson and Lester Germer, at Bell Laboratories in New York,
+aimed slow electrons straight at the surface of a nickel crystal. They measured how
+many came back at each angle. At $54$ V there was a strong peak at an angle of
+50° from the incoming beam.
+
+At other voltages the peak was at other angles. Davisson had first looked for the
+cause inside the single atoms. But the peaks depend on how the atoms are arranged,
+and waves explain that.
+
+The rows of atoms at the surface are $d = 0.215$ nm apart, and each row sends back
+a part of the wave. The beam comes in head-on, so its wave reaches all the rows at
+the same moment. Now put a detector at the angle $\theta$ from the incoming beam.
+On the way to it, the wave from one row has farther to go than the wave from the
+row beside it. The extra distance is the side opposite $\theta$ in a right triangle
+whose longest side is $d$, so it is $d\sin\theta$.
+
+<RowPathDifference />
+
+The waves add up when the extra distance is a whole number of wavelengths:
+
+$$
+d\sin\theta = n\lambda, \qquad n = 1, 2, 3, \ldots
+$$
+
+The first peak to the side has $n = 1$.
+
+### Worked example: two ways to the same wavelength
+
+**From the angle.** With $n = 1$, the wavelength is $\lambda = d\sin\theta$:
+
+$$
+\lambda = (0.215\text{ nm})\times\sin 50° = 0.165\text{ nm}
+$$
+
+**From the voltage.** De Broglie's formula needs only the momentum:
+
+$$
+\begin{aligned}
+eV &= (1.602\times10^{-19}\text{ C})(54\text{ V}) \\
+&= 8.65\times10^{-18}\text{ J} \\
+p^2 &= 2m\times eV \\
+&= 2(9.109\times10^{-31}\text{ kg}) \\
+&\quad\times(8.65\times10^{-18}\text{ J}) \\
+&= 1.576\times10^{-47}\text{ (kg m/s)}^2 \\
+p &= 3.97\times10^{-24}\text{ kg m/s} \\
+\lambda &= \frac{h}{p} = \frac{6.626\times10^{-34}\text{ J s}}{3.97\times10^{-24}\text{ kg m/s}} \\
+&= 1.67\times10^{-10}\text{ m} = 0.167\text{ nm}
+\end{aligned}
+$$
+
+The first number comes from a crystal and an angle. The second comes from a
+voltage and Planck's constant. They agree to about $1\%$. If you start from
+$0.167$ nm instead, the peak should be at 51°.
+
+<HistoricalMoment date="1925 to 1927" place="New York">
+  The crystal came from an accident. In February 1925 Davisson and Germer found
+  a crack in their vacuum apparatus and the nickel inside badly oxidized. They
+  cleaned it by heating it for a long time. When they went on, the electrons came back in a new
+  pattern. The heat had turned many tiny crystals into about ten larger ones. They
+  then had a single crystal made, and in the summer of 1926 Davisson heard in England
+  that his older results were being linked to de Broglie's waves. The first clear
+  peak appeared on 6 January 1927.
+</HistoricalMoment>
+
+In the same year George Paget Thomson and Alexander Reid, in Aberdeen, sent much
+faster electrons through very thin films. A film contains many small crystals
+turned in all directions, so each peak is spread into a ring.
+
+<ExternalFigure
+  src="/images/photos/a565-g-p-thomson-electron-diffraction.webp"
+  width={1280}
+  height={1289}
+  alt="An old photographic plate with a broad bright spot left of the center. Five thin arcs, one outside the other, curve around it on the right. The left side is dark."
+  caption="One of G. P. Thomson's photographs of electrons that have passed through a thin film. Only the right half of each ring is visible. Ordinary particles would give only the blurred spot. The rings are what waves make."
+  title="G. P. Thomson, electron diffraction"
+  credit="Science Museum Group / G. P. Thomson"
+  creditUrl="https://commons.wikimedia.org/wiki/File:A565_G_P_Thomson_Electron_Diffraction.jpg"
+  license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="resized"
+/>
+
+Davisson and Thomson shared the Nobel Prize in Physics for 1937. De Broglie had
+received it for 1929.
+
+## The double-slit experiment with single electrons
+
+Someone could object that the electrons in a beam push on each other, and that
+the crowd, not any single electron, behaves as a wave. You can test this at two
+slits by sending the electrons one at a time.
+
+<PredictBeforeReveal
+  question="You send electrons at two slits so slowly that each one has landed before the next one leaves. After two hours you look at all the landing places together. What do you see?"
+  options={[
+    { label: "Two stripes, one behind each slit", value: "stripes" },
+    { label: "Several bands, made of single dots", value: "bands" },
+    { label: "A faint smear from every electron, each spread over a wide area", value: "copy" },
+  ]}
+  correctValue="bands"
+  explanation="Several bands, made of single dots. Each electron lands in one place and leaves one dot, and nobody can say beforehand where. But the places are not equally likely, and after about a thousand electrons the bands are clear."
+/>
+
+Roger Bach and his colleagues did this in Nebraska and published it in 2013. Their
+slits were $50$ nm wide and $280$ nm apart. The electrons had crossed $600$ V, so
+their wavelength was $1.226\text{ nm}/\sqrt{600} = 0.0501$ nm. The bright bands
+should therefore differ in direction by
+
+$$
+\theta \approx \frac{\lambda}{d} = \frac{0.0501\text{ nm}}{280\text{ nm}} = 1.8\times10^{-4}\text{ rad}
+$$
+
+That is $0.18$ mm on a screen $1$ m away, so they used an electric lens to magnify
+the pattern. They detected about one electron per second. An electron at this
+speed crosses their apparatus, about $1$ m long, in less than a ten-millionth of a
+second, so two were practically never on the way together.
+
+<ElectronBuildup />
+
+**What this shows.** No electron had another one to push against, and the bands
+came anyway. So the wave that makes them belongs to each single electron, and it
+passes through both slits. Where the wave is strong, the electron is likely to
+land. Where the parts from the two slits cancel, it does not land.
+
+**What it does not show.** The electron is not smeared out like a cloud of matter.
+Every detector finds a whole electron in one place. Nor does the experiment say
+what the electron does between the source and the screen. Physicists agree on how
+to calculate the chances, and they still disagree about what lies behind them.
+
+If you add a detector that records which slit each electron uses, the bands
+disappear. [From Classical to Quantum Probability](/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability)
+works through that case.
+
+Matter that travels as a wave and is found as a particle is said to show
+**wave-particle duality**. Interference has also been seen with neutrons,
+with atoms and with large molecules.
+
+<ResearchConnection
+  title="Controlled double-slit electron diffraction"
+  source="Bach, Pope, Liou and Batelaan, New Journal of Physics 15, 033018 (2013)"
+  url="https://arxiv.org/abs/1210.6243"
+  more={[
+    { source: "Gehrenbeck, Electron diffraction: fifty years ago, Physics Today 31(1), 34 (1978)", url: "https://aip.brightspotcdn.com/PTO.v31.i1.34_1.online.pdf" },
+    { source: "Medicus, Fifty years of matter waves, Physics Today 27(2), 38 (1974)", url: "https://aip.brightspotcdn.com/PTO.v27.i2.38_1.online.pdf" },
+    { source: "Suzuki and Suzuki, on the Davisson and Germer experiments (2013)", url: "https://arxiv.org/abs/1307.6049" },
+  ]}
+>
+  The first link is the experiment with single electrons. The next two are the
+  sources for the history in this lesson. The last one explains the spacing of the
+  rows of atoms in nickel.
+</ResearchConnection>
+
+## Standing waves in the Bohr atom
+
+[Bohr's model](/lessons/quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model)
+allows only orbits in which the electron's angular momentum, $mvr$, is a whole
+number times $h/2\pi$: $mvr = nh/2\pi$. It gives no reason. De Broglie found one
+in 1923. Multiply both sides by $2\pi$ and divide by $mv$:
+
+$$
+2\pi r = n\,\frac{h}{mv} = n\lambda
+$$
+
+The left side is the length of the orbit. So Bohr's rule says that the orbit holds
+a whole number of wavelengths. Then the wave meets itself in step after each
+round. With any other length it would cancel itself after many rounds. Textbooks call
+this the **standing wave** model of the atom, because a string with fixed ends
+is similar: only waves that fit its length can last.
+
+| $n$ | Wavelength | Length of the orbit | Waves in the orbit |
+| --- | --- | --- | --- |
+| $1$ | $0.332$ nm | $0.332$ nm | $1$ |
+| $2$ | $0.665$ nm | $1.330$ nm | $2$ |
+| $3$ | $0.997$ nm | $2.992$ nm | $3$ |
+
+The picture was useful because it explained where the whole numbers come from: a
+wave has to fit. That idea is still right. The circle is not. The
+electron's wave fills the space around the nucleus in three dimensions, and in the
+lowest state of hydrogen it has no angular momentum around the nucleus at all,
+while the picture gives it $h/2\pi$.
+
+## Common mistakes
+
+<Callout type="mistake">
+**The electron moves up and down along a wavy path.** The wave is not the shape of
+a path. It tells you where the electron is likely to be found.
+</Callout>
+
+<Callout type="mistake">
+**Heavier means a longer wave.** At the same speed it is the other way round,
+because $m$ is in the denominator of $h/(mv)$.
+</Callout>
+
+<Callout type="mistake">
+**A matter wave is a kind of light.** It is not light or any other electromagnetic
+wave. A neutron has no electric charge, and it has a de Broglie wavelength too.
+</Callout>
+
+<Callout type="mistake">
+**Using $\lambda = h/(mv)$ for light.** A photon has no mass, so $mv$ is not its
+momentum. For light use $p = h/\lambda$ and $E = hc/\lambda$. The form
+$\lambda = h/p$ is right for both.
+</Callout>
+
+## Practice questions
+
+1. What voltage gives electrons a wavelength of $0.100$ nm?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   About $150$ V.
+
+   Solve the short form for the square root, and then square it:
+
+   $$
+   \begin{aligned}
+   \sqrt{V} &= \frac{1.226\text{ nm}}{0.100\text{ nm}} = 12.26 \\
+   V &= 12.26^2 = 150
+   \end{aligned}
+   $$
+
+   If you answered $12$ V, you stopped before squaring.
+
+   </details>
+
+2. You raise the voltage of an electron beam from $100$ V to $400$ V. What happens to
+   the wavelength?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   It is halved, from $0.123$ nm to $0.061$ nm.
+
+   Four times the voltage gives four times the kinetic energy. The momentum grows
+   only as the square root of that, so it doubles. The wavelength is $h/p$, so it
+   becomes half as long.
+
+   </details>
+
+3. A slower ball has a longer wavelength. Could you see the wave of a baseball if it
+   moved by only $1$ mm in a year?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   No. A year has $3.16\times10^7$ s, so the speed is
+   $10^{-3}\text{ m}/(3.16\times10^7\text{ s}) = 3.17\times10^{-11}$ m/s, and
+
+   $$
+   \begin{aligned}
+   \lambda &= \frac{6.626\times10^{-34}\text{ J s}}{(0.145\text{ kg})(3.17\times10^{-11}\text{ m/s})} \\
+   &= 1.4\times10^{-22}\text{ m}
+   \end{aligned}
+   $$
+
+   That is still tens of millions of times smaller than an atomic nucleus.
+
+   </details>
+
+4. Electrons pass two slits one at a time, and the dots still build up bands. Which
+   explanation of the bands does this rule out, and why?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   It rules out that the bands come from electrons acting on each other on the way.
+
+   Each electron has landed before the next one sets out, so there is no other
+   electron near it. If the bands needed several electrons at once, they would be
+   missing. They are there, so a single electron must be enough to fix where
+   electrons are likely to land and where they are not.
+
+   The result does not rule out that each electron arrives as one whole. Every
+   electron makes one dot.
+
+   </details>
+
+<PracticeLinks problems={practiceProblems} />
+
+## Summary
+
+- Everything that moves has a de Broglie wavelength, $\lambda = h/p$. For things much
+  slower than light this is $h/(mv)$.
+- An electron that has crossed $V$ volts has $\lambda \approx 1.226\text{ nm}/\sqrt{V}$.
+- Waves show when the gaps in the apparatus are not too many times larger than the
+  wavelength. For a baseball, $10^{-34}$ m is far too small.
+- Electrons of $54$ V scattered by nickel peak at 50°. The angle, with
+  $d\sin\theta = \lambda$, gives $0.165$ nm, and de Broglie's formula gives $0.167$ nm.
+- Single electrons land as single dots, and the dots build up bands. The wave belongs
+  to each electron.
+- In Bohr's orbits a whole number of wavelengths fits. The fitting wave is right, and
+  the circular track is not.
+
+Next: [The Uncertainty Principle](/lessons/quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle),
+which follows from matter being a wave. Later,
+[What Is a Wavefunction?](/lessons/quantum-mechanics/wave-mechanics/what-is-a-wavefunction)
+begins the full theory of these waves.

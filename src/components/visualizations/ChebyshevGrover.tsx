@@ -31,6 +31,7 @@ export function ChebyshevGrover({
   const value = amplitude(m, overlap);
   const curve: Point[] = XS.map((x) => [x, amplitude(m, x)] as const);
   const name = `x = 1/${Math.sqrt(items)}`;
+  const peak = Math.sin(Math.PI / (4 * m + 2));
 
   const draw = ({ width, narrow }: Frame) => {
     const height = narrow ? 300 : 320;
@@ -68,7 +69,7 @@ export function ChebyshevGrover({
       caption="The amplitude on the marked item after m Grover iterations, as a polynomial in the initial overlap x, with the sign (−1)ᵐ chosen so that the first swing is positive. Each iteration adds two degrees and pulls the first peak toward 0."
     >
       <FigureCanvas
-        label={`The degree ${2 * m + 1} polynomial for ${m} iterations, on overlaps from 0 to ${END}. It oscillates between minus 1 and 1. At ${name} its value is ${formatValue(value, 4)}.`}
+        label={`The degree ${2 * m + 1} polynomial for ${m} iterations, on overlaps from 0 to ${END}. It rises from 0 to a first peak of 1 at x = ${formatValue(peak, 3)}${peak > END ? ", beyond the right edge" : ""}. At ${name} its value is ${formatValue(value, 4)}.`}
         draw={draw}
         widths={[350, 568]}
       />

@@ -121,6 +121,11 @@ well-behaved prover would never send). A condition that checks only the
 witness Merlin was "supposed" to send is no soundness condition at
 all.
 
+$\mathsf{QMA}$ is usually defined for **promise problems**, where every input
+is promised to be a clear yes or a clear no and nothing is required of the
+verifier on any other. In the Local Hamiltonian problem, the promise is that
+the ground energy does not fall between two thresholds.
+
 <StaticCircuitDiagram
   wires={[
     { in: "|x⟩", name: "the input register", register: "n" },
@@ -323,7 +328,27 @@ cannot write that exponential-size matrix down, but, as with the
 path-sum for $\mathsf{BQP}$, it doesn't need to: it has enough *space*, if
 not time, to run a space-efficient eigenvalue-estimation procedure that
 touches the matrix's exponentially many entries one small piece at a time,
-recomputing rather than storing. The containment goes back to Kitaev and
+recomputing rather than storing.
+
+<details className="answer-reveal">
+<summary>One such procedure, using only a trace</summary>
+
+Call the matrix $M$ and write $m=p(n)$. Its $2^m$ eigenvalues lie between $0$
+and $1$. Take $t=m+2$ and compute $\mathrm{Tr}(M^t)$, the sum of the $t$th
+powers of the eigenvalues. If $x\in L$, the largest eigenvalue alone gives
+at least $(2/3)^t$. If $x\notin L$, every eigenvalue is at most $1/3$, so
+
+$$
+\mathrm{Tr}(M^t)\le 2^m\left(\tfrac13\right)^t=\tfrac14\left(\tfrac23\right)^t .
+$$
+
+The two cases differ by a factor of at least $4$. The trace is a sum of
+exponentially many products of matrix entries, and each entry is itself a
+path sum, so the terms can be added one at a time in polynomial space.
+
+</details>
+
+The containment goes back to Kitaev and
 Watrous, who noted the stronger bound $\mathsf{QMA} \subseteq \mathsf{PP}$
 ($\mathsf{PP}$ itself sits inside $\mathsf{PSPACE}$) without writing out a
 proof; Marriott and Watrous give a short one. $\mathsf{BQP}$ is inside
@@ -357,8 +382,17 @@ $$
 
 Nobody has proven $\mathsf{NP} \neq \mathsf{QMA}$ or found a problem
 that provably needs a quantum witness, so that separation is open, like
-$\mathsf{P}$ vs. $\mathsf{NP}$ and $\mathsf{BPP}$ vs. $\mathsf{BQP}$. You
-can still see *why* a quantum witness could plausibly matter for some
+$\mathsf{P}$ vs. $\mathsf{NP}$ and $\mathsf{BPP}$ vs. $\mathsf{BQP}$.
+
+That comparison changes the checker and the proof together. The class
+$\mathsf{QCMA}$ changes only the checker: Merlin sends an ordinary bit string
+and Arthur checks it with a quantum circuit. Since a $\mathsf{QMA}$ verifier
+can begin by measuring the witness into a bit string,
+$\mathsf{NP}\subseteq\mathsf{QCMA}\subseteq\mathsf{QMA}$. Whether a quantum
+witness helps a quantum verifier is the question whether
+$\mathsf{QCMA}=\mathsf{QMA}$, which is open too.
+
+You can still see *why* a quantum witness could plausibly matter for some
 problems.
 
 Consider a problem whose natural witness isn't a string or a formula, but

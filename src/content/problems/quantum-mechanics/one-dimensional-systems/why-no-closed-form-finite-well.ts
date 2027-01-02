@@ -22,12 +22,12 @@ export const whyNoClosedFormFiniteWell: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["transcendental", "trig function tangled with", "no algebraic isolation", "tangent and a square root", "trig function and a square root", "trigonometric function and a square root", "same unknown inside", "transendental", "cant isolate", "can not isolate", "can not be isolated", "no algebraic", "algebra cant", "can not be rearranged", "cant be rearranged", "inside tan", "inside a tan", "inside the tangent", "inside a trig", "in the tangent and"],
+        phrases: ["transcendental", "trig function tangled with", "no algebraic isolation", "tangent and a square root", "trig function and a square root", "trigonometric function and a square root", "same unknown inside", "transendental", "cant isolate", "can not isolate", "can not be isolated", "no algebraic", "algebra cant", "can not be rearranged", "cant be rearranged", "inside tan", "inside a tan", "inside the tangent", "inside a trig", "in the tangent and", "not possible to separate", "cannot separate e", "in two places", "both inside", "tan and", "numerics", "solved numerically", "cant get it by itself", "can not get it by itself", "trigonometric and an algebraic"],
         missingFeedback:
           "Name the kind of equation you are stuck with. Say what two things it puts on either side, and why E cannot be pulled out of them.",
       },
       {
-        phrases: ["outside region forbidden entirely", "no kappa side", "no kappa", "forbidden", "walls are infinite", "infinite walls","vanishes at the wall", "vanish at the wall", "zero at the walls", "sin(kl)", "sin(ka)", "n pi", "nothing outside", "infinitely high", "only one place"],
+        phrases: ["outside region forbidden entirely", "no kappa side", "no kappa", "forbidden", "walls are infinite", "infinite walls","vanishes at the wall", "vanish at the wall", "zero at the walls", "sin(kl)", "sin(ka)", "n pi", "nothing outside", "infinitely high", "only one place", "sin of something", "sine to be zero", "sine vanishing", "sine is zero", "no outside", "no part outside", "nothing on the outside", "zero at the edges", "walls were infinite", "hard walls", "kl=n pi", "kl = n pi", "endless walls", "no exterior"],
         missingFeedback:
           "You have said why this equation resists algebra. The comparison is still open: in the idealized case there was no exterior region to match onto at all, so one whole side of the equation never appeared. Say what the matching condition collapsed to there, and why that one does solve.",
       },

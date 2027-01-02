@@ -41,19 +41,19 @@ export const shorsAlgorithmDoesNotProvePNeqBqp: ConceptualProblem = {
           "easier than np",
           "thought to be easier",
           "is an easier",
-          "in np and conp",
+          "in np and conp", "not complete", "not so hard as np", "not the hardest", "hardest ones", "easier hard problem", "no reduction", "cant reduce", "cannot reduce", "not one of the super hard", "not np complete", "hardest puzzles", "translated into factoring", "every other np problem", "not np hard",
         ],
         missingFeedback:
-          "The missing mathematical claim is covered. The second point is about placement: what Shor gives is an algorithm for factoring. Say where that problem sits relative to the hardest problems in NP, and why that placement stops the algorithm from carrying over to them.",
+          "The missing mathematical claim is covered. The second point is about placement: what Shor gives is an algorithm for factoring. Say where that problem sits relative to the hardest problems in NP, and what that placement means for carrying the algorithm over to them.",
       },
       {
-        phrases: ["unproven", "not proven", "conjecture", "widely believed", "just believed", "only believed", "an assumption", "believed hard", "assumed hard", "nobody has proven", "nobody has proved", "no one has proven", "no one has proved", "havent proven", "havent found", "might be a fast", "could still be in p", "might be in p", "may be in p", "nobody has done", "need a lower bound", "need an unconditional", "have a lower bound", "dont have a lower bound", "do not have a lower bound", "open problem"],
+        phrases: ["unproven", "not proven", "conjecture", "widely believed", "just believed", "only believed", "an assumption", "believed hard", "assumed hard", "nobody has proven", "nobody has proved", "no one has proven", "no one has proved", "havent proven", "havent found", "might be a fast", "could still be in p", "might be in p", "may be in p", "nobody has done", "need a lower bound", "need an unconditional", "have a lower bound", "dont have a lower bound", "do not have a lower bound", "open problem", "nobody proved", "just because no one", "just because nobody","maybe factoring is in p", "not finding","dont know for sure", "only not known", "still open", "is open", "absence of", "could still invent", "only a belief", "requires a lower bound", "lower bound for factoring is lacking", "same as doesnt exist", "we only think"],
         missingFeedback:
           "You have located factoring in the class landscape. Now look at the other leg: what is the actual status of 'nobody has found a fast classical method', as a claim, and what kind of result would change it?",
       },
     ],
     incorrectFeedback:
-      "Two separate points get skipped here, and both are easy to miss because the algorithm really is a landmark. The first confuses 'nobody has found a fast classical method' with 'no fast classical method exists'. One is a fact about the last fifty years of effort; the other is a mathematical claim that has never been established. The second point is about placement: factoring is widely thought to be easier than the hardest problems in NP, so a quantum algorithm for it does not carry over to those, and proving it classically hard would not change that.",
+      "Two separate points get skipped here, and both are easy to miss because the algorithm really is a landmark. The first confuses 'nobody has found a fast classical method' with 'no fast classical method exists'. One is a fact about the last fifty years of effort; the other is a mathematical claim that has never been established. The second point is about placement: factoring is widely thought to be easier than the hardest problems in NP, so a quantum algorithm for it is not known to carry over to those, and proving it classically hard would not change that.",
     partialFeedback:
       "Half of it is there. There are two separate points, not one: the missing mathematical claim about classical difficulty, and the question of where factoring sits relative to the hardest problems in NP. Name both.",
     modelAnswers: [
@@ -84,7 +84,7 @@ export const shorsAlgorithmDoesNotProvePNeqBqp: ConceptualProblem = {
       },
       {
         description:
-          "Separately, factoring is not known to be $\\mathsf{NP}$-complete: it sits in $\\mathsf{NP}\\cap\\mathsf{coNP}$, a class widely believed to be strictly easier than the $\\mathsf{NP}$-complete problems (since an $\\mathsf{NP}$-complete problem in $\\mathsf{coNP}$ would imply $\\mathsf{NP}=\\mathsf{coNP}$, itself believed false). So its quantum algorithm gives nothing for $\\mathsf{NP}$-complete problems. A proof of factoring's classical hardness would not change that: it would give $\\mathsf{P}\\neq\\mathsf{NP}$, but leave open whether $\\mathsf{NP}\\subseteq\\mathsf{BQP}$.",
+          "Separately, factoring is not known to be $\\mathsf{NP}$-complete: it sits in $\\mathsf{NP}\\cap\\mathsf{coNP}$, a class widely believed to be strictly easier than the $\\mathsf{NP}$-complete problems (since an $\\mathsf{NP}$-complete problem in $\\mathsf{coNP}$ would imply $\\mathsf{NP}=\\mathsf{coNP}$, itself believed false). So its quantum algorithm gives no known method for $\\mathsf{NP}$-complete problems. A proof of factoring's classical hardness would not change that: it would give $\\mathsf{P}\\neq\\mathsf{NP}$, but leave open whether $\\mathsf{NP}\\subseteq\\mathsf{BQP}$.",
       },
       {
         description:

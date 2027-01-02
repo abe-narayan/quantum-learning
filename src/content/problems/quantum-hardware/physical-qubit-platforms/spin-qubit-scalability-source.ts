@@ -34,7 +34,7 @@ export const spinQubitScalabilitySource: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Coherence time and gate speed describe how good one qubit is. The question asks about a different kind of claim." },
-    { text: "Ask which industry already knows how to make billions of tiny devices, and what that would mean for building a large quantum machine." },
+    { text: "A large quantum computer needs very many qubits. For each option, ask whether it says anything about how that many would be built." },
   ],
   solution: {
     steps: [{ description: "Spin qubits' distinct scalability pitch is small device size enabling reuse of existing semiconductor fabrication tooling, not a coherence-time or gate-speed claim." }],

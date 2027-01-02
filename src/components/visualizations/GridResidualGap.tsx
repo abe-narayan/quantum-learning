@@ -111,7 +111,7 @@ export function GridResidualGap() {
       caption="The lowest ⟨H⟩ on an n × n grid minus the true minimum of −1, for every n from 5 to 225, on a logarithmic scale. The joined rings are five grids that each contain the one before: the first three give the same gap."
     >
       <FigureCanvas
-        label="Scatter of the grid search's residual gap against the number of grid points per angle. The dots jump up and down between about 10 percent and below a millionth of a percent, with no smooth trend. The nested grids of 15, 29 and 57 points all leave a gap of 0.044 percent, 113 points leaves 0.035 percent, and 225 points leaves 0.00014 percent."
+        label="Scatter of the grid search's residual gap against the number of grid points per angle. The dots jump up and down between 20 percent and a few millionths of a percent, with no smooth trend. The nested grids of 15, 29 and 57 points all leave a gap of 0.044 percent, 113 points leaves 0.035 percent, and 225 points leaves 0.00014 percent."
         draw={draw}
         widths={[350, 640]}
       />

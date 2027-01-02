@@ -21,12 +21,12 @@ export const whichStepWasQuantum: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["period-finding", "period finding", "order-finding", "finding the period", "quantum circuit", "qft", "measurement distribution", "finding r", "find r", "find the period", "fourier transform"],
+        phrases: ["period-finding", "period finding", "order-finding", "finding the period", "quantum circuit", "qft", "measurement distribution", "finding r", "find r", "find the period", "fourier transform", "repeat length", "find the repeat", "finding the repeat", "pattern repeats", "repeat period", "find the pattern", "finding the pattern", "only the circuit"],
         missingFeedback:
           "You have listed the classical steps. Now name the single step that cannot be done that way, and say what it uses that pen and paper does not have.",
       },
       {
-        phrases: ["everything else", "every other step", "all the other steps", "the rest of the steps", "ordinary arithmetic", "ordinary computer", "normal computer", "done by hand", "others are classical", "rest are classical", "gcds are classical", "gcd are classical", "easy classical", "rest is", "rest are", "normal math", "normal maths", "classical math", "ordinary calculation", "laptop", "only period", "only the period", "only order", "only one needing", "only quantum part"],
+        phrases: ["everything else", "every other step", "all the other steps", "the rest of the steps", "ordinary arithmetic", "ordinary computer", "normal computer", "done by hand", "others are classical", "rest are classical", "gcds are classical", "gcd are classical", "easy classical", "rest is", "rest are", "normal math", "normal maths", "classical math", "ordinary calculation", "laptop", "only period", "only the period", "only order", "only one needing", "only quantum part", "calculator", "the rest you", "sums except", "ordinary sums", "else is classical", "gcds are", "other things are", "factors classically", "simple arithmetic", "just normal", "classical pre", "gcd check", "coprimality", "called once", "remaining steps are classical"],
         missingFeedback:
           "You have identified the quantum step. Now be explicit about the remainder: list the operations in the worked example that a laptop could still do quickly for a number hundreds of digits long, so the contrast is visible.",
       },
@@ -45,7 +45,7 @@ export const whichStepWasQuantum: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Choosing a, checking $\\gcd(a,N) = 1$, computing $a^{r/2} \\bmod N$, and the two final gcd computations are all ordinary classical arithmetic." },
+      { description: "Choosing $a$, checking $\\gcd(a,N) = 1$, reading a candidate $r$ off the measured outcome $x$ (reduce $x/2^t$ by continued fractions and check that $a^r \\bmod N = 1$), computing $a^{r/2} \\bmod N$, and the two final gcd computations are all ordinary classical arithmetic." },
       { description: "Only the period-finding circuit's QFT-based interference step, the one producing the sharp probability peaks, requires a quantum computer." },
     ],
     finalAnswer: "Every other step, the gcd computations and the continued-fraction post-processing included, is ordinary arithmetic. Only period-finding needs the quantum machine, because that is where the QFT interferes the counting register into a distribution peaked at or near multiples of $2^t/r$, with $r$ the period.",

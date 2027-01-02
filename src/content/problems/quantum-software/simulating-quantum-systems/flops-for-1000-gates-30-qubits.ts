@@ -23,12 +23,13 @@ export const flopsFor1000Gates30Qubits: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.02,
+    tolerance: 0.03,
     toleranceType: "relative",
     incorrectFeedback: "Compute $1000 \\times 2^{30}$.",
     nearMisses: [
       { value: 2 ** 30, tolerance: 0.02, feedback: "That is $2^{30}$, the cost of a single gate. Every gate touches the whole state vector, so the total multiplies by the gate count." },
       { value: 1000 * 30, tolerance: 0.02, feedback: "That treats the cost as linear in the qubit count. State-vector simulation touches $2^n$ amplitudes per gate, not $n$." },
+      { value: 1e12, tolerance: 0.02, feedback: "That takes $2^{30}$ to be $10^{9}$, which leaves the total about 7% low. Use $2^{30} \\approx 1.074 \\times 10^{9}$." },
     ],
   },
   hints: [

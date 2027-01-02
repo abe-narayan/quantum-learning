@@ -10,7 +10,7 @@ export const linearSystemsPolynomialDegreeForTargetEpsilon: NumericProblem = {
     title: "Polynomial Degree for a Target Inversion Accuracy",
     course: "algorithmic-frontiers",
     lesson: "apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["quantum-linear-systems", "qsvt", "condition-number", "hhl"],
@@ -49,7 +49,7 @@ export const linearSystemsPolynomialDegreeForTargetEpsilon: NumericProblem = {
   },
   hints: [
     { text: "The lesson uses the simplified estimate degree ≈ $\\kappa\\cdot\\ln(1/\\epsilon)$; the full bound is $O(\\kappa \\log(\\kappa/\\epsilon))$." },
-    { text: "$\\ln(1/0.001) = \\ln(1000) \\approx 6.9078$." },
+    { text: "The logarithm is the natural one, and its argument is $1/\\epsilon$, which here is 1000." },
     { text: "Multiply by $\\kappa$, then round up to a whole number, as the question asks." },
   ],
   solution: {
@@ -64,6 +64,6 @@ export const linearSystemsPolynomialDegreeForTargetEpsilon: NumericProblem = {
   explanation: {
     correctIdea: "The polynomial degree needed to approximate $1/x$ away from zero grows with both $\\kappa$ and the target accuracy, so a worse-conditioned matrix or a tighter error costs more queries.",
     whyCorrect: "This is exactly the quantitative dependence the lesson's regularization discussion establishes: $\\kappa$ sets how close to the unbounded singularity at $x = 0$ the approximation must remain valid.",
-    whyWrong: ["The full bound is $O(\\kappa \\log(\\kappa/\\epsilon))$, which carries an extra $\\log \\kappa$ inside the logarithm; this problem asks for the simplified estimate $\\kappa\\cdot\\ln(1/\\epsilon)$ only. Using log base 10 or log base 2 instead of the natural log, or forgetting to round up, both give a degree that doesn't actually match the lesson's stated $\\ln(1/\\epsilon)$ scaling."],
+    whyWrong: ["The full bound is $O(\\kappa \\log(\\kappa/\\epsilon))$, which carries an extra $\\log \\kappa$ inside the logarithm; this problem asks for the simplified estimate $\\kappa\\cdot\\ln(1/\\epsilon)$ only. Using log base 10 or log base 2 instead of the natural log, or forgetting to round up, gives a number that is not the lesson's estimate rounded up."],
   },
 };

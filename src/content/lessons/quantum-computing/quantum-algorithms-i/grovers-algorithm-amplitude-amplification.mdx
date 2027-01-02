@@ -34,6 +34,19 @@ Search 16 items for the one marked item, and three Grover iterations find it wit
 The original paper, with a quadratic speedup over classical search of an unsorted database.
 </ResearchConnection>
 
+## How many iterations does Grover's algorithm need?
+
+For one marked item among $N$, run the whole number of iterations closest to
+$\frac{\pi}{4\theta}-\frac12$, where $\sin\theta=1/\sqrt N$. For large $N$
+this is about $\frac{\pi}{4}\sqrt N$, and each iteration uses one query.
+
+| Items $N$ | Iterations | Chance of finding the marked item |
+| --- | --- | --- |
+| 4 | 1 | 100% |
+| 16 | 3 | 96.1% |
+| 1,024 | 25 | 99.95% |
+| 1,048,576 | 804 | above 99.999% |
+
 ## The success probability after k iterations
 
 ### The 2D subspace
@@ -105,7 +118,7 @@ $$
 
 ### The optimal iteration count
 
-$P(\text{marked})=1$ exactly when $(2k+1)\theta=\pi/2$, i.e.
+$P(\text{marked})$ first reaches $1$ where $(2k+1)\theta=\pi/2$, i.e.
 $k=\frac{\pi}{4\theta}-\frac12$. Since $\theta=\arcsin(1/\sqrt N)\approx
 1/\sqrt N$ for large $N$, this gives
 $k_{\text{opt}}\approx\frac{\pi}{4}\sqrt N-\frac12$, the source of
@@ -176,6 +189,16 @@ $(2(3)+1)\theta=7\theta\approx1.769$ rad, so
 $P=\sin^2(1.769)\approx\sin^2(101.3°)\approx0.961$. The result is $96.1\%$,
 short of $100\%$ because $k=3$ is close to the continuous optimum for $N=16$
 without being exactly on it.
+
+## More than one marked item
+
+If $M$ of the $N$ items are marked, take $|\beta\rangle$ to be the uniform
+superposition of the marked items and $|\alpha\rangle$ that of the rest. The
+same rotation appears, now with $\sin\theta=\sqrt{M/N}$, and when $M$ is small
+compared with $N$ the best count is about $\frac{\pi}{4}\sqrt{N/M}$. For $N=64$
+and $M=4$ the angle is that of one item in $16$, so three iterations succeed
+with probability $96.1\%$. Six, the right number for one item in $64$, would
+give only $2.0\%$.
 
 ## Common mistakes
 

@@ -23,7 +23,7 @@ export const postMeasurementStateComponent: NumericProblem = {
     tolerance: 0.001,
     incorrectFeedback: "First project (keep only the $|0\\rangle,|1\\rangle$ components), then renormalize the resulting 2-component vector to unit length.",
     nearMisses: [
-      { value: 1 / Math.sqrt(3), tolerance: 0.002, feedback: "That is the amplitude after projecting but before renormalizing. The projected vector has norm $\\sqrt{2/3}$, so dividing by it lifts the amplitude to $1/\\sqrt{2}$." },
+      { value: 1 / Math.sqrt(3), tolerance: 0.002, feedback: "That is the amplitude after projecting but before renormalizing. The projected vector has norm $\\sqrt{2/3}$, less than 1, so it is not yet a state. Divide it by that norm." },
       { value: 0.5, feedback: "0.5 is the post-measurement probability of $|0\\rangle$. The question asks for the amplitude, which is its square root." },
       { value: 1, feedback: "Amplitude 1 would mean the outcome left the system in $|0\\rangle$ alone. The $N = 1$ eigenspace is two-dimensional, so both $|0\\rangle$ and $|1\\rangle$ survive the projection." },
     ],
@@ -41,7 +41,7 @@ export const postMeasurementStateComponent: NumericProblem = {
     finalAnswer: "$\\approx 0.7071$",
   },
   explanation: {
-    correctIdea: "Collapse means projecting and then renormalizing, not projecting alone.",
+    correctIdea: "Collapse means projecting and then renormalizing, because the squared amplitudes of the new state are probabilities and must again add to 1.",
     whyCorrect: "The projected (but not yet renormalized) amplitude $1/\\sqrt{3}$ is not itself a valid quantum amplitude, since the projected state isn't normalized.",
     whyWrong: ["Reporting $1/\\sqrt{3}$ (≈0.577) instead of the renormalized $1/\\sqrt{2}$ forgets the renormalization step entirely."],
   },

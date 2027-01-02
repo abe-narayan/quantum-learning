@@ -32,16 +32,17 @@ export const hhWithDephasingP0: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "If you answered the ideal value, you ignored the interleaved dephasing: the coherence present between the two H gates is partially destroyed, so $P(0)$ must land below the noiseless result. This is the noise-simulation lesson's worked example.",
+    incorrectFeedback: "Follow the density matrix through H, dephasing, H, dephasing, then read off the top-left entry. This is the noise-simulation lesson's worked example.",
     nearMisses: [
       { value: 1, feedback: "1 is the noiseless result, since $H\\cdot H = I$. The interleaved dephasing damages the coherence that lives between the two Hadamards, so some weight leaks to $|1\\rangle$." },
       { value: 0.8, tolerance: 0.005, feedback: "0.8 is the surviving coherence factor $1 -\\lambda$. $P(0)$ is (1 + that factor)/2, since the second Hadamard turns the surviving X-coherence into a Z-population." },
       { value: 0.5, feedback: "0.5 is full decoherence, what $\\lambda = 1$ would give. At $\\lambda = 0.2$ most of the coherence survives." },
+      { value: 0.82, tolerance: 0.005, feedback: "0.82 is the purity of the final state, $\\mathrm{Tr}(\\rho^2)$, not $P(0)$." },
     ],
   },
   hints: [
-    { text: "Without noise, $H$,$H = I$ exactly, giving $P(0) = 1$." },
-    { text: "With dephasing interleaved, the circuit no longer returns perfectly to $|0\\rangle$." },
+    { text: "Without noise, $HH = I$ exactly, giving $P(0) = 1$." },
+    { text: "Noise makes the state mixed, so track a density matrix. Write $\\rho$ after the first $H$, then apply the dephasing to its off-diagonal entries." },
     { text: "Re-derive the lesson's worked example: only the coherence present between the two H gates gets damaged, and the surviving coherence fixes how far below one $P(0)$ lands." },
   ],
   solution: {

@@ -65,6 +65,9 @@ Those are two rotations, and rotations are what angular momentum
 generates: $L_x$ turns a state about $x$ and $L_y$ turns it about $y$.
 The order matters for the operators just as it does for the book.
 
+The components $S_x,S_y,S_z$ of spin obey the same three relations. This
+lesson derives the orbital ones first and then checks spin.
+
 ## Angular momentum as an operator
 
 Classically, angular momentum is $\vec L=\vec r\times\vec p$, and the
@@ -219,6 +222,29 @@ agree for every $j$ shown.
   />
 </InteractiveSection>
 
+### Checking $[S_x,S_y]=i\hbar S_z$ for spin one-half
+
+The [spin one-half](/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems)
+matrices are small enough to multiply by hand:
+
+$$
+S_x=\frac{\hbar}{2}\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+S_y=\frac{\hbar}{2}\begin{pmatrix}0&-i\\i&0\end{pmatrix}
+$$
+
+The two orders give
+
+$$
+S_xS_y=\frac{\hbar^2}{4}\begin{pmatrix}i&0\\0&-i\end{pmatrix},\quad
+S_yS_x=\frac{\hbar^2}{4}\begin{pmatrix}-i&0\\0&i\end{pmatrix}
+$$
+
+and their difference is
+
+$$
+S_xS_y-S_yS_x=i\hbar\,\frac{\hbar}{2}\begin{pmatrix}1&0\\0&-1\end{pmatrix}=i\hbar S_z
+$$
+
 ## Can two components be known at once?
 
 $[L_x,L_y]\neq0$ means $L_x$ and $L_y$ **cannot in general both be sharp**:
@@ -255,7 +281,7 @@ precession induces in a nearby coil as it dies away.
   src="/images/photos/nmr-spectrometer.webp"
   width={330}
   height={440}
-  alt="A Bruker nuclear magnetic resonance (NMR) spectrometer, a tall cylindrical superconducting magnet system"
+  alt="A Bruker nuclear magnetic resonance (NMR) spectrometer: a tall white drum on three legs, its superconducting magnet, with tubes and cables on top"
   caption="An NMR spectrometer. The superconducting magnet inside this cylinder sets the frequency at which nuclear spins precess, and a radio pulse tips them so that the precession can be detected. The rate depends on the field and the nucleus."
   title="NMR spectrometer"
   credit="Andel Früh and Andreas Maccagnan / Wikimedia Commons"
@@ -301,7 +327,7 @@ $[L_y,L_x]=-i\hbar L_z$, since a commutator is antisymmetric.
 **Assuming $L_x$ and $L_y$ commute because they're "just" classical cross
 products of commuting quantities.** Classically $L_x,L_y$ are ordinary
 numbers and always commute; quantum mechanically they're operators built
-from $x,y,z,p_x,p_y,p_z$, and the one nonzero canonical commutator
+from $x,y,z,p_x,p_y,p_z$, and the canonical commutator
 $[z,p_z]=i\hbar$ survives the cross-product structure to produce a
 nonzero $[L_x,L_y]$.
 </Callout>

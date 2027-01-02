@@ -15,27 +15,28 @@ export const fullyDestructiveCrossBasis: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "For $|\\psi\\rangle=\\frac{1}{\\sqrt2}(|0\\rangle+e^{i\\varphi}|1\\rangle)$ with $\\varphi=\\pi$, find $P(+)$.",
+      "For $|\\psi\\rangle=\\frac{1}{\\sqrt2}(|0\\rangle+e^{i\\varphi}|1\\rangle)$ with $\\varphi=\\pi$, find $P(+)$, the probability of the outcome $|+\\rangle=\\frac{1}{\\sqrt2}(|0\\rangle+|1\\rangle)$.",
     inputHint: "as a decimal",
   },
   answer: {
     type: "numeric",
     value: 0,
     tolerance: 0.01,
-    incorrectFeedback: "$\\cos(\\pi) = -1$. Substitute into $(1+\\cos\\varphi)/2$.",
+    incorrectFeedback: "Write the state at $\\varphi=\\pi$, where $e^{i\\varphi}=-1$, and take its overlap with $|+\\rangle$ term by term.",
     nearMisses: [
-      { value: 1, feedback: "1 is $P(-)$. At $\\varphi = \\pi$ the state is $|-\\rangle$, so all the weight sits on the other X-basis outcome." },
-      { value: 0.5, feedback: "0.5 is the $\\varphi = \\pi/2$ case, where the interference term drops out. At $\\varphi = \\pi$ the term is at its most negative and cancels the 1 entirely." },
+      { value: 1, feedback: "1 comes from adding the two terms of the overlap as if both were positive, or from $(1-\\cos\\varphi)/2$, which belongs to the other outcome. At $\\varphi = \\pi$ the factor $e^{i\\varphi}$ in front of $|1\\rangle$ is $-1$." },
+      { value: 0.5, feedback: "0.5 is $\\tfrac14+\\tfrac14$: the two terms of the overlap squared separately. Add the two terms first, with their signs, then square the size of the sum." },
     ],
   },
   hints: [
     { text: "At $\\varphi=\\pi$ the phase factor is nothing but a sign flip, so first ask what $\\tfrac{1}{\\sqrt2}(|0\\rangle-|1\\rangle)$ is already called in the $X$ basis." },
     { text: "Write $\\langle+|$ in the computational basis and take its overlap with that state term by term." },
-    { text: "The two terms of the overlap come out equal in size and opposite in sign. Settle what that does to their sum before you square anything." },
+    { text: "Each term is one factor of $1/\\sqrt2$ from $|+\\rangle$ times one from $|\\psi\\rangle$, and the second term carries the sign of $e^{i\\pi}$. Add the two terms before you square anything." },
   ],
   solution: {
     steps: [
-      { description: "Substitute $\\cos(\\pi)=-1$.", latex: "P(+) = \\frac{1+(-1)}{2} = 0" },
+      { description: "Take the overlap term by term, using $e^{i\\pi}=-1$.", latex: "\\langle+|\\psi\\rangle = \\tfrac12\\left(1+e^{i\\pi}\\right) = \\tfrac12(1-1) = 0" },
+      { description: "Square its modulus.", latex: "P(+) = |0|^2 = 0" },
     ],
     finalAnswer: "$P(+) = 0$",
   },

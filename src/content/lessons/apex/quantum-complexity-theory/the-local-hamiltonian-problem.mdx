@@ -203,6 +203,15 @@ $2/3$-vs-$1/3$ gap in $\mathsf{QMA}$'s definition. Without it, telling
 "ground energy exactly $a$" from "ground energy exactly $a + 2^{-n}$" would
 require exponential precision, a different and much harder problem.
 
+3-SAT already has this form. The clause "$x_1$ or $x_2$ or $x_3$" is broken
+only by the assignment $000$, so give it the term
+$|000\rangle\langle 000|$ on those three qubits, and penalize the one
+violating assignment of every other clause the same way. The terms are all diagonal in the computational basis,
+so the ground-state energy of their sum is the smallest number of clauses
+that any assignment violates: $0$ if the formula is satisfiable, at least
+$1$ if not. Deciding between $a = 0$ and $b = 1$ decides 3-SAT, so
+$3$-Local Hamiltonian is at least as hard as every problem in $\mathsf{NP}$.
+
 ### Why is Local Hamiltonian in QMA?
 
 <TheoremBox title="k-Local Hamiltonian is in QMA" provenance="derived">
@@ -212,7 +221,9 @@ $\mathsf{QMA}$.
 
 </TheoremBox>
 
-The witness is the obvious one: Merlin sends the actual ground state
+As in the previous lesson, Merlin is the untrusted prover who sends a
+witness state and Arthur is the polynomial-time quantum verifier who tests
+it. The witness is the obvious one: Merlin sends the actual ground state
 $|\psi_0\rangle$ (any state with energy at most $a$ would do just as well,
 since that is all the argument uses on a YES instance). Arthur's job is to
 test whether $\langle \psi_0 | H | \psi_0 \rangle$ is below $a$ or above
@@ -399,7 +410,8 @@ showed that even $2$-Local Hamiltonian (Hamiltonians built entirely from
 terms acting on just *pairs* of qubits) is already
 $\mathsf{QMA}$-complete. One of their two proofs introduced
 perturbation-theory "gadgets" that simulate $3$-local terms with
-combinations of $2$-local ones. Subsequent work pushed the result further,
+combinations of $2$-local ones. (At $k = 1$ the problem is easy, since each
+qubit can be diagonalized on its own.) Subsequent work pushed the result further,
 toward physically motivated, highly restricted models: Oliveira and
 Terhal showed that $\mathsf{QMA}$-hardness survives even for qubits
 arranged on a **two-dimensional nearest-neighbor square lattice**.
@@ -422,10 +434,12 @@ arranged on a **two-dimensional nearest-neighbor square lattice**.
 Each step is strictly stronger than the last. The first says that some
 artificial 5-local construction is hard, and the lattice result says that
 hardness survives on essentially the simplest lattice geometry an
-experimentalist could ask for. The same
-family of exchange-coupled qubit interactions introduced physically in
-the [Spin Qubits](/lessons/quantum-hardware/physical-qubit-platforms/spin-qubits) lesson is one of the interaction families these later
-results cover, for worst-case coupling patterns on specific lattices.
+experimentalist could ask for. The exchange interaction of the
+[Spin Qubits](/lessons/quantum-hardware/physical-qubit-platforms/spin-qubits) lesson is covered too:
+[Schuch and Verstraete](https://arxiv.org/abs/0712.0483) showed that the
+Heisenberg model on a 2D square lattice, with the same coupling on every
+bond and a magnetic field chosen separately on each site, is
+$\mathsf{QMA}$-complete.
 
 ## What QMA-completeness means for physics
 
@@ -493,7 +507,14 @@ amplitudes.
 With $U_1 = X$ in the general formula above,
 $H_{\text{prop},1}$ is a $4\times4$ matrix in the ordered basis
 $\{|0,0\rangle, |0,1\rangle, |1,0\rangle, |1,1\rangle\}$ (clock qubit
-first, computational qubit second).
+first, computational qubit second):
+
+$$
+H_{\text{prop},1} = \frac12 \begin{pmatrix} 1 & 0 & 0 & -1 \\ 0 & 1 & -1 & 0 \\ 0 & -1 & 1 & 0 \\ -1 & 0 & 0 & 1 \end{pmatrix}.
+$$
+
+Each $-1$ joins a clock-$0$ state to the clock-$1$ state with the bit
+flipped.
 
 - The **correct** transition slice,
   $(|0,0\rangle + |1,1\rangle)/\sqrt2$ (clock $0$ paired with $|0\rangle$,
@@ -503,6 +524,11 @@ first, computational qubit second).
   $(|0,0\rangle + |1,0\rangle)/\sqrt2$ (the computational register left
   unchanged instead of flipped by $U_1$), has energy $1/2$, strictly
   positive.
+
+Both follow by multiplying. The matrix sends the correct slice,
+$(1,0,0,1)/\sqrt2$, to zero. It sends the wrong slice
+$w = (1,0,1,0)/\sqrt2$ to $(1,-1,1,-1)/(2\sqrt2)$, whose overlap with $w$
+is $(1+1)/4 = 1/2$.
 
 ## What worst-case hardness does not say
 
@@ -768,7 +794,8 @@ $\mathsf{NP}$-complete problems have efficient classical ones.
   rejected.
 - The hardness result tightens from $5$-local (Kitaev) to $3$-local
   (Kempe-Regev) to $2$-local (Kempe-Kitaev-Regev, 2006) to physically restricted models like
-  constant-type 2D nearest-neighbor qubit lattices (subsequent work),
+  qubits on a 2D square lattice with nearest-neighbor terms (subsequent
+  work),
   connecting an abstract completeness theorem directly to realistic
   spin-lattice physics.
 - This makes Local Hamiltonian $\mathsf{QMA}$'s Cook-Levin-style complete

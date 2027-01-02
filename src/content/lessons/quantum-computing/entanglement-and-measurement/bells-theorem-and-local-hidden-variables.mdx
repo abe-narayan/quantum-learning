@@ -86,9 +86,11 @@ quantum mechanics predicts can be broken. His paper drew little attention
 until the first laboratory tests in the 1970s, and Alain Aspect's
 experiments in the early 1980s made the case convincing, decades after
 Einstein's death. The form of his result that experimentalists went on to
-test is the CHSH bound, $|S|\leq2$. You can read the same two numbers on the
-blackboard behind Bell in the photograph below: at most 2 on a line marked
-"Einstein", and $2\sqrt2$ on a line marked "QM".
+test is the CHSH bound, $|S|\leq2$. Here $S$ is built from four
+correlations between two observers' results, three added and the fourth
+subtracted. You can read the bound on the blackboard behind Bell in the
+photograph below: at most 2 on a line marked "Einstein", with $2\sqrt2$ on
+a line marked "QM".
 
 <ExternalFigure
   src="/images/photos/john-bell-2.webp"
@@ -307,7 +309,8 @@ structure above, however exotic its hidden mechanism, can produce $|S|>2$,
 and that includes models nobody has invented yet. So if a loophole-free
 experiment measures $|S|>2$, every local hidden-variable explanation is
 ruled out together, whichever classical model someone happened to write
-down.
+down. (A loophole is a way for a real apparatus to miss the assumptions of
+the proof, such as leaving time for a signal to pass between the two sides.)
 
 ## Example: S for a model with constant outcomes
 
@@ -332,6 +335,12 @@ Bohmian mechanics is an actively studied example of such a theory, and
 Bell's theorem does not exclude it, because it does not satisfy the
 locality assumption the proof depends on. Bell's theorem is a statement
 about *local* determinism, not determinism in general.
+
+**Does a violation mean that a signal travels faster than light?** No.
+Whatever setting Bob chooses, Alice's own results on a pair in
+$|\Phi^+\rangle$ are $+1$ and $-1$ with probability $\tfrac12$ each. The
+correlation appears only when the two lists of results are compared, and that
+takes an ordinary message.
 
 <Callout type="mistake">
 **Believing $|S(\lambda)|=2$ for a fixed $\lambda$ contradicts

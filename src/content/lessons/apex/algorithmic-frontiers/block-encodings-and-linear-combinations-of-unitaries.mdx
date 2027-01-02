@@ -147,7 +147,7 @@ The general answer is to embed an *arbitrary* matrix $A$ (not necessarily unitar
 
 ### What a block encoding is
 
-Let $A$ be an $s\times s$ matrix with operator norm $\|A\|\leq1$ (a normalization requirement explained below; it can always be arranged by rescaling $A$). A unitary $U$ acting on a "system" register (holding $A$'s $s$ dimensions) plus an "ancilla" register is a **block encoding of $A$** if
+Let $A$ be an $s\times s$ matrix with operator norm $\|A\|\leq1$. The operator norm is the largest factor by which $A$ stretches a vector, its largest singular value; the requirement is explained below, and rescaling $A$ can always arrange it. A unitary $U$ acting on a "system" register (holding $A$'s $s$ dimensions) plus an "ancilla" register is a **block encoding of $A$** if
 
 <EquationReveal
   terms={[
@@ -169,6 +169,16 @@ U = \begin{pmatrix} A & * \\ * & * \end{pmatrix},
 $$
 
 where the three $*$ blocks are whatever they need to be to make $U$ unitary overall (their exact values are never used; only their existence, which guarantees $U$ is a valid unitary, matters). The $\|A\|\leq1$ requirement is the constraint that makes this possible: a unitary matrix's every entry, and more strongly every block's operator norm, is bounded by $1$, so a matrix with $\|A\|>1$ could never appear as a literal sub-block of *any* unitary.
+
+The condition is also enough. For a Hermitian $A$, one extra qubit does it:
+
+$$
+U=\begin{pmatrix}A&\sqrt{I-A^2}\\ \sqrt{I-A^2}&-A\end{pmatrix}.
+$$
+
+In $U^\dagger U$ the diagonal blocks are $A^2+(I-A^2)=I$, and the off-diagonal
+blocks cancel because $A$ commutes with $\sqrt{I-A^2}$. This shows that $U$
+exists, but for a large $A$ turning it into gates costs far too much.
 
 ### The post-selection interpretation
 
@@ -398,7 +408,7 @@ Now $\|A|\psi\rangle\|^2=\langle\psi|A^\dagger A|\psi\rangle$, and $A$ is Hermit
   explanation="It varies. The hypothesis that failed is not Hermiticity, which $B$ satisfies. What mattered above was that the anticommutation of $X$ and $Z$ made $A^2$ come out proportional to the identity, which happens exactly when all of A's singular values are equal. Here the success probability is $\langle\psi|B^2|\psi\rangle$, and $B^2$ has eigenvalues 0.81 and 0.09, so that expectation is a convex combination of those two numbers and sweeps the full interval as $|\psi\rangle$ rotates from one eigenvector to the other. The worked example's flat 0.5 is the degenerate-spectrum special case: $(X+Z)/2$ has both singular values equal to $1/\sqrt{2}$. Hermiticity was used in the derivation, so it is easy to mistake for the cause."
 />
 
-## Two common mistakes
+## Common mistakes
 
 <Callout type="mistake">
 **Thinking the success probability of a block encoding is generically $1/2$, because that's what this lesson's worked example gave.** It isn't. This example's constant $0.5$ success probability, for *every* input state, is a direct consequence of the specific algebraic fact $A^2=\tfrac12I$ (since $X$ and $Z$ anticommute). A generic block-encoded $A$ has a success probability $\|A|\psi\rangle\|^2$ that depends on $|\psi\rangle$ and can be arbitrarily close to $0$, which is why amplitude amplification is a standard companion technique to block encodings in practice, not an optional add-on.
@@ -406,6 +416,13 @@ Now $\|A|\psi\rangle\|^2=\langle\psi|A^\dagger A|\psi\rangle$, and $A$ is Hermit
 
 <Callout type="mistake">
 **Confusing the normalization $\|A\|\leq1$ requirement with $A$ needing to be a probability, a density matrix, or otherwise "already normalized" in some physical sense.** It's purely a linear-algebra requirement: a matrix can only sit as a sub-block of a unitary if its operator norm doesn't exceed $1$, since every entry (and more strongly every singular value) of a unitary matrix is bounded by $1$. If a matrix of interest has $\|A\|=c>1$, block-encode $A/c$ instead and remember to multiply results by $c$ afterward. That's bookkeeping, and the technique still applies.
+</Callout>
+
+<Callout type="mistake">
+**Running $U$ twice to apply $A^2$.** The top-left block of $U^2$ is in
+general not $A^2$, because the second run also brings the failed branches back.
+For the six-gate circuit $U^2=I$, while $A^2=\tfrac12I$. To get $A^2$, give
+each run its own fresh ancilla and keep the outcome where both read $0$.
 </Callout>
 
 ## Practice questions
@@ -488,7 +505,7 @@ Now $\|A|\psi\rangle\|^2=\langle\psi|A^\dagger A|\psi\rangle$, and $A$ is Hermit
    \frac{I+ZX}{2}=\begin{pmatrix}0.5&0.5\\-0.5&0.5\end{pmatrix},
    $$
 
-   which is not $A=(X+Z)/2$ and is not even Hermitian. Yet $B^\dagger B=\tfrac12I$ for this block too, so the success probability is still $0.5$ for every input and a check of the probability alone would not notice.
+   which is not $A=(X+Z)/2$ and is not even Hermitian. Yet, calling this block $C$, $C^\dagger C=\tfrac12I$ too, so the success probability is still $0.5$ for every input and a check of the probability alone would not notice.
 
    Conjugating the *target* instead of the control does nothing at all: $(I\otimes X)\,\text{CNOT}\,(I\otimes X)=|0\rangle\langle0|\otimes XIX+|1\rangle\langle1|\otimes XXX=\text{CNOT}$, since $X^2=I$ and $XXX=X$. Conjugating the control changes *when* the gate fires, conjugating the target can only change *what* it does (for $X$ it changes nothing), and an anti-control needs the first.
 

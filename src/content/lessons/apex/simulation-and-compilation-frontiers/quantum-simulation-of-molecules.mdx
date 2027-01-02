@@ -115,7 +115,7 @@ computer.
   width={500}
   height={934}
   lineArt
-  alt="Structural diagram of the FeMo-cofactor, the iron-molybdenum-sulfur active-site cluster of the nitrogenase enzyme"
+  alt="Line diagram of the FeMo-cofactor, the active-site cluster of nitrogenase: iron and sulfur atoms in two cage-like halves around a central carbon, with molybdenum at the bottom"
   caption="The FeMo-cofactor (MoFe₇S₉C, plus a homocitrate ligand): nitrogenase's active site, and a standard benchmark in the quantum-simulation resource-estimation literature, long expected to need a fault-tolerant quantum computer. A 2026 preprint (Zhai et al., arXiv:2601.04621) reports classical chemical accuracy for a widely studied model of it, so it should not be read as proven to be out of classical reach. Understanding it better bears directly on industrial nitrogen fixation, one of the most energy-intensive processes in modern agriculture."
   title="FeMoco cluster"
   credit="Smokefoot / Wikimedia Commons"
@@ -145,7 +145,9 @@ $$
 
 a one-body kinetic-plus-nuclear-attraction term for each electron, plus
 a two-body Coulomb repulsion term for every electron pair, acting on an
-**antisymmetric** (fermionic) many-electron wavefunction. Finding this
+**antisymmetric** (fermionic) many-electron wavefunction. Here electron $i$
+is at $\vec r_i$, and nucleus $A$ is at $\vec R_A$ with charge number $Z_A$.
+Finding this
 Hamiltonian's ground-state energy is the electronic structure problem.
 
 Why is this believed hard classically? For $n$ electrons distributed
@@ -169,6 +171,11 @@ exactly this strongly correlated regime in polynomial time, via
 Hamiltonian simulation. That conjecture is the hope behind this line of
 research.
 
+The 1 kcal/mol target comes from reaction rates, which vary with an energy
+barrier $\Delta E$ roughly as $e^{-\Delta E/k_BT}$. At room temperature
+$k_BT\approx0.59$ kcal/mol, so an error of 1 kcal/mol already changes the
+predicted rate by a factor of about $e^{1/0.59}\approx5$.
+
 ### Second quantization and the Jordan-Wigner transformation
 
 Second quantization rewrites the electronic Hamiltonian in terms of
@@ -185,7 +192,7 @@ $$
 
 where $\{A,B\}=AB+BA$. These relations, not any particular matrix
 representation, are what "fermionic" means algebraically: they encode
-the Pauli exclusion principle ($a_j^\dagger a_j^\dagger=0$, you cannot
+the [Pauli exclusion principle](/lessons/quantum-mechanics/identical-particles/the-pauli-exclusion-principle) ($a_j^\dagger a_j^\dagger=0$, you cannot
 create the same electron twice) and antisymmetry under particle
 exchange.
 
@@ -228,7 +235,7 @@ only nontrivial part of the transformation: qubit operators
 supported on different tensor factors always *commute* with each other
 (that is what a tensor product means), which is the *bosonic*, not
 fermionic, algebra. Without the Z-string, mapping each
-mode to its own qubit's raising/lowering operator would build
+mode (one spin-orbital) to its own qubit's raising/lowering operator would build
 the wrong particle statistics into the encoding. The Z-string's job is
 to convert that natural commutation into the required anticommutation,
 by attaching a $-1$ phase every time an operator is moved past an
@@ -249,6 +256,24 @@ for the smallest nontrivial case, $n=2$.
 
 </TheoremNote>
 </TheoremBox>
+
+### What a term of the Hamiltonian becomes
+
+Multiplying the mapped operators turns every term of $H$ into Pauli strings.
+Two examples:
+
+$$
+\begin{gathered}
+a_1^\dagger a_1=\frac{I-Z_1}{2}, \\
+a_1^\dagger a_3+a_3^\dagger a_1=\frac{X_1Z_2X_3+Y_1Z_2Y_3}{2}.
+\end{gathered}
+$$
+
+The first counts the electrons in mode 1. The second moves an electron
+between modes 1 and 3, and $Z_2$ flips the sign of the move when mode 2 is
+occupied. The register needs one qubit per spin-orbital: the FeMoco model of
+Reiher et al., 54 electrons in 108 spin-orbitals, fits on 108 qubits, although
+there are $\binom{108}{54}\approx2.5\times10^{31}$ ways to place the electrons.
 
 ### VQE and quantum phase estimation: the two paths forward
 

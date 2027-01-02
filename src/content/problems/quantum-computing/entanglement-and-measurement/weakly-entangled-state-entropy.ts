@@ -41,7 +41,7 @@ export const weaklyEntangledStateEntropy: NumericProblem = {
   hints: [
     { text: "$\\rho_A = \\mathrm{diag}(0.99, 0.01)$ directly from the amplitudes' squared magnitudes." },
     { text: "This is already diagonal, so its entropy is the Shannon entropy of (0.99, 0.01)." },
-    { text: "A very lopsided split like 99/1 gives entropy much closer to 0 than to 1." },
+    { text: "Evaluate $S = -p\\log_2 p - q\\log_2 q$ with $p = 0.99$ and $q = 0.01$. A split this lopsided should come out much closer to 0 than to 1." },
   ],
   solution: {
     steps: [

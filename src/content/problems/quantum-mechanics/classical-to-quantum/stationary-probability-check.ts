@@ -31,17 +31,17 @@ export const stationaryProbabilityCheck: NumericProblem = {
   hints: [
     { text: "Ask what time evolution does to an energy eigenstate: it multiplies the state by a phase factor and nothing else. The vector itself never rotates into anything new." },
     { text: "A global phase has unit modulus, so it drops out of every Born-rule probability. Write $|\\psi(t)\\rangle$ out and check which parts of it can survive into the modulus." },
-    { text: "The question asks for the probability of finding the same state you began in. If the state vector never leaves the ray it started on, that probability has nowhere to move to." },
+    { text: "The question asks for the probability of finding the same state you began in. If the state vector stays a multiple of the one it started as, compare that multiple's modulus with its value at $t=0$." },
   ],
   solution: {
     steps: [
-      { description: "$|1\\rangle$ is an eigenstate of $H$, so $|\\psi(t)\\rangle = e^{-iE_1t/\\hbar}|1\\rangle$ for all $t$." },
+      { description: "$|1\\rangle$ is an eigenstate of $H$, so $|\\psi(t)\\rangle = e^{-iE_1t/\\hbar}|1\\rangle$ for all $t$, where $E_1 = -\\hbar\\omega/2$ is its energy." },
       { description: "The overall phase factor has modulus 1 and never affects any Born-rule probability." },
     ],
     finalAnswer: "$P = 1$ for every $t$.",
   },
   explanation: {
-    correctIdea: "This is the defining property of a stationary state: probabilities never change.",
+    correctIdea: "$|1\\rangle$ has a definite energy, so time evolution only multiplies it by a phase, which changes no measurement probability. Such a state is called stationary.",
     whyCorrect: "The state vector accrues phase but stays proportional to $|1\\rangle$ forever, so measuring in the $|1\\rangle$ basis always gives certainty.",
     whyWrong: ["Assuming the probability decays or oscillates confuses this with a superposition of different energy eigenstates, which does precess."],
   },

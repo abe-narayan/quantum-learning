@@ -137,6 +137,16 @@ edge to edge.
 
 <SurfacePatchErrors />
 
+A decoder sees only the lit checks and picks a short chain that explains them.
+It need not find the chain that occurred. If the two together do not cross the
+patch, their product is a stabilizer and the stored qubit is unchanged.
+
+To see a correction fail, clear the patch and put $X$ errors on the center
+qubit and on the left-edge qubit level with it. Only the check right of center
+reads $1$. The shortest explanation is one error on the right-edge qubit, so
+the decoder applies $X$ there, which completes a line from edge to edge: a
+logical $X$. Distance 3 guarantees the correction of one error, not two.
+
 ### Why locality matters for real hardware
 
 Every code so far let any two qubits interact, with no notion of physical
@@ -173,7 +183,8 @@ hardware can measure at all.
 The distance scaling has been measured. In 2024, Google's Willow
 chip ran distance-3, distance-5 and distance-7 surface-code patches on the
 same device, each a bigger rotated grid of the same local stabilizer pattern. The logical error rate dropped roughly
-in half with each distance increase.
+in half with each distance increase, the sign of working below the
+[quantum error correction threshold](/lessons/quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead).
 
 ## Surface code and Shor code qubit counts
 
@@ -281,8 +292,8 @@ surface codes attractive on hardware with fixed wiring.
    guarantee over *every* weight-14 error, and the surface code corrects
    far more than that almost all the time. What determines
    success is not how many errors occurred but whether the error chain
-   and the decoder's chosen correction chain together close into a loop
-   that wraps the patch. Fifty errors scattered randomly across a
+   and the decoder's chosen correction chain together join one boundary
+   of the patch to the opposite one. Fifty errors scattered randomly across a
    distance-30 lattice form short, well-separated chains that
    minimum-weight matching pairs up correctly; sixteen errors placed
    along a single straight path across the patch defeat it, because
@@ -317,12 +328,11 @@ surface codes attractive on hardware with fixed wiring.
    lookup with no notion of time in it. A surface code cannot work that
    way. Its syndrome is hundreds of bits per round, rounds arrive every
    microsecond or so, and interpreting them means solving a
-   minimum-weight perfect matching problem over the defects. The hard
-   constraint is latency, not correctness: qubits keep decohering while
-   the decoder thinks, so a decoder that averages slower than the
-   measurement rate accumulates an unbounded backlog and the error
-   information goes stale faster than it can be used. This is why the
-   Google result above is reported as a decoder achievement as
+   minimum-weight perfect matching problem over the defects. Being right
+   is not enough: a decoder that averages slower than the measurement rate
+   accumulates an unbounded backlog, and a computation then waits longer
+   and longer for the decoded result before each $T$ gate. This is
+   why the Google result above is reported as a decoder achievement as
    much as a physics one, and why decoding hardware is built in FPGAs and
    custom silicon rather than run as a script.
 

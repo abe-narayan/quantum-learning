@@ -35,12 +35,12 @@ export const pPlusAtTwoThirdsPiPhase: NumericProblem = {
     incorrectFeedback: "Use $P(+)=\\frac{1+2\\operatorname{Re}(\\alpha^*\\beta)}{2}$ from the Measurement lesson, with $\\alpha=\\frac{1}{\\sqrt2}$ and $\\beta=e^{i\\delta}\\frac{1}{\\sqrt2}$.",
     nearMisses: [
       { value: 0.5, feedback: "0.5 is $P(0)$, the computational-basis probability. It doesn't depend on $\\delta$ at all, which is why you need the X basis to see a relative phase." },
-      { value: 0.75, feedback: "0.75 is $P(-)$, the other X-basis outcome. The two sum to 1, so check which sign the formula carries on the interference term." },
+      { value: 0.75, feedback: "0.75 comes from a wrong sign on the interference term: either $\\cos(2\\pi/3)$ was taken as positive, or the $P(-)$ formula, which subtracts that term, was used. 120° is in the second quadrant, where cosine is negative, and $P(+)$ adds the term." },
       { value: -0.5, feedback: "−0.5 is $\\cos \\delta$ itself. It still has to be folded into $P(+) = (1 + 2\\,\\mathrm{Re}(\\alpha^*\\beta))/2$, where $\\mathrm{Re}(\\alpha^*\\beta) = \\cos(\\delta)/2$." },
     ],
   },
   hints: [
-    { text: "This is the same $P(+)$ formula from the Measurement lesson, applied to a state with an explicit relative phase $\\delta$ between $\\alpha$ and $\\beta$." },
+    { text: "Write the state as $\\alpha|0\\rangle+\\beta|1\\rangle$ and use $P(+)=\\frac{1+2\\operatorname{Re}(\\alpha^*\\beta)}{2}$. Start by working out $\\alpha^*\\beta$, which is where the relative phase $\\delta$ enters." },
     { text: "$\\alpha^*\\beta = (1/\\sqrt{2})\\cdot e^{i\\delta}\\cdot(1/\\sqrt{2}) = e^{i\\delta}/2$, so $\\mathrm{Re}(\\alpha^*\\beta) = \\cos(\\delta)/2$." },
     { text: "$2\\pi/3$ is 120°, in the second quadrant, so $\\cos(\\delta)$ is negative. Evaluate it, then substitute into the $P(+)$ formula." },
   ],

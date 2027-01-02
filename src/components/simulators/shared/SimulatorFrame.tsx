@@ -30,6 +30,9 @@ export type SimulatorFrameProps = {
   phoneBelow?: ReactNode;
   /** A Segmented with at most four setups. */
   setups?: ReactNode;
+  /** In narrow one column the setups stand above the picture: for a picture
+      whose height depends on the setup, so that the chooser stays put. */
+  setupsOnTop?: boolean;
   /** At most three Slider elements, in a fragment. */
   sliders?: ReactNode;
   /** A Readouts with at most three items. */
@@ -72,6 +75,7 @@ export function SimulatorFrame({
   picture,
   phoneBelow,
   setups,
+  setupsOnTop,
   sliders,
   readouts,
   action,
@@ -89,12 +93,31 @@ export function SimulatorFrame({
   className,
 }: SimulatorFrameProps) {
   const speeds = speed?.options ?? [1, 2];
+  /* On a short wide screen the strip is below the first screen, so the main
+     button stands at the top of the side panel. Not where `extra` has controls
+     that belong beside it. */
+  const raised = !extra;
+  const mainButton = (place: string) => (
+    <button
+      type="button"
+      // Wide enough for "Advance", which replaces "Play" under reduced motion.
+      // In one column the main button takes its own line wherever the others
+      // would not fit beside it and Copy link would drop alone.
+      className={cn("btn min-w-25 px-4 aria-disabled:opacity-45", place)}
+      // Not `disabled`: a button that goes dead under the keyboard drops the focus on the page.
+      aria-disabled={action?.disabled || undefined}
+      onClick={() => action?.disabled || action?.onClick()}
+    >
+      {action?.label}
+    </button>
+  );
 
   return (
     <section data-simulator aria-label={label} className={cn("not-prose @container/sim font-sans text-t2 text-ink", className)}>
       <div className="panel">
         <div className="grid grid-cols-1 @min-[880px]/sim:grid-cols-[minmax(0,1fr)_clamp(18rem,27cqi,21.75rem)] @min-[880px]/sim:[reading-flow:grid-rows]">
           <div className="@container min-w-0">
+            {setups && setupsOnTop && <div className="px-5 pt-4 @min-[600px]/sim:hidden">{setups}</div>}
             {/* The height is held before the drawing is measured, so nothing
                 moves. It is the rule of usePictureHeight, in CSS. */}
             <div className="relative h-full min-h-[clamp(260px,85cqi,530px)] [@media(width>=600px)_and_(height<=500px)]:min-h-65">
@@ -107,20 +130,7 @@ export function SimulatorFrame({
             aria-label="Playback"
             className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-rule px-5 py-2.5 @min-[560px]/sim:gap-x-5 @min-[560px]/sim:px-7 @min-[560px]/sim:py-3 @min-[880px]/sim:col-span-2 @min-[880px]/sim:row-start-2"
           >
-            {action && (
-              // Wide enough for "Advance", which replaces "Play" under reduced motion.
-              <button
-                type="button"
-                // In one column the main button takes its own line wherever the
-                // others would not fit beside it and Copy link would drop alone.
-                className={cn("btn min-w-25 px-4 aria-disabled:opacity-45", step && "@max-[560px]/sim:basis-full")}
-                // Not `disabled`: a button that goes dead under the keyboard drops the focus on the page.
-                aria-disabled={action.disabled || undefined}
-                onClick={() => action.disabled || action.onClick()}
-              >
-                {action.label}
-              </button>
-            )}
+            {action && mainButton(cn(step && "@max-[560px]/sim:basis-full", raised && "@min-[880px]/sim:[@media(height<=820px)]:hidden"))}
             {extra}
             {step && (
               <button
@@ -179,9 +189,15 @@ export function SimulatorFrame({
             aria-label="Settings"
             className="flex min-w-0 flex-col gap-4 border-t border-rule p-5 @min-[560px]/sim:px-7 @min-[880px]/sim:col-start-2 @min-[880px]/sim:row-start-1 @min-[880px]/sim:border-t-0 @min-[880px]/sim:border-l [@media(width>700px)_and_(height<=820px)]:gap-2.5 [@media(width>700px)_and_(height<=820px)]:py-3.5 [@media(width>700px)_and_(height<=820px)]:leading-snug [@media(width>700px)_and_(height<=820px)_and_(pointer:fine)]:[&_input]:h-7"
           >
+            {action && raised && mainButton("hidden self-start @min-[880px]/sim:[@media(height<=820px)]:inline-block")}
             {setups && (
               // Side by side only where the box is also 30em wide, or large text is cut off.
-              <div className="@min-[560px]/sim:@min-[30em]/sim:@max-[880px]/sim:[&_.seg]:auto-cols-fr @min-[560px]/sim:@min-[30em]/sim:@max-[880px]/sim:[&_.seg]:grid-flow-col @min-[560px]/sim:@min-[30em]/sim:@max-[880px]/sim:[&_.seg]:grid-cols-none">
+              <div
+                className={cn(
+                  "@min-[560px]/sim:@min-[30em]/sim:@max-[880px]/sim:[&_.seg]:auto-cols-fr @min-[560px]/sim:@min-[30em]/sim:@max-[880px]/sim:[&_.seg]:grid-flow-col @min-[560px]/sim:@min-[30em]/sim:@max-[880px]/sim:[&_.seg]:grid-cols-none",
+                  setupsOnTop && "@max-[600px]/sim:hidden",
+                )}
+              >
                 {setups}
               </div>
             )}

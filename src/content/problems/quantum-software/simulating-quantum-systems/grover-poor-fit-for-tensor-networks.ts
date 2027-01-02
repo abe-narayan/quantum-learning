@@ -24,6 +24,9 @@ export const groverPoorFitForTensorNetworks: ConceptualProblem = {
         phrases: [
           "bond dimension of 2", "bond dimension 2", "bond dimension is 2", "bond dim 2", "bond is 2",
           "its 2", "rank of 2", "rank 2", "rank is 2", "at most 2", "at most two",
+          "size 2", "size two", "bond of 2", "bond of two", "bond dimension two", "bond dimension of two",
+          "dimension of two", "chi 2", "d=2", "two is enough", "only need two",
+          "needs to be 2", "need a bond of 2",
         ],
         missingFeedback:
           "A sum of two product states has a small Schmidt rank across every cut. State that rank, and what it means for the bond dimension of a tensor network holding the single-target Grover state.",
@@ -34,6 +37,12 @@ export const groverPoorFitForTensorNetworks: ConceptualProblem = {
           "scattered marked", "lots of marked", "lot of marked", "many scattered", "many items",
           "many targets", "many solutions", "set of targets", "large set",
           "number of marked items is large",
+          "many different", "many things", "lots of different", "lots of random", "lot of random",
+          "many random", "random marked", "random targets", "marked set is big", "large unstructured",
+          "large and unstructured", "many uncorrelated", "many unrelated", "loads of marked", "huge number",
+          "multi solution", "number of solutions is large",
+          "huge and random", "tons of",
+          "scattered solutions", "unstructured targets",
         ],
         missingFeedback:
           "The one-marked-item case is cheap, so the expense has to come from somewhere else. Say which change to the problem makes the marked-set state entangled, and what that does to the bond dimension.",

@@ -22,11 +22,14 @@ export const whySeparationEnablesOptimization: ConceptualProblem = {
     requiredConceptGroups: [
       {
         phrases: [
-          "inspect", "look at all", "look ahead", "see the whole", "read all", "check all",
-          "all the instructions", "rewrite the whole", "held as data", "whole circuit at once",
+          "inspect", "look at all", "read all", "check all",
+          "all the instructions", "rewrite the whole", "held as data",
           "examine it first", "examined first", "examine", "rewritten", "rewrite", "edited", "simplify",
           "reorder", "combine gates", "merge", "cancel", "remove gates", "as a whole",
-          "before any of it runs",
+          "take out", "remove wasted", "read over", "read the whole", "transform", "can be changed",
+          "optimisation requires", "optimization requires", "tidy", "make it shorter", "replacement",
+          "pattern match", "redundant",
+          "delete",
         ],
         missingFeedback:
           "Say what having the circuit sitting there as a structure lets you do to it before it runs. Be concrete about the operation.",
@@ -38,6 +41,14 @@ export const whySeparationEnablesOptimization: ConceptualProblem = {
           "cant undo", "can not go back", "no list to modify", "has nothing to", "nothing to work on",
           "never get to see", "one by one", "one at a time", "moment you call",
           "no equivalent intermediate",
+          "look ahead", "see the whole", "whole circuit at once", "whole circuit before", "whole list", "whole plan", "full circuit before",
+          "full list", "entire circuit before", "global view", "before any of it runs", "before anything runs",
+          "before it runs", "before doing it", "never has the list",
+          "before anything touches", "in advance", "no intermediate representation", "no lookahead", "no representation",
+          "change the past", "already changed", "already acted", "can not be removed",
+          "applied to the state at once",
+          "before any unitary", "all the gates first", "taken back", "has no list",
+          "ran each one right away",
         ],
         missingFeedback:
           "The advantage is half of it. The contrast: say what running each gate as it arrives leaves you with at the moment you would want to improve things.",

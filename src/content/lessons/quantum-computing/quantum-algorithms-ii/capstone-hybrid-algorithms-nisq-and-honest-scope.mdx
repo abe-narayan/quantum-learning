@@ -51,7 +51,7 @@ export const lessonMeta = {
   module: "capstone-hybrid-algorithms-nisq-and-honest-scope",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example"],
   objectives: [
     "Contrast Shor's algorithm's circuit-depth and error-tolerance requirements with VQE/QAOA's",
@@ -69,6 +69,10 @@ Shor's algorithm needs one long circuit to come out right from start to finish, 
 The two families differ in more than technique. They assume different
 machines, tolerate different failures, and offer different kinds of
 guarantee.
+
+Today's machines are called NISQ, for Noisy Intermediate-Scale Quantum
+([Preskill, 2018](https://arxiv.org/abs/1801.00862)): they run without full
+error correction, so gate errors limit how long a circuit can be.
 
 ## What near-term hardware can run
 
@@ -91,6 +95,9 @@ a single long, must-be-exactly-right circuit.
 A simple estimate shows why the length matters. If each gate fails
 independently with probability $\varepsilon$, a circuit of $G$ gates runs
 without a single failure with probability $(1-\varepsilon)^G$.
+QAOA on a triangle takes $3$ Hadamards and then $12$ gates a layer. At
+$\varepsilon=0.01$, a run has no failure with probability
+$0.99^{15}\approx0.86$ for one layer and $0.99^{75}\approx0.47$ for six.
 
 <GateErrorSurvival />
 

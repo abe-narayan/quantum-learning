@@ -113,7 +113,8 @@ export function CircuitBuilder() {
           />
           {/* The pull puts the wire names on the same edge as the gates above. Visible
               overflow: the knob's focus ring may reach past the drawing. */}
-          <div className="-ml-2.5 [&_svg]:block [&_svg]:overflow-visible">
+          {/* On a phone, room for three wires, so that choosing them moves no button. */}
+          <div className="-ml-2.5 min-h-[240px] @min-[600px]:min-h-0 [&_svg]:block [&_svg]:overflow-visible">
             <CircuitPicture
               qubits={qubits}
               gates={gates}

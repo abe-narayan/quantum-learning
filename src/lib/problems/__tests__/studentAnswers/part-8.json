@@ -7,13 +7,19 @@
       "nothing singles out one eigenvector, all of them give the same reading",
       "No, you cant choose one because the measurment didnt tell you which one",
       "choosing a single vector would be arbitrary and depends on which basis you picked, the projector does not depend on the basis",
-      "the superposition inside the degenerate space survives since the device never looked at it"
+      "the superposition inside the degenerate space survives since the device never looked at it",
+      "the machine only tells you the number, it doesnt tell you which of the vectors with that number you have, so you cant just choose one",
+      "Apparatus give only eigenvalue, it not know which eigenvector, so we keep all part of state which is in this eigenspace.",
+      "because the measurement never asked which degenerate state, the superposition inside the eigenspace has to survive untouched",
+      "Choosing a single eigenvector would assume information that was never obtained and would destroy coherences within the eigenspace that the measurement did not probe."
     ],
     "wrong": [
       "because the state always collapses to one single eigenvector chosen at random",
       "because that is the rule of quantum mechanics",
       "because the apparatus tells you which eigenvector you got",
-      "it uses the full projector rather than one eigenvector"
+      "it uses the full projector rather than one eigenvector",
+      "The full projector is used because all eigenvectors in the subspace are the same vector.",
+      "Because the projector is the rule given by the postulate for collapse."
     ]
   },
   "why-different-factor-observables-commute": {
@@ -25,13 +31,19 @@
       "they work on separate qubits and identity commutes with everything",
       "Yes they commute, each meets only the identity in its slot",
       "different qubit, so they dont interfere with eachother",
-      "multiplying tensor products goes slot by slot and X times I equals I times X"
+      "multiplying tensor products goes slot by slot and X times I equals I times X",
+      "X only changes the first qubit and Z only changes the second one so it doesnt matter which you do first",
+      "They operate on different qubit, each slot has one identity, and identity commute with any matrix.",
+      "Different qubits, so nothing ever has to be swapped.",
+      "the anticommutation of X and Z only matters when they hit the same qubit, here they hit separate ones so the order is irrelevant"
     ],
     "wrong": [
       "because X and Z commute with each other",
       "they anticommute so they cant commute",
       "because they are both pauli matrices",
-      "X0 and Z1 commute even though X and Z do not"
+      "X0 and Z1 commute even though X and Z do not",
+      "They do not commute, because X and Z anticommute and the tensor product keeps that.",
+      "Because the identity turns X into Z so they are the same operator."
     ]
   },
   "why-group-degenerate-eigenvectors": {
@@ -43,13 +55,19 @@
       "any basis of that eigenspace works so you sum them into one projector",
       "since they have the same eigenvalue you can factor it out and add up their projectors",
       "which vectors you pick inside the space is arbitary, the total projector stays the same",
-      "No need for separate terms, the outcome is identical for all of them"
+      "No need for separate terms, the outcome is identical for all of them",
+      "because if they have the same eigenvalue the measurement gives the same number so you cant know which one it was, so you put them in one bag",
+      "All vectors with same eigenvalue give same result in experiment, so we write only one projector for each eigenvalue.",
+      "there are infinitely many ways to pick the basis inside the degenerate subspace but they all add up to the same P, so P is the real object",
+      "The sum of the outer products over any orthonormal basis of the eigenspace is invariant, so the natural labeling is by eigenvalue, which is what a measurement of the observable can resolve."
     ],
     "wrong": [
       "because each eigenvector has its own different eigenvalue",
       "to make the calculation shorter",
       "because they are all the same vector",
-      "the decomposition groups eigenvectors with one eigenvalue into a single projector"
+      "the decomposition groups eigenvectors with one eigenvalue into a single projector",
+      "Because degenerate eigenvectors are linearly dependent so they are really only one vector.",
+      "To save ink, there is no physical reason at all."
     ]
   },
   "why-one-observable-may-not-suffice": {
@@ -59,13 +77,19 @@
       "the same number comes out for several basis states, so you need a second observable",
       "No, one value can belong to many states so it doesnt pick one",
       "a repeated eigenvalue leaves the state ambigous",
-      "many eigenvectors share it, you need another commuting observable to split them"
+      "many eigenvectors share it, you need another commuting observable to split them",
+      "because two different states give the same number so when you see the number you dont know which state it is",
+      "If one eigenvalue belong to two vectors, the result of measurement can not say which of the two is the state.",
+      "One label, several states, so the label is not enough.",
+      "Within a degenerate eigenspace the observable acts as a multiple of the identity, hence it cannot discriminate between any of its vectors or superpositions."
     ],
     "wrong": [
       "because every eigenvalue belongs to exactly one state",
       "because the measurment is never accurate enough",
       "it can fully identify the state, same value means same state",
-      "because a degenerate observable cannot by itself fully identify a unique basis state"
+      "because a degenerate observable cannot by itself fully identify a unique basis state",
+      "Because a degenerate observable is not Hermitian and so its eigenvalues are not real.",
+      "Because measuring it twice gives two different results."
     ]
   },
   "why-outcome-independent-disturbance": {
@@ -76,13 +100,19 @@
       "because plus and minus both have amplitude 1/root2 on zero",
       "No matter which you get, the probability of 0 is (1/sqrt2)^2 = 1/2",
       "the minus sign doesnt matter for z probabilities",
-      "both X eigenstates are evenly split between 0 and 1"
+      "both X eigenstates are evenly split between 0 and 1",
+      "after measuring X you get plus or minus and both of them are half 0 half 1, so the chance of 0 is a half either way",
+      "Both states after X measurement have amplitude 1/sqrt2 for zero, so probability of zero is one half in the two cases.",
+      "the two X states differ just by a minus in front of |1> and squaring kills the minus, and it isnt even on the |0> part",
+      "Each X eigenstate is unbiased with respect to the Z basis, so either outcome yields a uniform Z distribution."
     ],
     "wrong": [
       "because the qubit is still in state 0",
       "because measurment always gives 50 50",
       "the X outcome +1 gives Z=0 always and -1 gives Z=1",
-      "P(Z=0) is 0.5 regardless of which X outcome happened"
+      "P(Z=0) is 0.5 regardless of which X outcome happened",
+      "Because the X measurement does not change the state, it stays |0> whatever the outcome.",
+      "Because |+> gives Z=0 with probability 1 and |-> gives 0, and on average that is 0.5."
     ]
   },
   "bohr-radius-agreement-meaning": {
@@ -94,13 +124,19 @@
       "its the most likley radius but not the only one",
       "no orbit. the bohr radius is just where you find it most often, it could be anywhere",
       "the maximum of the radial probability is at the bohr radius, but the electron is spread out",
-      "No, r can be anything, 1 is only the most probable value"
+      "No, r can be anything, 1 is only the most probable value",
+      "no, its just the place it is most likely to be, sometimes it is closer and sometimes way further",
+      "No, it only show that the probability is biggest at Bohr radius, but electron can be also in other distance.",
+      "The calculation locates the maximum of r²|R|², a statement about a probability distribution; it says nothing like a sharp value, since repeated measurements would scatter broadly about it.",
+      "its more like a fuzzy cloud and 1 is the thickest part of the fuzz"
     ],
     "wrong": [
       "yes the electron orbits at exactly that radius",
       "it shows the average distance is the bohr radius so the electron stays there",
       "it does not mean anything",
-      "the result establishes that the largest value is at r=1"
+      "the result establishes that the largest value is at r=1",
+      "Yes, the electron orbits at exactly r=1, which proves the Bohr model right.",
+      "The result means the electron is always found at the Bohr radius."
     ]
   },
   "s-states-have-no-centrifugal-barrier": {
@@ -112,13 +148,19 @@
       "with no angular momentum there is no barrier, so the s electron can reach the origin",
       "the term has l(l+1) in it which is 0. the wavefunction is not zero at r=0",
       "no angular momentum means no centrifugal part so it has a chance of being at the nucleus",
-      "for l=0 the extra term is gone, so the density at the origin is not zero"
+      "for l=0 the extra term is gone, so the density at the origin is not zero",
+      "when l is 0 you multiply by zero so the extra part goes away, and then the electron is allowed to be right in the middle",
+      "Because l=0, the term l(l+1) is zero, so effective potential is only V. Then electron can be found at r=0.",
+      "Zero times anything is zero, so nothing pushes it off the nucleus.",
+      "the barrier is proportional to l(l+1) which is 0, so the electron can sit at the nucleus (psi(0) not 0)"
     ],
     "wrong": [
       "the centrifugal term vanishes but the electron can never be at r=0",
       "the barrier is infinite at r=0 so the s electron is never at the nucleus",
       "l=0 means the electron is not moving so it sits still",
-      "V eff reduces to V(r) for l=0 states"
+      "V eff reduces to V(r) for l=0 states",
+      "For l=0 the centrifugal term becomes infinite so the electron can never be at r=0.",
+      "The term vanishes, so the electron is pushed away from the nucleus and cannot be at r=0."
     ]
   },
   "what-fine-structure-breaks": {
@@ -129,13 +171,19 @@
       "the degeneracy in l. spin orbit coupling makes it depend on j",
       "the result that the energy is the same for all l, because spin couples to orbital motion",
       "the -13.6 eV over n squared formula. spin orbit adds an interaction between spin and L so levels split by j",
-      "that energy depends just on the principal quantum number, now it depends on total angular momentum too"
+      "that energy depends just on the principal quantum number, now it depends on total angular momentum too",
+      "it breaks the thing where energy only cares about n. now the electron spin talks to its orbit so j matters",
+      "It changes the result that energy depend only on n. Spin-orbit term couple spin and orbital momentum, so energy depends on j.",
+      "E_n no longer depends on n alone; spin-orbit brings in j.",
+      "l degeneracy gets lifted, because L·S = (J^2 - L^2 - S^2)/2 gives j dependence"
     ],
     "wrong": [
       "it breaks that energy depends on l and spin orbit makes it depend only on n",
       "fine structure breaks hydrogen",
       "it modifies the bohr radius and depends on m",
-      "spin orbit adds nothing, energy still depends only on n"
+      "spin orbit adds nothing, energy still depends only on n",
+      "Fine structure breaks the fact that energy depends on n, so energy now depends on m only.",
+      "It modifies the uncertainty principle by adding spin."
     ]
   },
   "why-coulomb-energy-ignores-l": {
@@ -147,13 +195,19 @@
       "l affects the effective potential and the solutions but the eigenvalue only depends on n for 1/r",
       "No contradiction, different l gives different wavefunctions with the same energy, only true for coulomb",
       "l matters for where the electron is, not for its energy. that is a coincidence of the inverse r potential",
-      "the centrifugal term changes the states, but with 1/r the effects cancel so E stays the same"
+      "the centrifugal term changes the states, but with 1/r the effects cancel so E stays the same",
+      "l changes what the wave looks like but for the 1/r pull the energies just happen to land on the same numbers",
+      "l is in the potential and change the shape of wavefunction, but only for Coulomb potential the energy come out same for all l.",
+      "l changes the shape, not the energy, thanks to a special symmetry of 1/r.",
+      "Both hold because l enters the operator and hence the eigenfunctions, while the spectrum's l-independence is a property peculiar to the Coulomb form, protected by the conserved Laplace-Runge-Lenz vector."
     ],
     "wrong": [
       "l doesnt change anything so the energy doesnt depend on it",
       "because the centrifugal term is zero",
       "every central potential has energy independent of l",
-      "l enters the effective potential but E_n does not depend on l"
+      "l enters the effective potential but E_n does not depend on l",
+      "The centrifugal term is zero for all l, so it never affects anything.",
+      "l only matters for the angular part, not the radial equation at all."
     ]
   },
   "why-h-commutes-with-lz": {
@@ -164,13 +218,19 @@
       "V(r) has no phi dependence and Lz is -i hbar d/dphi. p^2 is also unchanged by rotating",
       "momentum squared is a scalar so rotations leave it alone, same for the potential since it only depends on r",
       "the potential only depends on radius so rotating does nothing, the kinetic term looks the same in all directions, Lz rotates",
-      "rotating about z doesnt change the length of p or the distance r, and Lz is what rotates"
+      "rotating about z doesnt change the length of p or the distance r, and Lz is what rotates",
+      "if you spin everything around the z axis the speed squared stays the same and the distance to the middle stays the same, so neither part cares",
+      "Kinetic part has p squared which do not change with rotation. Potential depend only on r, and rotation about z not change r. Lz is the generator of rotation.",
+      "Lz = -i hbar d/dphi. V(r) has no phi in it, and the laplacian is also unchanged by shifting phi",
+      "Invariance of p² and of r under rotations about z implies [p², L_z] = 0 and [V(r), L_z] = 0, as L_z is the infinitesimal generator of those rotations."
     ],
     "wrong": [
       "because H commutes with Lz",
       "the kinetic term depends on the angle and the potential cancels it",
       "only the potential commutes with Lz, the kinetic term does not but the sum does",
-      "the kinetic term commutes with Lz and the potential term commutes with Lz"
+      "the kinetic term commutes with Lz and the potential term commutes with Lz",
+      "Because H and Lz are both Hermitian, so they commute.",
+      "The kinetic term commutes with Lz but the potential does not, only the sum does."
     ]
   },
   "amplitude-density-vs-probability": {
@@ -181,13 +241,19 @@
       "because c_i has the sqrt(dx) in it, squaring gives psi^2 dx so psi squared is probability per length",
       "its not a probability, it can be complex and bigger than 1. you have to square it and integrate over a region",
       "No its only an amplitude density, the dx shows the chance shrinks with the cell size",
-      "psi has units so it cant be a probability until you square it and multiply by a width"
+      "psi has units so it cant be a probability until you square it and multiply by a width",
+      "psi at one spot isnt a chance, you need a little width dx before you get a chance, and you square it too",
+      "psi(x) has unit of one over square root of length, so it can not be probability. The probability is |psi|^2 multiplied by dx.",
+      "psi is a density: no width, no probability.",
+      "it can be complex or negative so its not a probability, and even the square is per unit length, c_i has the sqrt(dx) so that |c_i|^2 is proportional to dx"
     ],
     "wrong": [
       "psi(x) is the probability of finding the particle at x",
       "because psi is complex",
       "psi squared is the probability at the point x",
-      "because of the continuum limit scaling psi cannot be interpreted as a probability"
+      "because of the continuum limit scaling psi cannot be interpreted as a probability",
+      "psi(x) is the probability of finding the particle at x, and dx has nothing to do with it.",
+      "psi(x) squared is the probability at the point x, the dx is just notation."
     ]
   },
   "commutator-antisymmetry-position-momentum": {
@@ -199,13 +265,19 @@
       "its the same two products but subtracted in the opposite order",
       "px - xp is just negative one times xp - px",
       "switching A and B swaps which product is taken away so the result is negated",
-      "Yes, by definition the commutator is antisymmetric: swap the operators and the sign changes"
+      "Yes, by definition the commutator is antisymmetric: swap the operators and the sign changes",
+      "[p,x] is px minus xp which is just the other one backwards, so it has a minus in front",
+      "Because commutator is AB minus BA. If we change the order we get BA minus AB, this is the negative of first one.",
+      "Swap the order, the subtraction reverses.",
+      "the definition is the first order minus the second order, so swapping p and x just swaps which term gets the minus sign"
     ],
     "wrong": [
       "because x and p commute so both are zero",
       "swapping the order gives the same thing",
       "because [x,p] = i hbar",
-      "because [p,x] must equal -[x,p] for any two operators"
+      "because [p,x] must equal -[x,p] for any two operators",
+      "Because x and p commute, so both are zero and zero equals minus zero.",
+      "Because [x,p] = i hbar, which only works for position and momentum."
     ]
   },
   "ehrenfest-second-theorem": {
@@ -217,13 +289,19 @@
       "the average force on the particle, like newtons law",
       "d<p>/dt = -<dV/dx> so momentum changes due to force on average",
       "the force averaged over the wavefunction. its the quantum version of F = dp/dt",
-      "average force, same as classical physics but only for averages"
+      "average force, same as classical physics but only for averages",
+      "it is the force, on average, just like newton said force changes momentum",
+      "It represent the mean force acting on particle, like F = ma but for the expectation value.",
+      "the rate of change of average momentum = minus the average slope of the potential, which is the classical force law",
+      "The commutator yields iħV'(x), hence d⟨p⟩/dt = −⟨dV/dx⟩: the quantum analogue of F = dp/dt, averaged over the wavefunction."
     ],
     "wrong": [
       "it is zero because momentum is conserved",
       "it should represent the velocity of the particle",
       "it is the force on each single measurement, so the particle follows a classical path",
-      "d<p>/dt represents how the momentum expectation changes in a potential V(x)"
+      "d<p>/dt represents how the momentum expectation changes in a potential V(x)",
+      "It should be zero because momentum is always conserved.",
+      "It represents the kinetic energy of the particle."
     ]
   },
   "synthesis-continuum-vs-finite-mapping": {
@@ -233,13 +311,19 @@
       "numerics, because the space is infinite dimensional. nothing changed in the postulates",
       "we discretized the line and used split step fourier, the postulates stay the same",
       "used a computer simulation since there is no analytic answer, nothing new in the theory",
-      "split-operator method. needed since H has kinetic and potential parts that dont commute and no closed form. No postulate changed"
+      "split-operator method. needed since H has kinetic and potential parts that dont commute and no closed form. No postulate changed",
+      "we used a computer to step the wave forward bit by bit because there is no formula, and no the rules didnt change",
+      "The course solved it numerically by small time steps, because we can not write exponential of infinite matrix. No postulate was changed.",
+      "it used numerical simulation since the Hamiltonian is infinite dimensional and cant just be diagonalized by hand. nothing new in the postulates",
+      "The propagator cannot be written down for an arbitrary potential, so it was approximated by alternating potential and kinetic phases; evolution is still unitary generation by H, so no axiom changed."
     ],
     "wrong": [
       "we added a new postulate for continuous systems",
       "we used numerical methods which changed the schrodinger equation",
       "we used a matrix exponential the same way, nothing else needed",
-      "the course did something new to find how the state evolves and did not say why"
+      "the course did something new to find how the state evolves and did not say why",
+      "The course introduced a new postulate, the Schrödinger equation, because matrices do not work for a particle on a line.",
+      "We used the matrix exponential exactly as before, nothing numerical was needed."
     ]
   },
   "synthesis-stationary-density-constant": {
@@ -251,13 +335,19 @@
       "global phase drops out of expectation values. and ehrenfests theorem gives zero rate of change since H acts as E on both sides",
       "the phase factor cancels in any average, and separately <[H,x]> is zero in an eigenstate",
       "first |psi|^2 does not depend on time. second <[H,p]> = 0 for an eigenstate so d<p>/dt = 0",
-      "only the overall phase changes so the averages stay fixed, and ehrenfest gives d<p>/dt = -<V'> = 0"
+      "only the overall phase changes so the averages stay fixed, and ehrenfest gives d<p>/dt = -<V'> = 0",
+      "the only thing that changes is a spinning phase which cancels when you square it, and also the formula for how averages change gives zero",
+      "First, the eigenstate has only a phase factor, so density does not depend on time. Second, by Ehrenfest the derivative of <x> and <p> is zero.",
+      "Phase cancels; commutator expectation vanishes.",
+      "(1) the time factor has modulus 1 so probabilities dont change. (2) ehrenfest: <[H,x]> = 0 for an eigenstate so d<x>/dt=0, same for p"
     ],
     "wrong": [
       "because an eigenstate does not change at all",
       "because x and p commute with H so both are conserved in every state",
       "the energy is constant so x and p are constant",
-      "<x> and <p> are both exactly constant in time for an energy eigenstate"
+      "<x> and <p> are both exactly constant in time for an energy eigenstate",
+      "The eigenstate does not change at all in time, so nothing can change.",
+      "The phase cancels, and also the phase cancels for a second time."
     ]
   },
   "transmission-qualitative": {
@@ -269,13 +359,19 @@
       "e^-2ka gets exponentially smaller as a increases, a wall is millions of atoms wide so its practically zero",
       "It decreases exponentialy. For large barriers the number is astronomically small",
       "tunneling goes down exponentially with a, so only very thin atomic barriers let particles through",
-      "exponential decay with width, negligible for anything you can see"
+      "exponential decay with width, negligible for anything you can see",
+      "the wider the wall the way less chance to get through, it drops super fast, and a real wall is so thick the chance is basically zero",
+      "When the barrier is more wide, the probability decrease exponentially. For big objects the width is huge so we never observe tunneling.",
+      "Exponential in width, so hopeless for anything big.",
+      "adding width multiplies the probability by a constant factor smaller than 1 each time, so at everyday sizes it is unimaginably tiny"
     ],
     "wrong": [
       "it increases exponentially with width",
       "it decreases linearly with width so thick barriers are small",
       "tunneling gets more likely for macroscopic barriers",
-      "as barrier width a increases the tunneling probability changes"
+      "as barrier width a increases the tunneling probability changes",
+      "The probability goes down linearly with width, so a thick wall just has a somewhat smaller chance.",
+      "As the barrier gets wider the tunneling probability increases exponentially, but walls are too heavy."
     ]
   },
   "why-norm-is-preserved": {
@@ -287,13 +383,19 @@
       "U is unitary, it just rotates the state without stretching it",
       "since U dagger U is the identity <psi|U dagger U|psi> = <psi|psi> = 1",
       "Its unitary so the normalisation is kept",
-      "unitary operators keep inner products, so <psi|psi> is constant"
+      "unitary operators keep inner products, so <psi|psi> is constant",
+      "because U is unitary which means it only turns the state around and never makes it longer or shorter so the total stays 1",
+      "The evolution operator is unitary, it preserve the inner product, so the norm of state is same at every time.",
+      "U is unitary, so lengths are preserved.",
+      "unitary: U dagger times U is identity so they cancel inside the inner product"
     ],
     "wrong": [
       "because U is hermitian so it preserves the norm",
       "because probability must be conserved",
       "U is unitary so the norm grows over time",
-      "because a normalized wavefunction stays normalized under schrodinger evolution"
+      "because a normalized wavefunction stays normalized under schrodinger evolution",
+      "Because U is Hermitian, so it has real eigenvalues and the norm is real.",
+      "Because probability has to be conserved, so the wavefunction is renormalized after each step."
     ]
   },
   "why-p-hat-needs-i": {
@@ -304,13 +406,19 @@
       "d/dx is antihermitian, multiplying by i turns it hermitian",
       "so that p is hermitian. integration by parts gives a minus sign and the i cancels it",
       "the derivative picks up a minus sign when you integrate by parts, and complex conjugating i gives another one, so it is hermitian",
-      "Momentum is an observable so it must be self adjoint, plain d/dx isnt"
+      "Momentum is an observable so it must be self adjoint, plain d/dx isnt",
+      "momentum is something you measure so it has to be a real number, and the derivative by itself gives the wrong kind, the i fixes it",
+      "Momentum must be Hermitian operator to have real eigenvalue. Derivative alone is anti-Hermitian, so we need i.",
+      "d/dx flips sign when you move it to the other side (integration by parts), the i conjugates to -i and undoes that, giving hermitian",
+      "The derivative is antisymmetric with respect to the L² inner product; the factor i converts an anti-Hermitian generator into a Hermitian one with real spectrum."
     ],
     "wrong": [
       "because d/dx is already hermitian and i keeps it that way",
       "to get the units of momentum right",
       "the i makes the eigenvalues imaginary",
-      "p needs the factor of i because of the hermiticity requirement"
+      "p needs the factor of i because of the hermiticity requirement",
+      "The i is needed to get the units of momentum right.",
+      "Because d/dx is Hermitian already and the i keeps it that way for complex waves."
     ]
   },
   "why-plane-wave-not-normalizable": {
@@ -321,13 +429,19 @@
       "its spread evenly over the whole line so the integral blows up",
       "the magnitude is constant so it can not be normalised",
       "No, integral of 1 from minus infinity to infinity is infinite",
-      "it doesnt decay at large x so there is no constant that makes the total equal 1"
+      "it doesnt decay at large x so there is no constant that makes the total equal 1",
+      "the wave is the same size everywhere forever so if you add up all the chances you get infinity and not 1",
+      "The modulus of plane wave is one everywhere, therefore the integral from minus infinity to infinity is infinite, not one.",
+      "probability density is constant over an infinite line, normalization integral blows up",
+      "The density is uniform on an unbounded domain, so the normalization integral has no finite value for any nonzero amplitude."
     ],
     "wrong": [
       "because it decays to zero too quickly",
       "because it is complex so the probability is imaginary",
       "the integral of |psi|^2 is zero",
-      "a plane wave cannot represent a physical particle because of the normalization condition"
+      "a plane wave cannot represent a physical particle because of the normalization condition",
+      "The plane wave oscillates, so its integral averages to zero and cannot be 1.",
+      "Because it has an imaginary part, and probabilities must be real."
     ]
   },
   "why-symmetric-split-better": {
@@ -338,13 +452,19 @@
       "it gives a smaller error per step, dt cubed instead of dt squared",
       "half steps on both sides make the commutator error cancel out",
       "the symmetry removes the biggest error from V and T not commuting",
-      "error goes like dt^2 overall instead of dt because the two halves cancel eachother"
+      "error goes like dt^2 overall instead of dt because the two halves cancel eachother",
+      "if you do half before and half after, its balanced so the mistakes mostly cancel each other out",
+      "Because the symmetric order make the biggest error term cancel, so the method is more accurate with same cost.",
+      "Symmetry kills the leading error.",
+      "the leading [T,V] error cancels between the two half steps, giving second order global accuracy"
     ],
     "wrong": [
       "because it is exact with no error at all",
       "because it is more stable and unitary",
       "the other ordering is not unitary but this one is",
-      "because it uses two half steps around a full kinetic step"
+      "because it uses two half steps around a full kinetic step",
+      "The symmetric split preserves the norm while the other one does not.",
+      "Because T and V commute in the symmetric version, there is no error at all."
     ]
   }
 }

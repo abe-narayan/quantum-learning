@@ -68,7 +68,7 @@ export default async function CurrentQuantumPage() {
         <p className="small mt-3">
           Every entry was checked against its sources on{" "}
           <time dateTime={CURRENT_QUANTUM_CHECKED}>{formatEntryDate(CURRENT_QUANTUM_CHECKED)}</time>. An entry updated from a
-          source after that shows the date of the update.
+          source on that day or later shows the date of the update.
         </p>
         <SubjectFilter subjects={subjects} years={years} />
       </div>

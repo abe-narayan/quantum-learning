@@ -22,7 +22,7 @@ export const postulateProbabilityCalculation: NumericProblem = {
     type: "numeric",
     value: 0.25,
     tolerance: 0.01,
-    incorrectFeedback: "$P(+1) = |\\cos(\\pi/3)|^{2}$, not $\\cos(\\pi/3)$ itself. $\\cos(\\pi/3) = 0.5$.",
+    incorrectFeedback: "$P(+1)$ is the squared magnitude of the number multiplying $|e_+\\rangle$, not that number itself. Evaluate that number first, then square it.",
     nearMisses: [
       { value: 0.5, feedback: "0.5 is $\\cos(\\pi/3)$, the amplitude. The Born rule squares it." },
       { value: 0.75, feedback: "0.75 is $P(-1) = \\sin^{2}(\\pi/3)$. The question asks for the +1 outcome, whose coefficient is the cosine." },
@@ -41,7 +41,7 @@ export const postulateProbabilityCalculation: NumericProblem = {
     finalAnswer: "$P(+1) = 0.25$",
   },
   explanation: {
-    correctIdea: "Postulate 3 gives outcome probability as the squared magnitude of the overlap with the eigenvector.",
+    correctIdea: "The Born rule gives the probability of an outcome as the squared magnitude of the state's overlap with that outcome's eigenvector.",
     whyCorrect: "$0.5^{2} = 0.25$ directly, and $P(-1) = \\sin^{2}(\\pi/3) = 0.75$, summing correctly to 1.",
     whyWrong: ["Using $\\cos(\\pi/3) = 0.5$ directly as the probability skips the Born rule's squaring step."],
   },

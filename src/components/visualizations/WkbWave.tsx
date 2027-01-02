@@ -28,15 +28,17 @@ function wkb(n: number, x: number) {
   const a2 = 2 * n + 1;
   const a = Math.sqrt(a2);
   const q = Math.abs(x);
+  // Positive at the far right, the sign the exact eigenfunction has.
+  const odd = n % 2 ? -1 : 1;
   if (q < a) {
     const p = Math.sqrt(a2 - x * x);
     // ∫p dx from the left turning point, in closed form.
     const phase = (x * p) / 2 + (a2 / 2) * Math.asin(x / a) + (Math.PI * a2) / 4;
-    return Math.sqrt(2 / (Math.PI * p)) * Math.cos(phase - Math.PI / 4);
+    return odd * Math.sqrt(2 / (Math.PI * p)) * Math.cos(phase - Math.PI / 4);
   }
   const kappa = Math.sqrt(x * x - a2);
   const decay = (q * kappa) / 2 - (a2 / 2) * Math.log((q + kappa) / a);
-  const sign = x > 0 && n % 2 ? -1 : 1;
+  const sign = x < 0 ? odd : 1;
   return (sign * Math.sqrt(2 / (Math.PI * kappa)) * Math.exp(-decay)) / 2;
 }
 
@@ -82,7 +84,7 @@ export function WkbWave() {
       height: height - 28,
       at: [0, 28],
       x: { name: "position x, natural units", domain: [-HALF, HALF], ticks: [-6, -4, -2, 0, 2, 4, 6] },
-      y: { name: "ψ(x)", domain: [-0.85, 0.75], ticks: [-0.5, 0, 0.5] },
+      y: { name: "ψ(x)", domain: [-0.85, 1], ticks: [-0.5, 0, 0.5] },
     });
     const count = Math.floor((plot.right - plot.left) / (narrow ? 8 : 11));
     const rings = Array.from({ length: count + 1 }, (_, i) => {
@@ -121,8 +123,8 @@ export function WkbWave() {
             <Curve key={from} plot={plot} data={(x) => Math.max(-2, Math.min(2, wkb(n, x)))} from={from} to={to} />
           ))}
           <Dots plot={plot} points={rings} ring />
-          {/* Clear of the spike, which widens as it nears the top of the frame. */}
-          <Label x={plot.x(a) - 14} y={plot.top + 14} anchor="end" halo="ground">
+          {/* Clear of the spike, and outside it where the two are too close for the name. */}
+          <Label x={plot.x(a) + (n < 3 ? 8 : -14)} y={plot.top + 14} anchor={n < 3 ? "start" : "end"} halo="ground">
             turning point
           </Label>
           {!narrow &&

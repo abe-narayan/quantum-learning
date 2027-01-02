@@ -39,6 +39,11 @@ setups the simulator does this with the split-operator Fourier method. (Its
 free packet needs only one exact step of that method, and its well is solved
 exactly from the energy levels.)
 
+One step of length $\Delta t$ multiplies $\psi(x)$ by half a step of the
+potential's phase, goes to momentum space by a fast Fourier transform (FFT)
+for a full step of the kinetic phase, and comes back for the other half of
+the potential's.
+
 ## Why the evolution operator cannot simply be split
 
 The formal solution to the time-dependent <Term id="schrodinger-equation">Schrödinger equation</Term> is
@@ -87,7 +92,9 @@ $$
 **The leading error is proportional to the <Term id="commutator">commutator</Term>.** If $\hat T$ and
 $\hat V$ commuted, the split would be exact at every order. They don't,
 because $[\hat x,\hat p]\ne0$, so splitting is only
-approximate, with error shrinking as $\Delta t\to0$.
+approximate, with error shrinking as $\Delta t\to0$. (Here
+$A=-i\hat T/\hbar$ and $B=-i\hat V/\hbar$, so
+$[A,B]=-[\hat T,\hat V]/\hbar^2$.)
 
 ### The symmetric (Strang) split
 
@@ -152,6 +159,36 @@ why the method is unconditionally norm-preserving (as shown in Probability
 Density and Normalization) regardless of how large $\Delta t$ is, even
 though large $\Delta t$ still hurts *accuracy* through the commutator
 error just derived.
+
+### The split-operator method in Python
+
+Here is a whole run with NumPy, in natural units ($\hbar=m=1$): a Gaussian
+released at $x=-2$ in a harmonic well with $\omega=1$.
+
+```python
+import numpy as np
+
+N, dx, dt = 512, 0.05, 0.01
+x = (np.arange(N) - N // 2) * dx
+k = 2 * np.pi * np.fft.fftfreq(N, d=dx)
+V = 0.5 * x**2
+
+psi = np.exp(-(x + 2)**2 / 2)
+psi = psi / np.sqrt(np.sum(np.abs(psi)**2) * dx)
+
+half_V = np.exp(-0.5j * V * dt)
+full_T = np.exp(-0.5j * k**2 * dt)
+for step in range(314):   # up to t = 3.14
+    psi = half_V * np.fft.ifft(full_T * np.fft.fft(half_V * psi))
+
+print(np.sum(np.abs(psi)**2) * dx)      # norm
+print(np.sum(x * np.abs(psi)**2) * dx)  # average position
+```
+
+To four decimals, it prints a norm of $1.0000$ and an average position of
+$2.0000$, where a classical ball, at $-2\cos t$, would be. The FFT treats the
+grid as periodic, so a packet that runs off one edge comes back in at the
+other.
 
 ### Is a norm-preserving method accurate?
 

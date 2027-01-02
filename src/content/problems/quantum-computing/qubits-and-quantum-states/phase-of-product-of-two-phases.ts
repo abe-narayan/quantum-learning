@@ -28,7 +28,7 @@ export const phaseOfProductOfTwoPhases: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "That comes from multiplying the phases $(\\pi/6\\times \\pi/3 = \\pi^2/18)$ rather than adding them. Multiplying two complex numbers adds their phases.",
-      c: "That is $z_1$'s own phase, unchanged. Multiplying by $z_2$ rotates it by $z_2$'s phase.",
+      c: "That is $z_1$'s own phase, and also the difference $\\pi/3 - \\pi/6$, which is the phase of the quotient $z_2/z_1$. In a product, $z_2$ turns $z_1$ further round by its own phase.",
       d: "Check the addition: $\\pi/6 +\\pi/3$ needs a common denominator (sixths), not ninths.",
     },
     defaultIncorrectFeedback: "Recall the polar-form multiplication rule: $z_1z_2 = r_1r_2\\, e^{i(\\theta_1+\\theta_2)}$, so the phases add.",

@@ -104,7 +104,7 @@ resuming beyond the barrier (where $V=0$ again and $E>V$ once more)
 produces a transmitted wave with nonzero amplitude. The transmission
 probability falls off roughly as $e^{-2\kappa a}$, exponentially
 sensitive to both the barrier's height (through $\kappa$) and its width
-$a$. That exponential is why <Term id="quantum-tunneling">tunneling</Term> shows up at subatomic barriers and
+$a$. That exponential is why <Term id="quantum-tunneling">tunneling</Term> shows up at barriers a few nanometers thick or thinner and
 not at everyday ones: doubling $a$ squares an already tiny number.
 If the barrier were infinitely wide, $e^{-2\kappa a}$ would go to zero,
 recovering the classical "never crosses" result as a limiting case.
@@ -115,7 +115,7 @@ The particle doesn't borrow energy or break conservation for a moment;
 energy is exactly conserved throughout. Tunneling follows from the
 Schrödinger equation being a
 second-order differential equation: continuity of $\psi$ and $\psi'$
-across the barrier's edges (required for $\psi''$ to stay well-defined)
+across the barrier's edges (required for $\psi''$ to stay finite)
 forces some amplitude to always be present in and past the barrier,
 however small.
 
@@ -140,7 +140,7 @@ own, one of the physical limits on how far that layer can be scaled down.
   src="/images/photos/first-stm.webp"
   width={1280}
   height={960}
-  alt="A hand-built laboratory instrument standing on a plain base in a museum display, small enough to sit on a desk. Its core is a squat stack of circular metal plates held apart by spacers, a vibration-isolation mount, with the sample and probe assembly at the centre and loose wiring running out to the electronics. Nothing about it is machined for appearance; it reads as a prototype rather than a product."
+  alt="A hand-built instrument seen from above in a museum display, under a glass dome: round gold-colored plates on brass arms, copper tubing, crinkled foil and thin red wires, with the sample and probe assembly on the vibration-isolated plates at the center"
   caption="The original scanning tunneling microscope, built at IBM Zurich in 1981. It images individual atoms by measuring a tunneling current that depends exponentially on the width of the vacuum gap."
   title="First STM"
   credit="J Brew (Flickr)"
@@ -149,6 +149,12 @@ own, one of the physical limits on how far that layer can be scaled down.
   licenseUrl="https://creativecommons.org/licenses/by-sa/2.0/"
   changes="resized"
 />
+
+Tunneling also happens in atomic nuclei. In alpha decay an alpha particle leaves
+a nucleus through a barrier that it does not have the energy to go over. Fusion
+in the Sun needs tunneling the other way: bringing two protons within 1 fm of
+each other against their electric repulsion takes about 1.4 MeV classically, and
+the typical thermal energy in the core is about 1 keV.
 
 ## A wave packet at the barrier
 
@@ -192,17 +198,18 @@ $$
 \end{aligned}
 $$
 
-At a gap of $a=0.5$ nm, $2\kappa a \approx 10.2$, giving
-$e^{-2\kappa a}\approx 3.7\times10^{-5}$: about one electron in $27{,}000$
-gets across. Now move the tip $1$ ångström closer, $a = 0.4$ nm. The
+At a gap of $a=0.5$ nm, $2\kappa a \approx 10.25$ (with one more digit of
+$\kappa$ kept), giving
+$e^{-2\kappa a}\approx 3.5\times10^{-5}$: on this rough scale, about one
+electron in $28{,}000$ gets across. Now move the tip $1$ ångström closer, $a = 0.4$ nm. The
 exponent drops by $2\kappa(0.1\ \mathrm{nm}) \approx 2.05$, and the
 transmission rises by $e^{2.05}\approx 7.8$.
 
-Moving the tip a tenth of a nanometer changes the current nearly tenfold,
+Moving the tip a tenth of a nanometer changes the current nearly eightfold,
 and that makes atomic-resolution imaging possible. An STM needs this
 exponential more than it needs a probe sharpened to atomic
 dimensions: whichever atom on the tip is closest to the surface carries
-almost all the current, so the instrument images with a single atom
+most of the current, so the instrument images with a single atom
 whether or not it was built to.
 
 <TipOverAtoms />
@@ -218,6 +225,32 @@ whether or not it was built to.
   creditUrl="https://commons.wikimedia.org/wiki/File:Graphite_ambient_STM.jpg"
   license="Public domain"
 />
+
+## What is the formula for the tunneling probability?
+
+For a particle of energy $E$ meeting a rectangular barrier of height $V_0>E$ and
+width $a$, the probability of getting through is
+
+$$
+T = \left[1+\frac{V_0^2\,\sinh^2(\kappa a)}{4E\,(V_0-E)}\right]^{-1}
+$$
+
+When $\kappa a$ is large this becomes
+
+$$
+T \approx 16\,\frac{E}{V_0}\left(1-\frac{E}{V_0}\right)e^{-2\kappa a}
+$$
+
+For an electron with $E=5$ eV and $V_0=9$ eV, $\kappa$ is the
+$10.2\ \mathrm{nm^{-1}}$ found above. At $a=0.5$ nm both formulas give
+$T=1.4\times10^{-4}$, about 4 times the bare $e^{-2\kappa a}$.
+
+## Can a large object tunnel through a wall?
+
+The same equation applies, but the probability is far too small ever to be seen.
+For a ball of 57 g, treated as one particle, that is 1 J short of getting over a
+barrier 1 cm thick, $e^{-2\kappa a}$ has about $2.8\times10^{31}$ zeros after the
+decimal point.
 
 ## Common mistakes about tunneling
 
@@ -315,15 +348,15 @@ parts are. It would split without any spread.
    below $1$ is catastrophic for it.
 
    With the lesson's STM numbers, $\kappa\approx10.2\ \mathrm{nm^{-1}}$
-   and $T\approx3.7\times10^{-5}$ at $a=0.5$ nm, or roughly one electron in
-   $27{,}000$. Doubling the gap gives
+   and $T\approx e^{-10.25}\approx3.5\times10^{-5}$ at $a=0.5$ nm, or roughly one
+   electron in $28{,}000$. Doubling the gap gives
 
    $$
-   T \approx \left(3.7\times10^{-5}\right)^2 \approx 1.4\times10^{-9}
+   T \approx \left(e^{-10.25}\right)^2 = e^{-20.5} \approx 1.3\times10^{-9}
    $$
 
-   about one electron in $700$ million. The current falls by the same
-   factor of $27{,}000$ that the original transmission was, from an extra
+   about one electron in $800$ million. The current falls by the same
+   factor of $28{,}000$ that the original transmission was, from an extra
    half-nanometer of vacuum.
 
    Two things follow.
@@ -342,15 +375,15 @@ parts are. It would split without any spread.
    $\kappa\propto\sqrt{V_0-E}$, so doubling $V_0-E$ multiplies $\kappa$ by
    $\sqrt2\approx1.41$ and raises $T$ to the power $1.41$: a large effect,
    but a smaller one than doubling the width. Width is the more powerful
-   knob, which is why flash-memory scaling runs into tunneling by thinning
-   an oxide rather than by weakening it.
+   knob, and thinning the oxide is how flash-memory scaling runs into
+   tunneling.
 
    One caveat: $e^{-2\kappa a}$ is the exponential *scale* of the
-   transmission, not the exact coefficient. The full expression carries a
-   prefactor that depends on $E$, $V_0$ and $a$ algebraically. That
-   prefactor is of order one and changes slowly, so it never competes with
-   an exponential, which is why the estimate is good enough to predict
-   ratios like these.
+   transmission, not the exact coefficient. For a thick barrier the full
+   expression carries the prefactor $16\,(E/V_0)(1-E/V_0)$, which depends on
+   $E$ and $V_0$ but not on $a$ and is never more than 4. When only the width
+   changes, the prefactor cancels from the ratio, which is why the estimate is
+   good enough to predict ratios like these.
 
    </details>
 

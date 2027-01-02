@@ -22,17 +22,17 @@ export const qsvtVersusTrotterAsymptoticClaim: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["asymptotic", "asymtotic", "big-o", "big o", "query complexity", "scaling", "scales", "complexity", "growth rate", "limit statement", "goes to zero", "very small error", "small epsilon"],
+        phrases: ["asymptotic", "asymtotic", "big-o", "big o", "query complexity", "scaling", "scales", "complexity", "growth rate", "limit statement", "goes to zero", "very small error", "small epsilon", "in the long run", "eventually", "limit theorem", "how it grows", "epsilon to 0", "eps to 0", "high accuracy", "tiny error", "growth of cost", "order of growth","huge precision"],
         missingFeedback:
           "The kind of claim being objected to is not named yet. Say what sort of statement a complexity result in $\\varepsilon$ actually is.",
       },
       {
-        phrases: ["constant factor", "constants matter", "overhead", "practical", "circuit depth", "gate count", "fewer gates", "fixed", "small problem", "doesn't mean", "cheaper", "trotter can win", "not better in practice", "ancilla", "on a given machine", "wins at"],
+        phrases: ["constant factor", "constants matter", "overhead", "not a practical verdict", "does not make it more practical", "need not matter in practice", "circuit depth", "gate count", "fewer gates", "fixed", "small problem", "doesn't mean", "cheaper", "trotter can win", "not better in practice", "ancilla", "on a given machine", "wins at", "constants", "finite", "particular instance", "your size", "crossover", "expensive", "costs a lot", "can still be faster", "can still win", "may be cheaper", "might beat", "can beat", "not doing better now", "fewer steps", "less gates", "gates not", "cost gates", "engineering advice", "not a crossover", "not always", "only tell you about", "prefactor", "hidden cost", "normal cases", "real size"],
         missingFeedback:
           "You have identified the kind of claim correctly. Now say why a better limit does not settle which method to run on a machine of a fixed size.",
       },
       {
-        phrases: ["unify", "unifying", "unification", "framework", "special case", "explains why", "same construction", "one construction", "separate method", "different method", "different algorithm", "different approach", "one recipe", "same kind", "many algorithms", "covers grover", "recovers grover", "trotter is not", "doesnt include trotter", "does not include trotter", "says nothing about trotter", "not a generalisation"],
+        phrases: ["unify", "unifying", "unification", "framework", "special case", "explains why", "same construction", "one construction", "separate method", "different method", "different algorithm", "different approach", "one recipe", "same kind", "many algorithms", "covers grover", "recovers grover", "trotter is not", "doesnt include trotter", "does not include trotter", "says nothing about trotter", "not a generalisation", "same trick", "umbrella", "is an example of", "includes grover", "include grover", "containing grover", "contains grover", "connects grover", "two faces", "same type", "another way", "separate option", "separate tool", "subsumes", "not a case", "not inside", "not an instance", "nor refutes", "qsvt generalises", "grover is qsvt", "silent on trotter", "against trotter", "example of", "particular case", "its own thing", "lies outside", "part of it", "doesnt touch trotter"],
         missingFeedback:
           "The limits-versus-instances half is there. The other half is about what this construction's existence actually establishes: which of these methods it contains as special cases, and what that leaves for Trotterization. Say what that relationship is.",
       },

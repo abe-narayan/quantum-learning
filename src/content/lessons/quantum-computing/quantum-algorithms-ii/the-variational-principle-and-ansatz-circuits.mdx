@@ -45,7 +45,8 @@ Take a quantum circuit with a couple of adjustable angles. Measure the energy of
 
 Shor's algorithm is a fixed sequence of gates, repeated only a few times,
 with classical post-processing at the end. **<Term id="vqe">VQE (the variational quantum eigensolver)</Term>**
-and **QAOA** work differently: a parameterized circuit runs many times,
+and **<Term id="qaoa">QAOA</Term>** (the quantum approximate optimization
+algorithm, for problems such as cutting a graph in two) work differently: a parameterized circuit runs many times,
 with a *classical optimizer* adjusting its parameters between runs to
 improve a measured quantity.
 
@@ -72,7 +73,9 @@ $$
 \end{aligned}
 $$
 
-using $E_i\geq E_0$ for every $i$ in the inequality step. So, for $H$ with
+using $E_i\geq E_0$ for every $i$ in the inequality step. The first line holds
+because $H|\phi_i\rangle=E_i|\phi_i\rangle$ and
+$\langle\phi_j|\phi_i\rangle=0$ for $j\neq i$. So, for $H$ with
 a discrete spectrum bounded below,
 **$\langle\psi|H|\psi\rangle\geq E_0$ for every normalized $|\psi\rangle$,
 with equality exactly when $|\psi\rangle$ lies in $H$'s ground eigenspace**
@@ -99,6 +102,23 @@ direction, keep whichever improves the cost, shrink the step when nothing
 does. It is a simple method that knows nothing about the answer.
 
 <VariationalLoop />
+
+### How the energy is measured
+
+A device returns only 0s and 1s, so $\langle H\rangle$ is built from counts,
+one Pauli term at a time. Take $H=0.3Z+0.9X$. Prepare the state 1000 times
+and measure: 800 zeros and 200 ones give
+$\langle Z\rangle\approx(800-200)/1000=0.6$. Prepare it 1000 more times and
+apply a Hadamard gate before measuring, which turns an $X$ measurement into a
+$Z$ measurement: 100 zeros and 900 ones give $\langle X\rangle\approx-0.8$.
+Then
+
+$$
+\langle H\rangle\approx0.3\,(0.6)+0.9\,(-0.8)=-0.54 .
+$$
+
+That number goes to the classical optimizer. With this many shots its standard
+error is about $0.02$.
 
 ### Why the variational principle matters for an imperfect optimizer
 
@@ -309,7 +329,8 @@ limitation of VQE in practice.
    ansatz uses a fixed number of layers of single-qubit rotations and
    entangling gates, with parameter count polynomial in $n$, and covers a
    tiny sliver of state space chosen to be reachable on the device. A
-   chemistry-motivated ansatz such as UCCSD instead restricts to states
+   chemistry-motivated ansatz such as UCCSD (unitary coupled cluster with
+   single and double excitations) instead restricts to states
    with the right particle number and symmetry. Both are bets that the
    true ground state lies near the sliver, and neither can promise it
    does. So the guarantee changes character: the variational principle

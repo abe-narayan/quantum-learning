@@ -20,7 +20,7 @@ export const lessonMeta = {
   module: "the-lindblad-master-equation",
   order: 4,
   difficulty: "master",
-  estimatedMinutes: 30,
+  estimatedMinutes: 35,
   prerequisites: [
     "quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi",
     "quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence",
@@ -88,12 +88,17 @@ and G. Lindblad, "On the Generators of Quantum Dynamical Semigroups,"
 *Commun. Math. Phys.* **48**, 119–130 (1976), who derived the boxed
 generator's general form independently and in the same year.
 
+For a particular device the equation can be derived from a Hamiltonian for
+system plus environment, by tracing out an environment that is weakly coupled
+and forgets quickly (the Markov assumption). This lesson instead asks which
+equations can describe a memoryless change of a density matrix at all.
+
 ## The most general Markovian CP generator
 
 ### What a Markovian CP generator must look like
 
 A **quantum dynamical semigroup** is a family $\{\Lambda_t\}_{t\geq0}$ of
-CPTP maps with $\Lambda_0=\mathbb1$, $\Lambda_{t+s}=\Lambda_t\Lambda_s$
+CPTP (completely positive, trace-preserving) maps with $\Lambda_0=\mathbb1$, $\Lambda_{t+s}=\Lambda_t\Lambda_s$
 (Markovian: no memory of the past beyond the current state). Writing
 $\Lambda_t=\mathbb1+\mathcal Lt+O(t^2)$ for small $t$ defines the
 **generator** $\mathcal L$, so that $\dot\rho=\mathcal L(\rho)$. The
@@ -132,6 +137,15 @@ for some Hermitian $H$ (an effective Hamiltonian) and some set of
 
 </TheoremBox>
 
+Here $[H,\rho]=H\rho-\rho H$, $\{A,\rho\}=A\rho+\rho A$ and $\hbar=1$. The
+first term is the Schrödinger evolution of a density matrix. Each $L_k$ stands
+for one thing the environment can do to the system: in a short time $dt$, jump
+$k$ happens with probability $dt\,\mathrm{Tr}(L_k^\dagger L_k\rho)$ and leaves
+a state proportional to $L_k\rho L_k^\dagger$. The anticommutator term removes
+the matching weight from the case of no jump, so the total probability stays
+one. For decay, $L=\sqrt\Gamma\,|0\rangle\langle1|$, a jump has probability
+$\Gamma\rho_{11}\,dt$ and leaves the qubit in $|0\rangle$.
+
 We prove the converse, sufficiency: this form does generate valid CPTP
 dynamics, as you can see by connecting it to the discrete Kraus picture of
 Open Quantum Systems & Kraus Operators.
@@ -149,6 +163,18 @@ K_k = \sqrt{dt}\,L_k\ (k\geq1)
 \end{gathered}
 $$
 
+Multiply out, keeping terms up to first order in $dt$:
+
+$$
+\begin{aligned}
+K_0\rho K_0^\dagger &\approx \rho - i[H,\rho]\,dt \\
+&\quad - \tfrac12\sum_k\{L_k^\dagger L_k,\rho\}\,dt \\
+\sum_{k\geq1}K_k\rho K_k^\dagger &= \sum_k L_k\rho L_k^\dagger\,dt
+\end{aligned}
+$$
+
+The two lines add to $\rho+\mathcal L(\rho)\,dt$.
+
 Check trace-preservation to $O(dt)$: $K_0^\dagger K_0\approx I+\big(iH-\tfrac12\sum_kL_k^\dagger L_k\big)dt+\big(-iH-\tfrac12\sum_kL_k^\dagger L_k\big)dt=I-dt\sum_kL_k^\dagger L_k$
 (the $\pm iH$ terms cancel, since $H$ is Hermitian), and
 $\sum_{k\geq1}K_k^\dagger K_k=dt\sum_kL_k^\dagger L_k$, so
@@ -157,7 +183,9 @@ trace-preservation condition Open Quantum Systems & Kraus Operators
 required, satisfied to first order. This is already a Kraus sum
 (hence CP, by the easy direction of Quantum Channels: Kraus and Choi's
 theorem), confirming the boxed generator produces valid physical
-dynamics at every infinitesimal step.
+dynamics at every infinitesimal step. Composing $t/dt$ such steps keeps
+complete positivity, and the leftover error vanishes as $dt\to0$, so
+$e^{\mathcal L t}$ is a channel too.
 
 ### Solving it exactly for amplitude damping
 

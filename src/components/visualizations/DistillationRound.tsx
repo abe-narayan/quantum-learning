@@ -202,6 +202,7 @@ export function DistillationRound() {
         onChange={(value) => setFaulty(PRESETS.find((p) => p.value === value)!.faulty)}
       />
       <FigureCanvas
+        shrink
         role="group"
         label={`Fifteen input copies read by four parity checks. ${faulty.length === 0 ? "No copy is faulty." : `Faulty: ${[...faulty].sort((a, b) => a - b).join(", ")}.`} ${verdict}`}
         widths={[350, WIDE]}

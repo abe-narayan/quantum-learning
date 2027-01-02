@@ -200,7 +200,7 @@ export function InterceptResend() {
     <Figure
       panel
       className="not-prose"
-      caption="One qubit that Alice and Bob will keep, because both used Z. Eve measures it, then prepares a new qubit in the state she found. Change her basis to see when Bob notices. A single intercepted qubit, with no channel noise."
+      caption="One qubit that Alice and Bob will keep, because both used Z. Eve measures it, then prepares a new qubit in the state she found. Change her basis to see when Bob can read the wrong bit. A single intercepted qubit, with no channel noise."
     >
       <Segmented
         label="Eve’s basis"

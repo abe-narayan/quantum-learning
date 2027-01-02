@@ -8,7 +8,7 @@ import { normalizedTwoLevelAmplitudes } from "@/lib/quantum/amplitude";
 import { Complex } from "@/lib/quantum/complex";
 import { PICTURE_WIDTHS, SimulatorFrame, usePictureHeight } from "../shared/SimulatorFrame";
 import { useSimulatorLink, useUrlParams } from "../shared/useSimulatorLink";
-import { basisWords, oneAmplitudeWords, percent, phaseWords, sumWords } from "./narration";
+import { basisWords, chance, oneAmplitudeWords, phaseWords, sumWords } from "./narration";
 import { drawOne, drawPhases, drawSum } from "./pictures";
 
 /**
@@ -38,6 +38,12 @@ function capped(re: number, im: number) {
   const length = Math.hypot(re, im);
   return length > 1 ? { re: re / length, im: im / length } : { re, im };
 }
+
+/**
+ * A part of z for the link: three decimals where they hold all of it, else
+ * seven. Three would leave some arrows of length 1 short of the circle.
+ */
+const linkPart = (v: number) => v.toFixed(Math.abs(1000 * v - Math.round(1000 * v)) < 1e-6 ? 3 : 7);
 
 // The part being set goes where it is put; the other gives way if the arrow
 // would leave the circle.
@@ -121,8 +127,8 @@ export function ComplexAmplitudeExplorer({ twoAmplitudeVariant }: { twoAmplitude
   const link = useSimulatorLink("complex-amplitude-explorer", {
     amp_variant: setup === "phase" ? "global-vs-relative" : basis ? "basis-change" : null,
     amp_mode: setup === "one" ? "single" : "two",
-    amp_re: z.re.toFixed(3),
-    amp_im: z.im.toFixed(3),
+    amp_re: linkPart(z.re),
+    amp_im: linkPart(z.im),
     amp_mag: pair.alpha.toFixed(3),
     amp_aphase: pair.gamma.toFixed(3),
     amp_bphase: within(pair.gamma + pair.delta).toFixed(3),
@@ -171,7 +177,7 @@ export function ComplexAmplitudeExplorer({ twoAmplitudeVariant }: { twoAmplitude
           widths={PICTURE_WIDTHS}
           label={
             setup === "one"
-              ? `The complex plane with an arrow for the amplitude z = ${amplitudeText(one)} and a bar for its probability, ${percent(one.magnitudeSquared())}%.`
+              ? `The complex plane with an arrow for the amplitude z = ${amplitudeText(one)} and a bar for its probability, ${chance(one.magnitudeSquared())}.`
               : setup === "phase"
                 ? `Two dials, one for the amplitude α = ${amplitudeText(alpha)} and one for β = ${amplitudeText(beta)}, each with a bar for its probability.`
                 : `The complex plane with α = ${amplitudeText(alpha)} and β = ${amplitudeText(beta)} added tip to tail, and ${basis ? "bars for the probabilities" : "bars comparing the two ways of adding them"}.`
@@ -184,6 +190,8 @@ export function ComplexAmplitudeExplorer({ twoAmplitudeVariant }: { twoAmplitude
           }}
         />
       }
+      // The three pictures differ in height on a phone.
+      setupsOnTop
       setups={
         <Segmented
           label="Setup"

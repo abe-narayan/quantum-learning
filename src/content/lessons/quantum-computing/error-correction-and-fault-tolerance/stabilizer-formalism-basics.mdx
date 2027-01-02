@@ -32,7 +32,7 @@ export const lessonMeta = {
   related: [
     {
       slug: "quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables",
-      note: "The general theorem (commuting Hermitian operators share an eigenbasis) that stabilizer generators, as simultaneous +1 eigenstates, are a direct application of.",
+      note: "The general theorem (commuting Hermitian operators share an eigenbasis) behind stabilizer codes, whose states are simultaneous +1 eigenstates of the commuting generators.",
     },
   ],
 };
@@ -41,14 +41,24 @@ export const lessonMeta = {
 The bit-flip code's decode table has four rows. The [surface code](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction) has hundreds of parity checks, and nobody writes those down as a lookup table.
 </LessonHook>
 
+## What is a stabilizer code?
+
+A stabilizer code is a quantum error-correcting code described by a short list
+of commuting Pauli products, its stabilizer generators. The encoded states are
+all the states that every generator leaves unchanged. Measuring the generators
+finds errors: an outcome of $-1$ says that something has happened. With $n$
+physical qubits and $r$ independent generators, the code stores $k=n-r$ logical
+qubits, which for the three-qubit bit-flip code is $3-2=1$.
+
 ## Why lookup tables do not scale
 
 What replaces the table is an algebra, the stabilizer formalism, which is the
 language most quantum codes are written in. You have been using it already. The
 two syndrome measurements built for the bit-flip code *are* stabilizer
 measurements, and the decode table you read off a diagram can be derived from
-which operators anticommute with which. Once you can compute the syndrome
-from the algebra, the size of the code stops mattering.
+which operators anticommute with which. The algebra gives the syndrome of any
+Pauli error, in a code of any size. Going back from a syndrome to a likely
+error is the decoder's task, and that does get harder as the code grows.
 
 ## Stabilizer generators and syndromes
 
@@ -143,7 +153,7 @@ $g_1=Z_0Z_1$ and $g_2=Z_1Z_2$, with qubits numbered from 0. It opens on
 qubit $0$. Before you switch it to qubit $2$, predict that case.
 
 <PredictBeforeReveal
-  question="$X_2$ acts only on qubit 2. Of the two generators, $g_1 = Z_0Z_1$ and $g_2 = Z_1Z_2$, which one($s$) does $X_2$ anticommute with?"
+  question="$X_2$ acts only on qubit 2. Of the two generators, $g_1 = Z_0Z_1$ and $g_2 = Z_1Z_2$, which one(s) does $X_2$ anticommute with?"
   options={[
     { label: "Both $g_1$ and $g_2$", value: "both" },
     { label: "Only $g_1$ $(Z_0Z_1)$", value: "g1" },
@@ -158,6 +168,22 @@ qubit $0$. Before you switch it to qubit $2$, predict that case.
 
 Set it to qubit $2$ to check your guess, then to qubit $1$ to see the case
 worked by hand above.
+
+## How can a measurement find an error without reading the encoded qubit?
+
+An $X$ error on qubit 1 turns $0.6|000\rangle+0.8|111\rangle$ into
+$0.6|010\rangle+0.8|101\rangle$. In both terms qubit 1 differs from each of its
+neighbors, so $Z_0Z_1$ and $Z_1Z_2$ both give $-1$ with certainty. The
+measurement leaves the superposition as it was and reveals nothing about $0.6$
+or $0.8$. Applying $X$ to qubit 1 then restores the state.
+
+## Which codes are stabilizer codes?
+
+The bit-flip, phase-flip, Shor and surface codes all are. The label
+$[[n,k,d]]$ gives the physical qubits $n$, the logical qubits $k$ and the
+distance $d$, the smallest number of qubits an operator must act on to change
+the encoded information without changing any syndrome. The bit-flip code is
+$[[3,1,1]]$, because a single $Z$ does that, and the Shor code is $[[9,1,3]]$.
 
 ## Common mistakes
 

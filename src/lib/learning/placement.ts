@@ -42,6 +42,8 @@ export const PLACEMENT_PROBLEMS = { modulus: "modulus-of-3-minus-4i", born: "bia
 export type Checks = Record<keyof typeof PLACEMENT_PROBLEMS, boolean | null>;
 
 const COMPUTING = "quantum-computing/qubits-and-quantum-states";
+const HISTORY =
+  "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect";
 const MATHS = "quantum-mechanics/mathematical-foundations/complex-numbers-for-physics";
 const PHYSICS = "quantum-mechanics/classical-to-quantum/classical-states-and-observables";
 const QUBIT = `${COMPUTING}/what-is-a-qubit`;
@@ -53,6 +55,7 @@ export const PLACEMENT_LESSONS = [
   `${COMPUTING}/complex-numbers-for-quantum-mechanics`,
   `${COMPUTING}/dirac-notation`,
   GATES,
+  HISTORY,
   MATHS,
   PHYSICS,
 ] as const;
@@ -64,6 +67,8 @@ export type Recommendation = {
 };
 
 const MATHS_FIRST = { lesson: MATHS, label: "Start with the mathematics instead" } as const;
+/** Like the first qubit lesson, it needs school algebra and no more. */
+const PHYSICS_FIRST = { lesson: HISTORY, label: "Start with quantum physics instead" } as const;
 const QUBIT_FIRST = { lesson: QUBIT, label: "Start with one qubit instead" } as const;
 
 /** A problem's result outranks what the reader said about the same thing. */
@@ -89,7 +94,7 @@ export function recommend(answers: Answers, checks: Checks): Recommendation {
         checks.born === false
           ? "The second problem uses the Born rule, which turns amplitudes into probabilities. This lesson teaches it from the beginning."
           : "It needs no earlier lesson, only school algebra and trigonometry.",
-      other: MATHS_FIRST,
+      other: PHYSICS_FIRST,
     };
   }
 

@@ -28,14 +28,14 @@ export const qftOfBasisState: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Use $\\mathrm{QFT}|j\\rangle=(1/\\sqrt{N})\\sum_k e^{2\\pi ijk/N}|k\\rangle$ with $j=2$, $N=4$, $k=3$.",
     nearMisses: [
-      { value: -0.5, feedback: "−0.5 is the amplitude itself. The question asks for its imaginary part, and this amplitude is purely real." },
-      { value: 0.5, feedback: "Check the phase: $e^{3\\pi i}$ reduces to $e^{i\\pi} = -1$, so the amplitude is −0.5. Either way, the question asks for the imaginary part." },
+      { value: -0.5, feedback: "−0.5 is the amplitude itself. The question asks only for its imaginary part: write the amplitude as $a+bi$ and give $b$." },
+      { value: 0.5, feedback: "0.5 is the size of the amplitude. The question asks for its imaginary part: work out the phase $e^{3\\pi i}$, multiply by $1/\\sqrt{N}$, and read off $b$ in $a+bi$." },
     ],
   },
   hints: [
     { text: "The $k=3$ term's phase is $e^{2\\pi i(2)(3)/4} = e^{3\\pi i}$." },
     { text: "$e^{3\\pi i} = e^{i\\pi} = -1$ (since $3\\pi$ and $\\pi$ differ by $2\\pi$)." },
-    { text: "The amplitude is $(1/2)(-1) = -0.5$, which is purely real." },
+    { text: "Multiply that phase by $1/\\sqrt{N}$, then separate the real and imaginary parts." },
   ],
   solution: {
     steps: [
@@ -47,6 +47,6 @@ export const qftOfBasisState: NumericProblem = {
   explanation: {
     correctIdea: "This particular amplitude comes out purely real (−0.5), so its imaginary part is exactly 0.",
     whyCorrect: "$e^{3\\pi i}$ reduces to $e^{i\\pi}=-1$ exactly, since phases are only defined mod $2\\pi$.",
-    whyWrong: ["Forgetting that $3\\pi$ and $\\pi$ give the same complex exponential (differing by a full $2\\pi$ turn) leads to an incorrect nonzero imaginary part."],
+    whyWrong: ["Answering −0.5 or 0.5 gives the amplitude or its size, not its imaginary part."],
   },
 };

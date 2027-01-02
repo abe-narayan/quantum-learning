@@ -30,7 +30,7 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="One substitution, and there it is">
-In From Classical to Quantum, the H in iħ d|ψ⟩/dt = H|ψ⟩ was an abstract matrix. The equation came from the unitarity of time evolution, which forces the generator H to be Hermitian. For a particle moving along a line we can now write H out, and what results is the differential equation that every introductory quantum mechanics course calls the Schrödinger equation.
+In From Classical to Quantum, the $H$ in $i\hbar\,d|\psi\rangle/dt = H|\psi\rangle$ was an abstract matrix. The equation came from the unitarity of time evolution, which forces the generator $H$ to be Hermitian. For a particle moving along a line we can now write $H$ out, and what results is the differential equation that every introductory quantum mechanics course calls the Schrödinger equation.
 </LessonHook>
 
 ## Where the Schrödinger equation comes from
@@ -38,7 +38,14 @@ In From Classical to Quantum, the H in iħ d|ψ⟩/dt = H|ψ⟩ was an abstract 
 Substituting $H=\hat p^2/2m+V(\hat x)$ into the abstract evolution
 equation gives the <Term id="schrodinger-equation">Schrödinger equation</Term> as a special
 case of the evolution law you already have. The one new input is the
-choice of $H$, kinetic plus potential energy.
+choice of $H$, kinetic plus potential energy. In one dimension the result is
+
+$$
+\begin{aligned}
+i\hbar\,\frac{\partial\psi}{\partial t} = {} & -\frac{\hbar^2}{2m}\frac{\partial^2\psi}{\partial x^2} \\
+& + V(x)\,\psi
+\end{aligned}
+$$
 
 ## The Hamiltonian as an operator
 
@@ -119,6 +126,18 @@ equation, and $|\psi(x,t)|^2=|\psi_n(x)|^2$ for all $t$. The Infinite
 Square Well and Harmonic Oscillator lessons check this stationarity
 numerically and build on it.
 
+You can also derive this form by separation of variables. Substitute
+$\psi(x,t)=\psi_n(x)\,g(t)$ into the time-dependent equation and divide by
+$\psi_n\,g$:
+
+$$
+i\hbar\,\frac{g'(t)}{g(t)} = -\frac{\hbar^2}{2m}\,\frac{\psi_n''(x)}{\psi_n(x)} + V(x)
+$$
+
+The left side depends only on $t$ and the right side only on $x$, so both equal
+one constant, $E_n$. The left side then gives $g(t)=e^{-iE_nt/\hbar}$, and the
+right side is the time-independent equation.
+
 <ExternalFigure
   src="/images/photos/co-ellipse.webp"
   width={841}
@@ -158,7 +177,7 @@ nine times as sharply and carries nine times the kinetic energy.
   explanation="The two levels' phases turn at different rates, so the cross term in $|\psi|^2$ oscillates at the beat frequency $(E_m - E_1)/\hbar$ and the density moves. Each level keeps its weight, so $\langle H\rangle = (E_1 + E_m)/2$ at every moment. $\langle H\rangle$ is conserved for every state when $H$ does not depend on time. The simulator solves this well exactly, so here the readout cannot drift. In its barrier and oscillator setups, which are stepped numerically, a visible oscillation or a steady drift of the energy would point to the integrator."
 />
 
-<InteractiveSection title="One level and a mix of two" description="The simulator solves the well exactly, by turning the phase of each level, and steps the equation forward numerically for its oscillator and barrier setups. Press Play on the ground state and note the density and the energy readout. A frozen picture would look the same, so then raise the share of level m to 50% and watch both again.">
+<InteractiveSection title="One level and a mix of two" description="The simulator solves the well and the free packet exactly, and steps the equation forward numerically for its oscillator and barrier setups. Press Play on the ground state and note the density and the energy readout. A frozen picture would look the same, so then raise the share of level m to 50% and watch both again.">
   <LazyWavefunctionExplorer initialPresetId="infinite-well-ground" />
 </InteractiveSection>
 
@@ -232,7 +251,7 @@ common transcription slip.
    \frac{\hat p^2}{2m} = \frac{-\hbar^2}{2m}\frac{d^2}{dx^2}
    $$
 
-   Two different sign errors produce the same wrong-looking answer.
+   Two errors are common here.
 
    Writing $(-i\hbar)^2 = +\hbar^2$ mistakes where the surviving minus comes
    from. Squaring destroys the explicit minus, since $(-1)^2 = +1$; what
@@ -349,4 +368,4 @@ common transcription slip.
   evolve by a pure phase, with probability density exactly constant.
 - The Wavefunction simulator steps the time-dependent equation forward
   numerically for its oscillator and barrier setups, and solves the infinite
-  well exactly.
+  well and the free packet exactly.

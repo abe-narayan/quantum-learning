@@ -37,7 +37,8 @@ export function StateVectorMemoryPlot() {
       width: w,
       height,
       right: 74,
-      x: { name: "qubits, n", domain: [10, 50], ticks: [10, 20, 30, 40, 50] },
+      /* A little past 50, so that the crossing with Aurora's level at 50.2 is drawn. */
+      x: { name: "qubits, n", domain: [10, 52], ticks: [10, 20, 30, 40, 50] },
       /* The one tick here only sets the width left of the axis; the units are drawn below. */
       y: { name: "memory for the amplitudes (log scale)", domain: [3, 18], ticks: [1000] },
     });

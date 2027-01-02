@@ -37,15 +37,15 @@ export const classifyIScaledPair: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "A relative phase would multiply only one of the two coefficients by a phase factor. Here, both coefficients got multiplied by the same factor, $i$.",
-      c: "There is a simple relationship: $|\\psi_2\\rangle = i|\\psi_1\\rangle$, every coefficient scaled by the same factor. That's the definition of global phase.",
+      b: "An $i$ appearing does not by itself make the phase relative. A relative phase changes the ratio between the two coefficients of a state, so compare $0.8/0.6$ with $0.8i/0.6i$.",
+      c: "The two states are related. Divide each coefficient of $|\\psi_2\\rangle$ by the matching one of $|\\psi_1\\rangle$ and compare the results; any number of modulus 1, real or not, counts as a phase factor.",
     },
     defaultIncorrectFeedback: "Check whether both coefficients were multiplied by the same factor, or only one of them.",
   },
   hints: [
-    { text: "Compare the ratio of $|\\psi_2\\rangle$'s coefficients to $|\\psi_1\\rangle$'s coefficients, term by term." },
-    { text: "Divide each amplitude of the second state by the matching amplitude of the first, and see whether the two ratios agree." },
-    { text: "A single common factor multiplying every coefficient equally is exactly the definition of a global phase." },
+    { text: "Compare the two states term by term: what multiplies each coefficient of $|\\psi_1\\rangle$ to give the matching coefficient of $|\\psi_2\\rangle$?" },
+    { text: "Do both divisions, $0.6i/0.6$ and $0.8i/0.8$, and see whether the two factors agree." },
+    { text: "A global phase is one factor of modulus 1 shared by every coefficient. A relative phase is a factor that differs from one coefficient to another." },
   ],
   solution: {
     steps: [

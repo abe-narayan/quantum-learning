@@ -14,7 +14,7 @@ export const commutatorAntisymmetry: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Given $[\\hat x,\\hat p]=i\\hbar$, express $[\\hat p,\\hat x]$ as a multiple of $i\\hbar$ (for example, enter 3 for $3i\\hbar$).",
+    prompt: "Given the commutator $[\\hat x,\\hat p]=i\\hbar$, express $[\\hat p,\\hat x]$ as a multiple of $i\\hbar$ (for example, enter 3 for $3i\\hbar$).",
     inputHint: "a number",
   },
   answer: {
@@ -24,7 +24,7 @@ export const commutatorAntisymmetry: NumericProblem = {
     incorrectFeedback: "A commutator is not symmetric in its entries, so the given value cannot simply carry across. Rebuild both brackets from the definition and compare which product each one subtracts.",
     nearMisses: [
       { value: 1, feedback: "The prompt's own value for $[\\hat x,\\hat p]$ would apply only if the bracket were symmetric. Expand both from $AB-BA$ and the two orderings do not agree." },
-      { value: 0, feedback: "Zero says the two operators commute. The prompt already states they do not; the question is only about the sign." },
+      { value: 0, feedback: "Zero says the two operators commute. $[\\hat x,\\hat p]=i\\hbar$ says they do not, and writing them in the other order does not change that." },
     ],
   },
   hints: [

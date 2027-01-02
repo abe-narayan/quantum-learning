@@ -21,12 +21,13 @@ export const whyStaticFieldsCantTrap: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["earnshaw", "no stable equilibrium", "no stable minimum", "cannot be a minimum in all three", "laplace", "not have a stable minimum", "not be a stable minimum", "no stable point", "not stable in all three", "unstable in at least one direction", "always a direction of escape", "saddle", "escape along one", "escape along some", "escape along at least", "escape in one", "escape in some", "escape in at least", "can always escape", "escape", "slides off", "pushed out", "no minimum", "no stable", "can not have a minimum", "no static field can hold", "cant have a minimum"],
+        // Not "earnshaw" or "escape" alone: "the oscillating field makes it escape less often" passed on them.
+        phrases: ["earnshaw forbid", "earnshaw rules out", "earnshaw theorem forbid", "earnshaw paul", "no stable equilibrium", "no stable minimum", "cannot be a minimum in all three", "laplace", "not have a stable minimum", "not be a stable minimum", "no stable point", "not stable in all three", "unstable in at least one direction", "always a direction of escape", "saddle", "escape along one", "escape along some", "escape along at least", "escape in one", "escape in some", "escape in at least", "always escape", "direction of escape", "way to escape", "way out", "slip out", "rolls off", "slides off", "pushed out", "no minimum", "no stable", "can not have a minimum", "no static field can hold", "cant have a minimum", "no spot where", "unstable along", "always unstable", "no potential minimum", "no 3d minimum", "no static minimum", "no static 3d minimum", "curvature is negative", "lets go", "no local extremum", "no local minimum", "leaks out", "leak out", "ion gets out"],
         missingFeedback:
           "Say what stops a fixed field arrangement from holding a charge. There is a named theorem here, and it is about what shape the potential is allowed to have.",
       },
       {
-        phrases: ["oscillat", "time-averaged", "effective confining", "alternating", "radio frequency", "switch", "flips", "ac field", "rf field", "rf", "changes the field", "changes with time", "changes the feild"],
+        phrases: ["oscillat", "time-averaged", "effective confining", "alternating", "radio frequency", "switch", "flips", "ac field", "rf field", "rf", "changes the field", "changes with time", "changes the feild", "flipping", "change the field", "alternate", "back and forth", "wiggle the field", "time dependence", "cycle averaged", "on average", "driving it in time", "time dependent"],
         missingFeedback:
           "You have said why the static case fails. Now say what changing the field in time buys you, and what the ion actually feels as a result.",
       },

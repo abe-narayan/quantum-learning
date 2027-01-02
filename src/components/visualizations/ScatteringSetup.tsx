@@ -29,7 +29,8 @@ function draw({ width, narrow }: Frame) {
   };
   // The first front leaves room for the name of the potential inside it.
   const radii = [48, 72, 96, 120].filter((r) => r < far - 14);
-  const fronts = Array.from({ length: 8 }, (_, i) => cx - 36 - i * 20).filter((x) => x > 8);
+  // As far apart as the circles: elastic scattering keeps the wavelength.
+  const fronts = Array.from({ length: 7 }, (_, i) => cx - 36 - i * 24).filter((x) => x > 8);
   const half = narrow ? 62 : 78;
   const detector = polar(far, THETA);
   const edgeA = polar(far - 5, THETA + HALF_APERTURE);

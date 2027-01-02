@@ -20,7 +20,8 @@ const codeword = (a: string, b: string) => `α|${a}⟩ + β|${b}⟩`;
 /** The two parities Z₀Z₁ and Z₁Z₂ of a basis state. */
 const parities = (bits: string) => [Number(bits[0] !== bits[1]), Number(bits[1] !== bits[2])] as (0 | 1)[];
 
-const percent = (p: number) => `${(p * 100).toFixed(p > 1e-9 && p < 0.1 ? 1 : 0)}%`;
+/* One decimal near 0 and near 1, so that 99.8% is not printed as 100%. */
+const percent = (p: number) => `${(p * 100).toFixed(Math.min(p, 1 - p) > 1e-9 && Math.min(p, 1 - p) < 0.1 ? 1 : 0)}%`;
 
 /**
  * A rotation of one qubit of the bit-flip code splits the register into two
@@ -156,7 +157,7 @@ export function ErrorDiscretization() {
       className="not-prose"
       caption="A rotation about x leaves the register in two branches at once. Measuring the two checks keeps one, with probability cos²(θ/2) or sin²(θ/2), and α and β come through untouched in either. A general error also has Y and Z terms, which these two checks can't tell apart from X and I."
     >
-      <FigureCanvas label={label} draw={draw} widths={[350, 900]} />
+      <FigureCanvas shrink label={label} draw={draw} widths={[350, 900]} />
       <div className="mt-6 grid items-end gap-x-10 gap-y-5 min-[701px]:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
         <Slider
           label="Rotation angle θ"

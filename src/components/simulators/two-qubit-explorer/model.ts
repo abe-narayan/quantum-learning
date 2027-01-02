@@ -16,13 +16,21 @@ export const SETUPS: Record<SetupId, StateVector> = {
 
 const ZERO = 1e-9;
 /* A shared link keeps six decimals, so a product state comes back a little off. */
-export const SEPARABLE_TOLERANCE = 1e-5;
+const SEPARABLE_TOLERANCE = 1e-5;
 
 export function concurrence({ amplitudes: [a, b, c, d] }: StateVector) {
   return 2 * a.mul(d).sub(b.mul(c)).magnitude();
 }
 
 export const isEntangled = (psi: StateVector) => concurrence(psi) > SEPARABLE_TOLERANCE;
+
+/** Two decimals, with 0.00 only for a product state and 1.00 only for a maximally entangled one. */
+export function concurrenceText(psi: StateVector) {
+  const c = concurrence(psi);
+  if (!isEntangled(psi)) return "0.00";
+  if (c < 0.005) return "<0.01";
+  return c >= 0.995 && c < 1 - ZERO ? ">0.99" : c.toFixed(2);
+}
 
 /** The chance that a qubit reads 1. */
 export function chanceOfOne(psi: StateVector, qubit: 0 | 1) {

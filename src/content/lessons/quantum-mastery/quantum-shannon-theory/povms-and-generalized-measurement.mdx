@@ -208,8 +208,8 @@ states apart with the least probability of error, by contrast, a
 projective measurement is already the best).
 A device, or an eavesdropper, runs into this as soon as it has to
 guess which of several possible signal states it was handed. The
-<Term id="povm">POVM</Term> is the strictly more general object that
-removes both restrictions.
+<Term id="povm">POVM</Term> (positive operator-valued measure) is the
+strictly more general object that removes both restrictions.
 
 ## Completeness, Naimark's theorem and instruments
 
@@ -472,7 +472,15 @@ tell". The three effects add to the identity, $E_1+E_2+E_?=I$.
 
 ### Outcome probabilities
 
-Given the actual state is $|\psi_1\rangle$:
+Given the actual state is $|\psi_1\rangle$, and since
+$|\langle\psi_2^\perp|\psi_1\rangle|^2=\sin^2\theta=1-s^2$,
+
+$$
+P(E_1)=\kappa\,(1-s^2)=\frac{(1-s)(1+s)}{1+s}=1-s
+$$
+
+$E_2$ never fires, so the inconclusive answer has the remaining probability
+$s$. In numbers,
 $P(E_1)=\text{Tr}(E_1\rho_1)=$ {povmProbsPsi1[0].toFixed(3)},
 $P(E_2)=\text{Tr}(E_2\rho_1)=$ {povmProbsPsi1[1].toFixed(3)} (exactly zero,
 unambiguous as designed), and
@@ -548,6 +556,9 @@ $\mathbb C^4$ gives an explicit unitary $U$ on system-plus-qubit-ancilla:
 
 <MatrixGrid matrix={naimarkUnitary} basis={["00", "01", "10", "11"]} label="$U$ (4×4 unitary completion of $V$)" compareTo={unitarityCheck} compareLabel="$U^\dagger U$" ariaLabel="The 4 by 4 unitary completion of the padded isometry, alongside U-dagger U verified equal to the 4x4 identity" digits={3} />
 
+In these labels the first digit is the ancilla and the second the system (the
+reverse of the order in the theorem), so the outcomes 00, 01, 10 are $E_1$,
+$E_2$, $E_?$.
 Applying $U$ to $|\psi\rangle\oplus(0,0)$ (the system state embedded in
 the first two of four joint coordinates) and reading off
 $|(U\psi)_i|^2$ for $i=1,2,3$ reproduces
@@ -564,7 +575,7 @@ on the system plus one extra qubit.**
 
 $E_1=0.625\,|\psi_2^\perp\rangle\langle\psi_2^\perp|$ fixes
 $P(E_1)=\text{Tr}(E_1\rho)$, but not what's left of the qubit afterward.
-Two different Kraus operators both square to $E_1$: the Lüders choice
+Two different Kraus operators realize $E_1$: the Lüders choice
 $K=\sqrt{E_1}$, and $K'=X\sqrt{E_1}$, which follows it with a Pauli $X$.
 Since $X^\dagger X=I$, both give $K^\dagger K=E_1$, so outcome statistics
 alone can't tell them apart. Apply them to $|\psi_1\rangle$, the state on
@@ -776,16 +787,16 @@ choice is a common *default*, not a fact forced by the POVM itself.
    $\rho=|0\rangle\langle0|$: a negative probability. Positivity exists to
    rule this out, and summing the effects won't show it.
 
-   This POVM does something no projective measurement can.
+   This is not a projective measurement:
    $E_1^2=0.49|0\rangle\langle0|\neq E_1$,
-   so $E_1$ is not a projector and this is not a projective measurement in
-   disguise. It models a detector that fires on $|0\rangle$ only $70\%$ of
-   the time and never on $|1\rangle$: outcome $1$ rules out
-   $|1\rangle$, while outcome $2$ is inconclusive, since it occurs with
-   probability $0.3$ on $|0\rangle$ and $1$ on $|1\rangle$. Explicitly,
-   $P(1)=0.7\rho_{00}$ and $P(2)=1-0.7\rho_{00}$. An inefficient detector
-   is a POVM, not a projective measurement with noise bolted on, which is
-   one of the main practical reasons the formalism is needed.
+   so $E_1$ is not a projector. It models a detector that fires on
+   $|0\rangle$ only $70\%$ of the time and never on $|1\rangle$: outcome $1$
+   rules out $|1\rangle$, while outcome $2$ is inconclusive, since it occurs
+   with probability $0.3$ on $|0\rangle$ and $1$ on $|1\rangle$. Explicitly,
+   $P(1)=0.7\rho_{00}$ and $P(2)=1-0.7\rho_{00}$. A projective measurement in
+   the $0/1$ basis followed by a biased coin gives the same statistics, and
+   the two effects describe that whole procedure at once, which is one of the
+   main practical reasons to use the formalism.
 
    </details>
 
@@ -828,7 +839,7 @@ choice is a common *default*, not a fact forced by the POVM itself.
 - **Naimark's theorem**: every POVM is a projective measurement on a
   larger (system + ancilla) space. The proof is constructive, and for the
   3-outcome qubit POVM here a single qubit ancilla is enough.
-- For non-orthogonal states a POVM can name either state with zero
+- For non-orthogonal states a POVM can name both states with zero
   misidentification probability, which a projective measurement provably
   cannot do.
 - A **quantum instrument** (Kraus operators per outcome) is strictly

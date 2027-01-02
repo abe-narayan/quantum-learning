@@ -21,12 +21,12 @@ export const whyOpticalTweezersWorkForNeutralAtoms: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["no net charge", "neutral", "no charge for", "field to grip", "uncharged", "no charge", "not charged", "zero total charge", "charged particles only", "need a charge"],
+        phrases: ["no net charge", "neutral", "no charge for", "field to grip", "uncharged", "no charge", "not charged", "zero total charge", "charged particles only", "need a charge", "charge zero", "zero net charge", "only works on charged", "q=0", "monopole moment", "atom has none", "acts on charge"],
         missingFeedback:
           "Say what an ion trap's fields actually pull on, and what the particle in question is missing.",
       },
       {
-        phrases: ["induced dipole", "focused light", "intensity", "polarizability", "dipole force", "brightest point", "brightest", "light polarizes", "laser polarizes", "beam polarizes", "light polarises", "laser polarises", "beam polarises", "polarizes", "polarises", "focused laser", "focused beam", "beam focused", "light shift", "most intense", "a dipole"],
+        phrases: ["induced dipole", "focused light", "intensity", "polarizability", "dipole force", "brightest point", "brightest", "light polarizes", "laser polarizes", "beam polarizes", "light polarises", "laser polarises", "beam polarises", "polarizes", "polarises", "focused laser", "focused beam", "beam focused", "light shift", "most intense", "a dipole", "tight beam", "stretches its charges", "stark shift", "held where the light is strongest", "trapped where the light is strongest", "pulled to where the light is strongest"],
         missingFeedback:
           "You have said why the electric trap has nothing to hold. Now name the mechanism tweezers use instead, and say what property of the light does the holding.",
       },
@@ -46,7 +46,7 @@ export const whyOpticalTweezersWorkForNeutralAtoms: ConceptualProblem = {
   solution: {
     steps: [
       { description: "An ion trap's electric fields exert force directly on a net electric charge, which is the whole basis of the confinement mechanism." },
-      { description: "A neutral atom carries no net charge, so a uniform electric field exerts no net force on it." },
+      { description: "A neutral atom carries no net charge, so a uniform electric field exerts no net force on it. An ion trap's field is not uniform, and it does pull weakly on the dipole it induces in the atom, but toward stronger field, which is away from the field zero at the trap's center." },
       { description: "Optical tweezers instead use a focused laser beam. With the laser tuned below the atomic resonance (red detuned), the atom's induced electric dipole, caused by the light itself, interacts with the light's intensity gradient and is drawn toward the point of highest intensity. That is a different physical mechanism, suited to an uncharged particle." },
     ],
     finalAnswer: "A neutral atom has no net charge for an electric field to grip; optical tweezers instead use an induced-dipole interaction with focused light intensity to trap it.",

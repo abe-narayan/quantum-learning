@@ -21,12 +21,13 @@ export const whatFineStructureBreaks: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["l-independence", "independent of l", "same energy regardless of l", "doesn't depend on l", "degeneracy in l", "l degeneracy", "same energy for all l", "same energy for every l", "old result depends only on n", "earlier result depends only on n", "no longer depends only on n", "no longer depends on n alone", "not only on n", "not just on n", "not just n", "e only depends on n", "e depends only on n", "energy only depends on n", "bohr formula", "13.6", "just on the principal", "only on the principal", "same for all l", "same for every l"],
+        phrases: ["l-independence", "independent of l", "same energy regardless of l", "doesn't depend on l", "degeneracy in l", "l degeneracy", "same energy for all l", "same energy for every l", "old result depends only on n", "earlier result depends only on n", "no longer depends only on n", "no longer depends on n alone", "not only on n", "not just on n", "not just n", "e only depends on n", "e depends only on n", "energy only depends on n", "bohr formula", "13.6", "just on the principal", "only on the principal", "same for all l", "same for every l", "only cares about n", "cares only about n", "depends only on n", "depend only on n", "only on n", "n only", "on n alone", "only n", "only principal", "only the principal", "n-only", "same shell same energy", "had one energy", "not care about l", "1/n^2", "1/n²", "degeneracy of same n", "same n no longer", "only depends on the shell", "shell number", "accidental degeneracy","degeneracy of the coulomb", "gross structure"],
         missingFeedback:
           "Name the specific earlier result that gets modified. It is a statement about what $E_n$ does and does not vary with.",
       },
       {
-        phrases: ["spin-orbit", "spin orbit", "l dot s", "spin couples to", "couples the spin", "coupling of spin", "total angular momentum", "quantum number j", "depends on j"],
+        // "spin-orbit" alone is in the prompt, so it is not evidence.
+        phrases: ["l dot s", "l·s", "l.s", "spin couples to", "couples the spin", "coupling of spin", "couple spin", "spin talks", "spin joins", "electron spin", "little magnet", "total angular momentum", "quantum number j", "depends on j", "depend on j", "dependence on j", "dependence in j", "on j", "by j", "j matters", "j counts", "j count","brings in j", "different j", "j dependence", "need j", "renders j", "j splits"],
         missingFeedback:
           "You have the result that breaks. Now say what including spin introduces, and what quantity the energy comes to depend on instead.",
       },

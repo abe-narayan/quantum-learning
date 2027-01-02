@@ -35,12 +35,12 @@ export const blochPoint100State: MultipleChoiceProblem = {
       c: "$|-\\rangle$ sits at (−1,0,0): same latitude, opposite side of the equator ($\\varphi = \\pi$ instead of $\\varphi = 0$).",
       d: "This state sits at (0,1,0), on the equator but 90° around from (1,0,0).",
     },
-    defaultIncorrectFeedback: "$z = 0$ means $\\theta = \\pi/2$ (the equator). $x = 1$ (with $y = 0$) pins down $\\varphi$. Which preset state has these angles?",
+    defaultIncorrectFeedback: "$z = 0$ means $\\theta = \\pi/2$ (the equator). $x = 1$ (with $y = 0$) pins down $\\varphi$. Which state has these angles?",
   },
   hints: [
     { text: "$z = 0$ means $\\theta = \\pi/2$: the point is on the equator." },
     { text: "On the equator, $x = \\cos(\\varphi)$ and $y = \\sin(\\varphi)$. $x = 1$, $y = 0$ forces $\\varphi = 0$." },
-    { text: "$\\theta=\\pi/2$, $\\varphi=0$ in the canonical form $\\cos(\\theta/2)|0\\rangle+e^{i\\varphi}\\sin(\\theta/2)|1\\rangle$ gives equal real positive coefficients." },
+    { text: "Put $\\theta=\\pi/2$ and $\\varphi=0$ into $\\cos(\\theta/2)|0\\rangle+e^{i\\varphi}\\sin(\\theta/2)|1\\rangle$ and evaluate both coefficients." },
   ],
   solution: {
     steps: [

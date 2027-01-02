@@ -103,6 +103,25 @@ two-qubit state via the <Term id="tensor-product">tensor product</Term> automati
   explanation="Already normalized, with no factor to divide out, because the tensor product multiplies inner products: $\langle u\otimes v,\, u\otimes v\rangle = \langle u,u\rangle\langle v,v\rangle = 1\cdot 1 = 1$. The instinct to divide by $\sqrt2$ comes from adding states, where cross terms do change the norm. Combining with $\otimes$ is a different operation, and it leaves the norm alone."
 />
 
+**4. The observable $A=\begin{pmatrix}2&1-i\\1+i&3\end{pmatrix}$ is measured
+on the state $\psi=(1,0)$. What can come out, how often, and what is the
+average?**
+
+$A$ equals its own conjugate transpose, so it is Hermitian. Its trace is $5$
+and its determinant is $6-(1-i)(1+i)=4$, so $\lambda^2-5\lambda+4=0$ and the
+possible outcomes are $1$ and $4$. Solving $(A-\lambda I)v=0$ for each and
+normalizing gives
+
+$$
+v_1=\frac{1}{\sqrt3}\begin{pmatrix}-1+i\\1\end{pmatrix}, \qquad v_4=\frac{1}{\sqrt3}\begin{pmatrix}1\\1+i\end{pmatrix}
+$$
+
+The Born rule then gives
+$P(1)=|\langle v_1|\psi\rangle|^2=\tfrac23$ and
+$P(4)=|\langle v_4|\psi\rangle|^2=\tfrac13$. The average is
+$1\cdot\tfrac23+4\cdot\tfrac13=2$, which is $\langle\psi|A|\psi\rangle$, here
+the top-left entry of $A$.
+
 ## Common mistakes
 
 <Callout type="warning">
@@ -396,7 +415,7 @@ notation; always check a source's convention before mixing formulas.
   src="/images/photos/johnvonneumann-losalamos.webp"
   width={960}
   height={1245}
-  alt="Black-and-white portrait photograph of the mathematician John von Neumann"
+  alt="Black-and-white portrait of the mathematician John von Neumann, in a suit and patterned tie, looking at the camera"
   caption="John von Neumann, whose 1932 book Mathematische Grundlagen der Quantenmechanik (Mathematical Foundations of Quantum Mechanics) first assembled Hilbert spaces, Hermitian operators, and the Born rule into a single rigorous framework."
   title="John von Neumann at Los Alamos"
   credit="Los Alamos National Laboratory / Wikimedia Commons"
@@ -451,7 +470,8 @@ here, the exponential's defining property that
 $\frac{d}{dt}e^{\lambda t}=\lambda e^{\lambda t}$, and first-order Taylor
 expansion with big-$O$ remainder ($f(\varepsilon)=f(0)+f'(0)\varepsilon+O(\varepsilon^2)$).
 The first lesson that needs any of it is **Time Evolution and the
-Schrödinger Equation**, which uses the last two. If those are unfamiliar,
+Schrödinger Equation**, which uses the last two, together with the limit
+$\lim_{N\to\infty}(1+x/N)^N=e^x$. If those are unfamiliar,
 any introductory single-variable calculus text covers all of them well
 before its midpoint, and nothing in the Quantum Mechanics track before its
 Wave Mechanics course needs more than that.

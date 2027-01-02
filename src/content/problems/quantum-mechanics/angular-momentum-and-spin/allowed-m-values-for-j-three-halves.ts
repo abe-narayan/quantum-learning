@@ -26,7 +26,7 @@ export const allowedMValuesForJThreeHalves: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "This steps down by 1/2 rather than by 1, which gives 7 rungs instead of 4. The ladder operators raise and lower $m$ by one unit of $\\hbar$, never half a unit.",
+      b: "This steps down by 1/2 rather than by 1. The ladder operators raise and lower $m$ by one unit of $\\hbar$, never half a unit.",
       c: "This is the $m$-list for $j = 1$. Half-integer $j$ gives half-integer $m$ all the way down, never passing through 0.",
       d: "This keeps only the extreme rungs, as if m were a two-valued spin label. The ladder fills in every rung between them.",
     },

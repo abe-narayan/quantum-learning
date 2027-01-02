@@ -116,7 +116,7 @@ export function SynthesisSequence() {
       }
     >
       <FigureCanvas
-        label={`A one-wire circuit for Rz of 1 radian, read left to right: ${gates.join(" ")}. It has ${tCount} T gates and an error of ${miss}.`}
+        label={`A one-wire circuit for Rz of 1 radian, read left to right: ${gates.join(" ")}. It has ${tCount} T ${tCount === 1 ? "gate" : "gates"} and an error of ${miss}.`}
         widths={[310, 900]}
         draw={(frame) => draw(gates, frame)}
       />
@@ -130,7 +130,7 @@ export function SynthesisSequence() {
         className="mt-2 max-w-md"
       />
       <p className="mt-2 font-sans text-t2" aria-live="polite">
-        {tCount} T gates, {gates.length} {gates.length === 1 ? "gate" : "gates"} in all, error <span className="font-semibold">{miss}</span>
+        {tCount} T {tCount === 1 ? "gate" : "gates"}, {gates.length} {gates.length === 1 ? "gate" : "gates"} in all, error <span className="font-semibold">{miss}</span>
       </p>
     </Figure>
   );

@@ -28,9 +28,9 @@ export const realDimensionOfComplexSpace: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$\\dim_{\\mathbb{C}}(\\mathbb{C}^n) = n$, but $\\dim_{\\mathbb{R}}(\\mathbb{C}^n)$ is different." },
-    { text: "Every complex coordinate contributes 2 real degrees of freedom, not 1." },
-    { text: "$\\mathbb{C}^3$ has 3 complex coordinates." },
+    { text: "Over $\\mathbb{R}$ only real multiples are allowed, so count how many independent real numbers it takes to specify one vector of $\\mathbb{C}^3$." },
+    { text: "Start with a single coordinate. Write it as $z=a+bi$ and count the real numbers that can be chosen independently." },
+    { text: "Do the same for every coordinate of $(z_1,z_2,z_3)$, and add up the counts." },
   ],
   solution: {
     steps: [

@@ -111,12 +111,12 @@ export function RamseyFringes() {
           <circle cx={cx} cy={cy} r={r} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.line} />
           <line x1={cx} y1={cy} x2={cx} y2={cy - r} stroke={COLOR.ink} strokeWidth={STROKE.curve} strokeDasharray={LEVEL_DASH} />
           <Label x={cx} y={cy - r - 10} anchor="middle">
-            drive
+            start
           </Label>
           <Arrow from={[cx, cy]} to={tip} />
           <circle cx={cx} cy={cy} r={3} fill={COLOR.ink} />
           <Label x={cx} y={cy + r + 28} anchor="middle">
-            {`qubit is ${turned}° from the drive`}
+            {`qubit is ${turned}° from its start`}
           </Label>
         </>
       ),
@@ -126,11 +126,11 @@ export function RamseyFringes() {
   return (
     <Figure
       panel
-      caption="The Ramsey sequence, and the chance of reading 1 after it. During the wait the qubit's arrow turns away from the drive's at the detuning rate; the second pulse turns a matching direction into 1 and an opposite one into 0. So one full fringe takes 1 ÷ (Δ/2π). Drag the point to change the wait. The pulses are drawn far too wide (they last nanoseconds), they are treated as perfect, and decay is left out, so the fringes never shrink."
+      caption="The Ramsey sequence, and the chance of reading 1 after it. The circle keeps step with the drive, so during the wait the qubit's arrow turns away from its start at the detuning rate. The second pulse takes an arrow back at its start to 1 and an opposite one to 0. So one full fringe takes 1 ÷ (Δ/2π). Drag the point to change the wait. The pulses are drawn far too wide (they last nanoseconds), they are treated as perfect, and decay is left out, so the fringes never shrink."
     >
       <FigureCanvas
         role="group"
-        label={`A quarter-turn pulse, a wait of ${wait.toFixed(2)} microseconds, a second quarter-turn pulse and a measurement. Below, the chance of reading 1 oscillates with the wait, ${detuning === 0 ? "staying at 100% because the drive is on resonance" : `one full oscillation every ${period.toFixed(2)} microseconds`}. At this wait the qubit is ${turned} degrees from the drive and the chance of reading 1 is ${Math.round(100 * chance)} percent.`}
+        label={`A quarter-turn pulse, a wait of ${wait.toFixed(2)} microseconds, a second quarter-turn pulse and a measurement. Below, the chance of reading 1 oscillates with the wait, ${detuning === 0 ? "staying at 100% because the drive is on resonance" : `one full oscillation every ${period.toFixed(2)} microseconds`}. At this wait the qubit's arrow is ${turned} degrees from where the wait began and the chance of reading 1 is ${Math.round(100 * chance)} percent.`}
         draw={draw}
       />
       <div className="mt-4 grid gap-x-10 gap-y-4 font-sans sm:grid-cols-2">

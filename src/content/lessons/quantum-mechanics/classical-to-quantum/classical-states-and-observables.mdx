@@ -127,6 +127,22 @@ $(x(t), p(t))$ forward in time in a completely determined way: the same
 initial state always produces the same future, and in principle, knowing
 the present state exactly lets you predict any future state exactly.
 
+For the mass on the spring the equations are $\dot x=p/m$ and $\dot p=-kx$,
+where a dot means the rate of change in time and $k$ is the spring constant,
+the stiffness. With $m=1$ and $k=4$, starting from $(x,p)=(1,2)$, they are
+solved by
+
+$$
+\begin{aligned}
+x(t) &= \cos 2t+\sin 2t \\
+p(t) &= 2\cos 2t-2\sin 2t
+\end{aligned}
+$$
+
+At $t=\pi/8$ the point is at $(\sqrt2,0)$, the far end of the swing. It runs
+clockwise around the ellipse drawn above, because the energy stays at $4$, and
+is back at its start at $t=\pi$.
+
 ### Where classical probability comes from
 
 Classical physics uses probability all the time: statistical
@@ -140,6 +156,11 @@ occupies, not any uncertainty the system itself has. In principle, even
 if not in practice, a classical system always has one exact, definite
 state, whether or not you know what it is. This is called **epistemic**
 probability, from the Greek for knowledge.
+
+For example, suppose you know only that the mass on the spring is at $x=0$,
+where all its energy is kinetic, with $p=2$ or $p=4$, each with probability
+$\tfrac12$. Its energy is then $2$ or $8$, and the average is $5$. The particle
+does not have energy $5$; the average belongs to your description of it.
 
 ## Where classical mechanics stops working
 
@@ -162,6 +183,8 @@ kind won't do it.
 
 **A classical harmonic oscillator has mass $m=1$, spring constant $k=4$,
 and is in the state $x=1$, $p=2$. Find its total energy.**
+
+A spring stores the potential energy $V(x)=\tfrac12kx^2$, so
 
 $$
 \begin{aligned}

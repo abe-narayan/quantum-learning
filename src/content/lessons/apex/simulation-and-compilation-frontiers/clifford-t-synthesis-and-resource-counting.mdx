@@ -106,9 +106,10 @@ Two numbers matter for a compiled Clifford+T circuit. **T-count** is the
 total number of T gates in the circuit, the direct measure of how many
 magic states the computation consumes. **T-depth** is the number of
 sequential "layers" of T gates once independent T gates are parallelized
-across different qubits, which matters because a magic-state factory can
-only produce states at some finite rate, so T-depth (not T-count alone)
-can also bound the wall-clock time of a fault-tolerant run. Clifford gates
+across different qubits. It limits the running time, because applying a T gate
+from a magic state involves a measurement whose decoded result decides a
+correction, and the next layer may have to wait for it. T-count limits the time
+too, through the rate at which the factories deliver magic states. Clifford gates
 appear in the count too, but next to a T gate's factory cost they are
 comparatively free, so a compiler targeting fault-tolerant hardware optimizes
 for T-count (and T-depth) first and treats Clifford-gate count as a distant
@@ -149,6 +150,24 @@ recursive step tighten this considerably. What *is* universal is that the
 gate count scales only **polylogarithmically** in $1/\epsilon$, not
 polynomially, which is what makes arbitrarily precise single-qubit synthesis
 efficient at all.
+
+<details className="answer-reveal">
+<summary>Where the 3.97 comes from</summary>
+
+Take a gate sequence $V$ that approximates $U$ with error $\epsilon$. The
+leftover $UV^\dagger$ is within about $\epsilon$ of the identity and can be
+written as $ABA^\dagger B^\dagger$, with $A$ and $B$ each within about
+$\sqrt\epsilon$ of the identity. Find sequences $A'$ and $B'$ for them to the
+same accuracy as $V$, and take $A'B'A'^\dagger B'^\dagger V$ as the new
+approximation to $U$. Each sequence appears with its inverse, so the leading
+errors cancel and an error of order $\epsilon^{3/2}$ is left.
+
+The new sequence is five times as long as the old one. After $n$ levels the
+length has grown by $5^n$ and $\log(1/\epsilon)$ by about $(3/2)^n$, provided
+the first error is small enough. Eliminating $n$ gives a length proportional to
+$\log^{c}(1/\epsilon)$ with $c=\log 5/\log(3/2)\approx3.97$.
+
+</details>
 
 <Callout type="warning">
 **What Solovay-Kitaev guarantees.** It guarantees that
@@ -323,6 +342,11 @@ Both counts grow with tighter precision, at completely different rates.
 Ross-Selinger's is linear in $\log_2(1/\epsilon)$, while the illustrative
 Solovay-Kitaev curve grows like that quantity raised to the 3.97 power, and
 the gap between the two widens without bound as $\epsilon\to0$.
+
+In a circuit with $M$ rotations the errors can add up to $M\epsilon$, so to keep
+the total within $\delta$, give each rotation $\epsilon=\delta/M$. For $M=1000$
+and $\delta=0.01$ that is $\epsilon=10^{-5}$: about $3\log_2(10^5)\approx50$ T
+gates per rotation and $50{,}000$ for the circuit.
 
 ## Is distillation precision the same as T-count?
 

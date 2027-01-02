@@ -22,12 +22,12 @@ export const synthesisContinuumVsFiniteMapping: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["numerical", "no closed form", "cannot generally solve exactly", "numerical time evolution", "split-operator", "FFT", "closed-form", "solved exactly", "computer", "simulation", "time-stepping", "numerics", "split step", "discretiz", "no analytic", "no exact solution"],
+        phrases: ["numerical", "no closed form", "cannot generally solve exactly", "numerical time evolution", "split-operator", "FFT", "not have closed form", "cannot be solved exactly", "computer", "simulation", "simulated", "time-stepping", "time steps", "step by step", "numerics", "split step", "split the step", "trotter", "fourier", "on a grid", "discretiz", "approximat", "no analytic", "not have analytical", "no exact solution", "no formula"],
         missingFeedback:
           "Name the new ingredient concretely. It is a tool rather than a principle, and the reason it was needed is a fact about continuous systems.",
       },
       {
-        phrases: ["not new physics", "same postulates", "not a new postulate", "representation, not content", "no new postulate", "no new physics", "postulates are unchanged", "postulates unchanged", "same physics", "same four postulates", "did not change any postulate", "did not change the postulates", "no, no postulate changed", "none of the postulates changed", "postulates did not change", "postulates do not change", "stay the same", "nothing changed in the postulates", "nothing new"],
+        phrases: ["not new physics", "same postulates", "not a new postulate", "representation, not content", "no new postulate", "no new physics", "postulates are unchanged", "postulates unchanged", "same physics", "same four postulates", "did not change any postulate", "did not change the postulates", "no, no postulate changed", "none of the postulates changed", "postulates did not change", "postulates do not change", "stay the same", "nothing changed in the postulates", "nothing new", "rules did not change", "didnt change", "laws are exactly the old", "same schrodinger equation", "postulates stayed", "postulates are the same", "postulates are untouched", "same laws", "same rules", "no postulate was changed", "no axiom changed", "no new rules", "not add or modify", "not modify any", "not change any postulate", "not foundational", "carried over", "no new axiom"],
         missingFeedback:
           "You have named the new ingredient. Now be explicit about what was not new: say what happened to the underlying postulates.",
       },

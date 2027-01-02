@@ -41,13 +41,13 @@ export const balmerAlphaTransitionEnergy: NumericProblem = {
     steps: [
       { description: "$E_{3} = -13.6/9 \\approx -1.511$ eV." },
       { description: "$E_{2} = -13.6/4 = -3.40$ eV." },
-      { description: "Released photon energy = $E_{3} - E_{2} \\approx -1.511 -(-3.40) = 1.89$ eV." },
+      { description: "The released photon energy:", latex: "\\begin{aligned} E_{3} - E_{2} &\\approx -1.511 - (-3.40) \\\\ &= 1.89\\text{ eV} \\end{aligned}" },
     ],
     finalAnswer: "≈1.89 eV",
   },
   explanation: {
-    correctIdea: "This is the Balmer-alpha line, red light of wavelength 656 nm.",
-    whyCorrect: "The photon carries off the energy the atom loses, $E_3 - E_2$. With $E_n = -13.6\\,\\text{eV}/n^2$ that is $13.6\\,(1/4 - 1/9) \\approx 1.89$ eV.",
+    correctIdea: "The photon carries off the energy the atom loses in the drop. This is the Balmer-alpha line, red light of wavelength 656 nm.",
+    whyCorrect: "The energy lost is $E_3 - E_2$. With $E_n = -13.6\\,\\text{eV}/n^2$ that is $13.6\\,(1/4 - 1/9) \\approx 1.89$ eV.",
     whyWrong: ["Subtracting in the wrong order $(E_{2}-E_{3})$ gives a negative number, which isn't a physical emitted-photon energy."],
   },
 };

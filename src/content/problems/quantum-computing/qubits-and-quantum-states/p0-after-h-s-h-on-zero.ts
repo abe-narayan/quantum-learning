@@ -31,7 +31,7 @@ export const p0AfterHSHOnZero: NumericProblem = {
     incorrectFeedback: "Track the state through all three gates one at a time: $|0\\rangle$ → (after H) → (after S) → (after H), then apply the Born rule to the final state.",
     nearMisses: [
       { value: 1, feedback: "$P(0) = 1$ is what $HH|0\\rangle$ gives, with nothing between the Hadamards. The S gate in the middle changes the relative phase, and the outcome with it." },
-      { value: 0, feedback: "Nothing here forces destructive interference on $|0\\rangle$: the final amplitude is $(1+i)/2$, which has magnitude $1/\\sqrt{2}$, not 0." },
+      { value: 0, feedback: "$P(0) = 0$ is what you get with $Z$ in place of $S$, since $HZH = X$ sends $|0\\rangle$ to $|1\\rangle$. $S$ multiplies the $|1\\rangle$ amplitude by $i$, not by $-1$." },
     ],
   },
   hints: [
@@ -45,17 +45,17 @@ export const p0AfterHSHOnZero: NumericProblem = {
       { description: "$S|+\\rangle = |{+i}\\rangle = \\frac{1}{\\sqrt2}(|0\\rangle+i|1\\rangle)$." },
       {
         description: "Apply $H$ to $|{+i}\\rangle$: $H|{+i}\\rangle = \\frac{1}{2}\\big[(1+i)|0\\rangle+(1-i)|1\\rangle\\big]$.",
-        latex: `P(0) = \\left|\\frac{1+i}{2}\\right|^2 \\approx ${pZero.toFixed(4)}`,
+        latex: "P(0) = \\left|\\frac{1+i}{2}\\right|^2 = \\frac12",
       },
     ],
-    finalAnswer: `$P(0) \\approx ${pZero.toFixed(3)}$`,
+    finalAnswer: "$P(0) = 0.5$",
   },
   explanation: {
     correctIdea: "Composing gates means applying them one at a time to the evolving state, the same step-by-step tracking used for $HZH = X$.",
     whyCorrect: "Even though the final probability (0.5) looks like 'no information,' the final state carries a nontrivial relative phase. That makes it different from $HH|0\\rangle$, which returns to $|0\\rangle$ with $P(0) = 1$.",
     whyWrong: [
       "Assuming H then S then H must cancel out symmetrically (since it starts and ends with H) and give $P(0) = 1$. The S gate in the middle changes the outcome, unlike a bare wire between the two H's.",
-      "Stopping after only two of the three gates and reading off that intermediate state's probability instead.",
+      "Treating $S$ as $Z$, which turns the circuit into $HZH = X$ and gives $P(0) = 0$.",
     ],
   },
 };

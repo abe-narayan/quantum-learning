@@ -92,15 +92,28 @@ $|+\rangle$ on the x axis has energy $0.8$.
     { label: "It stops immediately, since the starting point is already optimal", value: "immediate" },
   ]}
   correctValue="early"
-  explanation="The run halts after 28 iterations, fewer than half the 80-iteration budget, once its step size shrinks below $1e-6$. That is a second stopping condition, separate from the iteration cap, and it is the one that ends this run. On a real problem the iteration cap usually is the binding constraint, and hitting it means you stopped early rather than converged."
+  explanation="The run halts after 28 iterations, fewer than half the 80-iteration budget, once its step size shrinks below $10^{-6}$. That is a second stopping condition, separate from the iteration cap, and it is the one that ends this run. On a real problem the iteration cap usually is the binding constraint, and hitting it means you stopped early rather than converged."
 />
 
-The run starts at $(\theta,\varphi)=(\pi/2,0)$ (the state
+The circuit is $R_z(\varphi)R_y(\theta)$ applied to $|0\rangle$. The run
+starts at $(\theta,\varphi)=(\pi/2,0)$ (the state
 $|+\rangle$) and allows *up to* 80 pattern-search steps. It also stops as
 soon as its step size shrinks to $10^{-6}$ or below. Because the optimizer
 only ever accepts a strictly better candidate, the cost decreases
 monotonically, and it converges to an energy within $10^{-12}$ of
 $-1$, far tighter than any practical purpose requires.
+
+The first step can be done by hand. The circuit's state has Bloch vector
+$(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)$, so the cost is
+
+$$
+E(\theta,\varphi)=0.6\cos\theta+0.8\sin\theta\cos\varphi .
+$$
+
+At the start $E=0.8$, and the step is $0.5$ radians. Raising $\theta$ gives
+$E\approx0.414$, lowering it gives $0.990$, and moving $\varphi$ either way
+gives $0.702$. The lowest is $0.414$, so the optimizer moves to
+$\theta=\pi/2+0.5$ and keeps $\varphi=0$.
 
 Here is the cost at each iteration:
 
@@ -363,10 +376,11 @@ with different starting points.
    in the last place purely from rounding in the matrix multiplication and
    the sum, so a candidate that is mathematically identical, or very
    slightly worse, can come out looking $10^{-17}$ better. Accepting on
-   that basis lets the optimizer wander on noise: it keeps taking steps,
-   never triggers the step-size reduction, and never satisfies its
-   termination condition, so the loop runs to its iteration cap while
-   making no real progress.
+   that basis can let the optimizer wander on noise, taking steps that are
+   not real progress and putting off the step-size reduction that ends the
+   search. On this smooth problem little changes (with a threshold of zero
+   the run stops after $29$ iterations); the safeguard is for costs that are
+   noisier or flatter.
 
    A threshold comfortably above the noise floor turns "improved" into a
    decision the arithmetic can support. Double precision carries
@@ -387,7 +401,9 @@ with different starting points.
    It is a tolerance on whether a step counts as progress, and it is much
    tighter than the accuracy anyone needs from the final energy. Confusing
    the two leads people to loosen it in the hope of faster convergence,
-   which instead makes the optimizer stop early at a visibly worse point.
+   which instead makes the optimizer stop early at a worse point: with a
+   threshold of $10^{-3}$ this run ends after $24$ iterations, about
+   $2\times10^{-6}$ above $-1$ instead of $6\times10^{-13}$.
 
    </details>
 

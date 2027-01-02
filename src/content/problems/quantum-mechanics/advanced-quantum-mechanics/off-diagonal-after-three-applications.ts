@@ -30,7 +30,7 @@ export const offDiagonalAfterThreeApplications: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "The decay is multiplicative, not additive: each application multiplies the off-diagonal by 0.7. Apply that factor three times to the starting 0.5 rather than subtracting anything.",
+    incorrectFeedback: "Each application multiplies the off-diagonal by the same factor. $Z\\rho Z$ flips the sign of that entry, so the factor is the weight on $\\rho$ minus the weight on $Z\\rho Z$. Apply it three times to the starting 0.5.",
     nearMisses: [
       { value: 0.343, tolerance: 0.002, feedback: "0.343 is $0.7^{3}$, the decay factor alone. It still has to multiply the starting off-diagonal magnitude of 0.5." },
       { value: 0.35, tolerance: 0.002, feedback: "0.35 is the result after one application. Two more remain." },
@@ -42,7 +42,10 @@ export const offDiagonalAfterThreeApplications: NumericProblem = {
     { text: "Apply that factor three times to the starting 0.5. The factors multiply; nothing is subtracted." },
   ],
   solution: {
-    steps: [{ description: "$0.5\\times  0.7^{3} = 0.5\\times  0.343 = 0.1715$, which rounds to 0.172." }],
+    steps: [
+      { description: "$Z\\rho Z$ flips the sign of the off-diagonal entries, so one application multiplies them by $(1-\\lambda/2) - \\lambda/2 = 1-\\lambda = 0.7$." },
+      { description: "$0.5\\times  0.7^{3} = 0.5\\times  0.343 = 0.1715$, which rounds to 0.172." },
+    ],
     finalAnswer: "≈0.172 (0.1715 before rounding)",
   },
   explanation: {

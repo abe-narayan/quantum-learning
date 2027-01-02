@@ -141,6 +141,20 @@ real noise would eventually destroy into a scalable engineering target:
 build hardware below threshold, and error correction provably does the
 rest.
 
+<TheoremBox title="The threshold theorem" provenance="cited">
+
+Take a noise model in which faults are local and at most weakly
+correlated. There is a constant $p_{\text{th}}>0$ such that, if every
+physical operation fails with probability $p<p_{\text{th}}$, any ideal
+circuit of $G$ gates can be run on the noisy hardware, with an output
+distribution within $\delta$ of the ideal one, using
+$O\big(G\,\mathrm{polylog}(G/\delta)\big)$ operations. The threshold does
+not depend on $G$ or $\delta$, but it does depend on the code, the circuits
+and the noise model. The assumptions about the hardware are listed further
+down.
+
+</TheoremBox>
+
 <ResearchConnection
   title="From fault tolerance to a constant threshold"
   source="Shor, Proc. FOCS 1996"
@@ -166,8 +180,9 @@ rest.
 Take a distance-3 code that corrects any single error: the Steane
 $[[7,1,3]]$ code, familiar from the CSS-code
 coverage in Quantum Mastery. Fault-tolerant syndrome extraction is
-built so that any *single* fault anywhere in the correction gadget
-(a bad gate, a bad measurement, a bad preparation) either gets corrected
+built so that any *single* fault (a bad gate, a bad measurement, a bad
+preparation) anywhere in the correction gadget, the small circuit that
+checks and repairs one encoded block, either gets corrected
 or, at worst, produces a detectable, correctable error by
 construction, as the decoding lessons required. An
 *uncorrected* logical error therefore requires **at least two
@@ -284,6 +299,12 @@ $\varepsilon$, and taking $\log_2$ of *that* is what makes
 $L = O(\log\log(1/\varepsilon))$: reaching even an astronomically small
 target logical error rate needs only a handful of concatenation levels.
 
+The target $\varepsilon$ comes from the length of the computation. If each
+of $G$ logical gates fails with probability $p_L$, the run fails with
+probability at most $Gp_L$, so $\varepsilon=\delta/G$ keeps that within
+$\delta$. A run of $G=10^{12}$ gates that should fail at most once in a
+million tries needs $\varepsilon=10^{-18}$.
+
 ### Why the overhead is polylogarithmic
 
 Each concatenation level multiplies the qubit count by a fixed factor
@@ -317,6 +338,11 @@ i.e. **polylogarithmic in $1/\varepsilon$**. This is the quantitative
 content of the theorem. Arbitrarily reliable computation is possible,
 and it costs only polylog overhead, which is a far stronger statement
 than a polynomial or exponential resource cost would allow.
+
+Operations go the same way. If one level replaces each operation by at most
+a constant number $A$ of them, $L$ levels take $A^{L}=(2^{L})^{\log_2 A}$,
+again a fixed power of a logarithm. With $\varepsilon=\delta/G$, that is the
+$O\big(G\,\mathrm{polylog}(G/\delta)\big)$ of the theorem.
 
 ### Assumptions of the threshold theorem
 

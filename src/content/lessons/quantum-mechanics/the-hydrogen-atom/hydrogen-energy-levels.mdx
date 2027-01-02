@@ -84,7 +84,10 @@ $3$ upward. For $n=3$ it gives $656$ nm, the red line.
   changes="resized"
 />
 
-Bohr's model explained it in 1913. The version used here is Schrödinger's,
+Bohr's model explained it in 1913.
+[Atomic Spectra and the Bohr Model](/lessons/quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model)
+gets the same energies from his circular orbits, with school algebra only.
+The version used here is Schrödinger's,
 from 1926, which gets the number underneath those lines from the
 <Term id="schrodinger-equation">Schrödinger equation</Term>, the Coulomb
 potential and two boundary conditions. Solve the radial equation from
@@ -92,6 +95,8 @@ potential and two boundary conditions. Solve the radial equation from
 for $V(r)=-e^2/4\pi\epsilon_0r$, with $u(0)=0$ and the bound-state requirement
 that $u(r)\to0$ as $r\to\infty$, and $E$ can only take a discrete, countable
 set of values. That is the discreteness Balmer saw and couldn't explain.
+The allowed energies are $E_n=-13.6\text{ eV}/n^2$ with $n=1,2,3,\ldots$, and
+each spectral line is a photon carrying the difference between two of them.
 The lesson
 [Orbitals & Quantum Numbers](/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers)
 uses the radial wavefunctions to look at the states themselves.
@@ -126,9 +131,13 @@ that forces quantization fits in a few lines, and the boundary conditions
 drive it:
 
 <DerivationSteps>
-  <DerivationStep annotation="Bound states have $E<0$. Package the energy as a decay constant $\kappa$ and switch to the dimensionless radius $\rho$.">
+  <DerivationStep annotation="Bound states have $E<0$. Package the energy as a decay constant $\kappa$, switch to the dimensionless radius $\rho$ and divide the radial equation by $E=-\hbar^2\kappa^2/2m$.">
     $$
-    \kappa = \frac{\sqrt{-2mE}}{\hbar}, \qquad \rho = \kappa r
+    \begin{gathered}
+    \kappa = \frac{\sqrt{-2mE}}{\hbar}, \qquad \rho = \kappa r \\
+    \frac{d^2u}{d\rho^2} = \left[1-\frac{\rho_0}{\rho}+\frac{l(l+1)}{\rho^2}\right]u, \\
+    \rho_0 = \frac{me^2}{2\pi\epsilon_0\hbar^2\kappa}
+    \end{gathered}
     $$
   </DerivationStep>
   <DerivationStep annotation="Far from the proton both potential terms die off and the equation collapses. The growing exponential solution is discarded: it cannot be normalized.">
@@ -136,7 +145,7 @@ drive it:
     \frac{d^2u}{d\rho^2} \approx u \quad\Rightarrow\quad u \sim e^{-\rho} \ \text{ as } \rho\to\infty
     $$
   </DerivationStep>
-  <DerivationStep annotation="Near the origin the centrifugal term dominates instead. The other solution behaves like $\rho^{-l}$, fails to vanish at $r=0$ as $u$ must, and is discarded too.">
+  <DerivationStep annotation="Near the origin, for $l\geq1$, the centrifugal term dominates instead. The other solution behaves like $\rho^{-l}$, fails to vanish at $r=0$ as $u$ must, and is discarded too. At $l=0$, $u(0)=0$ alone leaves $u\propto\rho$.">
     $$
     \frac{d^2u}{d\rho^2} \approx \frac{l(l+1)}{\rho^2}\,u \quad\Rightarrow\quad u \sim \rho^{\,l+1} \ \text{ as } \rho\to0
     $$
@@ -153,10 +162,7 @@ drive it:
   </DerivationStep>
   <DerivationStep annotation="The recursion. $\rho_0$ packages the Coulomb strength together with the energy (through $\kappa$); everything follows from $c_0$.">
     $$
-    \begin{gathered}
-    c_{j+1} = \frac{2(j+l+1)-\rho_0}{(j+1)(j+2l+2)}\,c_j, \\
-    \rho_0 \equiv \frac{me^2}{2\pi\epsilon_0\hbar^2\kappa}
-    \end{gathered}
+    c_{j+1} = \frac{2(j+l+1)-\rho_0}{(j+1)(j+2l+2)}\,c_j
     $$
   </DerivationStep>
   <DerivationStep annotation="For a generic energy the series never ends. At large $j$ its coefficient ratio is that of $e^{2\rho}$, which rebuilds the growing exponential step 2 threw out, and $u$ is not normalizable after all.">
@@ -201,6 +207,20 @@ boundary-condition counting argument the
 <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> and finite well used. The
 combination of physical constants comes to $13.6\text{ eV}$, called
 **one Rydberg** ($\text{Ry}$).
+
+To check the number, use the fine-structure constant
+$\alpha=e^2/4\pi\epsilon_0\hbar c\approx1/137.036$ and the electron's rest
+energy $mc^2\approx511\,000$ eV:
+
+$$
+\begin{aligned}
+\frac{me^4}{32\pi^2\epsilon_0^2\hbar^2} &= \tfrac12 mc^2\alpha^2 \\
+&\approx \tfrac12\times\frac{511\,000\text{ eV}}{137.036^2}\approx13.61\text{ eV}
+\end{aligned}
+$$
+
+This treats the proton as fixed. Allowing for its small motion lowers the
+value to $13.598$ eV, hydrogen's ionization energy.
 
 You can run the recursion by hand for $n=2$, $l=0$. Then $\rho_0=4$, so
 $c_1=\dfrac{2-4}{1\cdot 2}\,c_0=-c_0$ and $c_2=0$. Here $\kappa=1/2a_0$, where
@@ -356,7 +376,8 @@ not a general rule the central-potential argument implies.
    These are the $2s$ orbital and the three $2p$ orbitals, all at
    $-3.40\text{ eV}$ in pure hydrogen. They are degenerate in energy and
    nothing like each other in shape: $2s$ is spherical with a radial node,
-   $2p$ has two lobes and vanishes at the nucleus.
+   the $2p$ state with $m=0$ has two lobes, and all three $2p$ states vanish at
+   the nucleus.
 
    Two qualifications on the number $4$. The $m$ degeneracy is guaranteed
    by rotational symmetry and holds for any central potential; the $l$

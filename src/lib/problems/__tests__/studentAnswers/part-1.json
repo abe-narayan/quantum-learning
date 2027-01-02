@@ -8,13 +8,25 @@
    "if all you need is one property of x then great. but writing out all N entries of x costs N so no exponential speedup",
    "its misleading becuase the output is a state. tomography kills the speedup. need the answer to be an expectaion value",
    "want only a few numbers from x not the full list, because reading out the full list is linear in N which throws away the advantage",
-   "the algorithm never hands you x. x is hidden in a wavefunction and reading it fully is as slow as classical. speedup only for global quantities that need few shots"
+   "the algorithm never hands you x. x is hidden in a wavefunction and reading it fully is as slow as classical. speedup only for global quantities that need few shots",
+   "you get a quantum thing not numbers. copying every number out takes as long as a normal computer would. you should only ask it for one number about the answer",
+   "when you measure it collapses so you see one spot not all of x. seeing all of x means running it again and again and that gets worse the bigger N is. the question has to be a short one, like what is the total of some part",
+   "The computer only has the vector inside the state. If you want to know every element, you need too many measurements and the fast speed is lost. It is only good when you need one property of the solution.",
+   "We obtain only a state whose amplitudes are the solution. Extracting all amplitudes has cost proportional to dimension. Therefore the useful case is when the question about x needs only few measurements which not depend on N.",
+   "only a summary of x is cheap, printing every entry is as expensive as classical",
+   "it hands back a quantum state and you only keep the speedup if you need one number from it, not all N",
+   "The answer is quantum state, we can not read it like a normal list. To read everything needs very many experiments. Speedup stays only if we need some global number of x.",
+   "You cannot obtain all values of x without repeating about N times. So it is useful only when the question is about one expectation value."
   ],
   "wrong": [
    "it isnt misleading, the algorithm outputs the full vector x and you can read it off with a few measurements",
    "reading every amplitude is cheap and the speedup survives even if you need the whole vector",
    "because quantum computers are weird and measurement is hard",
-   "claiming the algorithm outputs the solution vector x is misleading and for a real quantum speedup something would have to be true about the desired output at large N"
+   "claiming the algorithm outputs the solution vector x is misleading and for a real quantum speedup something would have to be true about the desired output at large N",
+   "it is misleading because the algorithm only works for sparse matrices, and for the speedup to survive the matrix must stay sparse at large N",
+   "the output is a state and tomography of it is cheap, so you can read out all of x with about log N measurements",
+   "it doesnt output x, it outputs the matrix A inverse, and you need the condition number to be small",
+   "the speedup survives only when you need the full vector x, a single expectation value would lose it"
   ]
  },
  "qsvt-versus-trotter-asymptotic-claim": {
@@ -25,13 +37,25 @@
    "qsvt is one recipe that covers grover search and simulating hamiltonians. that doesnt replace trotter which is a different approach. and scaling results dont tell you what wins at a fixed precision",
    "asymtotic advantage is not practical advantage. the extra ancillas and overhead cost a lot. grover is a special case of qsvt, trotter is not",
    "the complexity is about growth rate not actual gate count on a given machine. what qsvt really shows is that many algorithms come from one construction",
-   "for small problems trotter is often cheaper even though qsvt scales better. qsvt recovers grover and optimal simulation but its not a generalisation of trotter"
+   "for small problems trotter is often cheaper even though qsvt scales better. qsvt recovers grover and optimal simulation but its not a generalisation of trotter",
+   "big O is about how it grows not how big it actually is. so the old method can still be faster. the new thing is a general recipe that grover is one example of",
+   "winning in theory for tiny error doesnt mean winning on a real computer. qsvt connects grover with hamiltonian simulation, trotter is just another way to do it",
+   "He confuses the growth of cost with the real cost. For a fixed size the simple method can need less gates. QSVT is a general framework where Grover is a particular case, and Trotter is a different technique.",
+   "Asymptotic optimality in epsilon is not a crossover point. Without constants one cannot say who wins at epsilon = 1e-3. The framework contains Grover as a special case; it neither contains nor refutes product formulas.",
+   "it wins eventually, not always; grover is a special case of qsvt, trotter is a separate tool",
+   "asymptotic is about what happens way out in the limit. trotter could need less work for normal cases. qsvt shows grover is the same kind of algorithm, it doesnt prove anything against trotter",
+   "The asymptotic complexity does not tell which is faster for real size, because constant can be very big. QSVT gives one framework for Grover and simulation, but it does not include Trotter.",
+   "The comparison of asymptotic upper bounds says nothing at fixed t and epsilon, where prefactors decide. QSVT establishes that optimal simulation and Grover arise from one construction; Trotterization lies outside it."
   ],
   "wrong": [
    "yes qsvt has better asymptotic scaling so trotter is obsolete and qsvt always wins",
    "qsvt contains trotter as a special case so asymptotic scaling means it wins in practice too, its one framework",
    "it depends, there are lots of methods",
-   "QSVT based Hamiltonian simulation has better asymptotic query complexity in the target precision than first order Trotterization"
+   "QSVT based Hamiltonian simulation has better asymptotic query complexity in the target precision than first order Trotterization",
+   "the claim is right, better asymptotic complexity means qsvt is always faster so trotter is obsolete",
+   "the claim is wrong because trotterization actually has better asymptotic scaling in epsilon than qsvt",
+   "the problem is that query complexity is wrong for quantum computers. qsvt shows that trotter is a special case of qsvt so it is replaced",
+   "qsvt is newer but it has noise so nobody knows anything"
   ]
  },
  "threshold-differing-values-not-contradiction": {
@@ -42,13 +66,25 @@
    "proofs have to be pessimistic. simulations use random errors and a particular decoder so they look better",
    "different codes different noise models and one is proved the other is just simulated",
    "the surface code number comes from running simulations, the concatenated one is a theorem which has to be true for any bad errors",
-   "1% is from monte carlo. the other is a rigorus bound so its conservative, not the true threshold"
+   "1% is from monte carlo. the other is a rigorus bound so its conservative, not the true threshold",
+   "the tiny one is a guarantee and the percent one is a measurement from simulations. different codes too so its ok they dont match",
+   "proving something is harder than trying it. the low number is what they can promise, the high number is what happens in experiments on the computer for one kind of noise",
+   "The theorem gives only a lower limit of the threshold, which is proven. The surface code number is obtained by simulation, it is not proven and depends on the decoding algorithm.",
+   "Threshold is a property of the triple (code and circuit, noise model, decoder). The quoted values fix different triples, and one is a proof while the other is sampled numerics.",
+   "rigorous and pessimistic vs numerical with a specific noise model",
+   "rigorous bounds are lossy and assume nasty noise, percent figures are decoder simulations for nicer noise. diff codes. no clash",
+   "They are different things: one is proven lower bound, other is numerical estimation, and for different codes.",
+   "proof for the worst case versus simulation for a typical case"
   ],
   "wrong": [
    "they contradict each other, one of the numbers must be wrong",
    "the surface code value is rigorously proven and the concatenated one is just a simulation",
    "because different things give different numbers",
-   "threshold theorems for concatenated codes are quoted below 1% and surface code estimates at percent level physical error rates"
+   "threshold theorems for concatenated codes are quoted below 1% and surface code estimates at percent level physical error rates",
+   "the concatenated number is wrong because it is older, newer work showed the threshold is really 1%",
+   "both are numerical simulations, they just used different computers so the values differ",
+   "it is a contradiction, one of the two papers must have made a mistake",
+   "because the physical error rates of real machines keep improving over time so the threshold changes"
   ]
  },
  "why-stabilizer-overlaps-are-always-even": {
@@ -59,13 +95,25 @@
    "either the vertex is on the face boundary and two edges touch it, or it is not and zero do. even overlap means anticommutations cancel",
    "the boundary is a loop. loops cant stop at a point so each point has two loop edges. even number",
    "a vertex next to a face is a corner, and each corner joins 2 sides of that face. otherwise 0 sides",
-   "the loop goes in and out of the vertx so the shared qubits come in pairs"
+   "the loop goes in and out of the vertx so the shared qubits come in pairs",
+   "the edges of the face make a loop. a loop cant just stop at a point, it has to go in and out. so shared edges are 0 or 2",
+   "either the dot is one of the squares corners or not. if yes exactly 2 edges of the square touch it, if no then none",
+   "A vertex can be corner of the face or it can be far from it. In first case they have two common edges, in second case zero. Then the operators commute.",
+   "The face makes a loop of edges, and a loop goes through each of its points with two edges. Therefore one or three is impossible.",
+   "corner: two shared sides, not a corner: nothing shared",
+   "if a corner of the square is where the star is, then two sides of the square start there. otherwise none do. thats why its never odd",
+   "vertex on face boundary gets exactly two of the face edges (one in one out), else zero. even overlap, commute",
+   "The star of a vertex can take from the face only the two sides near that corner, or nothing if it is not a corner."
   ],
   "wrong": [
    "because the CSS construction makes them commute, so they share an even number",
    "a face can share 1 or 3 edges with a vertex but they still commute",
    "the geometry of the lattice just works out that way",
-   "an X stabilizer sits on a face and a Z stabilizer sits on a vertex and the qubits are the edges between them so they share 0 or 2"
+   "an X stabilizer sits on a face and a Z stabilizer sits on a vertex and the qubits are the edges between them so they share 0 or 2",
+   "because CSS codes are built so that all stabilizers commute, so they have to share 0 or 2",
+   "the two examples share q4 q7 and q7 q10, which is 2, so every pair shares 2",
+   "the overlap can be 1 or 3 but the stabilizers still commute because X and Z act on different bases",
+   "because the lattice is symmetric and the qubits come in pairs of data and measure qubits"
   ]
  },
  "capstone-np-not-subset-bqp-conjecture": {
@@ -77,13 +125,25 @@
    "oracle results dont carry over when you can see the inside of the function. a theorem would need to show no quantum algorithm at all solves 3sat fast",
    "blackbox only. need a proof that sat has no polynomial time quantum algorithm even when you see the clauses",
    "the lower bound assumes you cant see inside f. with a real formula you can. upgrading needs new techniques that go beyond oracles, like a circuit complexity separation",
-   "its a query complexity result not a computational one, the explicit instance might have shortcuts. need unconditional lower bounds (which would also show p is not np)"
+   "its a query complexity result not a computational one, the explicit instance might have shortcuts. need unconditional lower bounds (which would also show p is not np)",
+   "they proved it for searching blind. a clever computer doesnt have to search blind. youd have to prove there is no fast way at all",
+   "the rule only covers guessing and checking. it says nothing about smarter ways that use the clauses. we need a proof about every possible quantum circuit",
+   "Because the optimality of Grover is only for unstructured search. NP complete problems have structure that maybe can be used. We need a proof valid without oracle.",
+   "The proven statement is an oracle separation; the conjecture is about the plain classes. Closing the gap needs lower-bound machinery for general quantum circuits that does not treat the verifier as a black box.",
+   "proved for blind search only, upgrading needs a non-relativizing separation",
+   "the proof is about guessing with a checker you cant open. for real puzzles you can open it. you need a proof with no such limit",
+   "The lower bounds are valid only for black box search. Real instances give the formula itself. For a theorem we must prove a circuit lower bound for quantum computers, without any oracle.",
+   "black box proofs dont cover algorithms that read the formula; you need an unconditional lower bound"
   ],
   "wrong": [
    "it is a theorem, grover optimality proves np is not in bqp",
    "the black box bound applies to real 3sat too since structure does not help, we just need more research",
    "because nobody knows for sure yet",
-   "the adversary method and polynomial method prove grover search is optimal but NP not in BQP is still a conjecture not a theorem"
+   "the adversary method and polynomial method prove grover search is optimal but NP not in BQP is still a conjecture not a theorem",
+   "because grover only gives a quadratic speedup, we would need a better algorithm than grover to upgrade it",
+   "it is tier 2 because only two methods prove it, a third independent proof would make it a theorem",
+   "the black box model is proven, we just need experiments on large 3-SAT formulas to confirm it",
+   "because quantum computers are too noisy to run grover at large N, we need error correction first"
   ]
  },
  "query-lower-bound-versus-wall-clock-time": {
@@ -95,13 +155,25 @@
    "(a) the number of times f is used (b) it says nothing about how long each use takes or the gates in between",
    "only queries are counted, all other gates are free. real time depends on gate speed which the theorem never mentions",
    "it bounds the number of calls to f, ignoring everything in between. to get seconds you need the duration of the oracle circuit and diffusion",
-   "the model charges only for oracal queries. a query here is a big circuit with its own run time, and diffusion takes time too"
+   "the model charges only for oracal queries. a query here is a big circuit with its own run time, and diffusion takes time too",
+   "its about the number of questions asked not the time. here one question is ten thousand gates and the math never looks at that",
+   "root N is a count of how often f is called. time depends on how fast your machine does each call and the extra steps, which the theorem ignores",
+   "The theorem measures cost only by calls of the black box. The computation between calls is free for it. So it gives neither lower nor upper time for this engineer.",
+   "It constrains query number alone. A duration needs a price per query and for the intermediate unitaries; the model sets the latter to zero and leaves the former undefined.",
+   "it only tells you how many times the checking step happens. how many seconds depends on how slow each step is, and it never says",
+   "bound is on query count, model ignores cost of oracle and of the unitaries in between, so no wall clock either way",
+   "It counts only how often we ask the function. Other computation costs zero in this model, so we can not get seconds.",
+   "it bounds calls, not seconds, because the length of a call isn't part of the model"
   ],
   "wrong": [
    "the theorem says the run time on this device is proportional to sqrt N seconds",
    "it counts every gate including diffusion so you just multiply by the clock speed and get the time",
    "because real hardware is noisy and slow",
-   "the bound Q2 of OR is theta of root N and it fixes no figure in seconds for this device in either direction"
+   "the bound Q2 of OR is theta of root N and it fixes no figure in seconds for this device in either direction",
+   "the theorem says the search takes sqrt N seconds at best, real hardware is just slower because of noise",
+   "it is a statement about the number of gates, so multiply sqrt N by the gate time to get the exact runtime",
+   "the result is about memory. it says you need sqrt N qubits, which says nothing about time",
+   "because there is no black box on the bench the theorem is false for this device and it can beat sqrt N calls easily"
   ]
  },
  "shors-algorithm-does-not-prove-p-neq-bqp": {
@@ -112,13 +184,25 @@
    "No proof because classical hardness of factoring is only a conjecture. and shor uses the special periodic structure, factoring isnt known to be np complete",
    "we dont have a lower bound for factoring. also its not npcomplete",
    "to separate P from BQP youd need to prove no poly time classical method exists which nobody has done. factoring is thought to be easier than NP complete problems",
-   "classical difficulty of factoring is an assumption. solving factoring fast doesnt solve sat because factoring is not np hard"
+   "classical difficulty of factoring is an assumption. solving factoring fast doesnt solve sat because factoring is not np hard",
+   "we dont know for sure factoring is hard for regular computers. and even if it is, its not the kind of problem that every other np problem turns into",
+   "someone could still invent a fast classical way tomorrow. and shor uses a special pattern in factoring that the hardest puzzles dont have",
+   "To prove P different from BQP we must prove that classical computer cannot factor in polynomial time, which nobody did. Factoring belongs to NP and co-NP, so it is not believed to be the hardest.",
+   "The first step is conditional on FACTORING not in P, unproven. The second fails because factoring is not known to be NP-hard.",
+   "we only think factoring is hard, nobody proved it. and its a special easier problem, not np complete",
+   "It is not proven that factoring has no polynomial classical algorithm. Also factoring is not NP-complete, so it does not help for SAT.",
+   "No one proved the classical difficulty, it is only belief. And factoring is in NP intersect coNP, probably easier than NP complete problems.",
+   "hardness of factoring is unproven, and factoring isn't np-complete"
   ],
   "wrong": [
    "it does prove it, no classical algorithm can factor fast so P is not BQP",
    "factoring is np complete so shor shows quantum computers solve np complete problems, although classical hardness is not proven",
    "because complexity theory is hard and we dont know",
-   "Shor places factoring in BQP and no classical polynomial time factoring algorithm is known"
+   "Shor places factoring in BQP and no classical polynomial time factoring algorithm is known",
+   "it does prove P is not BQP, because no classical computer can factor large numbers",
+   "because shor only works on small numbers so it is not really polynomial",
+   "factoring is not in NP so it has nothing to do with complexity classes",
+   "because we have not built a large quantum computer yet, the algorithm is only theoretical"
   ]
  },
  "capstone-landscape-hardware-claim-classification": {
@@ -130,13 +214,25 @@
    "number of physical qubits alone doesnt mean anything. need logical error rate lower than physical and it to keep working through an entire algorithm",
    "physical qubits are noisy. fault tolerant means error corrected logical qubits below threshold running a whole algorithm. a bigger chip isnt enough",
    "only the qubit count is a fact. to be fair they must show below-threshold logical qubits used in a sustained computation",
-   "its marketing. physcial qubit count is not the same as logical. need code distance scaling below threshold and logical gates demonstrated"
+   "its marketing. physcial qubit count is not the same as logical. need code distance scaling below threshold and logical gates demonstrated",
+   "more qubits isnt the same as fixing mistakes. to say it arrived they need protected qubits that make fewer mistakes than the raw ones and keep doing it through a whole computation",
+   "the only fact is the chip has that many parts. the headline also needs the error rate to be under the limit and logical qubits doing real work",
+   "The processor size is established. That it is fault tolerant is only implied. To be fair it should demonstrate logical qubits better than physical qubits during long calculation.",
+   "Physical qubits are not logical qubits. The threshold theorem is proven but its conditions must be checked experimentally. Without error rate and logical operations the headline is marketing.",
+   "only the size is established; fault tolerance needs logical errors beaten down over a whole computation",
+   "physical count established, everything else implied. need p below threshold, logical error shrinking with distance, universal logical gates",
+   "Established: device size. Proven in theory: threshold theorem, conditional on noise assumptions. Not demonstrated: sub-threshold logical operation at target distance through a full computation.",
+   "a qubit count says nothing about logical error rates or whether it computes fault-tolerantly"
   ],
   "wrong": [
    "yes fault tolerance has arrived because 1121 physical qubits is enough for logical qubits",
    "fault tolerance only needs more physical qubits, the threshold theorem does the rest, logical qubits are not required",
    "the headline is hype and companies exaggerate",
-   "the claim is that a 1121 physical qubit superconducting processor means fault tolerant quantum computing has arrived"
+   "the claim is that a 1121 physical qubit superconducting processor means fault tolerant quantum computing has arrived",
+   "the claim is fair, 1121 qubits is more than enough to be fault tolerant since the threshold theorem is proven",
+   "it would be fair if they had a million physical qubits, the count just needs to be bigger",
+   "what has to be shown is quantum advantage on random circuit sampling, then fault tolerance has arrived",
+   "the threshold theorem is still an open conjecture so nobody can say anything about fault tolerance"
   ]
  },
  "capstone-landscape-timeline-prediction-evaluation": {
@@ -148,13 +244,25 @@
    "theres no evidence in a date itself. similar claims before didnt come true. need a resource estimate for rsa 2048 and a realistic rate of improvment",
    "it could just be a roadmap which is a goal not a forecast. check the qubit numbers assumed. history of missed deadlines should lower your trust",
    "expert agreement isnt proof. many past predicted dates came and went. what would matter is qubit count, error rate and code distance assumptions",
-   "treat it skeptically like an advantage claim since its unverified. earlier predictions were too optimistic. ask what its based on"
+   "treat it skeptically like an advantage claim since its unverified. earlier predictions were too optimistic. ask what its based on",
+   "experts saying so isnt proof. show me the math for how big the computer has to be and why you think well get there. dates in quantum have been wrong a lot",
+   "id treat it like an unverified advantage claim: where is the evidence? which assumptions about physical error rates and magic state factories. earlier predicted dates have come and gone",
+   "The sentence sounds sure but it is only projection. We should ask from where come the five years. History shows the predicted dates are usually postponed.",
+   "It is not a theorem, just estimation about future engineering. We need to know the method behind it. Because old timelines failed, our trust must be low.",
+   "past dates were wrong, this is a roadmap style prediction, what is it based on",
+   "forecast, not theorem or evidence. want the resource estimate and hardware growth assumptions, and whether its a company roadmap. history of slipped dates lowers my credence",
+   "The statement is a projection with no derivation; I would require the logical resource estimate and an evidenced hardware trajectory, and note that previous dated claims have repeatedly slipped.",
+   "a roadmap is not evidence, show the resource estimate, and dates have slipped before"
   ],
   "wrong": [
    "experts agree so it is very likely, past predictions have all been right",
    "a timeline is basically a theorem once the roadmap is published so we can trust it",
    "nobody can predict the future so its meaningless",
-   "experts broadly agree that quantum computers capable of breaking RSA 2048 will exist within five years"
+   "experts broadly agree that quantum computers capable of breaking RSA 2048 will exist within five years",
+   "experts broadly agree so it is basically proven and we should believe the five years",
+   "it is wrong because shor's algorithm has not been proven to work, so no computer will break RSA",
+   "to trust it i would need to know if the expert is famous and works at a good university",
+   "it is just as unreliable as quantum advantage claims, which are all fake"
   ]
  },
  "explaining-the-oracle-model-gap": {
@@ -165,13 +273,25 @@
    "the speedup is proven only in the query model. real instances arent black boxes. 20 qubits can be simulated classically so it shows nothing beyond that",
    "the abstract drops the oracle assumption. the simulations test the same thing on tiny cases, they dont test an algorithm that can see inside H",
    "only holds against algorithms that treat H as a black box. numerics at 20 qubits are just consistent with the theory, not evidence for other settings",
-   "classical algorithms in the theorem are not allowed to look at the structure of H so its narrower. running small cases doesnt show what happens asymtotically"
+   "classical algorithms in the theorem are not allowed to look at the structure of H so its narrower. running small cases doesnt show what happens asymtotically",
+   "its only faster in a game where you cant look at the inside. and small experiments cant prove something about huge sizes, plus they used the same game",
+   "theorem is narrow because of the black box thing. experiments are little and dont tell you about the real case where you see everything",
+   "It compares only algorithms who can query the matrix entries. In practice one has the structure of the Hamiltonian. The numerics are too small for conclude anything.",
+   "The lower bound restricts the classical adversary to oracle calls. Experiments on small instances neither compare against structure-aware classical methods nor probe asymptotics.",
+   "the speedup is proven for sealed-box access only; small tests repeat that, they don't widen it",
+   "the theorem is only true if the computer isnt allowed to look inside. the tests are tiny so they cant tell you about big problems or about looking inside",
+   "The separation holds only in black box model, not for explicit Hamiltonians. The experiments are too small to show anything about larger sizes.",
+   "only a black-box separation, and toy-size experiments can't extend it"
   ],
   "wrong": [
    "theorem 4.2 proves an unconditional speedup and the 20 qubit experiments confirm it for all sizes",
    "the theorem covers explicit hamiltonians and the numerics prove it also works for oracles",
    "the abstract overstates things and more experiments are needed",
-   "theorem 4.2 is an exponential separation for algorithms with black box sparse access and the numerical experiments go up to 20 qubits"
+   "theorem 4.2 is an exponential separation for algorithms with black box sparse access and the numerical experiments go up to 20 qubits",
+   "theorem 4.2 proves an exponential speedup for every algorithm, and the 20 qubit experiments confirm it in practice",
+   "it is narrower because it only holds for 20 qubits, larger experiments would prove it in general",
+   "the separation is only polynomial not exponential, that is why the abstract is wrong",
+   "the numerics are the real proof and the theorem is just a heuristic argument"
   ]
  },
  "quantum-advantage-hard-vs-useful-two-axes": {
@@ -183,13 +303,25 @@
    "one doesnt imply the other. rcs: very hard not useful. molecules: very useful, sometimes easy classically. press says quantum beat classical so people think its useful",
    "random circuit sampling is pointless in practice even though its super hard. drug chemistry simulation is useful regardless of difficulty. independent properties",
    "a random circuit sample doesnt solve any real problem but its hard to fake. a molecule ground state solves a real problem but might be easy. so separate",
-   "usefulness and hardness are independant. random circuit sampling = hard but useless. molecular simulation = useful either way"
+   "usefulness and hardness are independant. random circuit sampling = hard but useless. molecular simulation = useful either way",
+   "one line is how hard, other is how helpful. random circuits: very hard, not helpful. molecules: helpful, sometimes easy. people hear record and think cure",
+   "the random circuit thing was made to be hard on purpose and nobody needs the result. the molecule one matters because of chemistry not because its hard",
+   "Example one: random circuit sampling, nobody needs this output, but it is hard. Example two: molecule energy, scientists need it, but for some molecules it is easy. So two axes. Journalists often mix.",
+   "speed records on random circuits don't help anyone, molecular energies do, hardness or not",
+   "being hard doesnt make something helpful. random circuit sampling is the hard useless one, molecules are the helpful one whether easy or not",
+   "two axes: RCS = hard, no application. ground state energy = useful independent of classical difficulty. hype merges them",
+   "The difficulty and the usefulness are not connected. Random circuits: difficult, not useful. Molecule: useful, maybe not difficult.",
+   "rcs is hard and useless; a molecule's energy is useful however easy it is"
   ],
   "wrong": [
    "they are the same, if random circuit sampling is hard to simulate then it is practically useful like molecular simulation",
    "molecular ground states are only useful if they are hard to simulate, random circuit sampling is useless because it is easy",
    "the news often reports quantum computing results wrong",
-   "hard to classically simulate and practically useful are two separate independent axes, random circuit sampling and molecular ground state simulation"
+   "hard to classically simulate and practically useful are two separate independent axes, random circuit sampling and molecular ground state simulation",
+   "they are the same axis, if something is hard to simulate then it is practically useful, like random circuit sampling for drug design",
+   "random circuit sampling is the useful one and molecular simulation is just a hard benchmark with no application",
+   "neither of them is hard or useful yet because quantum computers are too noisy",
+   "random circuit sampling is a random number circuit and molecules are made of atoms so they are different"
   ]
  },
  "theorem-vs-heuristic-classify-surface-code-threshold": {
@@ -201,13 +333,25 @@
    "well supported numerical estimate. changes with noise model so not a theorem. need a mathematical proof of the exact number",
    "tier 2 or heuristic because it was simulated not proved. the existence is proven but 1 percent isnt. an exact analytical calculation would do it",
    "its just from monte carlo. different decoder gives a different number. nobody has proven it, need a rigorous bound showing the value",
-   "heurstic, fitted from simulations. the theorem is about existence only. need a first principles derivation"
+   "heurstic, fitted from simulations. the theorem is about existence only. need a first principles derivation",
+   "not proven, just measured on a computer. the number changes with the decoder. need an actual proof of that number for that noise",
+   "the theory says a line exists, the simulation says where it is. where it is isnt proven. proving it would upgrade it",
+   "empirical estimate. phase transition argument doesnt compute the circuit-level number. would need an analytic result pinning it down",
+   "It belongs to heuristic category. The 1 percent depends on the decoder, it comes from Monte Carlo. A rigorous theorem for this specific number is needed.",
+   "Category: heuristic. The cited argument concerns a different noise model and an optimal decoder, so it cannot certify 1%. One needs a proof of the numerical value.",
+   "heuristic. ising mapping shows existence under simple noise, says nothing quantitative about circuit level mwpm. need a rigorous computation of p_th",
+   "It is numerical result, not theorem. The phase transition theory shows existence of threshold but not this value. A mathematical proof of the value is needed.",
+   "The 1% comes from Monte Carlo and depends on decoder, so it is heuristic. Need analytic derivation."
   ],
   "wrong": [
    "it is a proven theorem because the phase transition theory proves the 1% value",
    "it is a conjecture with no numerical evidence and it does not depend on the decoder or noise model",
    "its approximately 1% so it is roughly right",
-   "the surface code threshold is approximately 1% and the phase transition theory backs the existence of a threshold"
+   "the surface code threshold is approximately 1% and the phase transition theory backs the existence of a threshold",
+   "it is a theorem because the nishimori point phase transition proves the threshold is 1%",
+   "it is a conjecture with no evidence at all, we would need to build the surface code first",
+   "open problem, because the existence of a threshold has never been argued",
+   "it is a heuristic because surface codes are not real codes, we need concatenated codes"
   ]
  },
  "capstone-pipeline-which-stages-are-settled": {
@@ -219,13 +363,25 @@
    "something else: the inputs. synthesis and routing are automated already",
    "everything up to the resource estimate is well established. the estimate itself uses guesses about future hardware and decoders. the formulas are fine",
    "classical check, t gate synthesis, routing = routine. fault tolerant estimate = depends on unknown values like which code and what error rate",
-   "first 3 stages are routine engineering. the open part is the numbers fed into stage 4 not the steps themselves"
+   "first 3 stages are routine engineering. the open part is the numbers fed into stage 4 not the steps themselves",
+   "its not the four step method thats the problem, its the numbers going in. the other stages are routine",
+   "the easy settled parts are the check, the gate counting and the wiring. whats unsure is how good the hardware will really be when you plug it into the last part",
+   "The resource estimation has clear four steps, this is known. But values like error rate and distillation cost depend on future technology, so the final numbers are uncertain. Other stages are routine.",
+   "Routine: stages 1 through 3. Open: the achievable error rate, real-time decoding and code family that stage 4 takes as given; the four-step arithmetic is not in dispute.",
+   "stages 1-3 done by tools, stage 4 uncertain only in error rate and decoder assumptions",
+   "checking, counting and wiring are settled. the final estimate is only as good as the guesses about future machines",
+   "First three stages are routine engineering. In the last stage the method is clear, but the values of error rate and decoder performance are not known yet.",
+   "Simulability tests, T synthesis and routing are mechanical; the fault-tolerant estimate is methodologically settled but conditional on assumed physical error rates, decoder latency and architecture."
   ],
   "wrong": [
    "the four step method itself is unreliable and unproven, the inputs like error rate are well known",
    "all four stages are equally settled routine engineering with nothing uncertain",
    "some stages are more certain than others",
-   "the four stage pipeline classical simulability check T count synthesis routing overhead and fault tolerant resource estimate was not equally certain end to end"
+   "the four stage pipeline classical simulability check T count synthesis routing overhead and fault tolerant resource estimate was not equally certain end to end",
+   "all four stages are equally settled engineering, the final qubit count is certain",
+   "the four step resource estimation method itself is unproven and that is the open part, the inputs are well known",
+   "nothing in the pipeline is settled because fault tolerant computers do not exist",
+   "the remaining uncertainty is whether quantum mechanics is correct"
   ]
  },
  "molecular-simulation-phase-estimation-overlap-caveat": {
@@ -236,13 +392,25 @@
    "you have to already have a state near the ground state. otherwise the chance of success becomes tiny as molecules get bigger. and nobody knows how to do that generally",
    "the trial state needs overlap. small overlap means low success probabilty so many repeats. finding that state is itself an unsolved problem",
    "phase estimation only gives the ground energy with probability equal to the overlap of your guess. for strongly correlated molecules hartree fock overlap vanishes exponentially. making a better guess is an open problem",
-   "assumption: you can prepare the ground state. if you cant the readout is random eigenvalues and the success chance is exponentially small. preparing it is hard"
+   "assumption: you can prepare the ground state. if you cant the readout is random eigenvalues and the success chance is exponentially small. preparing it is hard",
+   "the hidden part is the starting state. bad start means tiny chance and tons of retries. making a good start is not solved",
+   "it gives a random energy, and the right one only as often as your start matches it. for big weird molecules that can be basically never, and nobody knows how to always build a good start",
+   "The assumption is about input. With bad input it returns other eigenvalues most of times. Finding the good input is difficult problem, maybe QMA-hard.",
+   "It glosses over state preparation. Vanishing overlap means vanishing probability of ever reading E0, and constructing a guide state with guaranteed overlap is open.",
+   "only efficient if your trial state is close to the true one, which is hard to guarantee",
+   "the catch is the starting guess. a bad one means a super tiny chance each run. making a good one is an unsolved problem",
+   "The claim forgets that initial state must have big overlap with ground state. Otherwise probability of success is very small. To find such state is not solved for general molecules.",
+   "The unstated premise is a non-negligible overlap between the input and the ground state; QPE samples eigenvalues with those weights, so vanishing overlap implies exponential repetition cost, and no efficient general preparation is known."
   ],
   "wrong": [
    "it is unconditional, phase estimation always finds the lowest energy from any initial state",
    "it assumes the initial state has small overlap, and if the overlap is large the success probability becomes exponentially small",
    "the assumption is that the quantum computer has low noise",
-   "quantum phase estimation applied to a molecular Hamiltonian gives a provably polynomial time algorithm for the ground state energy"
+   "quantum phase estimation applied to a molecular Hamiltonian gives a provably polynomial time algorithm for the ground state energy",
+   "it assumes the quantum computer has no noise, with noise the success probability drops and finding a noiseless computer is unsolved",
+   "it assumes the hamiltonian is small, for big molecules phase estimation does not run at all",
+   "if the overlap is small the energy comes out slightly less precise, so just add more ancilla bits",
+   "the assumption is that the molecule is not strongly correlated, then classical computers fail too"
   ]
  },
  "diagnosing-the-i4-counterexample": {
@@ -254,30 +422,53 @@
    "the very first step writes a single ket for both qubits. a mixed state has no ket",
    "its a mixture so there are no amplitudes to use",
    "entropy only measures entanglement when the global state is pure, here it isnt",
-   "the assumption of purtiy fails. the global state is maximally mixed"
+   "the assumption of purtiy fails. the global state is maximally mixed",
+   "the proof assumed the whole thing is pure. here its not, so the halves can look random without being entangled",
+   "you cant find the four numbers a b c d for I/4 because there arent any, and the proof starts with them",
+   "In the proof we used a,b,c,d coefficients. For I/4 such coefficients do not exist. So the calculation is not possible.",
+   "The first step is wrong here: total system must be pure, but I/4 is statistical mixture.",
+   "that proof needs the whole pair to be pure. this one is not pure so the first step cant be done",
+   "The proof needs pure state of two qubits. I/4 is mixed state, therefore we can not write amplitudes.",
+   "The first step, writing the state vector, is impossible because the total state is mixed.",
+   "the joint state isn't pure, so the proof never starts"
   ],
   "wrong": [
    "the proof fails because I/4 is a pure state with entanglement",
    "the eigenvalues of the reduced state are wrong so the entropy calculation fails",
    "the proof doesnt work for this state",
-   "I/4 is a product of two maximally mixed qubits with zero entanglement yet its reduced state has entropy 1 bit like a Bell state"
+   "I/4 is a product of two maximally mixed qubits with zero entanglement yet its reduced state has entropy 1 bit like a Bell state",
+   "the step that fails is computing the partial trace, you cannot trace out B of I/4",
+   "the proof assumed the state was entangled, and I/4 is not entangled",
+   "the eigenvalues of the reduced state are wrong, it should have entropy 0",
+   "I/4 is a pure state with all amplitudes 1/2, so the proof does apply and it is entangled"
   ]
  },
  "indistinguishable-ensembles": {
   "right": [
    "every measurement result depends only on the density matrix and its the same I/2 for both",
    "No measurement can tell because probabilities are Tr(rho M) and rho is identical",
-   "the born rule only uses rho. same rho = same statistics",
    "in any basis you get 50 50 from both recipes, because rho is the identity over 2",
    "because they are described by the same density operator, the physics cant see how it was made",
    "expectation values are trace of rho times the observable. both rho equal I/2 so nothing differs",
-   "the denisty matrix is the same so you get identical outcome probabilties for any observable"
+   "the denisty matrix is the same so you get identical outcome probabilties for any observable",
+   "both give I/2 and the rules for measuring only use that, so the results look exactly the same",
+   "you only have one qubit and every measurement is 50 50 no matter how you measure, for either recipe. so you cant know",
+   "for any POVM element E, p = tr(E I/2) either way. the preparation never enters the formula",
+   "For every Hermitian A, the average over either ensemble is Tr(A)/2, so all expectation values coincide and no test exists.",
+   "all measurements give 50/50 for both recipes in every basis",
+   "Tr(rho A) only cares about rho which is I/2 both times",
+   "no matter which way you measure you get half and half for both bags, so theres no test that could tell them apart",
+   "The probability of any result depends only on density matrix. It is same for two mixtures, so no measurement can distinguish."
   ],
   "wrong": [
    "measure in the x basis and you can tell them apart because the density matrix is different",
    "a clever enough measurement could distinguish them even though the density matrix is the same",
    "because quantum mechanics is random",
-   "a 50/50 mix of 0 and 1 and a 50/50 mix of plus and minus both give rho = I/2 so no measurement can determine which ensemble prepared the qubit"
+   "a 50/50 mix of 0 and 1 and a 50/50 mix of plus and minus both give rho = I/2 so no measurement can determine which ensemble prepared the qubit",
+   "you can tell them apart by measuring in the X basis, the plus minus mix gives a definite result",
+   "they cannot be told apart because measuring collapses the qubit and destroys it",
+   "because the states |0> and |+> are not orthogonal",
+   "the density matrices are different but the difference is too small to measure"
   ]
  },
  "locality-assumption-nonlocal-hv": {
@@ -288,13 +479,25 @@
    "in S = A(B+B') + A'(B-B') we assumed B is the same in both brackets. nonlocal means its not so S can be 4",
    "the step where one of B+B' or B-B' is zero no longer works because the B in each bracket can differ",
    "Bob's answer must be independent of a for the factorisation. here it isnt so the proof doesnt apply",
-   "the factorizaton step fails"
+   "the factorizaton step fails",
+   "Bobs answer shows up twice and the proof treats it as the same number. now it might be two different numbers so you cant factor it",
+   "its the factoring part. you cant factor if B changes with a, so the model isnt covered and S could be bigger than 2",
+   "The assumption of locality is needed at factoring. Your friend model violates it, then the inequality is not proven for it.",
+   "The identity (B+B')=0 or (B-B')=0 applies to one pair of numbers; the friend's model supplies two distinct pairs, one for each a, so the step does not go through.",
+   "the brackets mix Bs from different settings of a, so the bound of 2 breaks",
+   "the trick of pulling out Alices number needs Bobs numbers to stay the same. now they dont so the trick fails",
+   "factorisation step needs B(b,lambda) independent of a. with B(a,b,lambda) you cant regroup, bound doesnt follow",
+   "Writing S as A(a)(B+B') + A(a')(B-B') identifies B across Alice's settings; a setting-dependent response function forbids that identification, and |S| can reach 4."
   ],
   "wrong": [
    "nothing breaks, the factoring step still works and the inequality still holds for this model",
    "it breaks because it allows faster than light signalling which is forbidden",
    "the model is not local so its different",
-   "Bobs outcome function depends on Alices setting a as well as his own setting b so the model is not covered by the inequality"
+   "Bobs outcome function depends on Alices setting a as well as his own setting b so the model is not covered by the inequality",
+   "the model is not covered because it sends signals faster than light which is impossible, so it is wrong",
+   "the step that breaks is averaging over lambda, because the probability of lambda depends on a",
+   "it breaks because A(a) can only be +1 or -1",
+   "the step that breaks is squaring S, since the operators dont commute"
   ]
  },
  "max-concurrence-implies-maximally-mixed": {
@@ -305,13 +508,25 @@
    "squaring gives 1/2 = 1 - tr(rho^2) therefore tr(rho^2)=1/2 which is the smallest it can be for a qubit",
    "solving sqrt(2(1-x))=1 gives x=0.5 and thats the only solution",
    "2(1 - x) = 1 means x = 0.5, nothing else works",
-   "plug in C=1. rearange and the purity comes out to one half, no other value possible"
+   "plug in C=1. rearange and the purity comes out to one half, no other value possible",
+   "1 = 2(1 - Tr) so 1 - Tr = 1/2 so Tr = 1/2, not close to it but exactly it because its an equals sign",
+   "C is 1 so the inside of the root is 1. then 1 minus the trace is a half. so the trace is a half, no other choice",
+   "Squaring gives 2 - 2 Tr = 1, so Tr = 1/2 which is the minimum value for one qubit.",
+   "The equation is affine in the purity after squaring; it has exactly one root, 1/2.",
+   "squaring leaves a linear equation whose only root is one half",
+   "1 = sqrt(2(1-Tr)) => 1 = 2(1-Tr) => Tr = 1/2",
+   "We replace C by 1 and square. Then 2(1-Tr)=1, so Tr=1/2. It is exact equality.",
+   "Setting C=1 and squaring gives a linear equation in Tr(rho_A^2) with the single solution 1/2, the minimum for a qubit."
   ],
   "wrong": [
    "C=1 means maximally entangled so the state is very mixed, about 0.5",
    "squaring both sides shows tr can be anything above 0.5",
    "because of the identity it has to be that value",
-   "C=1 forces Tr(rho_A^2) to equal 0.5 the exact maximally mixed value"
+   "C=1 forces Tr(rho_A^2) to equal 0.5 the exact maximally mixed value",
+   "squaring gives 1 = 2 - Tr so Tr = 1",
+   "C=1 gives 1 = sqrt(2(1-Tr)) so Tr = 0 exactly",
+   "Tr can be anything below 0.5 because the identity is an inequality",
+   "when C is 1 the state is a bell state and bell states are pure so Tr = 1"
   ]
  },
  "maximally-mixed-invariance-proof": {
@@ -323,13 +538,25 @@
    "take the 1/2 outside, U times identity is U, then U Udag is identity",
    "= 1/2 * U * U† = 1/2 * I",
    "scalars can be moved around so its 1/2 U U* and since U is unitary that is 1/2 I",
-   "constant comes out, I disappears, UU† = I by unitarity, done"
+   "constant comes out, I disappears, UU† = I by unitarity, done",
+   "I/2 is half the identity. U times identity is U. then U times U dagger is identity. put the half back and done",
+   "pull the constant through: = (1/2)(U U†) = (1/2)I",
+   "We write I/2 as 1/2 times I. Matrix multiplication with scalar is linear, so result is 1/2 U U† = 1/2 I.",
+   "the half slides out and U U-dagger cancels to the identity",
+   "move the half to the front, the I disappears, and U times U dagger is I so you get I/2",
+   "U(I/2)U† = (1/2)UU† = (1/2)I",
+   "We can take 1/2 outside because it is scalar. U I U† = U U† = I. So answer is I/2.",
+   "By linearity and unitarity: U(I/2)U† = (1/2)U U† = I/2."
   ],
   "wrong": [
    "it is true because the maximally mixed state is the same in every basis so any unitary leaves it",
    "check hadamard: H I/2 H = I/2 so it works for all U",
    "because U is unitary",
-   "U(I/2)U† = I/2 for any unitary U using UU† = I and linearity of scalar multiplication"
+   "U(I/2)U† = I/2 for any unitary U using UU† = I and linearity of scalar multiplication",
+   "for hadamard H(I/2)H = I/2 so it works for any unitary",
+   "U and U† cancel each other because matrices commute, so UIU† = I and you get I/2",
+   "U(I/2)U† = U U† I/2 = U^2 I/2 = I/2 since U^2 = I",
+   "since UU† = I then U = I, so U(I/2)U† = I/2"
   ]
  },
  "superposition-vs-mixture": {
@@ -340,13 +567,28 @@
    "Yes, measure sigma x. for plus you get +1 100% of the time, for the mixture half and half",
    "the plus state has coherence which shows up if you measure in another basis",
    "rotate the qubit with H first. then the superposition is always 0 while the classical mix stays 50 50",
-   "measure in the plus minus basis and you can tell them apart"
+   "measure in the plus minus basis and you can tell them apart",
+   "look in the x direction. one of them gives the same answer every time and the other is a coin flip",
+   "if you use the + - basis you can see the difference because + is sure there and the mixture isnt",
+   "In the plus minus basis the superposition is eigenstate, so outcome is certain. The mixture is still fifty fifty.",
+   "A projective measurement in the |+>,|-> basis returns + with unit probability on the pure state and one half on the mixture.",
+   "measure in the plus minus way instead. the plus state gives plus every time but the mixture is random",
+   "measure X. |+> deterministic, mixture 50/50",
+   "We change the basis with Hadamard gate. Superposition gives certain result, mixture not.",
+   "in the x basis one is certain and the other is 50/50"
   ],
   "wrong": [
    "they cant be told apart because both give 50/50 in every basis",
+   "In the X basis both give the same result so they can't be told apart",
+   "Measuring in the X basis gives the same result for both states, so they are the same state.",
+   "In the X basis both give the same answer, so they are the same state",
    "measure in the x basis, plus is 50/50 random and the mixture gives a definite result",
    "one is quantum and the other is classical so they are different",
-   "the plus state and a 50/50 classical mixture of 0 and 1 give identical probabilities for a computational basis measurement but are different physical states"
+   "the plus state and a 50/50 classical mixture of 0 and 1 give identical probabilities for a computational basis measurement but are different physical states",
+   "measure many more times in the computational basis and eventually the probabilities will differ",
+   "they cant be shown to be different since they give the same probabilities",
+   "in a superposition the qubit is really 0 or 1 already and in a mixture it is both at once",
+   "measure in the x basis, both give 50/50 so the difference is only philosophical"
   ]
  }
 }

@@ -65,7 +65,7 @@ export const whichVariantStillGives00: MultipleChoiceProblem = {
   hints: [
     { text: "Work out what each alternative leaves the intermediate $|+\\rangle\\otimes|+\\rangle$ looking like before the second $H\\otimes H$ layer." },
     { text: "A $Z$ turns $|+\\rangle$ into $|-\\rangle$, and $H|-\\rangle=|1\\rangle$, so each $Z$ moves one qubit's final outcome from 0 to 1." },
-    { text: "$H^2=I$, so ask which alternative leaves the two Hadamard layers with nothing in between to undo." },
+    { text: "For each alternative, find each qubit's final value and check whether both are certain to be 0." },
   ],
   solution: {
     steps: [

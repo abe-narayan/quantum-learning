@@ -34,12 +34,12 @@ export const groupVelocityCalculation: NumericProblem = {
     { text: "Whatever you build from $p_0$ and $m$ must come out in units of distance over time. Only one of $p_0m$ and $p_0/m$ does." },
   ],
   solution: {
-    steps: [{ description: "$v_g = p_0/m = 4/2 = 2$." }],
+    steps: [{ description: "For a free particle $\\omega = \\hbar k^{2}/(2m)$, so $v_g = d\\omega/dk = \\hbar k_0/m = p_0/m = 4/2 = 2$." }],
     finalAnswer: "$v_g = 2$",
   },
   explanation: {
     correctIdea: "The group velocity of a free-particle wave packet equals the classical velocity $p_0/m$.",
     whyCorrect: "This follows directly from the free-particle dispersion relation $E(k)=\\hbar^2k^2/(2m)$.",
-    whyWrong: ["Using $p_0 m$ instead of $p_0/m$ inverts the relationship."],
+    whyWrong: ["Using $p_0 m$ instead of $p_0/m$ multiplies by the mass instead of dividing by it."],
   },
 };

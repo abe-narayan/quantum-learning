@@ -27,15 +27,15 @@ export const fourthRungOfTheLadder: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Use $E_n=n^2\\pi^2/(8a^2)$ directly with $n = 3$, $a = 1$.",
     nearMisses: [
-      { value: Math.PI ** 2 / 8, tolerance: 0.01, feedback: "That is $E_1$. The level index enters squared, so $E_3$ is nine times larger." },
+      { value: Math.PI ** 2 / 8, tolerance: 0.01, feedback: "That is $E_1$, the ground level. The question asks for $n = 3$, and the level index enters the formula squared." },
       { value: (9 * Math.PI ** 2) / 32, tolerance: 0.01, feedback: "That substitutes the full width 2a where the formula wants the half-width a. This course uses a throughout." },
       { value: 9, feedback: "9 is $n^2$. It still has to be multiplied by $\\pi^2/(8a^2)$." },
     ],
   },
   hints: [
-    { text: "$E_n=n^2\\pi^2/(8a^2)$, with $n = 3$ and $a = 1$." },
-    { text: "$n^2 = 9$." },
-    { text: "$E_3 = 9\\pi^2/8$." },
+    { text: "Put $n = 3$ and $a = 1$ into the formula. Nothing else in it is unknown." },
+    { text: "Square the level index and the half-width before multiplying." },
+    { text: "What remains is $n^2$ times $\\pi^2$, divided by 8. Take $\\pi^2$ to at least four decimals, then multiply and divide." },
   ],
   solution: {
     steps: [
@@ -46,8 +46,8 @@ export const fourthRungOfTheLadder: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "The direct ODE solution, the resolvent pole and the Sturm-Liouville grid calculation all give this value, and the spectral-theorem sum returns it because it was put in. So the four checks of this number are not four independent derivations.",
-    whyCorrect: "Direct substitution into the closed-form infinite-well energy formula.",
+      "The wave function must vanish at both walls, so the $n = 3$ state fits three half-wavelengths into the width $2a$. That gives $k = 3\\pi/(2a)$, and the energy $k^2/2$ grows as $n^2$.",
+    whyCorrect: "The direct ODE solution, the resolvent pole and the Sturm-Liouville grid calculation all give this value, and the spectral-theorem sum returns it because it was put in. So the four checks of this number are not four independent derivations.",
     whyWrong: [
       "Using the full width (2a) in place of the half-width a in the formula gives a different, smaller number. The boxed formula throughout this course uses the half-width consistently.",
     ],

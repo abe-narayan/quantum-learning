@@ -51,14 +51,19 @@ impossibility and back. Interference is what happens when you ask a
 question (a choice of measurement basis) that does not line up with the
 way the state happens to be written.
 
+An overall phase is different: multiplying both $c_a$ and $c_b$ by the same
+$e^{i\gamma}$ changes no probability in any basis (see
+[global phase vs. relative phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase)).
+
 ## Measuring a superposition in two bases
 
 ### The superposition principle
 
 Postulate 1 says any normalized vector in the <Term id="hilbert-space">Hilbert space</Term> is a valid
 physical state. So if $|a\rangle,|b\rangle$ are both valid states, any
-normalized combination $|\psi\rangle=c_a|a\rangle+c_b|b\rangle$
-($|c_a|^2+|c_b|^2=1$) is too. This is the entire content of the
+normalized combination $|\psi\rangle=c_a|a\rangle+c_b|b\rangle$ is too (when
+$|a\rangle$ and $|b\rangle$ are orthogonal, normalized means
+$|c_a|^2+|c_b|^2=1$). This is the entire content of the
 **superposition principle**: nothing extra to postulate beyond the
 vector-space structure already built.
 
@@ -85,7 +90,8 @@ $$
 
 and measure in the $\{|+\rangle,|-\rangle\}$ basis instead of
 $\{|0\rangle,|1\rangle\}$. Using
-$|+\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$:
+$|+\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$ (and $|-\rangle$ is the same
+with a minus sign):
 
 $$
 \begin{aligned}
@@ -165,6 +171,17 @@ case and was fixed when the state was prepared in the other.
   correctValue="quarter"
   explanation="$\cos(4\pi/3) = -1/2$, so $P(+) = (1 - 1/2)/2 = 1/4$. At $4\pi/3$, a little past $\pi$, the cosine is still negative, so $P(+)$ sits below the $1/2$ of a quarter turn and above the $0$ of $\varphi = \pi$. In the explorer below, the $P(0)$ and $P(1)$ bars stay put at $1/2$ while this $P(+)$ bar moves, because the phase only shows up in the mixed basis."
 />
+
+### Is a superposition just a coin flip between 0 and 1?
+
+No. Suppose a source hands you $|0\rangle$ or $|1\rangle$, each with
+probability $\tfrac12$, without saying which. In the
+$\{|0\rangle,|1\rangle\}$ basis it gives 50/50, like $|\psi\rangle$ above. In the
+$\{|+\rangle,|-\rangle\}$ basis, called the $X$ basis, each of its two states
+gives $+$ half the time, so of 1000 copies about 500 return $+$. The
+superposition at $\varphi=0$ returns $+$ all 1000 times. In the coin flip one of
+the two states was really there and the probabilities add; in the superposition
+the amplitudes add first.
 
 ## How does which-path detection remove interference?
 

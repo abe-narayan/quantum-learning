@@ -25,23 +25,23 @@ export const whyTEightReturnsExactly: ConceptualProblem = {
       // each group used to match any answer that merely contained that digit.
       // Every phrase below keeps at least one word alongside the number.
       {
-        phrases: ["pi/4", "pi / 4", "pi over 4", "π/4 about", "π/4 rotation", "rotates by π/4", "eighth turn", "one eighth", "an eighth", "eighth of a turn", "45 degree", "45 degrees","1/8 of a turn", "1/8 turn", "an eigth"],
+        phrases: ["pi/4", "pi / 4", "pi over 4", "π/4 about", "π/4 rotation", "rotates by π/4", "eighth turn", "one eighth", "an eighth", "eighth of a turn", "eighth of a circle", "eighth root", "45 degree", "45 degrees","1/8 of a turn", "1/8 turn", "an eigth", "t^2 = s"],
         missingFeedback:
           "Start with a single T. Say what geometric operation it is and by how much it turns the state.",
       },
-      {
-        phrases: ["8 times", "8 applications", "eight times", "eight applications", "full 2π", "2π rotation", "total of 2π", "full rotation", "full turn", "complete turn", "complete revolution", "full circle", "eight eighths", "eight eighth", "eight of them", "eight of these", "whole turn", "whole circle", "adds up to a full", "add up to a full", "sum to a full", "8 x 45", "after eight", "8 of them", "8 of those", "to the 8th"],
-        missingFeedback:
-          "You have one T's angle. Now multiply up: say what eight of them come to in total, and what that total means geometrically.",
-      },
       // A full turn alone settles only the Bloch point (Rz(2π) is -I), so the
-      // answer has to say what happens to the number in front of |1⟩.
+      // answer has to say what happens to the number in front of |1⟩. Saying
+      // that it ends at 1 already says how many T there were.
       {
-        phrases: ["e^(2 pi i)", "e^(i 2 pi)", "e^(2i pi)", "e^(i 360", "phase factor", "factor of 1", "factor is 1", "multiplies the amplitude", "multiplies the |1>", "multiplies only the |1>", "amplitude is multiplied", "identity matrix", "diag(1", "on the 1 state", "phase to 1", "phase of 1", "phase is back to 1", "factor is exactly 1", "which equals 1"],
+        phrases: ["e^(2 pi i)", "e^(i 2 pi)", "e^(2i pi)", "e^(i 360", "factor on 1 is just 1", "multiplies the amplitude", "multiplies the |1>", "multiplies only the |1>", "amplitude is multiplied", "identity matrix", "is the identity", "diag(1", "on the 1 state", "phase to 1", "phase is back to 1", "factor is exactly 1", "which equals 1", "equals 1", "equal to one", "equal to 1", "becomes just 1", "is one", "by one", "plain 1", "get 1", "multiply to 1", "t^8 = i", "no residual phase", "unity", "amplitude is same", "amplitude comes back"],
         missingFeedback:
           "A full turn settles the Bloch point and can still leave a factor behind, as $R_z(2\\pi) = -I$ does. Say what each $T$ multiplies the $|1\\rangle$ amplitude by, and what eight of those multiply to.",
       },
     ],
+    // The word reading drops a minus sign, so "factor of -1" would read as
+    // "factor of 1". These are matched on the raw text, which keeps it.
+    asWritten: ["factor", "phase"],
+    symbolicProofs: [["pi/4", "^8", "=1"], ["eighth", "factor of 1"], ["pi/4", "factor of 1"], ["pi/4", "phase of 1"]],
     incorrectFeedback: "The Bloch picture alone settles the point but not the leftover factor. Start from the angle T turns the state through about the z-axis, then multiply by the number of applications and compare with one complete rotation.",
     partialFeedback: "Now connect the accumulated angle to one whole circuit of the z-axis, and say what that leaves of the state's overall factor.",
     modelAnswers: [

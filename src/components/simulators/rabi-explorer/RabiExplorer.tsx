@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Readouts, Segmented, Slider } from "@/components/figure/controls";
 import { SimulatorFrame, usePlayback } from "../shared/SimulatorFrame";
 import { useSimulatorLink, useUrlParams } from "../shared/useSimulatorLink";
-import { chance, chanceOfOne, highestChance, turnAngle } from "./model";
+import { chance, chanceOfOne, highestChance, turnText } from "./model";
 import { rabiNarration } from "./narration";
 import { HOME_VIEW, RabiPicture, T_MAX, T_STEP } from "./RabiPicture";
 
@@ -31,15 +31,20 @@ function linked(
   const raw = params.get(key);
   const value = raw === null ? NaN : Number(raw);
   if (!Number.isFinite(value)) return otherwise;
-  return Number((Math.round(Math.min(max, Math.max(min, value)) / step) * step).toFixed(2));
+  return Number((Math.round(Math.min(max, Math.max(min, value)) / step) * step).toFixed(4));
 }
 
 export function RabiExplorer() {
   const params = useUrlParams();
   const [omega, setOmega] = useState(() => linked(params, "rabi_v", OMEGA, 1));
   const [detuning, setDetuning] = useState(() => linked(params, "rabi_d", DETUNING, 0));
-  // In hundredths of a frame, so that a link keeps the exact length of a π or π/2 pulse.
-  const [initial] = useState(() => linked(params, "rabi_t", { min: 0, max: END, step: 0.01 }, START));
+  // In ten-thousandths of a frame, so that a link keeps the exact length of a π or π/2 pulse. An older
+  // link kept hundredths, so a length that close to a mark the knob snaps to is that mark.
+  const [initial] = useState(() => {
+    const at = linked(params, "rabi_t", { min: 0, max: END, step: 0.0001 }, START);
+    const marks = [4, 2].map((part) => Math.PI / (part * omega) / T_STEP);
+    return marks.find((mark) => Math.abs(at - mark) < 0.0051) ?? at;
+  });
   const playback = usePlayback({ frames: END + 1, initial, fps: 60 });
   const [view, setView] = useState(HOME_VIEW);
 
@@ -50,7 +55,7 @@ export function RabiExplorer() {
   const link = useSimulatorLink("rabi-explorer", {
     rabi_v: omega.toFixed(3),
     rabi_d: detuning.toFixed(3),
-    rabi_t: String(Number(frame.toFixed(2))),
+    rabi_t: String(Number(frame.toFixed(4))),
   });
 
   const drive = (nextOmega: number, nextDetuning: number) => {
@@ -114,7 +119,7 @@ export function RabiExplorer() {
           items={[
             { label: "Chance of 1", value: chance(chanceOfOne(t, omega, detuning)), outcome: 1 },
             { label: "Highest chance of 1", value: chance(highestChance(omega, detuning)) },
-            { label: "Arrow turned", value: `${Math.round((turnAngle(t, omega, detuning) * 180) / Math.PI)}°` },
+            { label: "Arrow turned", value: turnText(t, omega, detuning) },
           ]}
         />
       }

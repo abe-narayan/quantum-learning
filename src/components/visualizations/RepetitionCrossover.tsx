@@ -10,7 +10,7 @@ import { COLOR, STROKE } from "@/components/figure/spec";
 /** Two or three of three independent flips: 3p²(1 − p) + p³. */
 const encoded = (p: number) => 3 * p * p - 2 * p * p * p;
 
-const percent = (v: number) => `${(v * 100).toFixed(v > 0 && v < 0.01 ? 3 : 1)}%`;
+const percent = (v: number) => `${(v * 100).toFixed((v > 0 && v < 0.01) || (v > 0.999 && v < 1) ? 3 : 1)}%`;
 
 export function RepetitionCrossover() {
   const [p, setP] = useState(0.2);

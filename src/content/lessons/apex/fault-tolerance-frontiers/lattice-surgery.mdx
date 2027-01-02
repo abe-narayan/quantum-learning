@@ -39,6 +39,13 @@ export const lessonMeta = {
   logical qubit, and you want a CNOT between them.
 </LessonHook>
 
+Lattice surgery does it by measurement. Switch on new checks in the strip
+between the patches and the two become one larger patch, a **merge**, which
+measures the product of the two logical $Z$ values and neither value alone.
+Switch them off again, a **split**, and there are two patches. A $ZZ$ merge,
+an $XX$ merge, a helper patch and some Pauli corrections add up to a logical
+CNOT.
+
 ## Why a transversal CNOT does not work on a planar chip
 
 The quickest route to a
@@ -297,6 +304,29 @@ growing into something harder to apply. And $m_1$ and $m_3$ appear only
 through their product: neither bit means anything on its own, because
 each is individually a fair coin. That is typical of a measurement-based
 gate, and teleportation's correction table has the same structure.
+
+<details className="answer-reveal">
+<summary>Why these steps make a CNOT</summary>
+
+Follow one basis input, $|c\rangle_C|t\rangle_T$ with $c,t\in\{0,1\}$, and
+write each outcome as $m_k=(-1)^{s_k}$.
+
+1. The ancilla starts as an equal sum of $|0\rangle$ and $|1\rangle$.
+   Finding $Z_CZ_A=m_1$ keeps only $|a\rangle_A$ with $a=c\oplus s_1$.
+2. Finding $X_AX_T=m_2$ applies a projector proportional to
+   $1+m_2X_AX_T$, which gives
+   $|a\rangle_A|t\rangle_T+m_2\,|a\oplus1\rangle_A|t\oplus1\rangle_T$.
+3. Reading $s_3$ on the ancilla keeps the first term if $a\oplus s_3=0$ and
+   the second, with its factor $m_2$, if $a\oplus s_3=1$.
+
+Since $a\oplus s_3=c\oplus s_1\oplus s_3$, the output is
+$(-1)^{s_2(c\oplus s_1\oplus s_3)}\,|c\rangle|t\oplus c\oplus s_1\oplus s_3\rangle$.
+Applying $X_T$ when $m_1m_3=-1$ removes the extra flip $s_1\oplus s_3$, and
+$Z_C$ when $m_2=-1$ removes the sign that depends on $c$. That leaves
+$|c\rangle|t\oplus c\rangle$, up to a phase that is the same for every
+input, so by linearity a superposition of inputs gets the same CNOT.
+
+</details>
 
 After the correction, $(C,T)$ carries $\text{CNOT}_{C\to T}$ applied to
 whatever states they held going in, and $A$ is fully consumed. Every

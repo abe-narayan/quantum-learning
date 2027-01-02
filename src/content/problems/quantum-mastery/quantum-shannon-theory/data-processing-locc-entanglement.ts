@@ -16,18 +16,20 @@ export const dataProcessingLoccEntanglement: ConceptualProblem = {
     type: "conceptual",
     prompt:
       "Alice and Bob share an entangled pair. Bob applies a local operation to his own qubit $B$ alone, with no communication. Using the inequality that governs mutual information under channels, say which way $I(A:B)$ can move and why.",
-    placeholder: "Treat Bob's local operation as a channel N acting on B alone, so B' = N(B) is exactly the Markov-chain setup...",
+    placeholder: "Say what kind of object Bob's step is, then which way I(A:B) can move...",
   },
   answer: {
     type: "conceptual",
+    // Read as ideas, a formula loses which side of "<=" holds the prime.
+    asWritten: ["b"],
     requiredConceptGroups: [
       {
-        phrases: ["channel", "cptp", "local operation", "acts on B alone", "acts only on B", "applies to B alone", "proces", "own qubit", "own side", "one side", "on b", "only touches", "cannot add", "cant add", "cannot create", "cant create", "never add", "never create", "only lose", "only lost", "only destroy", "throw away"],
+        phrases: ["channel", "cptp", "local operation", "acts on B alone", "acts only on B", "applies to B alone", "proces", "own qubit", "own side", "one side", "on b", "only touches", "cannot add", "cant add", "cannot create", "cant create", "never add", "never create", "only lose", "only lost", "only destroy", "throw away", "his half", "with his half", "whatever bob does", "cannot invent", "cant invent", "bob can do", "only bob", "on bob", "lose information", "destroy correlation", "N(B"],
         missingFeedback:
           "Before you can apply the inequality you have to say what Bob's step is, mathematically. Name the object it is, and be precise about which system it touches.",
       },
       {
-        phrases: ["cannot increase", "cant increase", "never increase", "not increase", "no increase", "non-increasing", "cannot go up", "cant go up", "never go up", "not go up", "cannot get bigger", "not get bigger", "cant get bigger", "cannot rise", "cant rise", "never rise", "only decrease", "only lower", "only go down", "only goes down", "only drop", "only get smaller", "down or stay", "down or stays", "decrease or stay", "decreases or stay", "same or decrease", "same or drop", "same or go down", "or keeps it"],
+        phrases: ["cannot increase", "cant increase", "never increase", "not increase", "no increase", "non-increasing", "cannot go up", "cant go up", "never go up", "not go up", "cannot get bigger", "not get bigger", "cant get bigger", "cannot rise", "cant rise", "never rise", "only decrease", "only lower", "only go down", "only goes down", "only drop", "only get smaller", "down or stay", "down or stays", "decrease or stay", "decreases or stay", "same or decrease", "same or drop", "same or go down", "or keeps it", "smaller or stay", "not be more than", "cannot make them share", "cant make them share", "at best it stays", "at best stays", "forbids any increase", "forbids an increase", "<= I(A:B)", "is at most I(A", "never grows", "cannot grow", "cant grow", "not become bigger", "not become larger", "decreases or is equal", "no new information", "bigger than before", "no more than before", "not be more", "maximum the same"],
         missingFeedback:
           "The inequality has a direction: it fixes which way the shared quantity can move under Bob's step.",
       },
@@ -43,8 +45,8 @@ export const dataProcessingLoccEntanglement: ConceptualProblem = {
   },
   hints: [
     { text: "Bob's local operation, whatever it physically is, is some CPTP map N acting only on his own qubit: the channel in the lesson's $A \\to B \\to B'$ Markov chain." },
-    { text: "The lesson's corollary says $I(A{:}B') \\leq I(A{:}B)$ whenever $B' = N(B)$ for a channel touching $B$ alone." },
-    { text: "The hypothesis matters: the inequality covers a channel on $B$ alone. If Bob also sent Alice a classical message, $I(A:B)$ could rise, so this argument says nothing about full LOCC." },
+    { text: "The lesson's corollary compares $I(A{:}B')$ with $I(A{:}B)$ when $B' = N(B)$. Recall which of the two is allowed to be larger, and say it in words." },
+    { text: "Check the hypothesis too: the corollary needs Bob's step to touch $B$ alone. Say why an operation with no communication meets it." },
   ],
   solution: {
     steps: [

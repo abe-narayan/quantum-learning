@@ -93,6 +93,7 @@ export function TrialEnergyShooting() {
       }
     >
       <FigureCanvas
+        shrink
         label={`The radial function u against r from 0 to 10 Bohr radii for a trial energy of ${print(k)} eV: ${verdict}. A dashed curve shows the solution at -13.6 eV, which rises to 0.37 at r = 1 and decays to zero.`}
         draw={draw}
       />

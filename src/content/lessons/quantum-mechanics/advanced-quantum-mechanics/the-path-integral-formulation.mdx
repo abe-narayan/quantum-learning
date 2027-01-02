@@ -133,6 +133,33 @@ The operator formalism has nothing that looks like this, yet the two are
 provably equivalent. We take that equivalence as given here and check one
 consequence of it numerically below.
 
+<details className="answer-reveal">
+<summary>Where the sum over paths comes from (outline)</summary>
+
+In operator language the amplitude is
+$\langle x_f|e^{-i\hat HT/\hbar}|x_i\rangle$, with $T=t_f-t_i$ and
+$\hat H=\hat p^2/2m+V(\hat x)$. Cut $T$ into $N$ slices of length
+$\varepsilon=T/N$, and between slices insert the completeness relation
+$\int|x_j\rangle\langle x_j|\,dx_j=I$. The amplitude becomes an integral over
+$N-1$ intermediate positions of a product of $N$ short steps
+$\langle x_{j+1}|e^{-i\hat H\varepsilon/\hbar}|x_j\rangle$. For small
+$\varepsilon$ each step is approximately
+
+$$
+\begin{aligned}
+&\sqrt{\frac{m}{2\pi i\hbar\varepsilon}}\,\exp\!\Big[\frac{i\varepsilon}{\hbar}\,L_j\Big], \\
+&L_j=\frac m2\left(\frac{x_{j+1}-x_j}{\varepsilon}\right)^2-V(x_j)
+\end{aligned}
+$$
+
+with $x_0=x_i$ and $x_N=x_f$. Multiplying the steps adds the exponents, which
+gives $i/\hbar$ times the action of the zigzag path through
+$x_0,x_1,\dots,x_N$. Integrating over every intermediate $x_j$ sums over all
+such paths, and $N\to\infty$ gives the formula above, with $\mathcal D[x(t)]$
+standing for the integrals and the square-root factors.
+
+</details>
+
 ### Why use Euclidean (imaginary) time?
 
 The real-time weight $e^{iS/\hbar}$ is a pure phase: its magnitude
@@ -156,12 +183,16 @@ trajectory.
 
 ### The free-particle Euclidean propagator
 
-For a free particle the exact Euclidean propagator is a closed-form
-Gaussian:
+Write $K_E$ for the propagator over an imaginary time $\tau$. For a free
+particle it is exactly a Gaussian:
 
 $$
 K_E(x_f,x_i;\tau) = \sqrt{\frac{m}{2\pi\hbar\tau}}\;\exp\!\left(-\frac{m(x_f-x_i)^2}{2\hbar\tau}\right)
 $$
+
+Putting $\tau=iT$ gives the real-time propagator for a time $T$. Its exponent
+is $iS/\hbar$, with $S=m(x_f-x_i)^2/2T$ the action of the straight classical
+path.
 
 ### Checking the path sum against the exact answer
 

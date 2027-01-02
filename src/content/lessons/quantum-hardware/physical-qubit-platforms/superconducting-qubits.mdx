@@ -90,12 +90,23 @@ up, and the 1→2 gap no longer matches the 0→1 gap, which is what lets a
 microwave pulse address only the qubit subspace. The numbers show the
 pattern and are not a measured device's anharmonicity.
 
+On real transmon chips the 0→1 frequency $f_{01}$ is a few GHz, and the 1→2
+frequency is typically 100 to 300 MHz lower (Krantz and colleagues, 2019).
+That shortfall is the anharmonicity.
+
 A pulse is not a single frequency, though. The shorter it is, the wider the
 band of frequencies it contains, so a short enough pulse has some of its
 strength at the 1→2 frequency. That limits how short a simple pulse can be
 before it starts to excite the third level.
 
 <PulseBandwidth />
+
+The qubit frequency also explains the refrigerator. At $f_{01}=5$ GHz and
+10 mK, the level spacing $hf_{01}$ is 24 times $k_BT$, so in thermal equilibrium
+the chance of finding the qubit already excited is about
+$e^{-24}\approx4\times10^{-11}$. Real devices fall short of this: in one
+transmon the chance stayed near 0.1% below 35 mK, close to the smallest the
+measurement could resolve (Jin and colleagues, 2015).
 
 ### Coherence time and gate speed
 
@@ -109,6 +120,14 @@ operations fit before decoherence dominates depends on the *ratio* of
 gate time to coherence time, and neither number alone tells you. The
 Noise, Decoherence & Scaling course works through this tradeoff
 quantitatively.
+
+A computer also needs entangling gates and readout. Neighboring transmons are
+joined through a capacitor or a tunable coupler, and pulses use that coupling
+to perform a gate such as CZ or iSWAP. For readout, each qubit is coupled to a
+microwave resonator whose frequency shifts slightly with the qubit's state, so a
+probe tone comes back with a different phase for 0 than for 1
+(<Term id="dispersive-readout">dispersive readout</Term>, worked through in
+[Qubit Readout Techniques](/lessons/quantum-hardware/control-and-readout/qubit-readout-techniques)).
 
 IBM and Google bet on this platform first because it is a chip. IBM's
 public roadmap ran from the 127-qubit Eagle processor (2021) through the

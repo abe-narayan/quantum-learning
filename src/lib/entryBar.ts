@@ -34,7 +34,7 @@
  *
  * Both omissions were measured, not suspected:
  *
- *   Trigonometry. Both roots need it by their *second* lesson, not their
+ *   Trigonometry. Every root needs it by its *second* lesson, not their
  *   fifth. `complex-numbers-for-quantum-mechanics.mdx` (Qubits, lesson 2)
  *   runs on polar form, radians and the power series for sin and cos;
  *   `the-bloch-sphere.mdx` (lesson 5) needs cos²A − sin²A = cos 2A. The
@@ -44,7 +44,7 @@
  *   tool the site never supplies and then used it on page two.
  *
  *   Calculus. `mathematical-foundations-challenge.mdx` already prints the
- *   honest version at the *end* of the 5.5-hour first course: "From From
+ *   honest version at the *end* of its 5.5-hour course: "From From
  *   Classical to Quantum onward, single-variable calculus is assumed rather
  *   than taught, and there is no calculus lesson elsewhere in this
  *   curriculum to send you to." A reader who needs that fact needs it before
@@ -88,7 +88,7 @@ export const ENTRY_BAR_MATH = "school algebra and trigonometry";
 
 /** Where calculus starts being assumed. Scoped to the physics track on purpose;
  *  the Computing pillar is calculus-free end to end (see the note above). */
-export const ENTRY_BAR_CALCULUS_SCOPE = "from the second physics course on";
+export const ENTRY_BAR_CALCULUS_SCOPE = "from the third physics course on";
 
 /** What is assumed nowhere on the site. */
 export const ENTRY_BAR_NOT_ASSUMED = "no physics, no linear algebra and no programming";

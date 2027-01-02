@@ -29,9 +29,9 @@ export const momentumWidthFromPositionWidth: NumericProblem = {
     ],
   },
   hints: [
-    { text: "A Gaussian's Fourier transform is another Gaussian, and the two widths move in opposite directions: narrow the packet in position and it broadens in momentum." },
-    { text: "The lesson's transform pair fixes the product $\\sigma\\,\\Delta k$ at a constant. Write that constant down, then solve for $\\Delta k$." },
-    { text: "That constant is one half, not one. Settle the factor of 2 before dividing." },
+    { text: "A Gaussian's Fourier transform is another Gaussian, and a narrower packet in position is broader in momentum. Find the relation that ties $\\Delta k$ to $\\sigma$." },
+    { text: "For a Gaussian wave packet like this one, the product $\\sigma\\,\\Delta k$ is the same for every width: the smallest value the uncertainty principle allows." },
+    { text: "That smallest value is one half, not one. Set $\\sigma\\,\\Delta k$ equal to it and solve for $\\Delta k$ with $\\sigma = 1.5$." },
   ],
   solution: {
     steps: [

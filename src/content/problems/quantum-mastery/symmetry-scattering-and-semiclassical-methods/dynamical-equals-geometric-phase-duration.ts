@@ -34,7 +34,7 @@ export const dynamicalEqualsGeometricPhaseDuration: NumericProblem = {
     incorrectFeedback: "Set $\\omega_0T/2 = \\pi/2$ and solve for $T$ (with $\\omega_0 = 1$).",
     nearMisses: [
       { value: Math.PI / 2, tolerance: 0.02, feedback: "$\\pi/2$ is the geometric phase magnitude itself. The dynamical phase is $\\omega_0T/2$, so solving for $T$ undoes the factor of a half." },
-      { value: 2 * Math.PI, tolerance: 0.02, feedback: "$2\\pi$ doubles rather than halves. From $\\omega_0T/2 = \\pi/2$ with $\\omega_0 = 1$, $T$ comes out at $\\pi$." },
+      { value: 2 * Math.PI, tolerance: 0.02, feedback: "$2\\pi$ is what $\\omega_0T/2 = \\pi$ would give. Here $\\pi$ is the solid angle of the loop, and the geometric phase is half of it, $\\pi/2$." },
     ],
   },
   hints: [
@@ -42,7 +42,7 @@ export const dynamicalEqualsGeometricPhaseDuration: NumericProblem = {
     { text: "Over one loop of duration $T$ the dynamical phase magnitude is $\\omega_0T/2$. Set that equal to $\\pi/2$ and solve for $T$." },
   ],
   solution: {
-    steps: [{ description: "$T = \\pi/\\omega_0 = \\pi \\approx 3.1416$, with $\\omega_0 = 1$." }],
+    steps: [{ description: "Set $\\omega_0T/2 = \\pi/2$, so $T = \\pi/\\omega_0 = \\pi \\approx 3.1416$ with $\\omega_0 = 1$." }],
     finalAnswer: "≈3.1416 $(T = \\pi)$",
   },
   explanation: {

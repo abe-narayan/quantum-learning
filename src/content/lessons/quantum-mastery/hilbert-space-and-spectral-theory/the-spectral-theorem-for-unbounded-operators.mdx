@@ -102,6 +102,23 @@ export const lessonMeta = {
   line continuously.
 </LessonHook>
 
+## What does the spectral theorem say?
+
+It says that a self-adjoint operator can be split into its possible measured
+values and a projector for each set of them. For a finite Hermitian matrix
+this is a sum, $A=\sum_i\lambda_iP_i$, with real eigenvalues $\lambda_i$ and
+orthogonal projectors $P_i$ that add to the identity. With a continuous
+spectrum, as for position, the sum becomes an integral,
+$A=\int\lambda\,dE(\lambda)$.
+
+A $2\times2$ case has eigenvalues $3$ and $1$:
+
+$$
+\begin{pmatrix}2&1\\1&2\end{pmatrix}
+=3\cdot\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}
++1\cdot\frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}
+$$
+
 ## When does the sum over eigenprojectors apply?
 
 The lesson
@@ -259,7 +276,7 @@ for this staircase measure directly:
 \end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="This holds for every $\psi$, so the operators themselves agree. That recovers the formula of the lesson Spectral Decomposition and Degeneracy, now derived as the special case where the spectral measure happens to be a staircase.">
+  <DerivationStep annotation="This holds for every $\psi$ in $D(A)$, so the operators themselves agree. That recovers the formula of the lesson Spectral Decomposition and Degeneracy, now derived as the special case where the spectral measure happens to be a staircase.">
     $$
     A=\int\lambda\,dE(\lambda)=\sum_i\lambda_iP_i
     $$
@@ -324,7 +341,8 @@ outcomes have probabilities $\tfrac14,\tfrac12,\tfrac14$. Drag $a$ and $b$.
 Every observable's measurement statistics come from a single object, its
 PVM. Whether that PVM is a staircase (discrete spectrum), absolutely
 continuous (position), or a mix of the two depends on the operator, and
-none of these cases needs its own postulate. The hydrogen
+none of these cases needs its own postulate. (A rarer third type, *singular
+continuous*, has neither jumps nor a density.) The hydrogen
 Hamiltonian is the mixed case: its spectrum has a discrete
 part below zero energy (the bound states, $E_n=-13.6\,\text{eV}/n^2$)
 and a continuous part above (the ionized scattering states), so a single
@@ -332,6 +350,21 @@ $E(\lambda)$ for a single operator climbs in jumps and then rises
 smoothly. [Green's Functions and Resolvents](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents), two lessons on, reads both parts off
 the same resolvent: the jumps are poles, the smooth rise is a branch
 cut.
+
+## Is there a multiplication form of the spectral theorem?
+
+Yes. Every self-adjoint operator on a separable Hilbert space becomes, after a
+unitary change of description, multiplication by a real function (Reed–Simon I,
+§VIII.3). For a Hermitian matrix this is diagonalization. Position is already
+in this form. For momentum the change is the Fourier transform, which turns
+$-i\hbar\,d/dx$ into multiplication by $p$ on the
+[momentum space wave function](/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform)
+$\phi(p)$. So momentum's $E(\Delta)$ keeps $\phi(p)$ for $p$ in $\Delta$ and
+removes the rest, and
+
+$$
+P(p\in\Delta)=\int_\Delta|\phi(p)|^2\,dp
+$$
 
 ## Example: the projection-valued measure of diag(1, 1, 2)
 
@@ -542,7 +575,7 @@ measurement postulate above.
    $E(\{x_0\})$ is the *zero operator* and the probability is exactly $0$.
    That is what it means to say $\hat x$ has no eigenvalues: an
    eigenvector for $x_0$ would have to lie in the range of $E(\{x_0\})$,
-   and that range is $\{0\}$. A continuous spectrum has no eigenvectors in
+   and that range is $\{0\}$. A purely continuous spectrum has no eigenvectors in
    $\mathcal H$ at all; they aren't merely hard to write down.
 
    Deriving the result by inserting

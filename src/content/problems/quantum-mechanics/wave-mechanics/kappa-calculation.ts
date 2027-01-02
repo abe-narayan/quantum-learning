@@ -24,14 +24,14 @@ export const kappaCalculation: NumericProblem = {
     incorrectFeedback: "$\\kappa = \\sqrt{2m(V_0-E)}/\\hbar$. With $\\hbar=m=1$, this is just $\\sqrt{2(V_0-E)}$.",
     nearMisses: [
       { value: 2, feedback: "2 is $\\sqrt{V_{0}-E}$, missing the factor of 2 inside the root that comes from $2m/\\hbar^{2}$." },
-      { value: 4, feedback: "4 is the energy deficit $V_{0} - E$. $\\kappa$ is the square root of twice that." },
+      { value: 4, feedback: "4 is the energy deficit $V_{0} - E$, which is only the input to $\\kappa$. Solve $\\hbar^{2}\\kappa^{2}/(2m) = V_{0} - E$ for $\\kappa$." },
       { value: Math.sqrt(32), tolerance: 0.005, feedback: "That uses $V_{0} + E$. Inside a barrier the decay constant is set by how far the energy falls short, $V_{0} - E$." },
     ],
   },
   hints: [
-    { text: "Inside the barrier the kinetic energy would have to be negative, so the wavenumber turns imaginary and the oscillation becomes a decay." },
-    { text: "Take the free-particle relation between wavenumber and energy and put the energy deficit $V_{0}$ minus E where the kinetic energy used to sit." },
-    { text: "Work the deficit out first, then the factor of 2, then the root. Stopping before the root leaves $\\kappa$ squared rather than $\\kappa$." },
+    { text: "Start from the free-particle relation $E = \\hbar^2k^2/(2m)$. Inside the barrier the kinetic energy $E - V_0$ is negative, so ask what that does to $k$." },
+    { text: "$k$ becomes imaginary, $k = i\\kappa$, and the wave decays. Then $\\hbar^2\\kappa^2/(2m) = V_0 - E$, the energy deficit." },
+    { text: "Solve for $\\kappa$ with $\\hbar = m = 1$: the deficit first, then the factor of 2, then the root. Stopping before the root leaves $\\kappa^2$." },
   ],
   solution: {
     steps: [

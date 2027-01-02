@@ -49,6 +49,6 @@ export const periodFindingPeakLocations: NumericProblem = {
   explanation: {
     correctIdea: "The 'exactly $r$ peaks' rule holds cleanly only when $2^t$ is evenly divisible by $r$, as 64 is by 2.",
     whyCorrect: "Directly computed: exactly two outcomes (0 and 32) carry nonzero probability, each 0.5.",
-    whyWrong: ["Using an order that doesn't evenly divide $2^t$ (try $a = 2$, $N = 21$, $r = 6$, with $t = 6$) gives $r$ peaks smeared over neighboring outcomes instead of $r$ sharp ones. That subtlety is real, just not this problem's chosen case."],
+    whyWrong: ["Using an order that doesn't evenly divide $2^t$ (try $a = 2$, $N = 21$, $r = 6$, with $t = 6$) still gives $r$ peaks, but only those at outcomes 0 and 32 stay sharp; the other four are smeared over neighboring outcomes. That subtlety is real, just not this problem's chosen case."],
   },
 };

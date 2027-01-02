@@ -31,7 +31,7 @@ export const cauchySchwarzCheck: NumericProblem = {
   hints: [
     { text: "$\\langle u,v\\rangle = u_1^*\\cdot v_1 + u_2^*\\cdot v_2$, with $u = (1,0)$ and $v = (1/\\sqrt{2}, 1/\\sqrt{2})$." },
     { text: "Since $u_{2} = 0$, only the first term contributes." },
-    { text: "$\\langle u,v\\rangle = 1/\\sqrt{2}$. Now square it." },
+    { text: "Evaluate that one term to get $\\langle u,v\\rangle$, then square its magnitude." },
   ],
   solution: {
     steps: [

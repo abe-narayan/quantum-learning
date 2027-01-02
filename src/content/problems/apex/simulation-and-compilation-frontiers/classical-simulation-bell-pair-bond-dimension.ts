@@ -26,7 +26,7 @@ export const classicalSimulationBellPairBondDimension: NumericProblem = {
     value: bondDimension,
     tolerance: 0,
     incorrectFeedback:
-      "Each of the 5 independent Bell pairs contributes exactly 1 ebit of entanglement entropy across the cut (the same argument the lesson ran for 3 pairs, reaching 3 ebits). With 5 independent pairs the total entropy is 5 ebits, and bond dimension is $\\chi = 2^{\\text{entropy in ebits}}$, not the entropy itself and not the qubit count.",
+      "Each of the 5 independent Bell pairs contributes exactly 1 ebit of entanglement entropy across the cut (the same argument the lesson ran for 3 pairs, reaching 3 ebits). Add up the ebits for the pairs in this circuit. The bond dimension is $\\chi = 2^{\\text{entropy in ebits}}$, not the entropy itself and not the qubit count.",
     nearMisses: [
       {
         value: numberOfPairs,
@@ -38,18 +38,18 @@ export const classicalSimulationBellPairBondDimension: NumericProblem = {
       },
       {
         value: 1024,
-        feedback: "$1024 = 2^{10}$ is the full Hilbert-space dimension of all ten qubits. The bond dimension is capped by one side of the cut, five qubits, so $2^5$.",
+        feedback: "$1024 = 2^{10}$ is the full Hilbert-space dimension of all ten qubits. The bond dimension is capped by the dimension of one side of the cut, which holds five qubits.",
       },
       {
         value: 8,
-        feedback: "8 is the lesson's own 3-pair answer. This circuit has 5 crossing pairs, so the exponent moves from 3 to 5.",
+        feedback: "8 is the lesson's own 3-pair answer. This circuit has 5 crossing pairs, not 3, so redo the count for this one.",
       },
     ],
   },
   hints: [
-    { text: "This is the lesson's worked example (3 crossing Bell pairs, entropy reaching the maximum 3 ebits/$\\chi = 8$ for that 3-vs-3 cut) scaled up from 3 pairs to 5 pairs." },
-    { text: "Because the 5 pairs are mutually independent, the reduced state on {0,...,4} is the tensor product of 5 maximally mixed single-qubit states: the I/8 pattern the lesson verified numerically, generalized to I/32." },
-    { text: "Entanglement entropy = 5 ebits (one per independent pair). Bond dimension is $\\chi = 2^{\\text{entropy}}$, not the entropy itself." },
+    { text: "This is the lesson's worked example of crossing Bell pairs, scaled up from 3 pairs to 5. Recall how the entropy across the cut followed from the number of pairs there." },
+    { text: "Because the 5 pairs are mutually independent, the reduced state on {0,...,4} is the tensor product of 5 maximally mixed single-qubit states, the same pattern that gave I/8 for the lesson's 3 pairs." },
+    { text: "Count the ebits across the cut, one per independent pair. Then ask how many equal Schmidt coefficients it takes to carry that much entropy." },
   ],
   solution: {
     steps: [

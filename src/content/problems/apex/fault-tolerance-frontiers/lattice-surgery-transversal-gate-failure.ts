@@ -19,7 +19,7 @@ export const latticeSurgeryTransversalGateFailure: MultipleChoiceProblem = {
     options: [
       {
         id: "a",
-        text: "Away from the shared boundary, a qubit in one patch has no partner in the other to pair with, so most qubits have nothing to act on",
+        text: "Away from the shared boundary, a qubit in one patch is not adjacent to its partner in the other, so most pairs cannot take a two-qubit gate",
       },
       { id: "b", text: "Only the qubits along the touching boundary pair up, and acting on just those pairs is already the transversal gate you want" },
       { id: "c", text: "An index-by-index pairing between the two patches does exist on paper; the obstruction is that executing it runs slower than a lattice-surgery merge" },
@@ -30,17 +30,17 @@ export const latticeSurgeryTransversalGateFailure: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Acting only on the boundary pairs is a real operation, and it is what lattice surgery does, but it is a stabilizer measurement rather than a transversal gate. Transversal means every data qubit acts with a partner of its own, and away from the boundary there is no partner to be had.",
+      b: "Gating only the facing pairs does not give the logical gate: transversal means every data qubit acts with a partner of its own. Lattice surgery also works only at the seam, but it measures new stabilizers there, with bridge qubits in the gap, instead of applying that gate.",
       c: "Speed is not the obstruction. A two-qubit gate on a 2D chip can only act between physically adjacent qubits, so a pairing that exists on paper but not on the lattice cannot be run as one layer of gates, and carrying qubits across with chains of SWAPs is no longer a transversal gate.",
-      d: "Confining a fault to one qubit per block is what transversality achieves, not what defeats it. The obstruction here is geometric: away from the shared boundary there is no partner qubit to act on.",
+      d: "Confining a fault to one qubit per block is what transversality achieves, not what defeats it. The obstruction here is geometric: away from the shared boundary there is no adjacent partner qubit to act on.",
     },
     defaultIncorrectFeedback:
       "Ask what a transversal gate demands of every single data qubit, then look at where on the chip the two patches touch.",
   },
   hints: [
     { text: "A transversal gate needs a partner qubit, for every qubit, in the other code block." },
-    { text: "Only the qubits sitting at the shared boundary between two adjacent patches are physically close to each other." },
-    { text: "This is a geometric fact about 2D chip layouts. It is not a statement about how faults propagate, nor about how long the gate would take." },
+    { text: "Pick a data qubit in the middle of one patch and find its partner in the other. How far apart are the two on the chip?" },
+    { text: "On a 2D chip a two-qubit gate acts only between neighboring qubits. Set that against what a transversal gate demands of every pair." },
   ],
   solution: {
     steps: [
@@ -50,13 +50,13 @@ export const latticeSurgeryTransversalGateFailure: MultipleChoiceProblem = {
       },
     ],
     finalAnswer:
-      "Away from the shared boundary, the two patches' physical qubits are not adjacent, so most qubits in one patch have no partner in the other to act on.",
+      "Away from the shared boundary, the two patches' physical qubits are not adjacent, so most qubits in one patch have no adjacent partner in the other to act with.",
   },
   explanation: {
     correctIdea:
       "The lack of physical adjacency between corresponding qubits of two separate 2D patches, not a general impossibility of transversal or two-qubit logical gates, is why lattice surgery, a boundary-only operation, is needed instead.",
     whyWrong: [
-      { optionId: "b", text: "Mistakes a boundary-only stabilizer measurement, which is lattice surgery, for a transversal gate. Transversality is a condition on every qubit, not on the ones that happen to be adjacent." },
+      { optionId: "b", text: "Takes gates on the boundary pairs alone for the logical gate. Transversality is a condition on every qubit, not on the ones that happen to be adjacent. Lattice surgery is a different operation: it measures stabilizers across the seam." },
       { optionId: "c", text: "Treats an abstract index pairing as executable as it stands. On a 2D chip a two-qubit gate acts only between neighbors, so a pairing the lattice does not realise cannot be run transversally, however much time it is given." },
       { optionId: "d", text: "Inverts the property. A transversal gate is precisely the kind that does not spread a fault within a block; that is why one would be wanted here if the geometry allowed it." },
     ],

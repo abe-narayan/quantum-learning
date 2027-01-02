@@ -95,9 +95,10 @@ This is one ordinary differential equation in $r$ alone, for each fixed $l$.
 The extra piece, $\dfrac{l(l+1)\hbar^2}{2mr^2}$, is the **centrifugal
 term**: it adds to $V(r)$ the way a repulsive potential barrier near
 $r=0$ would, growing without bound as $r\to0$ for any $l>0$. Physically
-this is the same effect as classical angular momentum: an orbiting
-particle with nonzero $L$ can never reach $r=0$, since that would require
-infinite angular velocity. Added to $V(r)$ it makes an "effective
+this is the same effect as classical angular momentum: in a Coulomb field an
+orbiting particle with nonzero $L$ can never reach $r=0$, since its motion
+around the center takes an energy $L^2/2mr^2$, which grows faster as $r\to0$
+than the $1/r$ attraction can supply. Added to $V(r)$ it makes an "effective
 potential", the potential the radial motion behaves as if it were in.
 Nobody adds the term by hand; it comes out of the angular momentum
 substitution.
@@ -212,6 +213,25 @@ atomic units $a_0=1$, and the first one is $R_{10}(r)=2e^{-r}$.
 [Hydrogen Energy Levels](/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels)
 solves the equation and finds which energies are allowed.
 
+<details className="answer-reveal">
+<summary>The radial wavefunction for any n and l</summary>
+
+With the distance measured by the pure number $x=2r/na_0$,
+
+$$
+\begin{aligned}
+R_{nl}(r) &= N_{nl}\,e^{-x/2}\,x^{\,l}\,L_{n-l-1}^{2l+1}(x) \\
+N_{nl} &= \sqrt{\left(\frac{2}{na_0}\right)^{3}\frac{(n-l-1)!}{2n\,(n+l)!}}
+\end{aligned}
+$$
+
+$L_k^{\alpha}$ is an associated Laguerre polynomial of degree $k$. The first two
+are $L_0^{\alpha}(x)=1$ and $L_1^{\alpha}(x)=\alpha+1-x$. For $2s$, $x=r/a_0$ and
+the polynomial is $L_1^1(x)=2-x$, which gives the middle row of the table. Some
+books define these polynomials with extra factorials and write $N_{nl}$
+differently to match.
+
+</details>
 
 ## $u(r)$ and $R(r)$ near the origin
 
@@ -275,6 +295,20 @@ state its hyperfine splitting, the 21 cm line that a hydrogen maser runs on.
   changes="resized"
 />
 
+## How do you get a probability from $R(r)$?
+
+The chance of finding the electron at a radius between $r$ and $r+dr$, in any
+direction, is $R^2r^2\,dr$, which is $u^2\,dr$. The factor $r^2$ accounts for the
+area of the spherical shell. In atomic units, the chance of finding a $1s$
+electron within one Bohr radius of the proton is
+
+$$
+P_{1s}=\int_0^1 4r^2e^{-2r}\,dr = 1-5e^{-2}\approx0.32
+$$
+
+The same integral gives $0.034$ for $2s$ and $0.0037$ for $2p$. Those two states
+have the same energy, but only $2p$ has a centrifugal barrier.
+
 ## Practice questions
 
 1. Write $V_{\text{eff}}(r)$ explicitly for hydrogen's $l=0$ states, and
@@ -336,7 +370,7 @@ state its hyperfine splitting, the 21 cm line that a hydrogen maser runs on.
    was made at all. In the $u$ equation the problem
    reads as a one-dimensional Schrödinger equation on the half-line
    $r\ge0$, and $u(0)=0$ is the same boundary condition an infinite wall
-   imposes in the infinite square well from Wave Mechanics. Stated that
+   imposes in [the infinite square well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well) from Wave Mechanics. Stated that
    way, every technique from there carries over directly. As a condition on
    $R$ it wouldn't even be true.
 
@@ -398,7 +432,7 @@ state its hyperfine splitting, the 21 cm line that a hydrogen maser runs on.
    <summary>Answer</summary>
 
    One substitution: writing $V(r)=-e^2/4\pi\epsilon_0r$. Everything else
-   holds for every central potential there is.
+   holds for any central potential that is not too singular at the origin.
 
    Several things in "everything else" feel specific to hydrogen and
    aren't:
@@ -422,8 +456,8 @@ state its hyperfine splitting, the 21 cm line that a hydrogen maser runs on.
 
    So hydrogen contributes a single function to all of this. What follows
    from that function is the subject of Hydrogen Energy Levels: the Coulomb
-   potential's bound-state energies come out independent of $l$, and that
-   extra degeneracy is special to it.
+   potential's bound-state energies come out independent of $l$, which a
+   general central potential's do not.
 
    One refinement: the mass in these equations is properly the electron-proton reduced
    mass $\mu=m_em_p/(m_e+m_p)$, which differs from $m_e$ by about one part

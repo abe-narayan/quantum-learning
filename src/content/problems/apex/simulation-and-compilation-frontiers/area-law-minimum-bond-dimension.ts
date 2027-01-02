@@ -28,22 +28,22 @@ export const areaLawMinimumBondDimension: NumericProblem = {
       {
         value: 2,
         feedback:
-          "2 is the entropy bound in bits, and it is also the $\\chi$ the lesson's GHZ example needed for one bit. Here $\\chi$ has to satisfy $\\log_2 \\chi \\geq 2$, so $\\chi = 2^2$.",
+          "2 is the entropy bound in bits, and it is also the $\\chi$ the lesson's GHZ example needed for one bit. Here the cut carries 2 bits, so find the smallest $\\chi$ with $\\log_2 \\chi \\geq 2$.",
       },
       {
         value: 3,
-        feedback: "$\\chi$ must satisfy $\\log_2 \\chi \\geq 2$, and $\\log_2 3$ is about 1.58, short of the 2-bit bound. The smallest integer that clears it is $2^2$.",
+        feedback: "$\\chi$ must satisfy $\\log_2 \\chi \\geq 2$, and $\\log_2 3$ is about 1.58, short of the 2-bit bound. Look for the smallest integer whose base-2 logarithm reaches 2.",
       },
     ],
   },
   hints: [
     { text: "A cut with bond dimension $\\chi$ can carry at most $\\log_2 \\chi$ bits of entropy, saturated when all $\\chi$ Schmidt coefficients are equal, as in this lesson's GHZ worked example." },
-    { text: "Two bits of entropy needs $\\log_2 \\chi \\geq 2$, i.e. $\\chi \\geq 2^2$." },
+    { text: "Two bits of entropy needs $\\log_2 \\chi \\geq 2$." },
     { text: "Solve the inequality for the smallest integer χ. Note the bound is n-independent: the same for n=10 and for n=10,000, by the area law's own defining property." },
   ],
   solution: {
     steps: [
-      { description: "An exact bond dimension $\\chi$ lets a cut carry at most $\\log_2 \\chi$ bits of entropy, saturated when the $\\chi$ Schmidt coefficients are all equal to $1/\\chi$ (the same logic as GHZ's $\\chi=2$ giving exactly 1 bit in this lesson's worked example)." },
+      { description: "An exact bond dimension $\\chi$ lets a cut carry at most $\\log_2 \\chi$ bits of entropy, saturated when the $\\chi$ Schmidt coefficients are all equal, each with square $1/\\chi$ (the same logic as GHZ's $\\chi=2$ giving exactly 1 bit in this lesson's worked example)." },
       { description: "Requiring $\\log_2(\\chi) \\geq 2$ gives $\\chi \\geq 2^2 = 4$, so the minimum integer bond dimension is $\\chi_{\\min}=4$." },
       { description: "This floor is n-independent by construction (the area law's defining property, not an extra assumption), so $\\chi_{\\min} = 4$ for n=10 and for n=10,000 alike. Note what it is: a lower bound on χ that does not grow with n, not a proof that χ stays bounded. Bounded entropy places no upper bound on Schmidt rank at all; what makes area-law ground states efficiently representable is the fast decay of their singular values, which lets a truncated MPS with $\\chi = \\mathrm{poly}(n, 1/\\varepsilon)$ reach accuracy $\\varepsilon$." },
     ],

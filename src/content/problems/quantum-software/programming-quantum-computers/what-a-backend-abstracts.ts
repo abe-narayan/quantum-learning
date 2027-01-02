@@ -19,11 +19,16 @@ export const whatABackendAbstracts: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["worry"],
     requiredConceptGroups: [
       {
         phrases: [
           "which engine", "execution target", "simulator", "hardware", "device", "machine",
-          "real quantum computer", "anywhere",
+          "real quantum computer", "anywhere", "real one", "pretend computer", "execution engine",
+          "execution model", "carries out", "runs it", "circuit gets executed", "circuit gets run",
+          "circuit actually gets", "where its executed", "where it is executed", "kind of computer",
+          "doing the work",
+          "engines",
         ],
         missingFeedback:
           "Say what the abstraction sits on top of. Name the kinds of thing it can stand for.",
@@ -36,6 +41,10 @@ export const whatABackendAbstracts: ConceptualProblem = {
           "without changing", "stays identical", "remains identical", "stays the same", "remains the same",
           "how it is run", "actually run", "not have to worry", "not need to worry", "not have to care",
           "dont have to worry", "dont need to worry", "dont have to care", "details",
+          "not need to care", "need not care", "do not worry", "need not write", "need not consider",
+          "insulated", "independent of", "decouples", "internally", "internals", "runs on",
+          "write it the same", "write the circuit once",
+          "not need to think",
         ],
         missingFeedback:
           "What varies underneath is half the picture. The other half is what you are spared on your own side when it varies.",

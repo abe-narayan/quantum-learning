@@ -22,7 +22,7 @@ export const molecularSimulationPhaseEstimationOverlapCaveat: ConceptualProblem 
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["overlap", "ground state overlap", "squared overlap", "amplitude squared", "probability of projecting", "initial state", "trial state", "starting state", "input state", "prepared state", "near the ground state", "close to the ground state", "prepare the ground state"],
+        phrases: ["overlap", "ground state overlap", "squared overlap", "amplitude squared", "probability of projecting", "initial state", "trial state", "starting state", "input state", "prepared state", "near the ground state", "close to the ground state", "prepare the ground state", "good guess", "starting guess", "guiding state", "good input", "poor input", "bad input", "looks a lot like the answer", "ground state weight", "start matches"],
         missingFeedback:
           "Phase estimation is run on something. Name what property of it the claim takes for granted, because that is where the assumption is hiding.",
       },
@@ -38,7 +38,10 @@ export const molecularSimulationPhaseEstimationOverlapCaveat: ConceptualProblem 
           "exponentially many runs",
           "exponential number of runs",
           "exponentially large number of runs",
-          "exponentially",
+          "grows exponentially",
+          "grow exponentially",
+          "falls exponentially",
+          "decays exponentially",
           "exponentially tiny",
           "almost never",
           "very rarely",
@@ -47,13 +50,13 @@ export const molecularSimulationPhaseEstimationOverlapCaveat: ConceptualProblem 
           "can be tiny",
           "low success",
           "many repeats",
-          "mostly returns excited",
+          "mostly returns excited", "super small", "tiny chance", "tiny success", "basically never", "rare success", "probability is very small", "enormous number of times", "crazy amount of times", "runs blow up", "cost blows up", "vanishing probability", "grows as one over", "tons of retries", "exponential number of repetition", "mostly measure excited", "other eigenvalues", "only efficient if", "hardly ever", "exponential repetition",
         ],
         missingFeedback:
           "Now the consequence: say what that quantity does to the number of repetitions for a poor guess on a strongly correlated system, and where the cost the algorithm claimed to remove has reappeared.",
       },
       {
-        phrases: ["state preparation", "finding a good", "not automatic", "unsolved", "open problem", "no general recipe", "no general method", "no efficient", "nobody knows how", "qma hard", "hard in general", "finding such a state is hard", "preparing it is hard", "hard to prepare", "hard to find"],
+        phrases: ["state preparation", "finding a good", "not automatic", "unsolved", "open problem", "no general recipe", "no general method", "no efficient", "nobody knows how", "qma hard", "hard in general", "finding such a state is hard", "preparing it is hard", "hard to prepare", "hard to find", "no easy way", "nobody solved", "nobody has solved", "not solved", "is the open part", "no universal method", "no general efficient", "no general way", "no recipe", "qma", "not known to be efficient", "as hard as the original", "difficult problem", "instance dependent", "hard to guarantee", "is open", "hard problem", "no way to build", "how to always build"],
         missingFeedback:
           "The argument is incomplete until it says how hard it is to guarantee the assumption holds in the first place.",
       },

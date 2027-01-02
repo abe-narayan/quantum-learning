@@ -29,7 +29,7 @@ export const localHamiltonianPropagationTermNullSpaceMc: MultipleChoiceProblem =
     optionFeedback: {
       b: "This pairs clock=0, computation=$|0\\rangle$ with clock=1, computation=$|0\\rangle$. But $U_1|0\\rangle=|1\\rangle$, not $|0\\rangle$, so the computational register did not transition correctly. This is the lesson's 'wrong transition slice', with energy 0.5 rather than 0.",
       c: "This pairs clock=0, computation=$|1\\rangle$ with clock=1, computation=$|1\\rangle$. But $U_1|1\\rangle=|0\\rangle$, not $|1\\rangle$, so this is not a valid $U_1$-transition of any single $|\\phi\\rangle$ across both terms.",
-      d: "The magnitudes match a valid transition, but the relative minus sign breaks the cancellation the propagation term relies on. The cross terms (built from $U_1$ acting between clock values) cancel the diagonal terms only when the two amplitudes carry the same relative sign, as in $(|0,0\\rangle + |1,1\\rangle)/\\sqrt{2}$.",
+      d: "The magnitudes match a valid transition, but the relative minus sign breaks the cancellation the propagation term relies on. The cross terms (built from $U_1$ acting between clock values) cancel the diagonal terms only when the two amplitudes have the same sign, as in $(|0,0\\rangle + |1,1\\rangle)/\\sqrt{2}$.",
     },
     defaultIncorrectFeedback:
       "The propagation term's zero-energy (ground) space consists exactly of states of the form $(|t-1\\rangle|\\phi\\rangle + |t\\rangle\\, U_t|\\phi\\rangle)/\\sqrt{2}$ for some $|\\phi\\rangle$. Check which option has this form with $U_1=X$.",
@@ -37,7 +37,7 @@ export const localHamiltonianPropagationTermNullSpaceMc: MultipleChoiceProblem =
   hints: [
     { text: "The propagation term penalizes any pairing where the clock advances but the computational register does not follow the gate. Ask what a state that escapes that penalty has to look like." },
     { text: "The general zero-energy form is $(|t-1\\rangle|\\phi\\rangle + |t\\rangle\\, U_t|\\phi\\rangle)/\\sqrt{2}$ for a single $|\\phi\\rangle$, the same $|\\phi\\rangle$ in both halves." },
-    { text: "With $U_1=X$, take $|\\phi\\rangle=|0\\rangle$: then $U_1|\\phi\\rangle=|1\\rangle$, and the two halves pair the clock value with its own register content. The relative sign has to stay positive for the cross terms to cancel." },
+    { text: "Build the two halves for each basis state $|\\phi\\rangle$ in turn, and compare each result with the options, signs included." },
   ],
   solution: {
     steps: [

@@ -237,6 +237,11 @@ export default function PrivacyPage() {
                 included
               </li>
             ) : null}
+            <li>
+              for each browser you are signed in on, the IP address it last signed in or renewed its sign-in from. It
+              stays until you sign out there{byEmail ? ", choose a new password in another browser" : ""} or delete your
+              account. Closing the browser doesn’t remove it.
+            </li>
             <li>your time zone, so that your study days are counted correctly</li>
             <li>
               your progress and settings from the list above: lessons, problem answers, hints, notes, your one-sentence reasons,
@@ -310,8 +315,8 @@ export default function PrivacyPage() {
           <li>
             To stop abuse. We count how often codes are asked for, how often someone tries to sign in and how often
             reports are sent, using a scrambled fingerprint of your IP address or email address that changes every day. Our counter never stores the address itself. When you sign in
-            or stay signed in, your IP address is also passed to Supabase, which limits attempts by it and may keep it in
-            its logs.
+            or stay signed in, your IP address is also passed to Supabase, which limits attempts by it, keeps it with
+            your sign-in as listed above, and may keep it in its logs.
           </li>
           <li>To do what the law requires.</li>
         </ul>
@@ -422,7 +427,8 @@ export default function PrivacyPage() {
           <p>
             In your <Link href="/account">account settings</Link> you can change your time zone
             {email ? " and email choices" : ""}, download everything stored in your account
-            {byEmail ? " except your scrambled password" : ""}, and delete your account. Deleting it removes it right
+            {byEmail ? " except your scrambled password and the IP addresses" : " except the IP addresses"} of your
+            sign-ins, and delete your account. Deleting it removes it right
             away.
           </p>
           <p>

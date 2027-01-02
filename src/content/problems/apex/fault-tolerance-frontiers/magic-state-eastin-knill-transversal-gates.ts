@@ -48,8 +48,8 @@ export const magicStateEastinKnillTransversalGates: MultipleChoiceProblem = {
   },
   hints: [
     { text: "This is a named no-go theorem, not an open engineering problem." },
-    { text: "The theorem trades off two properties: a universal transversal gate set, and full single-qubit error correction. A code can't have both." },
-    { text: "Ask which of H, S, CNOT, T is the one gate that would make the Clifford group universal if it were added transversally." },
+    { text: "State the theorem in two parts: what it assumes a code can do, and what it then says that code cannot have." },
+    { text: "The theorem alone does not say which gate goes missing. Keep what it forbids apart from what is special to the surface code." },
   ],
   solution: {
     steps: [

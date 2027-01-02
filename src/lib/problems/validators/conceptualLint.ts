@@ -4,7 +4,7 @@ import {
   type ConceptualProblem,
   type Problem,
 } from "../types";
-import { analyzeSubmission, groupsSatisfiedBy, phraseShape, validateConceptual } from "./conceptual";
+import { analyzeSubmission, conceptualContextFor, groupsSatisfiedBy, phraseShape } from "./conceptual";
 
 /**
  * Mechanical quality gate on authored `requiredConceptGroups`.
@@ -198,7 +198,7 @@ export function lintConceptualProblem(problem: ConceptualProblem): ConceptLintVi
       // (N−1)-idea one, and it correctly ignores pairs the matcher already
       // keeps apart ("proof" is not satisfied by "not a proof", because the
       // negation check discards that match).
-      const satisfied = groupsSatisfiedBy(groups, analyzeSubmission(phrase));
+      const satisfied = groupsSatisfiedBy(groups, analyzeSubmission(phrase), problem.answer);
       satisfied.forEach((isSatisfied, otherIndex) => {
         if (otherIndex === groupIndex || !isSatisfied) return;
         add({
@@ -214,7 +214,11 @@ export function lintConceptualProblem(problem: ConceptualProblem): ConceptLintVi
   // Deliberately run WITHOUT the echo guard: the guard stops a verbatim paste
   // at runtime, but a student who paraphrases the question would still score
   // full marks, and the fix for that is a better phrase list.
-  if (validateConceptual(problem.answer, problem.question.prompt).status === "correct") {
+  const promptSatisfies = groupsSatisfiedBy(groups, analyzeSubmission(problem.question.prompt), {
+    ...conceptualContextFor(problem),
+    asWritten: problem.answer.asWritten,
+  });
+  if (promptSatisfies.every(Boolean)) {
     add({
       rule: "prompt-satisfies-every-group",
       message:

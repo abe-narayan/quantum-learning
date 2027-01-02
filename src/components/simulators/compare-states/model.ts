@@ -70,6 +70,9 @@ export function afterChange(turns: Turned, s: State, next: State, arrow: Arrow):
 export function narrate(s: State, turns: Turned): { sentence: string; tryThis: string } {
   const zero = chanceOfZero(s);
   const noPhi = "φ has no value at a pole, and its slider only picks which side θ will tilt the point toward.";
+  // α's angle is γ and β's is γ + φ, so at |1⟩ the slider does turn the arrow that is left.
+  const noPhiAtOne =
+    "φ has no value at a pole, and its slider only turns β's arrow and picks which side θ will tilt the point toward.";
   if (zero > 1 - 1e-6) {
     return {
       sentence: `The point is at |0⟩. β has length 0, a measurement gives 0 every time, and turning α's arrow changes nothing else. ${noPhi}`,
@@ -78,7 +81,7 @@ export function narrate(s: State, turns: Turned): { sentence: string; tryThis: s
   }
   if (zero < 1e-6) {
     return {
-      sentence: `The point is at |1⟩. α has length 0, a measurement gives 1 every time, and turning β's arrow changes nothing else. ${noPhi}`,
+      sentence: `The point is at |1⟩. α has length 0, a measurement gives 1 every time, and turning β's arrow changes nothing else. ${noPhiAtOne}`,
       tryThis: "Drag the point up off the pole and watch α's arrow grow.",
     };
   }

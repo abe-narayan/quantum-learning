@@ -14,8 +14,8 @@ export default function MechanicsPage() {
   return (
     <TrackPage
       pillar="quantum-mechanics"
-      lede="Quantum theory built up from linear algebra, with the main results derived."
-      note="From the second course on you need calculus, which isn’t taught here. Some later courses also use courses from the Computing track."
+      lede="First the experiments that began quantum physics. Then the theory, built up from linear algebra, with the main results derived."
+      note="From the third course on you need calculus, which isn’t taught here. Some later courses also use courses from the Computing track."
     >
       <PotentialsFigure />
     </TrackPage>

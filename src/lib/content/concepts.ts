@@ -109,7 +109,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "wave-mechanics",
     title: "Wave Mechanics",
     definition:
-      "Making position continuous turns the quantum state into a wavefunction whose squared magnitude gives a probability density, evolving under the position-space Schrödinger equation.",
+      "Quantum mechanics for a particle that can be anywhere along a line or in space. Its state is a wavefunction $\\psi(x)$, one complex number at every position. $|\\psi(x)|^2$ says how likely the particle is to be found near $x$, and the Schrödinger equation says how $\\psi$ changes with time. An electron trapped in a box is a standard example.",
     pillar: "quantum-mechanics",
     lessonSlugs: ["quantum-mechanics/wave-mechanics/what-is-a-wavefunction"],
     simulatorId: "wavefunction-explorer",
@@ -119,9 +119,14 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "hydrogen-atom",
     title: "The Hydrogen Atom",
     definition:
-      "Solving the Schrödinger equation for an electron in a Coulomb potential yields the quantized energy levels and orbitals of its bound states, showing where atomic quantum numbers come from.",
+      "The simplest atom: one electron bound to one proton by their electric attraction. Solving the Schrödinger equation for it gives the allowed energies, $E_n = -13.6\\text{ eV}/n^2$, and the orbitals, and shows where atomic quantum numbers come from.",
     pillar: "quantum-mechanics",
-    lessonSlugs: ["quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels"],
+    lessonSlugs: [
+      "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model",
+      "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
+      "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
+    ],
+    simulatorId: "hydrogen-orbital-explorer",
     prerequisiteIds: ["angular-momentum-spin", "wave-mechanics"],
   },
 
@@ -231,7 +236,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "qaoa",
     title: "QAOA",
     definition:
-      "The Quantum Approximate Optimization Algorithm alternates cost and mixer unitaries on a parameterized circuit, then classically optimizes those parameters to approximate hard combinatorial problems like Max-Cut.",
+      "The Quantum Approximate Optimization Algorithm looks for good, not always best, answers to problems such as Max-Cut: split a network's nodes into two groups so that as many links as possible run between the groups. Its circuit alternates two steps, one that gives each candidate answer a phase set by its score (the cost step) and one that mixes the candidates together (the mixer), and an ordinary computer tunes the angles.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization"],
     simulatorId: "qaoa-explorer",
@@ -244,7 +249,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-error-correction",
     title: "Quantum Error Correction",
     definition:
-      "Encodes one logical qubit across several physical qubits so that errors of the kinds the code covers, on few enough of those qubits, can be detected via syndrome measurement and corrected without ever directly measuring (and collapsing) the protected state.",
+      "Encodes one or more logical qubits across a larger number of physical qubits so that errors of the kinds the code covers, on few enough of those qubits, can be detected via syndrome measurement and corrected without ever directly measuring (and collapsing) the protected state.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code",
@@ -289,7 +294,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "noise-decoherence",
     title: "Noise & Decoherence",
     definition:
-      "No qubit is ever isolated. It leaks what it holds into its surroundings, over a timescale $T_1$ for energy and $T_2$ for phase. On the Bloch sphere, dephasing pulls the qubit's arrow in toward the vertical axis and relaxation pulls it toward the $|0\\rangle$ pole; both are written with Kraus operators.",
+      "The unwanted changes a qubit suffers because it is never fully isolated: it loses energy over a time $T_1$ and its phase over a time $T_2$. On the Bloch sphere, dephasing pulls the qubit's arrow in toward the vertical axis and relaxation pulls it toward the $|0\\rangle$ pole. Both are written with Kraus operators, the matrices that describe such a change.",
     pillar: "quantum-hardware",
     lessonSlugs: [
       "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
@@ -315,7 +320,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "sdks-programming",
     title: "SDKs & Programming",
     definition:
-      "Real quantum software builds a circuit as data before running it: the shared pattern behind SDKs like Qiskit, Cirq, and PennyLane.",
+      "An SDK (software development kit) is a package of ready-made code for writing programs of one kind. Quantum SDKs such as Qiskit, Cirq and PennyLane share one pattern: you build a circuit as data, then run it on a simulator or a real device and read the counts.",
     pillar: "quantum-software",
     lessonSlugs: [
       "quantum-software/programming-quantum-computers/quantum-sdks-overview",
@@ -391,7 +396,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "lindblad-master-equation",
     title: "Lindblad Master Equation",
     definition:
-      "The most general continuous-time differential equation generating valid (completely positive, trace-preserving) Markovian open-system dynamics, $d\\rho/dt = -i[H,\\rho] + \\sum_k \\left(L_k \\rho L_k^{\\dagger} - \\{L_k^{\\dagger} L_k, \\rho\\}/2\\right)$. It is the generator underneath discrete noise channels like amplitude damping, and for a single qubit undergoing relaxation and pure dephasing the bound $T_2 \\le 2T_1$ follows directly from it.",
+      "The most general continuous-time differential equation generating valid (completely positive, trace-preserving) Markovian open-system dynamics, $d\\rho/dt = -i[H,\\rho] + \\sum_k \\left(L_k \\rho L_k^{\\dagger} - \\{L_k^{\\dagger} L_k, \\rho\\}/2\\right)$ in units with $\\hbar = 1$. Each $L_k$ stands for one thing the environment can do to the system, and $\\{A,B\\} = AB + BA$. It is the generator underneath discrete noise channels like amplitude damping, and for a single qubit undergoing relaxation and pure dephasing the bound $T_2 \\le 2T_1$ follows directly from it.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-information-theory/the-lindblad-master-equation"],
     prerequisiteIds: ["noise-decoherence"],
@@ -400,7 +405,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "css-stabilizer-codes",
     title: "CSS Codes & General Stabilizer Formalism",
     definition:
-      "General stabilizer codes, written $[[n,k,d]]$ for $n$ physical qubits encoding $k$ logical qubits at code distance $d$, and the CSS construction that builds one directly from two nested classical linear codes. This is the machinery behind the Steane $[[7,1,3]]$ code and most large-scale fault-tolerant proposals, including surface codes, extending the 3-qubit bit-flip code's syndrome idea to codes that correct arbitrary single-qubit errors.",
+      "A stabilizer code is a quantum error-correcting code defined by a set of commuting Pauli checks that every valid encoded state passes. A CSS code is one whose checks are each all-$X$ or all-$Z$, built from two classical linear codes, one contained in the other. Either is written $[[n,k,d]]$ for $n$ physical qubits encoding $k$ logical qubits at code distance $d$. This is the machinery behind the Steane $[[7,1,3]]$ code and most large-scale fault-tolerant proposals, including surface codes, extending the 3-qubit bit-flip code's syndrome idea to codes that correct arbitrary single-qubit errors.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism",
@@ -411,7 +416,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "bqp-oracle-complexity",
     title: "BQP & Oracle Complexity",
     definition:
-      "BQP is the formal complexity class of decision problems solvable by a bounded-error, polynomial-time-uniform quantum circuit family; whether it equals classical BPP is open, and the oracle-relative query-complexity separations proved by Deutsch-Jozsa, Simon's, and Grover's algorithms are rigorous but strictly weaker statements, subject to the Baker-Gill-Solovay relativization barrier.",
+      "BQP (bounded-error quantum polynomial time) is the set of yes-or-no problems a quantum computer can answer in a polynomially growing time, and be right at least 2/3 of the time on every input. BPP is the same for a classical computer with random bits, and whether the two are equal is open. The speedups of the Deutsch-Jozsa, Simon's and Grover's algorithms are proved by counting queries to an oracle, a function used as a black box. Those proofs are rigorous but cannot settle the question: there are oracles that separate the two classes and oracles that make them equal (the relativization barrier, first shown by Baker, Gill and Solovay for P and NP).",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity"],
     prerequisiteIds: ["grovers-algorithm"],
@@ -420,7 +425,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "hamiltonian-simulation-trotterization",
     title: "Hamiltonian Simulation & Trotterization",
     definition:
-      "Approximates $e^{-iHt}$ for a Hamiltonian $H = A+B$ whose pieces do not commute by alternating $e^{-iA\\delta}e^{-iB\\delta}$ in $n$ short steps of length $\\delta = t/n$. For bounded $A$ and $B$ the total error is provably bounded by $(t^2/2n)\\,\\|[A,B]\\|$, shrinking as the number of Trotter steps grows. Boundedness is load-bearing: for an unbounded pair such as $\\hat p^2/2m$ and $V(\\hat x)$, $\\|[A,B]\\|$ is infinite and the bound says nothing.",
+      "Hamiltonian simulation means using a quantum computer to work out how a system with a known Hamiltonian changes in time. Trotterization does it in many short steps, applying each part of the Hamiltonian in turn: for $H = A+B$ whose pieces do not commute, the time-evolution operator $e^{-iHt}$ (in units with $\\hbar = 1$) is approximated by $n$ steps $e^{-iA\\delta}e^{-iB\\delta}$ of length $\\delta = t/n$. For bounded $A$ and $B$ the total error is provably bounded by $(t^2/2n)\\,\\|[A,B]\\|$, shrinking as the number of Trotter steps grows. Boundedness is load-bearing: for an unbounded pair such as $\\hat p^2/2m$ and $V(\\hat x)$, $\\|[A,B]\\|$ is infinite and the bound says nothing.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization",
@@ -431,7 +436,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-walks",
     title: "Quantum Walks",
     definition:
-      "A quantum analogue of a random walk, built from a coin qubit and a conditional shift. On a line, with the same Hadamard coin at every site and step, it spreads ballistically ($\\propto t$) rather than diffusively ($\\propto \\sqrt{t}$), because its momentum-space dispersion relation has a bounded, nonzero group velocity. Continuous-time quantum walks on a graph are exactly Hamiltonian simulation of that graph's adjacency matrix.",
+      "A quantum analogue of a random walk. The discrete-time kind uses a coin qubit and a shift whose direction depends on the coin. On a line, with the same Hadamard coin at every site and step, it spreads ballistically ($\\propto t$) rather than diffusively ($\\propto \\sqrt{t}$), because each momentum component moves at its own constant group velocity, which is zero only at isolated momenta and never more than $1/\\sqrt{2}$ sites per step. The continuous-time kind, defined on a graph, has no coin and is exactly Hamiltonian simulation of that graph's adjacency matrix.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/advanced-algorithms-and-complexity/quantum-walks"],
     prerequisiteIds: ["hamiltonian-simulation-trotterization"],
@@ -490,7 +495,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-channel-capacity",
     title: "Quantum Channel Capacity (Holevo, HSW & LSD)",
     definition:
-      "A channel's classical capacity is the regularized Holevo quantity (HSW theorem) while its quantum capacity is the regularized coherent information (LSD theorem); the two can differ dramatically, letting a channel carry classical bits reliably long after its quantum capacity, which counts what it can carry without help from classical messages or a second channel, has hit zero.",
+      "The highest rate, per use of a noisy channel, at which information can be sent with errors made as rare as you like. There is one capacity for classical bits, the regularized Holevo quantity (HSW theorem), and another for qubits, the regularized coherent information (LSD theorem), where regularized means averaged per use over many uses of the channel at once. The two can differ dramatically, letting a channel carry classical bits reliably long after its quantum capacity, which counts what it can carry without help from classical messages or a second channel, has hit zero.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-shannon-theory/capstone-what-can-be-sent-through-noise"],
     prerequisiteIds: [
@@ -515,7 +520,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-signal-processing",
     title: "Quantum Signal Processing (QSP)",
     definition:
-      "Computes a polynomial of a number $x$ on a quantum computer using only one qubit. Alternating the fixed rotation $W(x) = e^{i\\,\\mathrm{arccos}(x) X}$, whose angle encodes the signal $x$, with tunable phase gates $e^{i\\varphi Z}$ yields a unitary whose top-left entry is a controllable polynomial $P(x)$ of degree $\\le d$, and a polynomial meeting the degree, parity, and boundedness conditions is achievable by choosing the phases alone when it also satisfies a completeness condition: $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ for a suitable polynomial $Q$.",
+      "Computes a polynomial of a number $x$ on a quantum computer using only one qubit. Alternating $d$ copies of the fixed rotation $W(x) = e^{i\\,\\mathrm{arccos}(x) X}$, whose angle encodes the signal $x$ (between $-1$ and $1$), with tunable phase gates $e^{i\\varphi Z}$ yields a unitary whose top-left entry is a controllable polynomial $P(x)$ of degree $\\le d$, and a polynomial meeting the degree, parity, and boundedness conditions is achievable by choosing the phases alone when it also satisfies a completeness condition: $|P(x)|^2+(1-x^2)|Q(x)|^2=1$ for a suitable polynomial $Q$.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/quantum-signal-processing"],
     prerequisiteIds: ["block-encoding-lcu", "phase-interference"],
@@ -542,7 +547,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "quantum-linear-systems-qsvt",
     title: "Quantum Linear Systems via QSVT",
     definition:
-      "Applies QSVT with a polynomial approximating a rescaled $1/x$ (regularized away from the block encoding's smallest singular value) to produce a quantum state proportional to $A^{-1}|b\\rangle$, the modern successor to HHL; the speedup is real but conditional on $A$ being well-conditioned, efficiently block-encodable, $|b\\rangle$ being efficiently preparable, and the desired output being a small readout rather than the full solution vector.",
+      "Applies QSVT with a polynomial that approximates a rescaled $1/x$ on $[1/\\kappa, 1]$, where the singular values lie ($\\kappa$ is the condition number of $A$), and stays bounded near $x = 0$, where $1/x$ blows up. The result is a quantum state proportional to $A^{-1}|b\\rangle$. This is the modern successor to the Harrow-Hassidim-Lloyd (HHL) algorithm; the speedup is real but conditional on $A$ being well-conditioned, efficiently block-encodable, $|b\\rangle$ being efficiently preparable, and the desired output being a small readout rather than the full solution vector.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems"],
     prerequisiteIds: ["quantum-singular-value-transformation"],
@@ -607,7 +612,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "qma-quantum-verification",
     title: "QMA & Quantum Verification",
     definition:
-      "QMA (Quantum Merlin-Arthur) is the quantum analogue of NP: a language is in QMA if YES instances have some polynomial-size quantum witness accepted with probability $\\ge 2/3$ by a polynomial-time verifier circuit, while every possible witness for a NO instance is accepted with probability $\\le 1/3$. A verifier cannot copy a quantum witness the way it can copy a classical certificate (no-cloning), so the obvious way to widen that gap is to ask for several independent copies of the witness; Marriott and Watrous later showed the gap can in fact be widened from a single copy.",
+      "QMA (Quantum Merlin-Arthur) is the quantum analogue of NP: a language is in QMA if YES instances have some polynomial-size quantum witness (a quantum state offered as proof) accepted with probability $\\ge 2/3$ by a polynomial-time quantum verifier circuit, while every possible witness for a NO instance is accepted with probability $\\le 1/3$. A verifier cannot copy a quantum witness the way it can copy a classical certificate (no-cloning), so the obvious way to widen that gap is to ask for several independent copies of the witness; Marriott and Watrous later showed the gap can in fact be widened from a single copy.",
     pillar: "apex",
     lessonSlugs: ["apex/quantum-complexity-theory/qma-and-quantum-verification"],
     prerequisiteIds: ["bqp-oracle-complexity"],
@@ -616,7 +621,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "local-hamiltonian-problem",
     title: "The Local Hamiltonian Problem",
     definition:
-      "The $k$-Local Hamiltonian problem asks whether a Hamiltonian built from polynomially many terms, each acting on at most a constant $k$ qubits, has ground-state energy below one threshold or above another, given an inverse-polynomial promise gap. It is QMA-complete (Kitaev's theorem, via a 'history state' reduction), making it the quantum analogue of Cook-Levin's NP-completeness of 3-SAT, with hardness surviving down to 2-local terms and physically realistic 2D lattice models.",
+      "The $k$-Local Hamiltonian problem asks whether a Hamiltonian built from polynomially many terms, each acting on at most a constant $k$ qubits, has ground-state energy below one threshold or above another, given an inverse-polynomial promise gap. For $k \\ge 2$ it is QMA-complete, which means it is one of the hardest problems whose yes answers a quantum computer can check efficiently when handed a quantum proof. Kitaev proved it for $k = 5$ via a 'history state' reduction, the quantum analogue of Cook-Levin's NP-completeness of 3-SAT. Later work showed that the hardness survives down to 2-local terms and physically realistic 2D lattice models.",
     pillar: "apex",
     lessonSlugs: ["apex/quantum-complexity-theory/the-local-hamiltonian-problem"],
     // Nothing in the QMA-completeness statement uses Trotterization; what it
@@ -669,7 +674,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "noise-aware-resource-estimation",
     title: "Noise-Aware Compilation & Resource Estimation",
     definition:
-      "Compiling a circuit for real hardware layers two costs onto its logical gate count: SWAP-network routing overhead from limited qubit connectivity, and a choice of mapping that routes the heaviest gate load through a device's best-calibrated qubits and couplers. That second choice alone can shift overall circuit success probability by several percentage points without changing the gate count.",
+      "Compiling a circuit for real hardware adds one cost and one choice: extra SWAP gates, because not every pair of qubits is connected, and which physical qubits to use, since some have lower error rates than others. That second choice alone can shift overall circuit success probability by several percentage points without changing the gate count.",
     pillar: "apex",
     lessonSlugs: ["apex/simulation-and-compilation-frontiers/noise-aware-compilation-and-resource-estimation"],
     prerequisiteIds: ["clifford-t-synthesis", "qubit-control", "noise-decoherence"],
@@ -678,7 +683,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "jordan-wigner-electronic-structure",
     title: "Jordan-Wigner Mapping & Electronic Structure Simulation",
     definition:
-      "Maps fermionic creation/annihilation operators onto qubit Pauli strings by prepending a 'Z-string' of Pauli-Z operators on all lower-indexed modes, converting qubits' natural commutation into the anticommutation the canonical fermionic algebra requires. It is the encoding step that turns a molecule's second-quantized electronic Hamiltonian into a circuit VQE or quantum phase estimation can act on.",
+      "Maps fermionic creation/annihilation operators onto qubit Pauli strings by prepending a 'Z-string' of Pauli-Z operators on all lower-indexed modes, converting qubits' natural commutation into the anticommutation the canonical fermionic algebra requires. It is the encoding step that turns a molecule's second-quantized electronic Hamiltonian into a sum of Pauli strings on qubits, which VQE can measure and phase estimation can simulate.",
     pillar: "apex",
     lessonSlugs: ["apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules"],
     prerequisiteIds: ["hamiltonian-simulation-trotterization", "quantum-gates"],

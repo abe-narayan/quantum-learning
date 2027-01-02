@@ -30,6 +30,22 @@ export const lessonMeta = {
 Suppose an X gate's pulse length was computed from a Rabi frequency Ω that has since drifted. The pulse now turns the qubit through the wrong angle. You get no error message and no crash, just the same bias in every gate until the next recalibration catches it.
 </LessonHook>
 
+## What is a Rabi cycle?
+
+Drive a qubit that starts in 0 **on resonance**, with the drive at the qubit's
+own frequency. After a pulse of length $t$, the fraction of repeated runs that
+read 1, called the population $P_1$, is
+
+$$
+P_1(t)=\sin^2(\Omega t).
+$$
+
+It climbs from 0 to 1, falls back to 0, and keeps going. This is a **Rabi
+oscillation**, one full round of it is a **Rabi cycle**, and $\Omega$, set by
+the strength of the drive, is the **Rabi frequency**. A pulse that stops at the
+first peak is a $\pi$ pulse. One cycle takes $\pi/\Omega$, which is
+$27.8\text{ ns}$ for $\Omega=2\pi\times18\text{ MHz}$.
+
 ## Why the Rabi frequency has to be measured
 
 The lesson [Control Electronics](/lessons/quantum-hardware/control-and-readout/control-electronics)
@@ -51,9 +67,6 @@ readout
 $P_1(t)=\sin^2(\Omega t)$ (Control Electronics), scanning $t$ traces out
 the full oscillation, and the *duration of the first peak* directly
 gives $t_\pi=\pi/(2\Omega)$, from which $\Omega=\pi/(2t_\pi)$ follows.
-
-As $t$ increases, $P_1$ keeps swinging between 0 and 1, which is called a **Rabi oscillation** or a **Rabi cycle**.
-
 
 On transmons the pulse length is usually held fixed and the drive amplitude
 is swept instead. $\Omega$ is proportional to the amplitude, so $P_1$ traces
@@ -135,6 +148,12 @@ resonance. In the figure, lower the detuning and watch one fringe stretch
 out, then set it to zero.
 
 <RamseyFringes />
+
+If neighboring maxima are $2.0\ \mu\text{s}$ apart, then
+$|\Delta|/2\pi = 1/(2.0\ \mu\text{s}) = 0.50\text{ MHz}$. One scan does not say
+which way the drive is off, because $\cos(\Delta\tau)$ is the same for
+$+\Delta$ and $-\Delta$. Raise the drive frequency a little and scan again: the
+fringes slow down if the drive was too low and speed up if it was too high.
 
 Ramsey needs $\pi/2$ pulses, so the two experiments bootstrap each other.
 Spectroscopy finds the resonance roughly, a first Rabi scan sets an

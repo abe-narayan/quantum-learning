@@ -74,6 +74,19 @@ export const lessonMeta = {
   answer never comes out below the true ground energy, $0.5$.
 </LessonHook>
 
+## What is the variational method?
+
+It is a way to bound the ground-state energy $E_0$ of a Hamiltonian $H$ from
+above without solving it. Choose a trial wavefunction $\psi_\alpha$ that obeys
+the problem's boundary conditions and has an adjustable parameter $\alpha$,
+compute its average energy,
+
+$$
+E(\alpha)=\frac{\langle\psi_\alpha|H|\psi_\alpha\rangle}{\langle\psi_\alpha|\psi_\alpha\rangle}
+$$
+
+and minimize over $\alpha$. The minimum is an upper bound on $E_0$.
+
 ## What if no part of H can be solved?
 
 Perturbation theory needed $H=H_0+H'$ with $H'$ small, which is useless
@@ -142,8 +155,9 @@ can supply. The minimum is the best member of the family, which may not
 contain the true ground state at all.
 
 In practice you scan $\sigma$ over a range, evaluate $\langle H\rangle$ at
-each value and keep the minimum, the same direct search the
-[variational-principle lesson in Quantum Algorithms II](/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits) used for a qubit problem.
+each value and keep the minimum. The
+[variational-principle lesson in Quantum Algorithms II](/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits) minimizes a
+qubit's energy with a pattern search.
 
 ## What is the variational method used for?
 
@@ -255,13 +269,31 @@ $E_0=0.6680$. No width closes the difference of about $2\%$:
 
 <GaussianQuarticTrial />
 
+## Helium ground state by the variational method
+
+Helium has two electrons, and with their repulsion included no closed-form
+solution is known. Take as the trial state both electrons in a hydrogen-like
+$1s$ orbital for an adjustable charge $Z$. In atomic units, where energies are
+in hartrees ($27.21$ eV), each electron has kinetic energy $Z^2/2$ and
+attraction energy $-2Z$, and the standard integral for their repulsion is
+$5Z/8$:
+
+$$
+E(Z)=2\left(\frac{Z^2}{2}-2Z\right)+\frac{5}{8}Z=Z^2-\frac{27}{8}Z
+$$
+
+The minimum is at $Z=27/16\approx1.69$, below the nuclear charge $2$ because
+each electron partly screens the nucleus from the other. It gives $-77.5$ eV,
+about $2\%$ above the measured $-79.0$ eV.
+
 ## Normalize the trial state first
 
 <Callout type="mistake">
 **Forgetting the trial wavefunction must be normalized before computing
 ⟨H⟩.** A trial function you build by hand has to be normalized first, or
 the $\langle H\rangle\geq E_0$ inequality doesn't hold as stated (it needs
-$\langle\psi_{\text{trial}}|\psi_{\text{trial}}\rangle=1$).
+$\langle\psi_{\text{trial}}|\psi_{\text{trial}}\rangle=1$). The denominator in
+the formula at the top does the same job.
 </Callout>
 
 <Callout type="mistake">
@@ -399,7 +431,7 @@ value. Question 3 below shows what a known energy gap adds.
    term. It needs a solvable neighbor.
 
    The variational method gives a guaranteed direction of error, for any
-   Hamiltonian at all, but no error size. With a hand-picked family like
+   Hamiltonian with a lowest energy, but no error size. With a hand-picked family like
    the Gaussian here, improving means finding a richer family. The
    systematic version, linear Rayleigh-Ritz, takes combinations of more and
    more basis functions: the estimates can only come down, and the $k$-th

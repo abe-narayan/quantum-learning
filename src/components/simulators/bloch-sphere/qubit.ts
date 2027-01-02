@@ -51,7 +51,8 @@ export function stateFromVector(v: Vec3): StateVector {
 
 export const chanceOfZero = (psi: StateVector) => Math.min(1, Math.max(0, psi.probabilities()[0]));
 
-const atPole = (v: Vec3) => Math.hypot(v[0], v[1]) < 0.02;
+/** Closer than any whole degree: at θ = 1° the φ slider does move the arrow. */
+export const atPole = (v: Vec3) => Math.hypot(v[0], v[1]) < 1e-6;
 const certain = (p: number) => p > 1 - 1e-9 || p < 1e-9;
 export const sameVector = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6;
 
@@ -190,7 +191,7 @@ export function narrate(q: Qubit): Narration {
       sentence: `Each of 100 fresh copies of this state was measured once, and ${counts}. The state on the sphere didn't move.`,
       tryThis: certain(p)
         ? "Press H, then measure all 100 again."
-        : "Measure all 100 again and watch the count change.",
+        : "Measure all 100 again and see whether the count changes.",
     };
   }
 
@@ -234,10 +235,14 @@ export function narrate(q: Qubit): Narration {
       return { sentence: "Together, H then Z then H act as X on every state.", tryThis };
     }
     const turn = `${name} turned the arrow ${Math.abs(degrees(gate.angle))}° about ${gate.about}`;
+    const was = percent(chanceOfZero(step.from));
     const sentence =
       Math.abs(from[2] - v[2]) < 1e-6
         ? `${turn}. Its height stayed the same, so the chance of 0 is still ${percent(p)}.`
-        : `${turn}, and the chance of 0 went from ${percent(chanceOfZero(step.from))} to ${percent(p)}.`;
+        : was === percent(p)
+          ? // "over 99%" and "under 1%" are not rounded to the nearest percent.
+            `${turn}. ${/^\d/.test(was) ? "To the nearest percent, the" : "The"} chance of 0 is still ${was}.`
+          : `${turn}, and the chance of 0 went from ${was} to ${percent(p)}.`;
     return {
       sentence,
       tryThis: fromZero && played === "H" ? "Press Z and then H, and guess first where the arrow will end up." : tryThis,

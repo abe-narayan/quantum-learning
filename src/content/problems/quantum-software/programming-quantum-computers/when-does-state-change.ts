@@ -23,7 +23,7 @@ export const whenDoesStateChange: ConceptualProblem = {
       {
         phrases: [
           "instructions", "list", "data", "appended", "adds", "stores", "stored", "saved", "described",
-          "recorded", "recipe", "until you run", "until you call",
+          "recorded", "recipe", "until you run", "until you call", "remembers",
         ],
         missingFeedback:
           "Say what the two chained calls actually did, in ordinary programming terms. They produced something; say what.",
@@ -33,7 +33,9 @@ export const whenDoesStateChange: ConceptualProblem = {
           "no quantum state", "nothing quantum", "nothing has happened", "nothing happened",
           "nothing happend", "no state exists", "no state yet", "no state vector", "not yet",
           "not been created", "does not exist", "no state has been created", "nothing has been created",
-          "no amplitudes", "when you run", "no it only", "no it just",
+          "no amplitudes", "when you run", "no it only", "no it just", "no only", "no just",
+          "made when", "at run time", "at execution",
+          "nothing has been simulated",
         ],
         missingFeedback:
           "Saying what was built is not yet the answer. Say directly whether anything quantum exists at this point, and when it comes into being.",

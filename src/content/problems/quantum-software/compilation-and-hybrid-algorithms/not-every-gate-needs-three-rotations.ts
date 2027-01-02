@@ -14,7 +14,7 @@ export const notEveryGateNeedsThreeRotations: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "How many native rotations does the Z gate need?",
+    prompt: "A device's native single-qubit rotations, the ones it can apply directly, are $R_{y}(\\theta)$ and $R_{z}(\\theta)$. How many of these rotations does the Z gate need?",
     options: [
       { id: "a", text: "One: Z is $R_{z}(\\pi)$ up to a global phase" },
       { id: "b", text: "Two, as H needs, since Z also has to move the axis before rotating about it" },
@@ -28,7 +28,7 @@ export const notEveryGateNeedsThreeRotations: MultipleChoiceProblem = {
     optionFeedback: {
       b: "H does need two, because its axis is halfway between Z and X and no single Rz or Ry reaches it. Z's axis is already the rotation axis of Rz, so no repositioning is needed.",
       c: "Three is the upper bound for an arbitrary unitary, not a toll every gate pays. A gate whose axis is already native costs less.",
-      d: "Z does not relabel basis states (X does); it flips the sign of the $|1\\rangle$ amplitude. A compiler can often commute a Z through later gates, but that is an optimization, not a decomposition. Asked to emit Z by itself, it emits one $R_{z}(\\pi)$. On many devices that $R_{z}$ costs no pulse, because it is done by shifting the phase of later pulses.",
+      d: "Z does not relabel basis states (X does); it flips the sign of the $|1\\rangle$ amplitude, which can change what comes out of later gates, so it cannot simply be dropped. A compiler can often move a Z through later gates, but that is an optimization that depends on what follows, not a decomposition of Z itself. On many devices a rotation about $z$ needs no pulse, because it is done by shifting the phase of later pulses. This question counts rotations, not pulses.",
     },
     defaultIncorrectFeedback: "Count the native rotations needed, and check whether Z's rotation axis is already one of the native axes.",
   },

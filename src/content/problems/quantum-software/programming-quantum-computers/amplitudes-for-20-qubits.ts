@@ -41,7 +41,7 @@ export const amplitudesFor20Qubits: NumericProblem = {
   },
   explanation: {
     correctIdea: "About a million complex numbers is small for a modern computer. The exponential wall becomes serious only later, around 30 to 50 qubits.",
-    whyCorrect: "Direct computation of $2^{20}$.",
+    whyCorrect: "A general state needs one amplitude for each basis state, and each added qubit doubles the number of basis states, so 20 qubits have $2^{20}$.",
     whyWrong: ["Confusing $2^n$ growth with linear growth would badly underestimate how fast this quantity grows for larger $n$, even though 20 qubits alone is still tractable."],
   },
 };

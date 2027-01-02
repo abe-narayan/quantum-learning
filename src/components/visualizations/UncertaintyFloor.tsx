@@ -65,7 +65,7 @@ export function UncertaintyFloor() {
         <>
           The product ΔX·ΔY (line) for cos θ|0⟩ + e<sup>iφ</sup> sin θ|1⟩. The shading is every value below the bound
           ½|⟨[X,Y]⟩|, which no state reaches. With φ = 0 the line runs along the edge of the shading, so the bound is met
-          at every θ. Turn φ and the line lifts off it.
+          at every θ. Turn φ and the line lifts off it, farthest at φ = 45°; at φ = 90° it is back on the edge.
         </>
       }
     >

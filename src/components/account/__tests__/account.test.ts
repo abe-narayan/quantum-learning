@@ -142,15 +142,18 @@ describe("the popup", () => {
   const work = (lessons: number, problems = 0) => ({ lessons, problems });
 
   it("waits until there is something to keep", () => {
-    for (const early of [work(0), work(1), work(2), work(0, 2), work(1, 1)]) expect(mayAsk(null, early, start)).toBe(false);
-    for (const enough of [work(3), work(0, 3), work(1, 2)]) expect(mayAsk(null, enough, start)).toBe(true);
+    for (const early of [work(0), work(1), work(2), work(0, 2), work(1, 1)]) expect(mayAsk(null, early, start, start)).toBe(false);
+    for (const enough of [work(3), work(0, 3), work(1, 2)]) expect(mayAsk(null, enough, start, start)).toBe(true);
   });
 
   it("waits for two more finished things after the offer in the page", () => {
     // A first lesson with two of its problems answered on the way.
     const inPage = offered(work(1, 2), start);
-    for (const early of [work(1, 2), work(2, 2), work(1, 3)]) expect(mayAsk(inPage, early, start)).toBe(false);
-    for (const enough of [work(3, 2), work(2, 3)]) expect(mayAsk(inPage, enough, start)).toBe(true);
+    const next = start + 1;
+    for (const early of [work(1, 2), work(2, 2), work(1, 3)]) expect(mayAsk(inPage, early, next, next)).toBe(false);
+    for (const enough of [work(3, 2), work(2, 3)]) expect(mayAsk(inPage, enough, next, next)).toBe(true);
+    // Not while the page that made the offer is still open.
+    expect(mayAsk(inPage, work(3, 2), next, start - 1)).toBe(false);
     expect(afterNotNow(asked(inPage, work(3, 2), start))).toBe(asked(null, work(3, 2), start));
   });
 
@@ -161,19 +164,19 @@ describe("the popup", () => {
 
   it("comes back once, two weeks and three finished things later, and never again", () => {
     const once = asked(null, work(2), start);
-    expect(mayAsk(once, work(9), start + 13 * DAY)).toBe(false);
-    expect(mayAsk(once, work(3, 1), start + 30 * DAY)).toBe(false);
-    expect(mayAsk(once, work(3, 2), start + 14 * DAY)).toBe(true);
+    expect(mayAsk(once, work(9), start + 13 * DAY, start + 13 * DAY)).toBe(false);
+    expect(mayAsk(once, work(3, 1), start + 30 * DAY, start + 30 * DAY)).toBe(false);
+    expect(mayAsk(once, work(3, 2), start + 14 * DAY, start + 14 * DAY)).toBe(true);
     const twice = asked(once, work(3, 2), start + 14 * DAY);
-    expect(mayAsk(twice, work(99, 99), start + 9999 * DAY)).toBe(false);
+    expect(mayAsk(twice, work(99, 99), start + 9999 * DAY, start + 9999 * DAY)).toBe(false);
   });
 
   it("takes a second Not now for a no, and a no for good", () => {
     const once = asked(null, work(2), start);
     expect(afterNotNow(once)).toBe(once);
     expect(afterNotNow(asked(once, work(5), start))).toBe("no");
-    expect(mayAsk("no", work(99, 99), start)).toBe(false);
-    expect(mayAsk("something else", work(99, 99), start)).toBe(false);
+    expect(mayAsk("no", work(99, 99), start, start)).toBe(false);
+    expect(mayAsk("something else", work(99, 99), start, start)).toBe(false);
   });
 
   it("says what was finished, that it is free, and nothing that presses", () => {

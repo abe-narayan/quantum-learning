@@ -21,12 +21,12 @@ export const whyShorsEvadesWallOne: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["structure", "structured", "not a black box", "explicit", "number-theoretic", "known function", "built from the number", "built from n itself", "build the circuit", "write the circuit", "no oracle", "no hidden oracle", "made from n", "knows exactly what f", "knows what f", "compile into gates", "concrete", "not a promise", "nothing is hidden", "not hidden", "function is public"],
+        phrases: ["has structure", "have structure", "structure of a", "exploits structure", "uses the structure", "uses its structure", "structured problem", "factoring is structured","not a black box", "explicit", "number-theoretic", "known function", "built from the number", "built from n itself", "build the circuit", "write the circuit", "no oracle", "no hidden oracle", "made from n", "knows exactly what f", "knows what f", "compile into gates", "concrete", "not a promise", "nothing is hidden", "not hidden", "function is public", "not a mystery box", "not blind search", "from the number", "know the number", "written down", "nobody hides"],
         missingFeedback:
           "Say what the algorithm is actually given when it factors a number, and whether that is the same kind of access an oracle problem grants.",
       },
       {
-        phrases: ["period", "modular", "period-finding", "order finding", "qft", "fourier", "finds the order", "order of a number"],
+        phrases: ["period", "modular", "period-finding", "order finding", "qft", "fourier", "finds the order", "order of a number", "repeats", "in a loop", "rhythm"],
         missingFeedback:
           "You have said the input is not opaque. Now say what property of the function the algorithm goes after, and the transform it uses to get at it.",
       },

@@ -115,7 +115,7 @@ export function PulseSpectrum() {
       caption="Left or above: a square and a smooth (Gaussian) pulse of the same length and the same area, so both flip the qubit. Right or below: how their power spreads over frequency, on a logarithmic scale, dashed for the square pulse. The dashed upright line marks the 1→2 transition, 250 MHz below the drive here; that offset is an illustrative value. The smooth pulse is a Gaussian with σ = T/4, cut off at both ends and shifted to start at zero. DRAG correction and distortion in the wiring are left out."
     >
       <FigureCanvas
-        label={`A ${length} nanosecond square pulse and smooth pulse of equal area, and their power spectra. At 250 MHz from the drive the square pulse still has ${asPercent(atOffset.square)} of its peak power and the smooth pulse ${asPercent(atOffset.smooth)}.`}
+        label={`A square pulse and a smooth pulse, both ${length} nanoseconds long and of equal area, and their power spectra. At 250 MHz from the drive the square pulse still has ${asPercent(atOffset.square)} of its peak power and the smooth pulse ${asPercent(atOffset.smooth)}.`}
         draw={draw}
       />
       <div className="mt-4 grid items-end gap-x-10 gap-y-4 font-sans sm:grid-cols-2">

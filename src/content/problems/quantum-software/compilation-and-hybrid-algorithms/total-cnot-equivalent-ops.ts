@@ -32,16 +32,16 @@ export const totalCnotEquivalentOps: NumericProblem = {
     ],
   },
   hints: [
-    { text: "8 SWAPs × 3 CNOTs/SWAP = 24 CNOT-equivalents from the SWAPs alone." },
+    { text: "Work out first how many CNOTs the 8 SWAPs cost in total." },
     { text: "Is every gate in the transpiled circuit part of a SWAP? Think about what the circuit was built to do." },
-    { text: "Add the CNOTs that are not part of any SWAP to the 24 that are." },
+    { text: "Add the CNOTs that are not part of any SWAP to the ones that are." },
   ],
   solution: {
     steps: [{ description: "8×3 + 1 = 24 + 1 = 25 total CNOT-equivalent operations." }],
     finalAnswer: "25",
   },
   explanation: {
-    correctIdea: "Routed this way, one two-qubit gate between distant qubits becomes 25 CNOTs on the chip.",
+    correctIdea: "Routed this way, the single CNOT from qubit 0 to qubit 5 becomes 25 CNOTs on the chip.",
     whyCorrect: "Each SWAP costs three CNOTs, so the routed circuit's two-qubit count follows from the SWAP count by one multiplication. Counting in CNOT-equivalents is what makes routing overhead comparable across architectures with different native gates.",
     whyWrong: ["Forgetting to add the original logical CNOT (answering just 24) undercounts the true total by one operation."],
   },

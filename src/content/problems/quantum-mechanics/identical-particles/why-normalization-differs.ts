@@ -21,15 +21,15 @@ export const whyNormalizationDiffers: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["orthogonal", "orthagonal", "distinct", "different states", "states are different", "states are the different", "not equal", "a and b differ", "a and b are different", "two different", "<a|b>=0"],
+        phrases: ["orthogonal", "orthagonal", "distinct", "different states", "states are different", "states are the different", "not equal", "a and b differ", "a and b are different", "two different", "<a|b>=0", "orthonormal", "do not overlap", "dont overlap", "a is not b", "a not b", "totally different", "completely different", "different from each other"],
         missingFeedback:
           "Say when the textbook constant is actually the right one. There is a condition on the two single-particle states.",
       },
       {
-        // The constant or the length at a = b. Naming the case alone repeats the
-        // question. "½" is matched as written: as words, "1/2" would also be
-        // found in "1/sqrt(2)".
-        phrases: ["½", "one half", "a half", "0.5", "divide by 2", "should be half", "cross terms", "different norm", "norm is not the same", "norm is 2", "norm of 2", "has norm 2", "length 2", "length is 2", "length of 2", "twice as long"],
+        // The constant at a = b. Naming the case alone repeats the question, and
+        // the length 2 alone is not the constant. "½" is matched as written: as
+        // words, "1/2" would also be found in "1/sqrt(2)".
+        phrases: ["½", "one half", "a half", "0.5", "divide by 2", "should be half", "must be half", "must be a half", "constant is half", "halve", "by a half", "divide by two"],
         anchors: { "½": "the constant as a student types it, 1/2" },
         missingFeedback:
           "You have the case where the fixed factor works. Now say what happens in the case it does not cover, and what the constant has to be there instead.",
@@ -39,7 +39,7 @@ export const whyNormalizationDiffers: ConceptualProblem = {
     partialFeedback: "Now say what the norm actually is in the $a = b$ case for the symmetric combination.",
     modelAnswers: [
       "1/sqrt(2) is only right when a and b are two different orthogonal states. If a equals b the symmetrized vector is 2|a>|a>, whose norm is 2, so the correct constant is 1/2 and a hardcoded 1/sqrt(2) would leave it with norm sqrt(2) rather than 1.",
-      "The fixed factor assumes the two single-particle states are distinct and orthogonal, so the cross terms vanish. At a equals b the cross terms no longer vanish, so the norm is not the same and the constant has to be recomputed from the vector actually built.",
+      "The fixed factor assumes the two single-particle states are distinct and orthogonal, so the cross terms vanish. At a equals b the cross terms no longer vanish, so the norm is 2 and the constant has to be 1/2.",
     ],
   },
   hints: [

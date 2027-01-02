@@ -37,6 +37,10 @@ export const lessonMeta = {
   statement in the paper stands behind it, and what that statement assumes.
 </LessonHook>
 
+The short answer is to read the paper out of order: the abstract for the
+claim, then the numbered theorem or main result, then what it assumes, then
+what the authors say it does not show.
+
 ## How is reading a paper different from solving a problem?
 
 When you solved a problem, you could check your bound against one somebody
@@ -57,10 +61,10 @@ A complexity-theory paper looks different from an experimental hardware
 demonstration, and both look different from an algorithms paper with
 numerics attached. No template fits them all section by section, but each
 kind of content has a usual place, whatever the author called the
-headings. In reading order, there are six parts.
+headings. In the order they usually appear, there are six parts.
 
 <PipelineDiagram
-  ariaLabel="A paper's typical structure in reading order: Abstract, the compressed elevator pitch; Introduction, motivation and positioning against prior work; Model or assumptions, which sets the real scope of everything that follows, in bold as especially consequential; Precise claim, a numbered theorem, stated complexity bound, or specific numerical result, in bold as the only part of the paper you can actually check; Numerical results, small-scale supporting evidence; and Discussion, where careful authors state limitations and caveats explicitly."
+  ariaLabel="A paper's typical structure in the order the parts usually appear: Abstract, the compressed elevator pitch; Introduction, motivation and positioning against prior work; Model or assumptions, which sets the real scope of everything that follows, in bold as especially consequential; Precise claim, a numbered theorem, stated complexity bound, or specific numerical result, in bold as the only part of the paper you can actually check; Numerical results, small-scale supporting evidence; and Discussion, where careful authors state limitations and caveats explicitly."
   steps={[
     { label: "Abstract", detail: "elevator pitch" },
     { label: "Introduction", detail: "motivation, prior work" },
@@ -134,6 +138,18 @@ headings. In reading order, there are six parts.
 
 When you open a new paper, find these six parts, whatever the headings
 call them, before you form an opinion about what the paper shows.
+
+### What order should you read them in?
+
+Use up to three passes, as S. Keshav's guide *How to Read a Paper* (2007)
+advises, and stop after any of them.
+
+1. **Ten minutes.** Abstract, numbered statement, assumptions, discussion.
+   Write one sentence: what is claimed, and under what condition.
+2. **About an hour.** Introduction, figures and numerics. For each plot, note
+   the sizes tested, the classical method compared against and the error bars.
+3. **Only if you will build on it.** Redo a step of the proof or recompute one
+   number from the stated inputs.
 
 ## Worked example: comparing an abstract with its theorem
 
@@ -362,6 +378,9 @@ classical methods on a commercially useful problem, which is the
 outcome Preskill declined to promise. A paper whose caution ages this
 well is a good standard to hold other papers to.
 
+Now try one yourself. Papers on arXiv are moderated but not necessarily peer
+reviewed.
+
 <ChallengePrompt prompt="Open today's arXiv quant-ph listing, pick one abstract containing a superlative ('exponential', 'first', 'outperforms', 'advantage') and find the numbered statement that cashes it out.">
   Write two sentences: the abstract's claim, and the theorem's or the
   experiment's claim, each in your own words. Then name the specific gap
@@ -556,7 +575,7 @@ well is a good standard to hold other papers to.
    is a useful result and deserves to be described as neither a
    breakthrough nor a dud.
 
-   **So read the discussion first.** It is where the scope lives, scope
+   **So read the discussion early.** It is where the scope lives, scope
    determines what the rest of the paper means, and it costs a minute. Once
    you know a result's limitations, you can read its introduction safely.
 

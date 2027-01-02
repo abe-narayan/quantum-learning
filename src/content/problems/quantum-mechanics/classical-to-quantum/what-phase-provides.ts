@@ -28,7 +28,7 @@ export const whatPhaseProvides: MultipleChoiceProblem = {
     optionFeedback: {
       b: "Probabilities are always $|\\text{amplitude}|^{2} \\ge 0$, so phase never makes a probability negative.",
       c: "Phase and normalization are unrelated; $|z|$ (not the phase) is what normalization constrains.",
-      d: "A sign already provides a two-valued choice. A phase is a continuum of values, not another binary option.",
+      d: "The sign is already a two-valued choice, and a second one of the same kind is not what complex numbers add. Count how many values the angle $\\theta$ in $e^{i\\theta}$ can take.",
     },
     defaultIncorrectFeedback: "Think about how many distinct interference outcomes a sign bit can produce, versus a continuously adjustable angle.",
   },

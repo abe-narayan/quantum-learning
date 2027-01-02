@@ -22,12 +22,16 @@ export const superpositionVsMixture: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["different basis", "x basis", "x-basis", "x axis", "x-axis", "measure in x", "measure x", "measuring x", "another basis", "hadamard basis", "hadamard", "plus minus basis", "different measurement", "rotated basis", "sigma x", "x bais", "apply h", "h first", "basis like"],
+        phrases: ["different basis", "x basis", "x-basis", "x axis", "x-axis", "measure in x", "measure x", "measuring x", "another basis", "hadamard basis", "hadamard", "plus minus basis", "different measurement", "rotated basis", "sigma x", "x bais", "apply h", "h first", "basis like", "switch basis", "change basis", "other basis", "plus minus", "basis of plus", "off diagonal", "x measurement", "plus or minus basis", "+-", "|+>,|->", "rotate the basis", "change the basis"],
+        anchors: {
+          "+-": "The basis named by its two signs (\"the + - basis\" is read without the space). With \"basis\" behind it, only that word would be left to match.",
+          "|+>,|->": "The two basis states as symbols; they strip to nothing, so the text is matched raw.",
+        },
         missingFeedback:
           "That they can be told apart is stated, but not how. Name the experiment: what would you change about the measurement you already tried?",
       },
       {
-        phrases: ["distinguish", "tell them apart", "tells them apart", "telling them apart", "different result", "different prediction", "different outcome", "deterministic", "with certainty", "every time", "plus always", "superposition always", "superposition is always", "for sure", "100 of the time", "plus deterministic", "superposition gives a definite", "pure state is certain", "mixture is 50", "mixture stays 50", "mix stays 50", "mixture still random", "mixture is random", "mixture half", "mixed coin flip", "mix doesnt", "coherence", "interference"],
+        phrases: ["distinguish", "tell them apart", "tells them apart", "telling them apart", "different result", "different prediction", "different outcome", "deterministic", "with certainty", "every time", "plus always", "superposition always", "superposition is always", "for sure", "100 of the time", "plus deterministic", "superposition gives a definite", "pure state is certain", "mixture is 50", "mixture stays 50", "mix stays 50", "mixture still random", "mixture is random", "mixture half", "mixed coin flip", "mix doesnt", "coherence", "interference", "always says", "the same answer each time", "the same result on every run", "unit probability", "second half", "still half", "equals 1", "is certain", "is sure", "expectation is one", "difference shows", "still fifty fifty", "operationally distinct", "gives plus every time"],
         missingFeedback:
           "The experiment is named. Now report what it gives: say what each of the two preparations does in that setting, and how the two records fail to match.",
       },

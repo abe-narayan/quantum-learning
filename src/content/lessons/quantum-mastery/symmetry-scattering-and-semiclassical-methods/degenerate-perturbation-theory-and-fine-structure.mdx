@@ -99,8 +99,8 @@ export const lessonMeta = {
 <LessonHook eyebrow="Finishing what Fine Structure left open">
   Spin-orbit coupling splits hydrogen's 2p level into two, about
   $4.5\times10^{-5}\text{ eV}$ apart. Ordinary perturbation theory can't
-  compute that number, because it divides by zero as soon as two states
-  share an energy, and in hydrogen they usually do.
+  compute that number as it stands: it assumes that each energy belongs to
+  one state, and in hydrogen, counting spin, every energy belongs to several.
 </LessonHook>
 
 ## Why the 2p level needs a new method
@@ -117,6 +117,14 @@ degenerate, because the denominator vanishes for any other state $m$ in the
 same level. Hydrogen's $n=2$ level is $4$-fold degenerate (2s and 2p,
 before spin; $8$-fold with spin) in the non-relativistic theory, so this is
 the normal situation.
+
+The first-order formula $E_n^{(1)}=\langle n|H'|n\rangle$ has no denominator,
+but its answer depends on which states of the level you put in. Suppose
+$|a\rangle$ and $|b\rangle$ share an energy, with
+$\langle a|H'|a\rangle=\langle b|H'|b\rangle=0$ and
+$\langle a|H'|b\rangle=w$, real and not zero. The formula gives no shift for
+$|a\rangle$ or $|b\rangle$, but $\pm w$ for the equally good states
+$(|a\rangle\pm|b\rangle)/\sqrt2$, and those are the true first-order shifts.
 
 Fine structure was seen long before anyone could explain it: in 1887
 Michelson and Morley found that hydrogen's red H-alpha line is a doublet.
@@ -195,11 +203,15 @@ momentum. The coefficient
 $\xi(r)=\frac{1}{2m^2c^2}\frac1r\frac{dV}{dr}$, with its
 Thomas-precession factor of $\tfrac12$, is cited, as in Fine Structure
 (Introduction); getting the $\tfrac12$ right needs the relativistic
-kinematics of the electron's rotating rest frame. For fixed $n,l$, $\xi(r)$ is the *same*
-number for every state in that $(n,l)$ subspace (it depends only on $r$,
-not on $m_L,m_S$), so it factors out of the degenerate-subspace
+kinematics of the electron's rotating rest frame. For fixed $n,l$, every
+state has the same radial wavefunction, so $\xi(r)$ averages to the *same*
+number $\langle\xi\rangle_{nl}$ in all of them and factors out of the
 diagonalization entirely: **only the dimensionless angular operator $\vec
 L\cdot\vec S$ needs diagonalizing.**
+
+The full degenerate level also holds the two $2s$ states, but $H'_{SO}$
+commutes with $\vec L^{\,2}$ and so does not connect $l=0$ to $l=1$. The $2p$
+states can be treated on their own.
 
 Take hydrogen's $2p$ subspace: $l=1$, $6$ states once spin is included
 ($m_L\in\{1,0,-1\}$, $m_S\in\{+\tfrac12,-\tfrac12\}$). Build $\vec
@@ -212,6 +224,13 @@ Momentum did for two spin-$\tfrac12$ particles:
   ariaLabel="L dot S matrix in the uncoupled mL,mS basis (not diagonal) versus the coupled j,mj basis (exactly diagonal)"
 />
 
+To find an off-diagonal entry by hand, write
+$\vec L\cdot\vec S=L_zS_z+\tfrac12(L_+S_-+L_-S_+)$. Since
+$L_+|m_L{=}0\rangle=\sqrt2\,\hbar\,|m_L{=}1\rangle$ and
+$S_-|{+}\tfrac12\rangle=\hbar\,|{-}\tfrac12\rangle$, the entry joining
+$|0,+\tfrac12\rangle$ to $|1,-\tfrac12\rangle$ is
+$\tfrac12\cdot\sqrt2\,\hbar^2=\hbar^2/\sqrt2$.
+
 In the **uncoupled** $|m_L,m_S\rangle$ basis (the natural basis from
 Orbital Angular Momentum and Spin-1/2 Systems separately), $\vec
 L\cdot\vec S$ has nonzero off-diagonal entries ($\tfrac1{\sqrt2}\approx0.707$,
@@ -221,7 +240,7 @@ coupled-basis transformation $U$ (columns = the $|j,m_j\rangle$ states,
 built from the $l{=}1\otimes s{=}\tfrac12$ Clebsch-Gordan coefficients,
 which are derived in
 [Clebsch-Gordan Coefficients and the Wigner-Eckart Theorem](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/clebsch-gordan-coefficients-and-the-wigner-eckart-theorem))
-gives $U^\dagger(\vec L\cdot\vec S)U$, shown in the second panel: **diagonal**, with
+gives $U^\dagger(\vec L\cdot\vec S)U$, shown by the second button above: **diagonal**, with
 eigenvalues $+\tfrac12$ (four-fold, the $j=\tfrac32$ quadruplet) and $-1$
 (two-fold, the $j=\tfrac12$ doublet), matching
 $\tfrac12[j(j+1)-l(l+1)-s(s+1)]$ exactly ($\tfrac12[\tfrac32\cdot\tfrac52-2-\tfrac34]=\tfrac12$
@@ -239,7 +258,8 @@ with $\langle\xi(r)\rangle_{nl}=\frac{\alpha^2}{2n^3l(l+\frac12)(l+1)}$ in
 atomic units ($\alpha\approx1/137$; this uses the standard closed-form
 radial integral $\langle1/r^3\rangle_{nl}=1/(n^3l(l+\frac12)(l+1))$,
 cited, and checked numerically below).
-Converting to eV (using $13.6\text{ eV}=\alpha^2mc^2/2$) gives:
+Converting to eV (using $13.6\text{ eV}=\alpha^2mc^2/2$, half an atomic
+unit of energy) gives:
 
 $$
 \boxed{\;\begin{aligned}

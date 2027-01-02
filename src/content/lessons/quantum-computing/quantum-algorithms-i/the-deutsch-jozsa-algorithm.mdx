@@ -228,6 +228,16 @@ The result of that interference is the sum $\sum_x(-1)^{f(x)}$. The algorithm
 reads this one number, and no single $f(x)$ survives in it on its own,
 because every individual value goes into producing it.
 
+## How much faster is it than a classical computer?
+
+Against one that must never be wrong, exponentially: one query instead of up to
+$2^{n-1}+1$. Against one that may err, only by a constant factor. Query 11
+random inputs and answer "constant" when all the values agree: a balanced
+function is mistaken for constant with probability
+$2\times(1/2)^{11}\approx0.001$, whatever $n$ is.
+[Simon's algorithm](/lessons/quantum-computing/quantum-algorithms-i/simons-algorithm)
+keeps an exponential gap even when the classical computer is allowed to err.
+
 ## Running it on the parity function
 
 **Run Deutsch-Jozsa on the balanced function $f(x)=x_1\oplus x_2$ (parity
@@ -237,6 +247,14 @@ $f(00)=0,\,f(01)=1,\,f(10)=1,\,f(11)=0$, two 0s, two 1s: balanced, as
 the promise requires. Sum: $(-1)^0+(-1)^1+(-1)^1+(-1)^0 = 1-1-1+1=0$. Amplitude on
 $|00\rangle$ is $0/4=0$, so $P(00)=0$: measuring anything *but*
 $|00\rangle$ correctly reports "balanced."
+
+## What is the difference between Deutsch's algorithm and Deutsch-Jozsa?
+
+Deutsch's algorithm is the case $n=1$, with the same circuit. A function of one
+bit is always constant, $f(0)=f(1)$, or balanced, $f(0)\neq f(1)$, so no
+promise is needed. The measured bit is $0$ in the first case and $1$ in the
+second, which makes it $f(0)\oplus f(1)$. A classical computer needs two
+queries to learn that bit, and this circuit needs one.
 
 ## What happens without the promise?
 
@@ -250,7 +268,8 @@ $0$ and $\pm1$.
 
 <Callout type="mistake">
 **Forgetting the second layer of Hadamards.** Phase kickback alone leaves
-the answer sitting as a *phase*, which no measurement can read directly;
+the answer sitting in the *signs* of the amplitudes, and measuring in the
+computational basis then gives every string with the same probability;
 the second $H^{\otimes n}$ is what converts that phase pattern back into a
 measurable probability difference.
 </Callout>
@@ -365,8 +384,8 @@ measurable probability difference.
    It is the cost of *certainty*. A classical algorithm that queries a
    dozen random inputs and answers "constant" if they all agree is wrong
    with probability under one in a thousand, and takes constant time
-   regardless of $n$. Deutsch-Jozsa's exponential separation is against
-   deterministic classical algorithms only. Simon's algorithm, later in this
+   regardless of $n$. Deutsch-Jozsa's exponential separation holds only against
+   classical algorithms that must be certain. Simon's algorithm, later in this
    course, removes that limitation.
 
    </details>
@@ -407,7 +426,7 @@ measurable probability difference.
    A bad answer stops at "it proves quantum computers are
    exponentially faster than classical ones". That is the claim
    the question is testing, and it is wrong in two directions at once,
-   because the separation is only against deterministic classical algorithms
+   because the separation is only against classical algorithms that must be certain
    and only for this promise. Calling it a toy without saying what it
    demonstrates isn't enough either, since its interference mechanism is the
    same one every later algorithm uses. A good answer keeps "the speedup is

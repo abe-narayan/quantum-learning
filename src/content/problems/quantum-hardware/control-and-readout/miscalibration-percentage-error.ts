@@ -28,7 +28,7 @@ export const miscalibrationPercentageError: NumericProblem = {
     incorrectFeedback: "Two common slips here. Using the assumed 13.89 ns instead of the observed 20 ns just reproduces the assumed 18 MHz and defeats the calibration check. Or the units went wrong: the peak condition gives $\\Omega$ in rad/s, and the question asks for $\\Omega/(2\\pi)$ in MHz.",
     nearMisses: [
       { value: 18, tolerance: 0.2, feedback: "18 MHz is the assumed value the calibration is testing. Feeding the observed 20 ns peak back through the peak condition is what reveals the true $\\Omega$." },
-      { value: 25, tolerance: 0.2, feedback: "25 MHz is twice the answer: it comes from reading the peak condition as $t = \\pi/\\Omega$ instead of $t = \\pi/(2\\Omega)$, or equivalently from dividing the rad/s result by $\\pi$ rather than by $2\\pi$." },
+      { value: 25, tolerance: 0.2, feedback: "25 MHz comes from reading the peak condition as $t = \\pi/\\Omega$ instead of $t = \\pi/(2\\Omega)$, or from dividing the rad/s result by $\\pi$ rather than by $2\\pi$. Check against the assumed numbers: $\\Omega = 2\\pi\\times 18$ MHz has to give a peak at 13.89 ns." },
     ],
   },
   hints: [

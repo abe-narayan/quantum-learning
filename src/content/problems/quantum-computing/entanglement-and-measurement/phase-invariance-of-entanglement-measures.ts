@@ -49,8 +49,8 @@ export const phaseInvarianceOfEntanglementMeasures: NumericProblem = {
   },
   hints: [
     { text: "$a=\\sqrt{0.5}$, $d=\\sqrt{0.5}\\,e^{i\\pi/6}$, $b=c=0$." },
-    { text: "$|ad-bc| = |ad| = \\sqrt{0.5}\\cdot\\sqrt{0.5} = 0.5$, regardless of d's phase." },
-    { text: "$C = 2\\times 0.5$." },
+    { text: "With $b=c=0$, $|ad-bc| = |a|\\,|d|$. What is the magnitude of $e^{i\\pi/6}$, and so of $d$?" },
+    { text: "Put $|ad-bc|$ into the concurrence formula for a pure two-qubit state." },
   ],
   solution: {
     steps: [

@@ -170,7 +170,7 @@ Compare two states:
 
 <EntropyTwoStates
   states={entropyStates}
-  caption="The same four numbers for a Bell state and for a classical mixture, in bits. The third bar, the joint entropy, is what differs."
+  caption="The same four numbers for a Bell state and for a classical mixture, in bits. The marginal entropies agree. The third bar, the joint entropy, differs, and so does the mutual information computed from it."
 />
 
 Look only at the third bar in each. For the classical mixture the joint
@@ -204,6 +204,12 @@ $$
 This is the direct quantum analogue of the classical $I(A:B)=H(A)+H(B)-H(AB)$,
 with each Shannon entropy replaced by von Neumann entropy of the
 corresponding (reduced) density matrix.
+
+It is also the relative entropy $S(\rho_{AB}\,\|\,\rho_A\otimes\rho_B)$
+between the joint state and the product of its reduced states, as
+[The Data-Processing Inequality](/lessons/quantum-mastery/quantum-shannon-theory/the-data-processing-inequality)
+derives. So it is zero exactly when $\rho_{AB}=\rho_A\otimes\rho_B$, that is,
+when the two systems are uncorrelated.
 
 **Worked example 1: the Bell state $|\Phi^+\rangle$.** Take the reduced
 density matrices as in
@@ -295,6 +301,11 @@ classically correlated state above gives $S(A|B)=1-1=0$, non-negative as
 the classical formula demands, because that state carries no
 entanglement.
 
+$S(A|B)$ is not the entropy $A$ has left on average after you measure $B$. An
+average of entropies cannot be negative: for $|\Phi^+\rangle$, measuring $B$
+in the 0/1 basis leaves $A$ in a pure state either way, so that average is
+$0$, not $-1$ bit.
+
 <InsightBlock>
   Negative $S(A|B)$ does not mean knowing "more than everything" about
   $A$. It means the joint state $\rho_{AB}$ is more pure than $\rho_B$
@@ -373,7 +384,8 @@ suggest. That "missing" information is entanglement, and it has an
 operational meaning. In the **quantum state merging** protocol
 (Horodecki-Oppenheim-Winter 2005), transferring $A$ to whoever already
 holds $B$, so that they can reconstruct the full joint state, consumes
-$S(A|B)$ ebits of entanglement when $S(A|B)>0$, per copy when many copies
+$S(A|B)$ ebits of entanglement (one ebit is one shared Bell pair) when
+$S(A|B)>0$, per copy when many copies
 are merged and classical messages are free. When $S(A|B)<0$, merging
 instead *yields* $|S(A|B)|$ ebits as a byproduct. So a negative
 conditional entropy counts entanglement you gain, and that is why

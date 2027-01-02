@@ -6,8 +6,8 @@ export const y00NormalizationCheck: NumericProblem = {
     title: "The Integral of |Y₀⁰|² Over the Sphere",
     course: "angular-momentum-and-spin",
     lesson: "quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics",
-    difficulty: "intermediate",
-    estimatedMinutes: 5,
+    difficulty: "beginner",
+    estimatedMinutes: 3,
     problemType: "numeric",
     tags: ["spherical-harmonics"],
     prerequisites: ["quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics"],
@@ -23,14 +23,14 @@ export const y00NormalizationCheck: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "A properly normalized angular function integrates its squared magnitude to the same fixed value over the full sphere. Multiply the constant $|Y_{0}^{0}|^{2}$ by the total solid angle.",
     nearMisses: [
-      { value: 4 * Math.PI, tolerance: 0.05, feedback: "$4\\pi$ is the total solid angle. It is what $|Y_{0}^{0}|^{2}$ is divided by, since $Y_{0}^{0} = 1/\\sqrt{4\\pi}$, so the integral comes back to 1." },
+      { value: 4 * Math.PI, tolerance: 0.05, feedback: "$4\\pi$ is the total solid angle on its own. It still has to be multiplied by $|Y_{0}^{0}|^{2}$, the square of $1/\\sqrt{4\\pi}$." },
       { value: 1 / (4 * Math.PI), tolerance: 0.005, feedback: "$1/(4\\pi)$ is $|Y_{0}^{0}|^{2}$ itself, a constant over the sphere. Integrating that constant over $4\\pi$ steradians recovers the normalization." },
     ],
   },
   hints: [
     { text: "Since $|Y_{0}^{0}|^{2}$ is constant, the integral is that constant times the total solid angle $4\\pi$." },
-    { text: "The normalization convention is the same for every valid $Y_l^m$; nothing about this particular harmonic changes it." },
-    { text: "The particle has to be found in some direction. What does that make the total probability?" },
+    { text: "Find that constant first: square $1/\\sqrt{4\\pi}$." },
+    { text: "Now multiply the fraction you got by $4\\pi$ and simplify." },
   ],
   solution: {
     steps: [{ description: "$|Y_{0}^{0}|^{2} = 1/(4\\pi)$ is constant, so the integral is $(1/4\\pi)\\cdot 4\\pi = 1$." }],

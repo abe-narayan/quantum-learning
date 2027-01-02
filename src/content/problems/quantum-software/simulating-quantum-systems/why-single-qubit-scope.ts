@@ -27,13 +27,13 @@ export const whySingleQubitScope: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "That is the size of a state vector. A density matrix is a square table with one row and one column for each basis state.",
-      c: "That counts two numbers per qubit, which could only describe qubits with no entanglement and no mixing between them.",
+      c: "That counts two numbers per qubit, which could only describe unentangled qubits that are each in a pure state.",
       d: "Four entries describe one qubit. For several qubits the dimensions multiply, so the counts do not simply add.",
     },
     defaultIncorrectFeedback: "A density matrix is square. Find the length of one side for $n$ qubits first.",
   },
   hints: [
-    { text: "A noise channel turns a pure state into a mixed one, so the simulator stores a matrix rather than a vector." },
+    { text: "A noise channel can turn a pure state into a mixed one, so the simulator stores a matrix rather than a vector." },
     { text: "The matrix has one row and one column for each basis state of the $n$ qubits." },
     { text: "There are $2^{n}$ basis states. Count the entries of a square matrix with that many rows." },
   ],

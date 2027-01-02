@@ -10,6 +10,7 @@ import {
   chanceGivenRow,
   chanceOfOne,
   concurrence,
+  concurrenceText,
   formatState,
   isEntangled,
   parseState,
@@ -104,6 +105,21 @@ describe("two-qubit model", () => {
       // The first bar carries the qubit 1 handle, so it is always qubit 1 as it is now.
       expect(rows[0].one).toBeCloseTo(chanceOfOne(collapsed, 1), 12);
     }
+  });
+
+  it("prints 1.00 only for a maximally entangled pair", () => {
+    expect(concurrenceText(SETUPS.bell)).toBe("1.00");
+    expect(concurrenceText(withChance(shapeOf(SETUPS.bell), 0, 0.49).psi)).toBe(">0.99");
+    expect(concurrenceText(SETUPS.product)).toBe("0.00");
+  });
+
+  it("calls a result certain only where the table prints 0% or 100%", () => {
+    // Partly entangled, H on qubit 0, qubit 0 reads 0, H on qubit 1: qubit 1 still reads 1 once in 8 million.
+    const mixed = applySingleQubitGate(SETUPS.partly, HADAMARD, 0);
+    const rare = applySingleQubitGate(measureQubit(mixed, 0, 0).collapsed, HADAMARD, 1);
+    expect(chanceOfOne(rare, 1)).toBeGreaterThan(1e-7);
+    expect(describeState(rare)).toBe("Qubit 0 always reads 0. The chance that qubit 1 reads 1 is <1%.");
+    expect(describeState(StateVector.zero(2))).toContain("Both results are certain");
   });
 
   it("says alike for Φ and opposite for Ψ", () => {

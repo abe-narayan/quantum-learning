@@ -53,7 +53,7 @@ export const teleportationFinalPopulationMatchesMessage: NumericProblem = {
   hints: [
     { text: "The full derivation is not needed. The lesson already states that the correction recovers $|\\psi\\rangle$ exactly for this branch." },
     { text: "If Bob's corrected qubit equals $|\\psi\\rangle$, its measurement probabilities must match $|\\psi\\rangle$'s own exactly." },
-    { text: "$P(1)$ for $|\\psi\\rangle=0.6|0\\rangle+0.8i|1\\rangle$ is $|0.8i|^2$." },
+    { text: "Apply the Born rule to the message state's $|1\\rangle$ amplitude." },
   ],
   solution: {
     steps: [

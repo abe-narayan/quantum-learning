@@ -99,6 +99,25 @@ export const ALSO_KNOWN_AS: Record<string, string[]> = {
     "many worlds", "parallel universes", "multiverse", "interpretation", "copenhagen", "measurement problem", "everett",
   ],
   "/lessons/quantum-mechanics/advanced-quantum-mechanics/the-path-integral-formulation": ["sum over histories", "feynman path", "imaginary time", "functional integral", "transition amplitude"],
+  "/lessons/quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect": [
+    "photoelectric effect", "photo electric", "photoeffect", "blackbody radiation", "black body", "planck's constant", "planck's law", "planck 1900", "einstein 1905", "ultraviolet catastrophe", "rayleigh jeans", "wien's law", "stefan boltzmann", "work function", "stopping voltage", "stopping potential", "threshold frequency", "millikan", "e = hf", "energy of a photon",
+  ],
+  "/courses/how-quantum-physics-began": ["history of quantum physics", "history of quantum mechanics", "old quantum theory", "modern physics", "quantum physics for high school"],
+  "/lessons/quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering": [
+    "compton effect", "compton wavelength", "compton shift", "momentum of light", "mass of a photon", "light have mass", "radiation pressure", "x-ray scattering",
+  ],
+  "/lessons/quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model": [
+    "bohr atom", "bohr radius", "spectral lines", "emission spectrum", "absorption spectrum", "line spectrum", "rydberg formula", "balmer series", "lyman series", "planetary model", "solar system atom", "electron orbits", "why neon glows",
+  ],
+  "/lessons/quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength": [
+    "de broglie", "wave particle duality", "davisson germer", "electron diffraction", "electron wavelength", "wavelength of a baseball", "h/p", "single electrons", "wave or particle",
+  ],
+  "/lessons/quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle": [
+    "heisenberg uncertainty", "position and momentum at once", "delta x delta p", "where it is and how fast",
+  ],
+  "/lessons/quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement": [
+    "schrodinger cat", "cat in a box", "dead and alive", "cat alive or dead", "dead cat", "cat paradox", "measurement problem", "copenhagen interpretation", "need a conscious observer",
+  ],
   "/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability": [
     "double slit", "two places at once", "wave particle duality", "wave or particle", "constructive destructive interference", "everywhere at once",
   ],
@@ -337,7 +356,7 @@ export const ALSO_KNOWN_AS: Record<string, string[]> = {
   "/lessons/quantum-software/compilation-and-hybrid-algorithms/quantum-error-mitigation": ["richardson extrapolation", "readout calibration"],
   "/lessons/quantum-software/simulating-quantum-systems/computational-cost-and-scaling": ["exponential scaling", "laptop simulate qubits"],
   "/lessons/quantum-software/simulating-quantum-systems/noise-simulation": ["quantum trajectories", "monte carlo wavefunction"],
-  "/current-quantum#aws-ocelot-cat-qubits-2025": ["amazon quantum"],
+  "/current-quantum#aws-ocelot-cat-qubits-2025": ["amazon quantum", "cat qubit"],
   "/current-quantum#feynman-simulating-physics-with-computers-1981": ["invented quantum computer", "idea quantum computer"],
   "/current-quantum#google-sycamore-quantum-supremacy-2019": ["10000 years"],
   "/current-quantum#micius-satellite-entanglement-2017": ["china satellite"],

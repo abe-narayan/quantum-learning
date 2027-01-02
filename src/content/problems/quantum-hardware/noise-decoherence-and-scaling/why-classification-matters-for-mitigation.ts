@@ -20,19 +20,20 @@ export const whyClassificationMattersForMitigation: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["fix"],
     requiredConceptGroups: [
       {
-        phrases: ["systematic", "deterministic parameter", "drifted setting", "control parameter", "miscalibrated value", "wrong value of a setting", "control parameters", "knobs set wrong", "miscalibrated pulse", "wrong setting", "adjusts settings", "repeatable errors", "same way every time", "over rotations"],
+        phrases: ["systematic", "deterministic parameter", "drifted setting", "control parameter", "miscalibrated value", "wrong value of a setting", "control parameters", "knobs set wrong", "miscalibrated pulse", "wrong setting", "adjusts settings", "repeatable errors", "same way every time", "over rotations", "fixes settings", "settings that are off", "wrong knob", "knob setting", "wrong pulse", "set wrong", "reproducible", "repeat the same way", "drifted", "offsets", "miscalibration", "under rotations", "wrong rotation", "pulse parameters", "repair the pulses", "deterministic", "control terms", "bad parameters", "coherent errors"],
         missingFeedback:
           "Start with the first part. Say what kind of quantity a tuning pass is capable of moving, in the vocabulary the lesson uses for it, before saying what it cannot reach.",
       },
       {
-        phrases: ["wasted effort", "no improvement", "does not fix", "doesn't fix", "cannot fix", "cant fix", "recalibrating will not fix", "wont help", "will not help", "doesnt help", "nothing improves", "no knob", "waste of time", "does nothing", "buys nothing", "cannot recover", "already left", "environmental loss"],
+        phrases: ["wasted effort", "no improvement", "does not fix", "doesn't fix", "cannot fix", "cant fix", "recalibrating will not fix", "wont help", "will not help", "doesnt help", "nothing improves", "no knob", "waste of time", "does nothing", "buys nothing", "cannot recover", "already left", "environmental loss", "cant help", "does not help", "cannot bring back", "cant bring back", "no dial", "not a setting", "isnt a setting", "no setting", "no control setting", "useless", "wasted", "cant fix random", "is random", "not predictable", "lost to the environment", "information is lost", "losing info", "leaked", "calibration undoes", "not environmental noise", "keeps coming back", "arises from coupling", "decoherence is not", "noise from outside", "from the surroundings"],
         missingFeedback:
           "You have named what tuning repairs, but not the verdict on this fault. State plainly what the repeated tuning achieves against this fault.",
       },
       {
-        phrases: ["shielding", "isolation", "dynamical decoupling", "error correction", "better materials", "colder", "filtering"],
+        phrases: ["shield", "shielding", "isolation", "isolate", "decoupling", "error correction", "error correcting", "qec", "better materials", "improve materials", "colder", "filtering", "protect it more", "codes that catch", "encode it", "suppression"],
         missingFeedback:
           "The diagnosis is right and the remedy is missing. Something does help against a fault of this kind, and it is not on the control rack. Name it.",
       },

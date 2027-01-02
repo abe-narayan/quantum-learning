@@ -143,7 +143,7 @@ and the Barnum–Saks–Szegedy semidefinite-programming proof both derive it in
 full.
 
 Now compute it for search. Take $f=\mathrm{OR}_N$, restricted to the promise
-"exactly one bit is $1$", which is unstructured search for one marked item
+"at most one bit is $1$", which is unstructured search for one marked item
 among $N$. There is exactly one NO-instance ($x=0^N$, nothing marked) and $N$
 YES-instances ($y_k$, marked at position $k$, for $k=1,\dots,N$).
 
@@ -238,7 +238,7 @@ does not enter it. The *exact*-representation degree of $\mathrm{OR}_N$ is
 $N$, and that part is elementary: the unique multilinear polynomial
 representing $\mathrm{OR}_N$ exactly is $1-\prod_{i=1}^{N}(1-x_i)$, whose
 $x_1x_2\cdots x_N$ term has coefficient $\pm1$ and so cannot be dropped. The
-$\Theta(\sqrt N)$ *approximate* degree is the hard theorem, and it is Nisan
+$\Theta(\sqrt N)$ *approximate* degree is the deeper theorem, and it is Nisan
 and Szegedy's (1994). Paturi's 1992 characterization of the approximate
 degree of *symmetric* Boolean functions, proved with a
 Markov-brothers-inequality argument bounding how fast a degree-bounded,
@@ -271,6 +271,27 @@ Markov-brothers idea in Paturi's proof. Raise $T$ until $p(1)$ clears $2/3$,
 then make $N$ larger.
 
 <SearchPolynomialPlot />
+
+Made exact, this argument gives $T\ge\sqrt N/4$ for any algorithm with error
+at most $1/3$. For a million items that is at least $250$ queries, so ten
+are not enough.
+
+<details className="answer-reveal">
+<summary>Where the bound √N/4 comes from</summary>
+
+This is Nisan and Szegedy's argument. First, average the polynomial in $N$
+bits over all inputs with exactly $k$ ones. A product of $j$ bits averages to
+$k(k-1)\cdots(k-j+1)$ divided by $N(N-1)\cdots(N-j+1)$, so the result is a
+polynomial $P(k)$ of degree $d\le 2T$, with values in $[0,1]$ at
+$k=0,1,\dots,N$, and with $P(0)\le1/3$ and $P(1)\ge2/3$.
+
+Second, let $s$ be the steepest slope of $P$ on $[0,N]$, so $s\ge1/3$.
+Between the integers $P$ can leave $[0,1]$ by at most $s/2$, so its values
+span at most $1+s$. Markov's inequality then bounds the slope of a
+degree-$d$ polynomial on an interval of length $N$ by $d^2(1+s)/N$. Hence
+$s\le d^2(1+s)/N$, so $d^2\ge Ns/(1+s)\ge N/4$ and $T\ge d/2\ge\sqrt N/4$.
+
+</details>
 
 <ResearchConnection
   title="The two techniques, in their own papers"

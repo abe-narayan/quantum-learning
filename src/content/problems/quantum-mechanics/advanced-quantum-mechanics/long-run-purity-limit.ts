@@ -23,7 +23,7 @@ export const longRunPurityLimit: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "As the number of dephasing applications grows very large (e.g. 50), what value does $|+\\rangle$'s purity approach?",
+    prompt: "As the number of applications of the dephasing channel with $\\lambda = 0.3$ grows very large (e.g. 50), what value does $|+\\rangle$'s purity approach?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -33,7 +33,7 @@ export const longRunPurityLimit: NumericProblem = {
     incorrectFeedback: "Repeated dephasing destroys the coherence but preserves the populations, leaving the maximally mixed diagonal state. Compute $\\operatorname{Tr}(\\rho^{2})$ for that state: square each of its two equal eigenvalues and add.",
     nearMisses: [
       { value: 1, feedback: "Purity 1 means the state stayed pure. Dephasing removes coherence, so the limit is mixed, not pure." },
-      { value: 0, feedback: "Purity has a floor of $1/d$, which is 1/2 for a qubit. No density matrix reaches 0." },
+      { value: 0, feedback: "No density matrix has purity 0. $\\operatorname{Tr}(\\rho^{2})$ is the sum of the squared eigenvalues, and the eigenvalues add to 1, so they cannot all vanish." },
       { value: 0.25, feedback: "0.25 is one squared eigenvalue. Purity sums the squares of all of them, and there are two equal populations here." },
     ],
   },
@@ -48,7 +48,7 @@ export const longRunPurityLimit: NumericProblem = {
   },
   explanation: {
     correctIdea: "Dephasing removes the coherence and leaves the populations, so $|+\\rangle$ ends as diag(0.5, 0.5), the maximally mixed qubit state, with purity 0.5.",
-    whyCorrect: "The purity is $0.5 + 0.5\\,(0.7)^{2n}$, which approaches 0.5 from above and is within about $10^{-15}$ of it by $n = 50$.",
+    whyCorrect: "Each application multiplies the coherence by $1-\\lambda = 0.7$, so the purity is $0.5 + 0.5\\,(0.7)^{2n}$, which approaches 0.5 from above and is within about $10^{-15}$ of it by $n = 50$.",
     whyWrong: ["Answering 0 or 1 confuses purity's scale: 1 is a pure state, 0.5 is single-qubit maximally mixed, and 0 is not achievable for any valid density matrix."],
   },
 };

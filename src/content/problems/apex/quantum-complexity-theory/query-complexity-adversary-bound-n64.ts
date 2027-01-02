@@ -28,23 +28,23 @@ export const queryComplexityAdversaryBoundN64: NumericProblem = {
     value: advBound,
     tolerance: 0,
     incorrectFeedback:
-      "First compute $\\|\\Gamma\\|$: $\\Gamma$ is a $1\\times 64$ row vector of all ones, so its spectral (= Euclidean) norm is $\\sqrt{64}$. Then compute $\\max_i \\|\\Gamma \\circ D_i\\|$: each $D_i$ picks out exactly one entry of $\\Gamma$, so $\\Gamma \\circ D_i$ has a single 1 and spectral norm 1 for every i. Divide the two.",
+      "First compute $\\|\\Gamma\\|$: $\\Gamma$ is a $1\\times 64$ row vector of all ones, and its spectral norm is its Euclidean norm. Then compute $\\max_i \\|\\Gamma \\circ D_i\\|$: each $D_i$ picks out exactly one entry of $\\Gamma$. Divide the first norm by the second.",
     nearMisses: [
       {
         value: N,
         feedback:
-          "64 is the sum of $\\Gamma$'s entries, not its spectral norm. For a row vector the spectral norm is the Euclidean norm, $\\sqrt{\\text{sum of squares}} = \\sqrt{64}$.",
+          "64 is the sum of $\\Gamma$'s entries, not its spectral norm. For a row vector the spectral norm is the Euclidean norm, the square root of the sum of the squared entries.",
       },
       {
         value: Math.sqrt(N) / 2,
         feedback:
-          "The denominator $\\max_i \\|\\Gamma \\circ D_i\\|$ is 1, not 2: each $D_i$ leaves a single entry equal to 1, whose spectral norm is 1 no matter how large N is.",
+          "4 is $\\mathrm{ADV}(\\mathrm{OR}_{16})$, the value the lesson computes for $N = 16$. Here $N = 64$, so $\\Gamma$ has 64 entries: work out both norms again for this $\\Gamma$.",
       },
     ],
   },
   hints: [
     { text: "$\\Gamma$ is a $1\\times 64$ all-ones matrix, since the single NO instance (all-zero) is related to every one of the 64 YES instances (each with a different single marked position)." },
-    { text: "The spectral norm of a row vector is just its Euclidean ($\\ell_2$) norm: for $N$ ones, that is $\\sqrt{N}$." },
+    { text: "The spectral norm of a row vector is just its Euclidean ($\\ell_2$) norm: the square root of the sum of the squared entries." },
     { text: "For each position i, $\\Gamma \\circ D_i$ keeps only the entry where the YES instance differs from all-zero at bit i. That is exactly one entry, equal to 1, so its spectral norm is 1 for every i, giving $\\max_i \\|\\Gamma \\circ D_i\\| = 1$." },
   ],
   solution: {

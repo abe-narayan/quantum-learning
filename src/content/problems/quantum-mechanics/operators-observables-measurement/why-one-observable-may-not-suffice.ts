@@ -22,7 +22,7 @@ export const whyOneObservableMayNotSuffice: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["same number", "same value", "same result", "same eigenvalue","equal eigenvalues", "identical eigenvalue", "repeated eigenvalue", "multiple eigenvectors", "multiple states", "more than one state", "more than one eigenvector", "more than one basis", "several states", "two or more states", "shared by multiple", "shared by more than one", "whole eigenspace", "eigenspace", "spans a subspace", "many states", "many eigenvectors", "belong to many", "in the subspace"],
+        phrases: ["same number", "same value", "same result", "same eigenvalue","equal eigenvalues", "identical eigenvalue", "repeated eigenvalue", "multiple eigenvectors", "multiple states", "more than one state", "more than one eigenvector", "more than one basis", "several states", "two or more states", "shared by multiple", "shared by more than one", "whole eigenspace", "eigenspace", "spans a subspace", "many states", "many eigenvectors", "belong to many", "in the subspace", "same reading", "same name", "two of them", "two different states", "two vectors", "more than 1d", "dimension at least two", "2d", "value is repeated", "share that value", "more than one vector", "more than one possibility", "several possibilities"],
         missingFeedback:
           "Say what a degenerate eigenvalue means about how many states carry it.",
       },
@@ -51,6 +51,9 @@ export const whyOneObservableMayNotSuffice: ConceptualProblem = {
           "cant tell", "not which", "doesnt pick",
           "does not pick", "need a second", "need another", "another commuting", "second observable",
           "ambig",
+          "could mean either", "is arbitrary", "not determine", "does not choose", "not select", "cannot discriminate",
+          "no unique identification", "not fixed", "only pins", "only narrows", "only tells", "cannot be inverted",
+          "need further", "further compatible", "cant pick", "not a single",
         ],
         missingFeedback:
           "The degeneracy has consequences to spell out: with the number in hand, list what you now know about the state and what you still do not, and say what would have to be measured next to close the gap.",

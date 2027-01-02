@@ -22,12 +22,12 @@ export const basisDependenceOfInterference: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["natural basis", "|c_a|^2", "doesn't depend on phase", "does not depend on phase", "phase cancels", "phase drops out", "modulus kills the phase", "squared modulus removes", "only the magnitudes", "magnitudes alone", "phase disappears", "single term", "one term", "squared magnitude of one coefficient", "only the size", "only sees magnitudes", "sees only magnitudes", "one amplitude", "loses its phase", "phase disapear", "phase disappear", "|cb|^2", "|c_b|^2"],
+        phrases: ["natural basis", "|c_a|^2", "doesn't depend on phase", "does not depend on phase", "phase cancels", "phase drops out", "modulus kills the phase", "squared modulus removes", "only the magnitudes", "magnitudes alone", "phase disappears", "single term", "one term", "squared magnitude of one coefficient", "only the size", "only sees magnitudes", "sees only magnitudes", "one amplitude", "loses its phase", "phase disapear", "phase disappear", "|cb|^2", "|c_b|^2", "square each", "squaring each", "each term alone", "kills phase", "phase gone", "only c_a", "angle between them vanishes", "diagonal probabilities", "commute with the relative phase", "invisible to populations", "carry no relative phase", "own basis has no", "size of each", "how big each", "one complex number", "one amplitude so", "drops out of", "modulus squared"],
         missingFeedback:
           "Take the state's own basis first. Write down what one outcome's probability is there, and say why the phase leaves no trace in it.",
       },
       {
-        phrases: ["mixes the terms", "rotated basis", "cross term", "cross-term", "overlap with both", "overlaps both", "interference term", "the two terms add", "both terms contribute at once", "overlaps with both terms", "projects onto both", "combines both terms", "terms add before", "amplitudes add before", "interfere", "add together", "add two", "amplitudes add", "involves both", "involve both", "both amplitudes", "cos phi", "mix a and b"],
+        phrases: ["mixes the terms", "rotated basis", "cross term", "cross-term", "overlap with both", "overlaps both", "interference term", "the two terms add", "both terms contribute at once", "overlaps with both terms", "projects onto both", "combines both terms", "terms add before", "amplitudes add before", "interfere", "add together", "add two", "amplitudes add", "involves both", "involve both", "both amplitudes", "cos phi", "mix a and b", "add them first", "adding first", "add first", "amplitudes are summed", "off-diagonal", "off diagonal", "coherences", "both contribute", "amplitudes contribute", "both are in it", "both a and b", "make them interfere", "cancel each other", "add up or cancel", "the two meet", "sum of both", "sum of two", "added together", "combines them", "non-diagonal", "has a term depending"],
         missingFeedback:
           "You have the own-basis case. Now say what is structurally different when you project onto a vector that is not one of the state's own, and what extra piece appears in the probability as a result.",
       },
@@ -48,7 +48,7 @@ export const basisDependenceOfInterference: ConceptualProblem = {
   solution: {
     steps: [
       { description: "Measuring in the state's own basis gives $P(a)=|c_a|^2$: a single term, no cross term, so no phase dependence." },
-      { description: "Measuring in a basis that mixes them requires projecting onto a new basis vector that overlaps with both original terms, producing a cross term proportional to $\\cos\\varphi$." },
+      { description: "Measuring in a basis that mixes them requires projecting onto a new basis vector that overlaps with both original terms, producing a cross term that changes with the relative phase $\\varphi$ (proportional to $\\cos\\varphi$ for $(|a\\rangle+|b\\rangle)/\\sqrt2$)." },
     ],
     finalAnswer: "In the state's own basis each probability is a single squared modulus, so the phase drops out of it. In a rotated basis the projection overlaps both terms at once, a cross term survives, and the phase shows up there.",
   },

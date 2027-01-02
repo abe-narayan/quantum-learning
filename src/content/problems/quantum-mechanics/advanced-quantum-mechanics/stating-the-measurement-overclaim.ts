@@ -19,17 +19,18 @@ export const statingTheMeasurementOverclaim: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["removes", "vanishes", "off diagonal"],
     requiredConceptGroups: [
       // "explains outcome" stem-matches the second group's "does not explain
       // outcome", so an answer that only stated the narrow claim satisfied the
       // overclaim group as well.
       {
-        phrases: ["solves", "measurement problem", "explains definite outcome", "explains why one outcome", "explains why a definite", "explains collapse", "explains the collapse", "explains why we get", "causes collapse", "causes a definite", "solves measurement", "makes one outcome"],
+        phrases: ["solves", "measurement problem", "explains definite outcome", "explains why one outcome", "explains why a definite", "explains collapse", "explains the collapse", "explains why we get", "causes collapse", "causes a definite", "solves measurement", "makes one outcome", "makes the wavefunction collapse", "is collapse", "picks the result", "explains why you get", "accounts for the occurrence", "producing definite outcomes", "one result happens", "explains the outcome", "give one outcome", "picks an outcome", "dephasing with collapse", "with collapse", "measurement problem is done", "collapses the wavefunction", "collapses the wave function"],
         missingFeedback:
           "The question asks for two statements. State the one that goes too far, in the form somebody would say it.",
       },
       {
-        phrases: ["coherence loss", "loss of coherence", "loses coherence", "lose coherence", "explains why superpositions", "does not explain outcome", "becomes a mixture", "into a mixture", "only coherence", "why coherence is lost", "interference disappear", "removes interference", "kills interference", "off diagonal", "offdiagonal", "off-diagonal", "look like mixture", "not see superposition", "dont see superposition"],
+        phrases: ["coherence loss", "loss of coherence", "loses coherence", "lose coherence", "explains why superpositions", "does not explain outcome", "becomes a mixture", "into a mixture", "only coherence", "why coherence is lost", "interference disappear", "removes interference", "kills interference", "off diagonal", "offdiagonal", "off-diagonal", "look like mixture", "not see superposition", "dont see superposition", "interference goes away", "wipes out the interference", "suppresses interference", "suppression of interference", "destroys coherence", "stop interfering", "interference is lost", "loss of interference", "disappearance of coherence", "ordinary odds", "ordinary probabilities", "normal probabilities", "interference disappears", "interference vanishes", "hides the interference", "interference is unobservable", "disappearance of interference", "diagonal elements", "cross terms", "superposition to mixture", "dont see superpositions", "never see superpositions", "no longer see superpositions", "interference between the branches"],
         missingFeedback:
           "The narrower claim is the one that is actually earned: what decoherence does account for, and what it turns the state into.",
       },

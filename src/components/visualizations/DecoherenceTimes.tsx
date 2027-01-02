@@ -87,6 +87,7 @@ export function DecoherenceTimes() {
       }
     >
       <FigureCanvas
+        shrink
         label={`Estimated decoherence times on a logarithmic axis. ${ENVIRONMENTS.map(
           (e) => `${e.name}: dust grain 10^${e.grain} seconds, large molecule 10^${e.molecule} seconds.`,
         ).join(" ")}`}

@@ -24,7 +24,7 @@ export const pauliZEigenvalueProduct: NumericProblem = {
     incorrectFeedback: "The product of a matrix's eigenvalues always equals its determinant.",
     nearMisses: [
       { value: 0, feedback: "0 is the trace, which gives the sum of the eigenvalues. Their product is the determinant." },
-      { value: 1, feedback: "The signs matter: the eigenvalues are +1 and −1, so their product is negative." },
+      { value: 1, feedback: "1 loses a sign: one diagonal entry of $Z$ is negative, and that sign carries into the product." },
     ],
   },
   hints: [

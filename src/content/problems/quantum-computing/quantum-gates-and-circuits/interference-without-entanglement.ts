@@ -22,12 +22,12 @@ export const interferenceWithoutEntanglement: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["unchanged", "same state", "itself", "returns", "stays the same", "stayed the same", "identical", "invariant", "gives back", "reproduces", "nothing changes", "still 00", "still have 00", "same bell state", "same entangled"],
+        phrases: ["unchanged", "same state", "itself", "returns the same bell", "returns phi", "returned phi", "stays the same", "stayed the same", "identical", "invariant", "gives back the bell", "gives back phi", "reproduces", "nothing changes", "still 00 and 11", "still have 00 and 11", "same bell state", "same entangled", "nothing happened", "nothing is different", "nothing moves", "does not change", "didnt change", "bell state again", "original state", "equals the input", "eigenstate of", "gave back the bell", "gave back phi", "same linked pair", "bell stays", "fixes"],
         missingFeedback:
           "Say what came out the other side of the earlier calculation, which is what the comparison is about.",
       },
       {
-        phrases: ["concentrate", "single outcome", "one outcome", "certain", "single result", "one result", "definite outcome", "deterministic", "single string", "one string", "one basis state", "single basis state", "piles", "just one", "not a single outcome"],
+        phrases: ["concentrate", "single outcome", "one outcome", "certain", "single result", "one result", "definite outcome", "deterministic", "single string", "one string", "one basis state", "single basis state", "piles", "just one", "not a single outcome", "two outcomes", "still two", "two possibility", "two possibilities", "both 00 and 11", "half 00", "50/50", "still spread", "stays spread", "no concentration", "nothing concentrates", "not concentrated", "ends up in one", "result is sure", "pile up", "two equally", "bimodal", "single answer", "funnels", "only one state", "not a certain one"],
         missingFeedback:
           "You have the earlier result. Now contrast it with this lesson's: say what this derivation's interference does to the spread over possible results.",
       },

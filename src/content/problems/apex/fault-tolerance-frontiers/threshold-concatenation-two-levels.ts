@@ -56,7 +56,7 @@ export const thresholdConcatenationTwoLevels: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "Concatenation is applied recursively: each level's output logical error rate becomes the next level's input. That is the $p_{k+1} = c\\,p_k^2$ recursion this lesson derived from the two-fault argument, iterated twice.",
+      "A level-2 gadget is built from level-1 gadgets and fails only if at least two of them fail, so $c$ times the square of the level-1 rate bounds its error rate, and the recursion uses that bound.",
     whyCorrect:
       "The closed form after 2 levels is $p_2 = (1/c)(c\\,p_0)^4 = (1/200)(0.4)^4 = (1/200)(0.0256) = 0.000128$, matching the step-by-step recursion.",
     whyWrong: [

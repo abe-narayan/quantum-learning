@@ -27,10 +27,10 @@ export const unitaryDefiningProperty: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "Real eigenvalues is a property of Hermitian operators, not unitary ones. A unitary operator's eigenvalues have modulus 1, which need not be real; i is a valid unitary eigenvalue.",
-      c: "Hermitian and unitary are independent properties. The S gate is a standard example of unitary but not Hermitian.",
+      c: "Hermitian and unitary are independent properties. The S gate, $\\mathrm{diag}(1,i)$, is a standard example of unitary but not Hermitian.",
       d: "Lengths and angles are not separable here. The complex polarization identity rebuilds $\\langle u|v\\rangle$ from the norms of $u+v$, $u-v$, $u+iv$ and $u-iv$, so an operator that preserves every length has already preserved every inner product, angles included.",
     },
-    defaultIncorrectFeedback: "The defining property of a unitary operator is $U^{\\dagger} U = I$, which is what forces inner-product preservation.",
+    defaultIncorrectFeedback: "The defining property of a unitary operator is $U^{\\dagger} U = I$. Test each statement against it.",
   },
   hints: [
     { text: "Write down the defining condition first: what equation does every unitary operator satisfy?" },
@@ -51,7 +51,7 @@ export const unitaryDefiningProperty: MultipleChoiceProblem = {
     whyCorrect: "The derivation above shows it's a direct algebraic consequence of the definition, not an extra assumption.",
     whyWrong: [
       { optionId: "b", text: "Borrows a Hermitian property. A unitary operator's eigenvalues have modulus 1, so i is a perfectly legitimate one." },
-      { optionId: "c", text: "Treats two independent properties as one. The S gate is unitary and not Hermitian." },
+      { optionId: "c", text: "Treats two independent properties as one. The S gate, $\\mathrm{diag}(1,i)$, is unitary and not Hermitian." },
       { optionId: "d", text: "Splits length from angle. The polarization identity recovers $\\langle u|v\\rangle$ from the norms of $u\\pm v$ and $u\\pm iv$, so preserving all lengths preserves all angles too." },
     ],
   },

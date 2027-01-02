@@ -30,7 +30,7 @@ export const crossSectionRatioAtKa1: NumericProblem = {
     incorrectFeedback:
       "Start from $\\sigma_0 = (4\\pi/k^2)\\sin^2(ka)$ and divide by $4\\pi a^2$. The $4\\pi$ cancels, and $1/(k^2a^2)$ is $1/(ka)^2$, so the whole ratio collapses to $\\sin^2(ka)/(ka)^2$. Evaluate that at $ka = 1$, with the sine taken in radians.",
     nearMisses: [
-      { value: Math.sin(1), tolerance: 0.005, feedback: "That is sin(1) without the square. The cross section depends on $\\sin^2\\delta_0$." },
+      { value: Math.sin(1), tolerance: 0.005, feedback: "That is sin(1) without the square. The cross section depends on $\\sin^2(ka)$." },
       { value: 1, feedback: "1 is the $ka\\to 0$ limit, where the cross section saturates at $4\\pi a^2$. At $ka = 1$ it has already fallen below that." },
       { value: 0.000305, tolerance: 0.00001, feedback: "The sine was taken in degrees. $ka = 1$ is in radians." },
     ],
@@ -47,6 +47,6 @@ export const crossSectionRatioAtKa1: NumericProblem = {
     finalAnswer: "≈0.7081",
   },
   explanation: {
-    correctIdea: "Plotted against $ka$, this dimensionless ratio starts at 1 as $ka\\to 0$ (the $4\\pi a^2$ limit) and falls to about 71% at $ka = 1$ and to zero at $ka = \\pi$, rising a little again beyond that.",
+    correctIdea: "At $ka = 1$ the phase shift $-ka$ is no longer small enough for $\\sin(ka) \\approx ka$. The sine falls short of its argument, so the cross section has dropped to about 71% of its low-energy value $4\\pi a^2$.",
   },
 };

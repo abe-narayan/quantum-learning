@@ -105,8 +105,8 @@ export function ThresholdCurves() {
           , with the prefactor and <var>p</var>
           <sub>th</sub> = 0.01 chosen for illustration. Drag the handle. Below threshold a larger code distance{" "}
           <var>d</var> lowers <var>p</var>
-          <sub>L</sub>, above it a larger distance raises it. Each curve stops where <var>p</var>
-          <sub>L</sub> reaches 0.5.
+          <sub>L</sub>, above it a larger distance raises it. No curve is drawn past <var>p</var>
+          <sub>L</sub> = 0.5.
         </>
       }
     >

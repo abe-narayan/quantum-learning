@@ -139,6 +139,18 @@ This **outer product** is an operator: applied to a ket $|w\rangle$, it
 gives $|u\rangle\langle v|w\rangle = \langle v|w\rangle\,|u\rangle$, the
 number $\langle v|w\rangle$ times the vector $|u\rangle$.
 
+With complex entries the conjugation shows. For
+$|u\rangle=\begin{pmatrix}1\\i\end{pmatrix}$ and
+$|v\rangle=\begin{pmatrix}2\\1-i\end{pmatrix}$,
+
+$$
+\begin{aligned}
+\langle u|v\rangle &= (1)(2)+(-i)(1-i) = 1-i, \\
+|u\rangle\langle v| &= \begin{pmatrix}1\\i\end{pmatrix}\begin{pmatrix}2&1+i\end{pmatrix} \\
+&= \begin{pmatrix}2&1+i\\2i&-1+i\end{pmatrix}.
+\end{aligned}
+$$
+
 The standard
 <Term id="basis">basis</Term> of $\mathbb{C}^2$ is written $|0\rangle=\begin{pmatrix}1\\0\end{pmatrix}$ and
 $|1\rangle=\begin{pmatrix}0\\1\end{pmatrix}$ rather than $|e_1\rangle$ and
@@ -266,6 +278,19 @@ $$
 $$
 
 matching the top-right entry of $X$'s matrix directly.
+
+Putting the identity on each side of $A$, written out with completeness,
+rebuilds the operator from its matrix elements:
+
+$$
+\begin{aligned}
+A &= \Big(\sum_i|i\rangle\langle i|\Big)A\Big(\sum_j|j\rangle\langle j|\Big) \\
+&= \sum_{i,j}\langle i|A|j\rangle\,|i\rangle\langle j|
+\end{aligned}
+$$
+
+The two 1s in $X$, for instance, give
+$X=|0\rangle\langle1|+|1\rangle\langle0|$.
 
 ### The adjoint (dagger) notation
 

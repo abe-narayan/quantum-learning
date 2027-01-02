@@ -40,13 +40,21 @@ export function PageWait() {
         link.pathname !== path;
       expect(taken, link.querySelector(".pending-mark, .pending-bar") !== null);
     };
+    // A search sent from the field: the one kind of form that leads to a page.
+    const onSubmit = (event: SubmitEvent) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || form.getAttribute("role") !== "search") return;
+      expect(event.defaultPrevented && new URL(form.action).pathname !== path);
+    };
     // Back and Forward change the address first and the page when it is there.
     const onPop = () => expect(window.location.pathname !== path);
     window.addEventListener("click", onClick);
+    window.addEventListener("submit", onSubmit);
     window.addEventListener("popstate", onPop);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("click", onClick);
+      window.removeEventListener("submit", onSubmit);
       window.removeEventListener("popstate", onPop);
     };
   }, [path]);

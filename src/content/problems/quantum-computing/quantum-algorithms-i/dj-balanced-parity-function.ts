@@ -54,10 +54,13 @@ export const djBalancedParityFunction: MultipleChoiceProblem = {
   hints: [
     { text: "Parity is a standard balanced function: two inputs give 0, two give 1." },
     { text: "The amplitude on $|00\\rangle$ is $\\tfrac{1}{4}\\sum_x (-1)^{f(x)}$." },
-    { text: "With two +1 terms and two −1 terms, the sum is exactly 0." },
+    { text: "Write out the four signs $(-1)^{f(x)}$ for $x = 00, 01, 10, 11$ and put them into that sum. Then square the amplitude you get." },
   ],
   solution: {
-    steps: [{ description: "Balanced $f$ gives exactly 0 amplitude on $|00\\rangle$, hence $P = 0$." }],
+    steps: [
+      { description: "For $x = 00, 01, 10, 11$ the parity is $0, 1, 1, 0$, so the signs $(-1)^{f(x)}$ are $+1, -1, -1, +1$." },
+      { description: "The amplitude on $|00\\rangle$ is $\\tfrac{1}{4}(1 - 1 - 1 + 1) = 0$, hence $P = 0$." },
+    ],
     finalAnswer: "$P = 0$",
   },
   explanation: {

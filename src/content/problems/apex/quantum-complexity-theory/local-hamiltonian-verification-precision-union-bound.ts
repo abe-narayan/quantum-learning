@@ -27,7 +27,7 @@ export const localHamiltonianVerificationPrecisionUnionBound: NumericProblem = {
     value: requiredPrecision,
     tolerance: 0.0000005,
     incorrectFeedback:
-      "$\\varepsilon = (b-a)/(3m) = 0.02/(3 \\cdot 50) = 0.02/150$. Divide the promise gap by 3 times the number of terms.",
+      "Start from the budget, $(b-a)/3$, not the whole gap. In the worst case all $m$ errors point the same way, so $m$ times $\\varepsilon$ has to fit inside that budget.",
     nearMisses: [
       {
         value: promiseGap / termCount,
@@ -44,8 +44,8 @@ export const localHamiltonianVerificationPrecisionUnionBound: NumericProblem = {
   },
   hints: [
     { text: "The lesson's argument splits a total error budget of $(b-a)/3$ evenly across all $m$ terms." },
-    { text: "$\\varepsilon = (b-a)/(3m)$, not $(b-a)/m$ or $(b-a)/3$ alone." },
-    { text: "Plug in $b-a = 0.02$ and $m = 50$: $\\varepsilon = 0.02/150$." },
+    { text: "The worst case is all $m$ errors pointing the same way. What must $m$ times $\\varepsilon$ stay under?" },
+    { text: "Set $m\\varepsilon = (b-a)/3$ and solve for $\\varepsilon$." },
   ],
   solution: {
     steps: [

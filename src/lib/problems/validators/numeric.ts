@@ -53,6 +53,12 @@ export function validateNumeric(answer: NumericAnswer, rawAnswer: string, inputH
     return { status: "correct", message: CORRECT_FALLBACK, note: readAs ?? exactValueNote(answer.value, parsed) };
   }
 
+  const wholeUnderRoot = rootOfFraction(typed);
+  if (wholeUnderRoot !== null && within(Math.abs(wholeUnderRoot - answer.value), allowedError, answer.value)) {
+    const message = `${typed} can be read in two ways: the root of the whole fraction, or of the top number only. Enter the value as a decimal.`;
+    return { status: "incorrect", message, unread: true };
+  }
+
   for (const nearMiss of answer.nearMisses ?? []) {
     const nearMissTolerance = nearMiss.tolerance ?? answer.tolerance;
     const nearMissAllowedError =
@@ -215,6 +221,17 @@ export function parseExactForm(rawAnswer: string): number | null {
   if (top === null || bottom === null || bottom === 0) return null;
   const value = ((sign === "-" ? -1 : 1) * top) / bottom;
   return Number.isFinite(value) ? value : null;
+}
+
+/** "√1/2" with the whole fraction under the root, where `parseExactForm` takes
+ *  only the 1. Most people who type "√3/2" mean the second, so the first counts
+ *  only where it would be the right answer. */
+function rootOfFraction(typed: string): number | null {
+  const parts = /^([-+−–—－]?)(\d*\.?\d*)√(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(typed.replace(/[\s*×·⋅]/g, "").replace(/[.,;!?]+$/, ""));
+  if (!parts) return null;
+  const [, sign, times, over, under] = parts;
+  const value = Number(times || 1) * Math.sqrt(Number(over) / Number(under));
+  return sign === "" || sign === "+" ? value : -value;
 }
 
 function factorValue(text: string): number | null {

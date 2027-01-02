@@ -163,6 +163,7 @@ export function ControlSignalChainDiagram() {
   return (
     <Figure caption="Pulses go down the left line to the qubit. The probe tone goes down the middle line, passes the readout resonator, and what comes back goes up the right line through a one-way isolator and two amplifiers, the first of them a low-noise HEMT (high-electron-mobility transistor) at 4 K. Schematic: stages with no part shown here (50 K and the still) are left out, and real lines carry more filters and isolators.">
       <FigureCanvas
+        shrink
         widths={[350, 640]}
         label="Three lines through a fridge, warmest at the top. The drive line runs from an arbitrary waveform generator and mixer through attenuators at 4 K, the cold plate and the mixing chamber to the qubit. The probe line runs from a source through the same kinds of attenuator to the chip's feedline. The signal comes back from the feedline up through an isolator at the mixing chamber, a HEMT amplifier at 4 K and a room-temperature amplifier to a digitizer. On the chip, the readout resonator sits between the feedline and the qubit."
         draw={draw}

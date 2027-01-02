@@ -19,14 +19,16 @@ export const provingTheVariationalTheorem: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    // "Expectation value" is in the prompt, so it must not read as "average".
+    asWritten: ["average"],
     requiredConceptGroups: [
       {
-        phrases: ["expand", "expansion", "eigenbasis", "eigenstate basis", "energy eigenstates", "expansion coefficients", "|c_n|^2E_n", "eigenstates", "eigenstats", "eigen basis", "sum c_n"],
+        phrases: ["expand", "expansion", "eigenbasis", "eigenstate basis", "energy eigenstates", "expansion coefficients", "|c_n|^2E_n", "eigenstates", "eigenstats", "eigen basis", "sum c_n", "combo of true states", "combination of energy", "superposition of energy", "mix of the", "in eigenvectors", "energy states", "energy basis", "spectral theorem", "spectral decomposition", "decompos", "eigenfunctions", "eigenvectors"],
         missingFeedback:
           "You cannot work with the trial state as it stands. Say which set of states you write it as a combination of, even though you do not know them explicitly.",
       },
       {
-        phrases: ["at least e0", "every en is at least", "each en is at least", "greater than or equal", "at least e_0", "no smaller than", "lowest eigenvalue", "smallest eigenvalue", "ground energy is the smallest", "every e_n is at least", "none of them is below", "E_n≥E_0", "lowest energy", "smallest energy", "cant be below", "cannot be below", "not below", "below the lowest", "at least the ground", "energies are at least", "e0 is smallest", "e0 is the smallest", "only makes it smaller", "replace every en by e0", "non negative eigenvalues", "en-e0) >= 0", ">= E0"],
+        phrases: ["at least e0", "every en is at least", "each en is at least", "greater than or equal", "at least e_0", "no smaller than", "lowest eigenvalue", "smallest eigenvalue", "ground energy is the smallest", "every e_n is at least", "none of them is below", "E_n≥E_0", "lowest energy", "smallest energy", "cant be below", "cannot be below", "not below", "below the lowest", "at least the ground", "energies are at least", "e0 is smallest", "e0 is the smallest", "only makes it smaller", "replace every en by e0", "non negative eigenvalues", "en-e0) >= 0", ">= E0", "smallest one", "bounded below by", "or higher", "above E0", "above or equal", "E0 or above", "E0 or higher", "bigger than E0", "bounded below", "the least one", "numbers bigger"],
         anchors: { ">= E0": "The bound typed in symbols is the comparison being tested." },
         missingFeedback:
           "You have the weighted sum. Now use the one thing you know about the ground energy, and say how each energy in the sum compares with it.",
@@ -34,11 +36,13 @@ export const provingTheVariationalTheorem: ConceptualProblem = {
       // Bare "sum of" matched any sentence containing "sum of the ..."; the
       // group is about Σ|c_n|²=1 specifically, so every phrase names what sums.
       {
-        phrases: ["sum of the squared", "sum of |c", "coefficients sum", "normalization", "normalised", "sums to 1", "sums to one", "sum to 1", "sum to one", "add to 1", "add to one", "add up to 1", "add up to one", "squared coefficients sum", "total weight is 1", "probabilities total", "weighted average", "|c_n|^2=1", "psi is normalized", "average with", "average of", "|cn|^2 = E0"],
+        phrases: ["sum of the squared", "sum of |c", "coefficients sum", "normalization", "normalised", "sums to 1", "sums to one", "sum to 1", "sum to one", "add to 1", "add to one", "add up to 1", "add up to one", "squared coefficients sum", "total weight is 1", "probabilities total", "weighted average", "|c_n|^2=1", "psi is normalized", "average with", "average of", "|cn|^2 = E0", "probabilities give 1", "probabilities add", "weights total", "summing to 1", "total one", "convex combination", "average", "mean value", "first moment", "probs add", "all probabilities", "sum p_n"],
         missingFeedback:
           "You have the inequality on each level. Now say what the weights add up to, and why that is what turns the bound into exactly $E_0$.",
       },
     ],
+    // The operator route: H - E_0 has no negative eigenvalue, so no state can average below zero.
+    symbolicProofs: [["h-e", "positive semidefinite"], ["h-e", "no negative eigenvalues"]],
     incorrectFeedback: "Asserting the inequality or appealing to 'the ground state is lowest' is not a calculation. Three ingredients have to appear and be used: a way of writing an arbitrary trial state in terms of $H$’s own true eigenstates, a fact about how $E_0$ compares with the rest of the spectrum, and the constraint that the trial state is of unit length.",
     partialFeedback: "Some of the argument is there. Check it has all three moving parts: the change of basis, the comparison of $E_0$ with each $E_n$, and the length constraint on the trial state. Name whichever you left out.",
     modelAnswers: [

@@ -41,7 +41,7 @@ export const completenessRelationSandwich: NumericProblem = {
   },
   explanation: {
     correctIdea: "Over an orthonormal basis the outer products $|e_i\\rangle\\langle e_i|$ add up to the identity, so the whole sum between the two states can be replaced by I.",
-    whyCorrect: "$\\langle 0|I|1\\rangle$ is just $\\langle 0|1\\rangle$, which is 0 by orthonormality of the computational basis.",
-    whyWrong: ["Expanding term by term without recognizing the completeness relation is also valid, just longer: the expansion has two terms, $\\langle 0|0\\rangle\\langle 0|1\\rangle$ and $\\langle 0|1\\rangle\\langle 1|1\\rangle$, and each contains $\\langle 0|1\\rangle = 0$, so the result is 0 either way."],
+    whyCorrect: "$\\langle 0|I|1\\rangle$ is just $\\langle 0|1\\rangle$, which is 0 by orthonormality of the computational basis. Expanding term by term is also valid, just longer: the two terms, $\\langle 0|0\\rangle\\langle 0|1\\rangle$ and $\\langle 0|1\\rangle\\langle 1|1\\rangle$, each contain $\\langle 0|1\\rangle = 0$.",
+    whyWrong: ["Answering 1 because the operator is the identity. The identity leaves $|1\\rangle$ as it is, and the inner product $\\langle 0|1\\rangle$ that remains is 0."],
   },
 };

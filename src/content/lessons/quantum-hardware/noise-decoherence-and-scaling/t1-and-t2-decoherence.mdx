@@ -41,6 +41,11 @@ A new chip is announced with "T1 = 100 μs" on its spec sheet. What has that num
 
 ## What do T1 and T2 mean?
 
+**T1** sets how fast a qubit in $|1\rangle$ loses its energy and falls to
+$|0\rangle$. **T2** sets how fast a superposition loses the definite phase
+between its $|0\rangle$ and $|1\rangle$ parts. Longer is better for both, and
+when both decays are exponential, T2 is at most twice T1.
+
 Two of the numbers a hardware company tends to quote for a new chip are
 <Term id="t1-t2-coherence-times">T1 and T2</Term>, usually in microseconds for superconducting
 devices, stretching all the way to seconds for the hyperfine qubits of
@@ -116,7 +121,8 @@ the dephasing channel.
 Each number on a datasheet is a fit to an experiment that prepares the qubit,
 waits a time $t$ and reads it out, over many values of $t$. For $T_1$, a
 $\pi$ pulse puts the qubit in $|1\rangle$, and the chance of still reading 1
-falls as $e^{-t/T_1}$.
+falls as $e^{-t/T_1}$. If 60% of runs still read 1 after 40 μs, with perfect
+preparation and readout, that one point gives $T_1=40/\ln(1/0.60)\approx78$ μs.
 
 Coherence needs a superposition, so a $\pi/2$ pulse comes first. In a Ramsey
 experiment a second $\pi/2$ pulse turns the phase built up during the wait into
@@ -226,6 +232,16 @@ identifying and suppressing the extra dephasing source instead.
 />
 
 <CoherenceDecaySweep />
+
+## What does T1 = 100 μs allow a gate to do?
+
+It limits how good a gate of a given length can be. A qubit in $|1\rangle$
+decays during a 10 ns gate with probability
+$1-e^{-0.01/100}\approx1.0\times10^{-4}$. Averaged over all input states,
+relaxation costs a gate of length $t$ about $t/(3T_1)$, here $3\times10^{-5}$,
+and a gate ten times longer pays ten times as much. No calibration removes this
+part, and dephasing adds its own share. So compare devices by gate time divided
+by coherence time, not by coherence time alone.
 
 ## Common mistakes
 

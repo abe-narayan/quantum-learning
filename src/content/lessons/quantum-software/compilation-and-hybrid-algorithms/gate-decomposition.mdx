@@ -78,9 +78,19 @@ Here is the path from the H you write to what the qubit sees:
 
 ### Decompositions into Rz and Ry
 
-Multiplying out the matrices confirms each of these, comparing up to an
-overall phase factor (two matrices that differ only by such a factor
-implement the same physical gate, since no measurement can see it):
+The two rotations $R_z(\theta)$ and $R_y(\theta)$ turn the Bloch vector by
+$\theta$ about the $z$ and $y$ axes:
+
+$$
+\begin{aligned}
+R_z(\theta)&=\begin{pmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{pmatrix}, \\
+R_y(\theta)&=\begin{pmatrix}\cos\frac{\theta}{2}&-\sin\frac{\theta}{2}\\ \sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}.
+\end{aligned}
+$$
+
+Multiplying out the matrices confirms each of the decompositions below,
+comparing up to an overall phase factor (two matrices that differ only by such
+a factor implement the same physical gate, since no measurement can see it):
 
 $$
 Z = R_z(\pi), \quad S = R_z(\pi/2), \quad T = R_z(\pi/4)
@@ -132,6 +142,22 @@ run as written. If the gate is later controlled by another qubit, its phase
 can be measured, so a compiler has to keep track of it (practice question 1
 shows why).
 
+### CNOT from CZ, and H from a fixed pulse
+
+On a device whose entangling gate is CZ, a CNOT is a CZ between two turns of
+the target qubit (the control is written first):
+
+$$
+\text{CNOT}=\big(I\otimes R_y(\pi/2)\big)\,\text{CZ}\,\big(I\otimes R_y(-\pi/2)\big)
+$$
+
+If the control is 0, CZ does nothing and the two turns cancel. If it is 1, CZ
+applies $Z$ to the target, and $R_y(\pi/2)\,Z\,R_y(-\pi/2)=X$.
+
+Where the driven gate is the fixed pulse $\sqrt X$ (that is $R_x(\pi/2)$ up to a
+phase), one pulse is enough for a Hadamard:
+$H=R_z(\pi/2)\,\sqrt X\,R_z(\pi/2)$, up to a global phase.
+
 ### Euler-angle decomposition
 
 Any single-qubit <Term id="unitary-operator">unitary</Term> can, in principle, be decomposed into three
@@ -139,6 +165,34 @@ native rotations, for example in the $R_z$-$R_y$-$R_z$ form. This is
 Euler-angle decomposition, a standard result that this course quotes without
 deriving it in general. For the five gates the Quantum Computing track uses
 throughout, multiplying the matrices checks each decomposition directly.
+
+<details className="answer-reveal">
+<summary>How to read the three angles off a matrix</summary>
+
+Multiply out $U=e^{i\delta}R_z(\alpha)R_y(\beta)R_z(\gamma)$,
+writing $c=\cos\frac{\beta}{2}$ and $s=\sin\frac{\beta}{2}$:
+
+$$
+U=e^{i\delta}\begin{pmatrix}e^{-i(\alpha+\gamma)/2}c&-e^{-i(\alpha-\gamma)/2}s\\ e^{i(\alpha-\gamma)/2}s&e^{i(\alpha+\gamma)/2}c\end{pmatrix}
+$$
+
+When $U_{00}$ and $U_{10}$ are both nonzero, their sizes give $\beta$ and
+phase differences give the other two angles:
+
+$$
+\begin{aligned}
+\beta&=2\arctan\frac{|U_{10}|}{|U_{00}|}, \\
+\alpha&=\arg U_{10}-\arg U_{00}, \\
+\gamma&=\arg U_{11}-\arg U_{10}.
+\end{aligned}
+$$
+
+For $H$ the entries are $1/\sqrt2$, $1/\sqrt2$ and $-1/\sqrt2$, so
+$\beta=\pi/2$, $\alpha=0$ and $\gamma=\pi$. That is
+$H=R_y(\pi/2)R_z(\pi)$ up to phase, as listed above. For a diagonal matrix
+$\beta=0$, and one $R_z$ of angle $\arg U_{11}-\arg U_{00}$ is enough.
+
+</details>
 
 ## Checking $X=R_z(\pi)R_y(\pi)$ on $|0\rangle$
 
@@ -152,16 +206,8 @@ Multiplying the matrices out gives $R_z(\pi)R_y(\pi)=iX$, which is $X$ up to
 a global phase, and applying the composed matrix to $|0\rangle$ gives
 population 1 in $|1\rangle$, matching $X|0\rangle=|1\rangle$.
 
-Here is that product written out. The driven rotation is
-
-$$
-\begin{aligned}
-R_y(\theta)&=\begin{pmatrix}\cos\frac{\theta}{2}&-\sin\frac{\theta}{2}\\ \sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}, \\
-R_y(\pi)&=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
-\end{aligned}
-$$
-
-The matrix on the right acts first:
+Here is that product written out. The matrix on the right, $R_y(\pi)$, acts
+first:
 
 $$
 \begin{aligned}
@@ -371,8 +417,8 @@ requirement for every specific gate.
    $e^{i\delta}R_z(\alpha)R_y(\beta)R_z(\gamma)$. The proof is short: the
    columns of a unitary matrix have length 1 and are orthogonal, which forces
    it into this form (Nielsen and Chuang, Theorem 4.1). This lesson does not
-   write it out, and nothing in this course uses the general result, only the
-   five specific decompositions.
+   write it out, and its five decompositions do not rest on it, since each is
+   checked by its own product.
 
    **The checked claims** are those five. Each is a product of at most two
    $2\times2$ matrices that you can multiply out yourself, so nothing has

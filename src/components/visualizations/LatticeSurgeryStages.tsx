@@ -191,6 +191,7 @@ export function LatticeSurgeryStages() {
         onChange={setStage}
       />
       <FigureCanvas
+        shrink
         className="mx-auto max-w-[600px]"
         label={`Two patches side by side with the gap column between them. ${READOUT[stage].replaceAll("_", " ")}`}
         draw={draw}

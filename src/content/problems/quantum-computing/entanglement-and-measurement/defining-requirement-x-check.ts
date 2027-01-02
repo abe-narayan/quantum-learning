@@ -39,25 +39,25 @@ export const definingRequirementXCheck: NumericProblem = {
     type: "numeric",
     value: reducedExpectation,
     tolerance: 0.01,
-    incorrectFeedback: "If you got something $\\theta$-dependent, you likely computed the Z-observable case from the lesson instead. Look at the structure: $\\rho_A$ is diagonal while X carries all of its weight off the diagonal, and the trace only ever sees diagonal entries.",
+    incorrectFeedback: "Write $X$ as a 2×2 matrix, form the product $\\rho_A X$, and only then take the trace, which adds the top-left and bottom-right entries of that product. Leaving $X$ out, or putting $Z$ in its place, gives the trace of a different matrix.",
     nearMisses: [
       {
         value: Math.cos(2 * theta),
         feedback:
-          "$\\cos(2\\theta)$ is the answer for $\\langle Z\\otimes I\\rangle$, the case the lesson worked through. $Z$ is diagonal so it survives the trace against a diagonal $\\rho_A$; X is not, so it does not.",
+          "$\\cos(2\\theta)$ is $\\langle Z\\otimes I\\rangle$, the difference of the two diagonal entries of $\\rho_A$. $X$ is not $Z$: it moves entries of $\\rho_A$ to new places and changes no sign. Redo the product with the matrix of $X$.",
       },
       {
         value: 2 * Math.cos(theta) * Math.sin(theta),
         tolerance: 0.005,
         feedback:
-          "That is 2 $\\sin\\theta$ $\\cos\\theta$, which would be $\\langle X\\otimes X\\rangle$: the coherence between $|00\\rangle$ and $|11\\rangle$ shows up only when both qubits are flipped. Acting with $X$ on one qubit alone leaves nothing on $\\rho_A$'s diagonal.",
+          "That is 2 $\\sin\\theta$ $\\cos\\theta$, which would be $\\langle X\\otimes X\\rangle$: the coherence between $|00\\rangle$ and $|11\\rangle$ shows up only when both qubits are flipped. Here only one qubit is acted on, so work with $\\rho_A$ and the single matrix $X$.",
       },
     ],
   },
   hints: [
-    { text: "You could multiply everything out numerically, but look at the structure first. $\\rho_A$ is diagonal, while X has all of its weight off the diagonal. The trace only ever sees diagonal entries." },
-    { text: "Write out the product $\\rho_A X$: multiplying a diagonal matrix by $X$ swaps its columns, moving every entry off the diagonal." },
-    { text: "$\\mathrm{Tr}(\\rho_A X)$ sums the diagonal entries of $\\rho_A X$. After the column swap, ask what is left on the diagonal to sum." },
+    { text: "Write $X$ as a 2×2 matrix next to $\\rho_A$, keeping $\\cos^2\\theta$ and $\\sin^2\\theta$ as symbols. You need the product $\\rho_A X$ before any trace." },
+    { text: "Multiplying by $X$ on the right swaps the two columns of $\\rho_A$. Write down where $\\cos^2\\theta$ and $\\sin^2\\theta$ land." },
+    { text: "The trace is the sum of the top-left and bottom-right entries. Read those two from your product and add them." },
   ],
   solution: {
     steps: [

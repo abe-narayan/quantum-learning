@@ -14,7 +14,7 @@ export const whichPairCommutes: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Which of the following pairs of operators commute (share a common eigenbasis)?",
+    prompt: "Here $X$, $Y$ and $Z$ are the Pauli operators and $I$ is the identity. Which of the following pairs of operators commute (share a common eigenbasis)?",
     options: [
       { id: "a", text: "$X$ and $Z$" },
       { id: "b", text: "$Y$ and $Z$" },
@@ -34,18 +34,21 @@ export const whichPairCommutes: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Commuting means the two orderings of a product agree, so the test is one multiplication carried out both ways." },
-    { text: "Any two different ones of $X$, $Y$ and $Z$ anticommute: swapping their order flips the sign of the product. Work out how many of the listed pairs that eliminates." },
-    { text: "For any pair that survives the elimination, confirm the commutator vanishes by multiplying in both orders." },
+    { text: "Write the operators as matrices: $X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, $Y=\\begin{pmatrix}0&-i\\\\i&0\\end{pmatrix}$, $Z=\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$, $I=\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$." },
+    { text: "For each listed pair, multiply the first by the second, then the second by the first, and compare the two results entry by entry." },
   ],
   solution: {
     steps: [
       { description: "The identity operator $I$ satisfies $IA=AI=A$ for any $A$, so $[I,A]=0$ always." },
-      { description: "$Z$ and $I$ therefore commute trivially, while any two different ones of $X$, $Y$ and $Z$ anticommute." },
+      {
+        description: "$Z$ and $I$ therefore commute. Multiplying the matrices shows that any two different ones of $X$, $Y$ and $Z$ anticommute, so none of the other pairs commutes.",
+        latex: "XZ=-ZX,\\quad YZ=-ZY,\\quad XY=-YX",
+      },
     ],
     finalAnswer: "$Z$ and $I$",
   },
   explanation: {
-    correctIdea: "The identity operator is compatible with every observable, trivially.",
+    correctIdea: "The identity leaves every state unchanged, so applying it before or after $Z$ gives the same result.",
     whyCorrect: "IA = AI for any A is an immediate consequence of what the identity operator does.",
     whyWrong: [
       { optionId: "a", text: "Two distinct Paulis. $XZ = -ZX$, so the pair anticommutes and shares no eigenbasis." },

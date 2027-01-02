@@ -28,16 +28,16 @@ export const tangentBranchDivergencePoint: NumericProblem = {
     ],
   },
   hints: [
-    { text: "The divergence condition is stated for the product $ka$, not for $k$ on its own, so the half-width has to be divided out before you have an answer." },
-    { text: "Set the product equal to the quarter-turn where the tangent first blows up, then isolate $k$." },
-    { text: "The prompt gives $a$ as the half-width already, so no doubling or halving of the well's width happens before the division." },
+    { text: "The left side can only become infinite through the tangent. Find the first positive angle $\\theta$ at which $\\tan\\theta$ has no finite value." },
+    { text: "The angle in this condition is $\\theta = ka$. Set that product equal to the angle you found." },
+    { text: "Solve the equation for $k$, using $a=2$ as it stands: it is already the half-width." },
   ],
   solution: {
     steps: [{ description: "$k = \\dfrac{\\pi}{2a} = \\dfrac{\\pi}{4} \\approx 0.7854$." }],
     finalAnswer: "$k \\approx 0.7854$",
   },
   explanation: {
-    correctIdea: "The tangent function's first divergence bounds how far the first branch of possible bound-state wavenumbers extends.",
+    correctIdea: "At $ka=\\pi/2$ the cosine inside the well reaches its first zero exactly at the wall, a shape that only infinitely high walls can force, so no finite decay rate $\\kappa$ can match it.",
     whyCorrect: "Direct substitution into $ka = \\pi/2$.",
     whyWrong: ["Using $a = 2$ as if it were the full width (rather than the half-width already specified) would give a different, incorrect divergence point."],
   },

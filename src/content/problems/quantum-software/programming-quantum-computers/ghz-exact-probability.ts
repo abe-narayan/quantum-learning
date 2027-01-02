@@ -34,16 +34,16 @@ export const ghzExactProbability: NumericProblem = {
     ],
   },
   hints: [
-    { text: "The GHZ state is an equal superposition of $|000\\rangle$ and $|111\\rangle$ only." },
-    { text: "Each term has amplitude $1/\\sqrt{2}$." },
-    { text: "Square the magnitude of the all-zeros amplitude. Only two terms share the total probability, and they share it equally." },
+    { text: "Follow the state one gate at a time. The Hadamard splits $|000\\rangle$ into two branches, and each CNOT flips its target only in a branch where its control is 1." },
+    { text: "Only two basis states have nonzero amplitude at the end. Write both down, each with the amplitude the Hadamard gave its branch." },
+    { text: "Square the magnitude of the all-zeros amplitude." },
   ],
   solution: {
-    steps: [{ description: "$|000\\rangle$'s amplitude is $1/\\sqrt{2}$, so $P(|000\\rangle) = 0.5$ exactly." }],
+    steps: [{ description: "The circuit produces $(|000\\rangle + |111\\rangle)/\\sqrt{2}$. The amplitude of $|000\\rangle$ is $1/\\sqrt{2}$, so $P(|000\\rangle) = 0.5$ exactly." }],
     finalAnswer: "0.5",
   },
   explanation: {
-    correctIdea: "runCircuit gives exactly 0.5. Sampled counts from sampleMeasurements scatter around that value.",
+    correctIdea: "The exact probability is 0.5, and runCircuit reproduces it up to floating-point rounding. Sampled counts from sampleMeasurements scatter around half the shots.",
     whyCorrect: "The Hadamard splits the amplitude evenly, and the two CNOTs copy that choice onto the other wires without changing its size. $|000\\rangle$ keeps amplitude $1/\\sqrt{2}$, so its probability is exactly one half, with the other half sitting on $|111\\rangle$.",
     whyWrong: ["0.125 shares the probability among all eight outcomes, but six of them have amplitude zero. 0.707 is the amplitude $1/\\sqrt{2}$ before squaring."],
   },

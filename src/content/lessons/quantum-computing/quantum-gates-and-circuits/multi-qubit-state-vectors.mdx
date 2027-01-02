@@ -123,7 +123,8 @@ the algebra.
   explanation="Matching coefficients against $a_0b_0=\tfrac{1}{\sqrt2}$, $a_0b_1=0$, $a_1b_0=0$, $a_1b_1=\tfrac{1}{\sqrt2}$ forces a contradiction no matter what you try: $a_0b_1=0$ needs $a_0=0$ or $b_1=0$, and either choice zeroes out one of the two nonzero terms. No product state reproduces this amplitude pattern. It is one of the states the parameter-counting argument above predicted had to exist. ($|{+}\rangle\otimes|{+}\rangle$ looks close, so check it by hand. It expands to $\tfrac12(|00\rangle+|01\rangle+|10\rangle+|11\rangle)$, with all four terms present where this state has two.)"
 />
 
-Here is the algebra. Suppose the state *were* a product
+Here is the algebra. Write $|a\rangle=a_0|0\rangle+a_1|1\rangle$ and
+$|b\rangle=b_0|0\rangle+b_1|1\rangle$, and suppose the state *were* a product
 $|a\rangle\otimes|b\rangle = a_0b_0|00\rangle+a_0b_1|01\rangle+a_1b_0|10\rangle+a_1b_1|11\rangle$.
 Matching coefficients:
 
@@ -171,6 +172,21 @@ qubits below and try to make the product state's determinant anything else.
 The Bell state beside it has determinant $\tfrac12$.
 
 <ProductGrid />
+
+The test also runs the other way. Suppose the determinant is zero. If the top
+row $(c_{00},c_{01})$ is not all zeros, the bottom row is then the top row times
+some number $k$, and
+
+$$
+|\psi\rangle = (|0\rangle+k|1\rangle)\otimes(c_{00}|0\rangle+c_{01}|1\rangle),
+$$
+
+a product once each factor is scaled to length $1$. If the top row is all
+zeros, the state is $|1\rangle\otimes(c_{10}|0\rangle+c_{11}|1\rangle)$. So a
+two-qubit state is a product when its determinant is zero and entangled
+otherwise. For example, $\tfrac{1}{\sqrt3}(|00\rangle+|01\rangle+|10\rangle)$
+has determinant $0-\tfrac{1}{\sqrt3}\cdot\tfrac{1}{\sqrt3}=-\tfrac13$, so it is
+entangled.
 
 ## What a product state says about each qubit
 
@@ -281,15 +297,15 @@ $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ does.
    A product state's array is an outer product $a_ib_j$, whose rows are all
    proportional to each other, so its determinant $c_{00}c_{11} - c_{01}c_{10}$
    must vanish. Here $\tfrac12\cdot\tfrac12 - \tfrac12\cdot\tfrac12 = 0$, so
-   the state is separable. That single number decides factorability for
-   any two-qubit state, and question 3 is a case where it does not vanish.
+   the state is a product state (also called *separable*). That single number
+   decides factorability for any two-qubit state, and question 3 is a case
+   where it does not vanish.
 
    The mistake is to pattern-match on "all four basis states are present, so
-   the qubits must be correlated". Here the presence of all four terms is
-   the *signature of independence*, not of entanglement, because two
-   independent coin flips also produce all four outcomes. What entanglement
-   requires is that the four amplitudes fail to factor as row times column,
-   and these do factor.
+   the qubits must be correlated". Two independent coin flips also produce all
+   four outcomes, so the presence of all four terms does not show
+   entanglement. What entanglement requires is that the four amplitudes fail to
+   factor as row times column, and these do factor.
 
    </details>
 
@@ -316,8 +332,10 @@ $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$.)
    $a_1b_1 = 0 \neq -\tfrac{1}{\sqrt2}$. Both branches contradict, so no
    $|a\rangle, |b\rangle$ exists. The determinant test agrees:
    $c_{00}c_{11} - c_{01}c_{10} = \left(\tfrac{1}{\sqrt2}\right)\left(-\tfrac{1}{\sqrt2}\right) - 0 = -\tfrac12$,
-   magnitude $\tfrac12$, so the state is not separable. Its entanglement
-   entropy is $1$ bit, the maximum a two-qubit state can carry.
+   magnitude $\tfrac12$, so the state is not a product. Its
+   [entanglement entropy](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states),
+   defined in a later course, is $1$ bit, the maximum a two-qubit state can
+   carry.
 
    The contradiction comes from the *zeros*. Whenever a two-qubit state has
    two vanishing amplitudes sitting diagonally opposite each other and two
@@ -382,4 +400,6 @@ $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$.)
   entangled.
 - $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$ provably cannot be written as
   any $|a\rangle\otimes|b\rangle$.
+- A two-qubit state vector is a product exactly when
+  $c_{00}c_{11}-c_{01}c_{10}=0$.
 - The two qubits of an entangled state have no state of their own.

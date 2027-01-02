@@ -68,6 +68,18 @@ export const lessonMeta = {
   Computing track, applies them to some specific system.
 </LessonHook>
 
+## What are the postulates of quantum mechanics?
+
+1. **States.** The state of a system is a normalized vector $|\psi\rangle$ in a
+   complex Hilbert space, fixed up to an overall phase.
+2. **Observables.** Each measurable quantity is a Hermitian operator, and its
+   eigenvalues are the only values a measurement can return.
+3. **Measurement.** The outcome with eigenvector $|e_i\rangle$ has probability
+   $|\langle e_i|\psi\rangle|^2$ (the Born rule), and the state becomes
+   $|e_i\rangle$.
+4. **Time evolution.** Between measurements the state of an isolated system
+   changes by a unitary operator.
+
 ## From the mathematics to the physics
 
 So far you've had two separate pieces. The Mathematical Foundations course
@@ -80,7 +92,7 @@ probabilities, and those amplitudes are taken to be complex, because the
 double-slit data calls for a continuously variable phase and complex numbers
 are the minimal, natural object with such a phase built in.
 
-The four statements below join the two. Three of them assign a piece of
+The four statements join the two. Three of them assign a piece of
 mathematics to a piece of physics, and the fourth says how the mathematics
 moves in time. For one system nothing else gets added later; what changes
 from system to system is which Hilbert space and which operators you plug
@@ -91,8 +103,8 @@ Mathematical Foundations built and the Quantum Computing track puts to work.)
 
 A postulate is a starting assumption that a theory is built from. You don't
 prove it the way you prove a theorem, or derive it from something more
-basic; it is accepted because its *consequences* match experiment. Quantum
-mechanics has just four, and you already have the mathematics each one needs.
+basic; it is accepted because its *consequences* match experiment. The list
+used here has four, and you already have the mathematics each one needs.
 
 These four have been stable since the late 1920s, and every experiment aimed
 at them since has agreed with them. What they *mean* is still unsettled. In
@@ -182,12 +194,23 @@ consequence you can test.
 Between measurements, the state of an isolated system evolves according to $|\psi(t)\rangle =
 U(t)|\psi(0)\rangle$ for a unitary operator $U(t)$.
 
-*Why unitary:* the Unitary Operators lesson proved unitary operators are
-exactly the ones that preserve inner products, hence norms. Evolution
+*Why unitary:* the Unitary Operators lesson proved that, in finite
+dimensions, unitary operators are exactly the ones that preserve inner
+products, hence norms. Evolution
 has to keep $|\psi\rangle$ normalized (total probability can't drift away
-from $1$ just from time passing), and unitarity is the necessary
-and sufficient condition for that. This course's Time Evolution and the
-Schrödinger Equation lesson makes $U(t)$ fully explicit.
+from $1$ just from time passing), and for an invertible linear operator
+unitarity is the necessary and sufficient condition for that.
+
+Many textbooks state this postulate as the Schrödinger equation,
+
+$$
+i\hbar\,\frac{d}{dt}|\psi(t)\rangle = H\,|\psi(t)\rangle
+$$
+
+where $H$ is the Hamiltonian, the operator for the energy. This course's
+lesson on
+[time evolution and the Schrödinger equation](/lessons/quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation)
+shows that the two forms agree and makes $U(t)$ fully explicit.
 
 <InteractiveSection title="Watch $U(t)$ act, one step at a time" description="The figure is the Bloch sphere, a map of the states $\alpha|0\rangle+\beta|1\rangle$ of a two-level system such as a qubit: $|0\rangle$ is at the top, $|1\rangle$ at the bottom, and equal superpositions of the two are on the equator. The buttons $X$, $H$ and the rest are gates, and each applies one unitary $U$. Press a few. Watch whether the point ever leaves the surface, and after each gate add the two percentages beside $|0\rangle$ and $|1\rangle$, which are $|\alpha|^2$ and $|\beta|^2$. Keeping that total at 100% for every state is what makes an operator unitary, and so a valid time evolution under Postulate 4.">
   <LazyBlochSphereExplorer />
@@ -201,6 +224,15 @@ Schrödinger Equation lesson makes $U(t)$ fully explicit.
 | 2. Observables | Measurable quantity = Hermitian operator | Real outcomes require real eigenvalues |
 | 3. Measurement | Outcome probability = $\lvert\langle e_i\lvert\psi\rangle\rvert^2$ | The rule the interference data forces |
 | 4. Dynamics | Time evolution = unitary operator | Normalization must be preserved over time |
+
+### Why do some books give five or six postulates?
+
+They group the same content differently. Cohen-Tannoudji, Diu and Laloë give
+six, because the possible results, their probabilities and the state after a
+measurement are separate postulates there. Courses that give five often add the
+rule for the average value of an observable. Nielsen and Chuang give four, but
+not the same four: observables are part of measurement, and the fourth is the
+tensor product rule for combining systems.
 
 ## What the postulates do not specify
 
@@ -216,7 +248,7 @@ specific Hilbert space and operators differ.
 
 That comes with one qualification. Postulate
 3 is written above for an observable whose spectrum is discrete, with one
-eigenvector per outcome. That is what a qubit has, and what every
+eigenvector per outcome. That is what a qubit has, and what nearly every
 calculation in this course uses. Position and momentum have neither:
 their spectra are continuous, and $\hat x$ has no normalizable
 eigenvector at all, so the sum over $i$ becomes an integral and
@@ -230,8 +262,8 @@ Computing track applies the same four, unchanged, to qubits.
 
 ## Worked example: a two-level system
 
-**A two-level system (any system with exactly two possible outcomes for
-some observable $A$, with eigenvalues $+1,-1$ and eigenvectors
+**A two-level system (one with a two-dimensional Hilbert space, here with
+an observable $A$ that has eigenvalues $+1,-1$ and eigenvectors
 $|e_+\rangle,|e_-\rangle$) is prepared in state
 $|\psi\rangle=\cos(\pi/6)|e_+\rangle+\sin(\pi/6)|e_-\rangle$. Find
 $P(+1)$, $P(-1)$, and $\langle A\rangle$.**
@@ -374,8 +406,9 @@ state, even though they look different as vectors.
 
    So the requirement is two conditions at once: real eigenvalues, because
    readings are real numbers, and an orthonormal eigenbasis, because the
-   Born rule needs one. A unitary operator has the second without the
-   first, and the matrix $A$ above has the first without the second. In
+   Born rule needs one. The unitary operator $S$, with eigenvalues $1$ and
+   $i$, has the second without the first, and the matrix $A$ above has the
+   first without the second. In
    finite dimensions the Hermitian operators are exactly the operators with
    both, which is what the spectral theorem in the Hermitian Operators
    lesson delivers.
@@ -388,9 +421,9 @@ state, even though they look different as vectors.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Because the Unitary Operators lesson proved that unitary operators are
-   exactly the ones preserving inner products, hence norms, and total
-   probability has to stay at $1$ as time passes.
+   Because the Unitary Operators lesson proved that, in finite dimensions,
+   unitary operators are exactly the ones preserving inner products, hence
+   norms, and total probability has to stay at $1$ as time passes.
 
    Invertibility alone is far too weak. Take
    $M=\begin{pmatrix}2&0\\0&1\end{pmatrix}$, which is invertible and not
@@ -413,8 +446,9 @@ state, even though they look different as vectors.
    course has built rests on that linearity, and nonlinear quantum
    evolutions can permit faster-than-light signaling.
 
-   Preserving the norm of every vector is equivalent to preserving
-   every inner product, which is equivalent to $U^\dagger U = I$. So
+   For an invertible linear operator, preserving the norm of every vector is
+   equivalent to preserving every inner product, which is equivalent to
+   $U^\dagger U = I$, and so to $U^\dagger = U^{-1}$. So
    unitarity is not one candidate condition among several that happen to
    work. It is a restatement of the requirement itself, which is why
    Postulate 4 can name it without further justification.

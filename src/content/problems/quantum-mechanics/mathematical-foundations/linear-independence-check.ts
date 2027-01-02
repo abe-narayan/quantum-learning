@@ -34,8 +34,8 @@ export const linearIndependenceCheck: MultipleChoiceProblem = {
   },
   hints: [
     { text: "For a pair of vectors, dependence means one is a scalar multiple of the other, so scan each pair for a common factor rather than solving anything." },
-    { text: "The scalar may be any complex number, not only a real one, so a factor of $i$ counts as dependence just as much as a factor of 2 does." },
-    { text: "One pair contains the zero vector. Ask whether the zero vector can be written as a multiple of the other one, and what that says about the pair." },
+    { text: "The scalar may be any complex number, not only a real one, and it may also be zero." },
+    { text: "To confirm a choice, set $a\\,v_1 + b\\,v_2 = 0$ for its two vectors $v_1, v_2$, write one equation per coordinate, and see whether $a = b = 0$ is forced." },
   ],
   solution: {
     steps: [

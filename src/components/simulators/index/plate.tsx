@@ -26,12 +26,12 @@ export const PLATE: Group[] = [
       },
       {
         id: "complex-amplitude-explorer",
-        line: "An arrow with a length and a direction. The length squared is the probability.",
+        line: "A complex amplitude is an arrow with a length and a phase. The length squared is the probability.",
         Picture: AmplitudePicture,
       },
       {
         id: "compare-states-explorer",
-        line: "One state as a point, as two complex numbers and as two probabilities.",
+        line: "One qubit state as a point, as two complex numbers and as two probabilities.",
         Picture: ThreeViewsPicture,
       },
     ],
@@ -42,19 +42,20 @@ export const PLATE: Group[] = [
     items: [
       {
         id: "two-qubit-explorer",
-        line: "Entangle two qubits, measure one, and see what that says about the other.",
+        line: "Two-qubit entanglement: entangle a pair, measure one qubit, and see what that says about the other.",
         Picture: TwoQubitPicture,
       },
       {
         id: "circuit-builder",
-        line: "Put gates on wires and step through the state after each one.",
+        line: "Build a quantum circuit on two or three wires and step through the state after each gate.",
         Picture: CircuitPicture,
       },
       {
         id: "chsh-bell-test",
         line: (
           <>
-            Turn the detectors and push <i>S</i> past 2, the limit for answers each particle carries with it in advance.
+            A CHSH inequality test: turn the detectors and push <i>S</i> past 2, the limit for answers each particle
+            carries with it in advance.
           </>
         ),
         Picture: BellPicture,
@@ -68,7 +69,7 @@ export const PLATE: Group[] = [
     items: [
       {
         id: "wavefunction-explorer",
-        line: "Send a wave packet at a wall it does not have the energy to climb.",
+        line: "Quantum tunneling: send a wave packet at a wall it does not have the energy to climb.",
         Picture: WavePicture,
       },
       {
@@ -80,8 +81,8 @@ export const PLATE: Group[] = [
         id: "rabi-explorer",
         line: (
           <>
-            Drive a qubit and see why a detuned, <span className="whitespace-nowrap">off-frequency</span> pulse never
-            fully flips it.
+            Drive a qubit through a Rabi cycle and see why a detuned,{" "}
+            <span className="whitespace-nowrap">off-frequency</span> pulse never fully flips it.
           </>
         ),
         Picture: RabiPicture,
@@ -94,7 +95,7 @@ export const PLATE: Group[] = [
     items: [
       {
         id: "grover-explorer",
-        line: "Flip the marked amplitude, reflect all of them about the mean, repeat.",
+        line: "Grover’s algorithm: flip the marked amplitude, reflect all of them about the mean, repeat.",
         Picture: GroverPicture,
       },
       {
@@ -104,7 +105,7 @@ export const PLATE: Group[] = [
       },
       {
         id: "qaoa-explorer",
-        line: "Tune two angles so a quantum circuit favors good cuts of a graph.",
+        line: "QAOA: tune two angles so a quantum circuit favors good cuts of a graph.",
         Picture: MaxCutPicture,
       },
     ],
@@ -115,17 +116,17 @@ export const PLATE: Group[] = [
     items: [
       {
         id: "density-matrix-explorer",
-        line: "A qubit you only partly know sits inside the sphere, not on it.",
+        line: "Density matrix: a qubit you only partly know sits inside the Bloch sphere, not on it.",
         Picture: MixedPicture,
       },
       {
         id: "noise-explorer",
-        line: "Apply noise step by step and see where each kind takes a qubit.",
+        line: "Apply quantum noise channels step by step and see where each kind takes a qubit.",
         Picture: DecayPicture,
       },
       {
         id: "syndrome-explorer",
-        line: "Find a flipped qubit with two parity checks, without reading the data.",
+        line: "Quantum error correction: find a flipped qubit with two parity checks, without reading the data.",
         Picture: CodePicture,
       },
     ],

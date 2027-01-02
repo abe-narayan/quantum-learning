@@ -18,7 +18,7 @@ export const periodFindingTotalProbability: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Add up the measurement probabilities of the period-finding circuit over every possible outcome for $a = 7$, $N = 15$, $t = 6$. What should the total equal?",
+    prompt: "Add up the measurement probabilities of the period-finding circuit over every possible outcome for $a = 7$, $N = 15$ and $t = 6$ counting qubits. What should the total equal?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -35,7 +35,7 @@ export const periodFindingTotalProbability: NumericProblem = {
   hints: [
     { text: "This is a full probability distribution over the counting register's outcomes." },
     { text: "Recall the normalization constraint every measurement-outcome distribution obeys, whatever circuit produced it." },
-    { text: "No special property of period finding changes this basic normalization fact." },
+    { text: "You do not need the individual probabilities. Every gate in the circuit is unitary, so think about what that preserves from the first state to the last." },
   ],
   solution: {
     steps: [{ description: "Any valid probability distribution over measurement outcomes sums to exactly 1, by normalization." }],

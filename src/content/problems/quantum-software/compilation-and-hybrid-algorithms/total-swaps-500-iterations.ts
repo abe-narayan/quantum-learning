@@ -35,7 +35,7 @@ export const totalSwaps500Iterations: NumericProblem = {
       {
         value: value + 1,
         feedback:
-          "One layer too many. The exact solution is not a whole number, and at this count the routing has already dropped under one half, so the largest layer count that still qualifies is the one below.",
+          "This looks like the exact solution rounded up. Put your layer count $N$ back into $0.995^{12N}$ and check whether the result is still 0.5 or better.",
       },
       {
         value: Math.floor(Math.log(0.5) / Math.log(cnotFidelity) / swapsPerLayer),

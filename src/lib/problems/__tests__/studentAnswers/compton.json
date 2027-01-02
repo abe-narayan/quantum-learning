@@ -1,0 +1,33 @@
+{
+  "compton-shift-of-visible-light": {
+    "right": [
+      "The change is tiny, a few pm, and visible wavelengths are hundreds of nm.",
+      "delta lambda is only like 2.4 pm and blue light is 450 nm so you cant tell",
+      "The shift is the same for all wavelengths but the percentage change is way smaller for blue light because its wavelength is so much bigger",
+      "the biggest possible change is 4.85 pm, which is nothing next to 450 nm",
+      "It does shift, but only by picometers, and blue light's wavelength is about 100,000 times that",
+      "because the shift only depends on angle, and for long wavelengths it is a tiny percentage",
+      "The shift is a few trillionths of a meter. Compared to the wavelength of blue light that is far too small to see.",
+      "Blue light has a much longer wavelength than x-rays so the same shift is a much smaller fraction of it",
+      "the wavelength change is about 2 picometers and blue light is around 450 nanometers, so it is way too small to notice",
+      "blue light waves are thousands of times longer than x-rays and the shift is the same size for both, so you would never see it",
+      "max change is 2h/mc = 4.85 pm. 4.85/450000 = 0.001% so the color looks the same",
+      "The shift is tiny compared to the wavelength of visible light",
+      "The compton wavelength is so small relative to the wavelength of blue light that the percentage change is negligible"
+    ],
+    "wrong": [
+      "Blue light does not scatter off electrons, only X-rays do.",
+      "Blue photons have less energy so the shift is smaller.",
+      "The formula only works for X-rays because visible light is a wave",
+      "Visible light has a long wavelength so the formula gives a smaller shift",
+      "The electron absorbs the blue light so it cannot come out",
+      "The shift is large but our eyes are too slow to see it",
+      "Visible light has a long wavelength.",
+      "Blue light has a wavelength of 450 nm and its photons move too slowly to collide with electrons.",
+      "The shift grows with the wavelength, so for blue light it is the same color range.",
+      "The shift is proportional to the wavelength of blue light, so it is too small",
+      "blue light has a wavelength of 450 nm and the shift is 450 nm so it is not visible",
+      "The same amount of light comes out and blue light has a long wavelength"
+    ]
+  }
+}

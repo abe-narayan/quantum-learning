@@ -39,7 +39,7 @@ export const compositeSystemDimension: NumericProblem = {
     finalAnswer: "$12$",
   },
   explanation: {
-    correctIdea: "Composite quantum systems multiply dimensions, not add them. This is the mathematical origin of the exponential growth seen in multi-qubit systems.",
+    correctIdea: "Each basis state of $A$ can occur together with each basis state of $B$, so the combined system has one basis state for every pair and the dimensions multiply.",
     whyCorrect: "Directly applying $\\dim(V\\otimes W) = \\dim(V)\\cdot\\dim(W)$ with 3 and 4 gives 12.",
     whyWrong: ["Adding 3+4=7 counts the basis vectors of A and B separately. The tensor product has one basis vector for every pairing of an A vector with a B vector, so adding dimensions would give 7 states where there are 12."],
   },

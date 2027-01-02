@@ -205,11 +205,19 @@ traversed more slowly.
 For a spin in a turning field, the case worked below, the leakage can be
 found exactly. Start the spin along a field of precession frequency
 $\omega_0$ and turn the field at $\omega$ on a cone of half-angle $\theta$.
-The largest probability of finding the spin in the other state grows from
-zero with $\omega/\omega_0$. For $\theta=60°$ it is already a quarter at
-$\omega=\omega_0$.
+With $x=\omega/\omega_0$, the largest probability of finding the spin in the
+other state is
 
-<LeakageCurve ariaLabel="Largest probability of jumping to the other spin state against the ratio of turning frequency to field frequency, for a chosen cone half-angle. It starts at zero and rises, following a dashed parabola for small ratios and leaving it as the ratio approaches one." />
+$$
+P_{\max}=\frac{x^2\sin^2\theta}{1+2x\cos\theta+x^2}.
+$$
+
+This is the squared sine of the angle between $\hat n$ and
+$\omega_0\hat n+\omega\hat z$, the fixed vector the spin precesses about in the
+frame turning with the field. For $\theta=60°$ it is already a quarter at
+$x=1$.
+
+<LeakageCurve ariaLabel="Largest probability of jumping to the other spin state against the ratio of turning frequency to field frequency, for a chosen cone half-angle. It starts at zero and rises, following a dashed parabola for small ratios and leaving it as the ratio approaches one. For half-angles of 110 degrees or more it reaches 100 percent, at the ratio minus one over cosine theta, and then falls." />
 
 ### Why the extra phase is geometric
 
@@ -226,6 +234,13 @@ parameters; around a closed loop the integral is written $\oint$) depends
 only on the **path** $R(t)$ traces through parameter space, not on how fast
 it's traversed. Because it depends on the path and
 not on time, $\gamma_n$ is called **geometric**. It is **Berry's phase**.
+
+**Can a choice of phases remove it?** Replacing $|n\rangle$ by the equally
+good $e^{i\chi(R)}|n\rangle$ changes $\gamma$ by minus the change in $\chi$
+between the path's ends. On an open path that can be any number, so the phase
+can be chosen away. On a closed loop the new $|n\rangle$ must return to
+itself, so $\chi$ changes by a multiple of $2\pi$, and $\gamma$ is fixed
+modulo $2\pi$.
 
 ### Berry phase for spin-1/2 in a rotating field
 
@@ -246,6 +261,17 @@ $\langle\psi(t_i)|\psi(t_{i+1})\rangle$ at each one; $\gamma$ is minus that
 sum. The closed-form prediction to compare with is $\gamma=-\tfrac12\Omega$,
 minus half the **solid angle** $\Omega=2\pi(1-\cos\theta)$ the loop encloses
 on the sphere of field directions.
+
+That prediction comes from the integral. Only the $|1\rangle$ term depends on
+$\phi$, so $\langle n|\partial_\phi n\rangle=i\sin^2(\theta/2)$, and
+
+$$
+\begin{aligned}
+\gamma&=i\int_0^{2\pi}\langle n|\partial_\phi n\rangle\,d\phi \\
+&=-2\pi\sin^2(\theta/2) \\
+&=-\pi(1-\cos\theta).
+\end{aligned}
+$$
 
 <PredictBeforeReveal
   question="Take the cone with $\theta = 60^{\circ}$, where the loop above gives $\gamma = -\pi/2$. Now run the field round the same circle the opposite way. What is $\gamma$?"

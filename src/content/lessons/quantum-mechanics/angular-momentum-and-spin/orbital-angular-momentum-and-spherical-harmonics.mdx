@@ -151,6 +151,36 @@ The orthogonality follows from $\vec L^{\,2}$ and $L_z$ being Hermitian,
 since eigenfunctions of a Hermitian operator with distinct eigenvalues are
 orthogonal, as shown in Operators, Observables & Measurement.
 
+<details className="answer-reveal">
+<summary>Where these formulas come from</summary>
+
+In spherical angles the ladder operators are
+
+$$
+L_\pm=\hbar e^{\pm i\varphi}\left(\pm\partial_\theta+i\cot\theta\,\partial_\varphi\right)
+$$
+
+The top state cannot be raised, so $L_+Y_l^l=0$. With
+$Y_l^l=f(\theta)\,e^{il\varphi}$ this says $f'=l\cot\theta\,f$, which is
+solved by $f=\sin^l\theta$. Normalization fixes the constant in front, and
+$L_-$ steps down through the other values of $m$.
+
+For $l=1$, start from $Y_1^1=-c\,\sin\theta\,e^{i\varphi}$ with
+$c=\sqrt{3/8\pi}$:
+
+$$
+\begin{aligned}
+L_-Y_1^1 &= \hbar e^{-i\varphi}\left(-\partial_\theta+i\cot\theta\,\partial_\varphi\right)Y_1^1 \\
+&= 2c\,\hbar\cos\theta
+\end{aligned}
+$$
+
+The [ladder operator formula](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum)
+says $L_-Y_1^1=\sqrt2\,\hbar\,Y_1^0$, so $Y_1^0=\sqrt2\,c\cos\theta$, which
+is the formula above.
+
+</details>
+
 ## The s, p and d orbital shapes
 
 Chemists call the states with $l=0,1,2$ the s, p and d orbitals.
@@ -162,7 +192,9 @@ picked for convenience. Up to phase they are the only simultaneous
 $\vec L^{\,2}$ and $L_z$ eigenstates, which is why the angular shapes of
 atomic orbitals are the same in every atom.
 Chemistry's real $p_x$ and $p_y$ are sums and differences of the
-$m=\pm1$ pair.
+$m=\pm1$ pair. For example, $p_x=(Y_1^{-1}-Y_1^{1})/\sqrt2$ is proportional
+to $\sin\theta\cos\varphi$, the $p_z$ shape turned to point along $x$. It
+still has $l=1$, but it is not an $L_z$ eigenstate.
 
 Here is $|Y_l^m|^2$ for every $m$ with $l\le2$, computed from those
 functions:
@@ -201,9 +233,9 @@ $$
 \end{aligned}
 $$
 
-So the coefficient $\sqrt{3/4\pi}$ is right. Numerical integration on a
-finite grid gives $\approx1.0000308$, off by the grid's discretization
-error, which shrinks as the grid gets finer.
+So the coefficient $\sqrt{3/4\pi}$ is right. The midpoint rule on a
+$200\times200$ grid gives $\approx1.0000308$, off by the grid's
+discretization error, which shrinks as the grid gets finer.
 
 ## Two mistakes to avoid
 

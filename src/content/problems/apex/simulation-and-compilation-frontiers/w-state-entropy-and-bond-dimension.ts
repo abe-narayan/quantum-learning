@@ -15,7 +15,7 @@ export const wStateEntropyAndBondDimension: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "The 3-qubit $W$ state $|W\\rangle = (|100\\rangle + |010\\rangle + |001\\rangle)/\\sqrt{3}$ is reshaped into a matrix across the cut between qubit 1 and qubits {2,3}. Its reduced density matrix on qubit 1 works out to $\\rho_1 = \\mathrm{diag}(2/3, 1/3)$. Compute the entanglement entropy $S(\\rho_1)$ across this cut, in bits. (Bond dimension here is also 2, the same as GHZ at this cut.)",
+      "The 3-qubit $W$ state $|W\\rangle = (|100\\rangle + |010\\rangle + |001\\rangle)/\\sqrt{3}$ is reshaped into a matrix across the cut between qubit 1 and qubits {2,3}. Its reduced density matrix on qubit 1 works out to $\\rho_1 = \\mathrm{diag}(2/3, 1/3)$. Compute the entanglement entropy $S(\\rho_1)$ across this cut, in bits. (Bond dimension here is also 2, the same as for the GHZ state $(|000\\rangle + |111\\rangle)/\\sqrt{2}$ at this cut.)",
     inputHint: "bits, to 3 decimal places",
   },
   answer: {

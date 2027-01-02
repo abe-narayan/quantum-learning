@@ -363,6 +363,7 @@ export function makeRun(state: State): Run {
 export function measure(psi: Wavefunction1D, halfWidth = 0) {
   const { x, dx } = psi.grid;
   const density = psi.probabilityDensity();
+  const beyond = (at: number) => Math.min(1, Math.max(0, (at - halfWidth) / dx + 0.5));
   let total = 0;
   let first = 0;
   let second = 0;
@@ -373,8 +374,9 @@ export function measure(psi: Wavefunction1D, halfWidth = 0) {
     total += p;
     first += x[i] * p;
     second += x[i] * x[i] * p;
-    if (x[i] < -halfWidth) near += p;
-    else if (x[i] > halfWidth) far += p;
+    // An edge on a grid point splits that point's share in two.
+    near += p * beyond(-x[i]);
+    far += p * beyond(x[i]);
   }
   const mean = first / total;
   return { density, total, mean, spread: Math.sqrt(Math.max(0, second / total - mean * mean)), near, far };

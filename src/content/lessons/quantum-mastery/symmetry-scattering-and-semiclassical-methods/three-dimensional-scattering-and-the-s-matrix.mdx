@@ -128,7 +128,9 @@ $$
 $$
 
 and the scattering amplitude $f(\theta)$ fixes how many particles leave in
-each direction. The total cross section $\sigma$ says how much is scattered,
+each direction. The wave number $k$ is set by the energy,
+$E=\hbar^2k^2/2m$ for a particle of mass $m$, and $\theta$ is the angle from
+the beam, which runs along $z$. The total cross section $\sigma$ says how much is scattered,
 as an area: it is the area of the incoming beam through which as many
 particles pass each second as are scattered. The differential cross section
 $d\sigma/d\Omega$ is the part of that area sent into each unit of solid
@@ -163,8 +165,8 @@ scattering lessons applies unchanged. Two things are new:
 $\hbar^2l(l+1)/2mr^2$, absent from any real 1D problem, pushing the
 particle away from $r=0$ for $l>0$; (2) the boundary condition
 $u_l(0)=0$ (needed for the actual 3D wavefunction $R_l(r)=u_l(r)/r$ to
-stay finite at the origin) replaces the 1D problem's free asymptotic
-condition on *both* sides. And because $l$ is conserved (a central
+stay finite at the origin), which takes the place of a 1D problem's
+left-hand region. And because $l$ is conserved (a central
 potential cannot scatter a particle from one $l$ into another), the full
 3D problem splits into a **discrete, independent set of 1D-like
 scattering problems**, one per $l$, usually called **partial-wave
@@ -194,8 +196,8 @@ built entirely from the set $\{\delta_l\}$.
 
 The scattering amplitude and cross sections come from matching the
 partial-wave sum to the boundary condition "incident plane wave plus
-outgoing spherical wave". The algebra is long and standard, and the result
-is cited here:
+outgoing spherical wave". The result is cited here, with the matching
+folded below it:
 
 <TheoremBox title="Partial-wave cross-section formula" provenance="cited">
 <TheoremNote>
@@ -230,9 +232,28 @@ $$
 
 </TheoremBox>
 
+<details className="answer-reveal">
+<summary>Where the amplitude comes from</summary>
+
+The plane wave has the standard expansion
+$e^{ikz}=\sum_l(2l+1)\,i^l j_l(kr)P_l(\cos\theta)$, and at large $r$,
+$j_l(kr)\to\sin(kr-l\pi/2)/kr$. The full solution has the same form in each
+channel, with $\sin(kr-l\pi/2+\delta_l)$ and an unknown coefficient. The
+difference $\psi-e^{ikz}$ must be purely outgoing, so its $e^{-ikr}$ parts
+cancel. That fixes the coefficient at $(2l+1)\,i^le^{i\delta_l}$ and leaves
+
+$$
+\psi-e^{ikz}\to\frac{e^{ikr}}{r}\sum_l(2l+1)\,\frac{e^{2i\delta_l}-1}{2ik}\,P_l(\cos\theta),
+$$
+
+which is $f(\theta)\,e^{ikr}/r$, since
+$(e^{2i\delta_l}-1)/2i=e^{i\delta_l}\sin\delta_l$.
+
+</details>
+
 $\sigma$ is a sum of squares because the Legendre polynomials are
-orthogonal, so every cross term vanishes when $|f(\theta)|^2$ is integrated
-over solid angle.
+orthogonal, $\int P_lP_{l'}\,d\Omega=4\pi\,\delta_{ll'}/(2l+1)$, so every
+cross term vanishes when $|f(\theta)|^2$ is integrated over solid angle.
 
 <DefinitionBox title="S-matrix">
 
@@ -268,9 +289,10 @@ $$
 \end{aligned}
 $$
 
-This is exact. Substituting into the cross-section formula above (keeping only $l=0$, the dominant
-channel at low energy, since higher $l$'s are suppressed by the
-centrifugal barrier):
+This is exact. At low energy the centrifugal barrier keeps every higher $l$
+away from the sphere: a particle passing the center at distance $b$ has
+angular momentum $\hbar kb$, so only $l\lesssim ka$ comes within $a$. Keeping
+$l=0$ alone in the cross-section formula above gives
 
 $$
 \sigma_0(ka) = \frac{4\pi}{k^2}\sin^2(ka)
@@ -315,6 +337,12 @@ Plot the free wave against the hard-sphere wave and you can see it.
     ariaLabel="Free wave sin(kr) versus the actual hard-sphere s-wave u0(r) proportional to sin(kr plus delta0), plotted against radius r past the hard wall at r=a, with a slider over ka from 0.5 to 4. Because delta0 equals minus ka, the two curves differ by a horizontal shift of exactly one sphere radius at every ka; what changes across frames is the wavelength, so the same fixed shift spans a larger fraction of a wavelength and becomes easier to see"
   />
 </InteractiveSection>
+
+An attractive potential shifts the wave the other way. For a well of depth
+$V_0$ and radius $a$, matching $u_0'/u_0$ at $r=a$ gives
+$q\cot qa=k\cot(ka+\delta_0)$ with $q^2=k^2+2mV_0/\hbar^2$. At
+$2mV_0a^2/\hbar^2=2$ and $ka=0.5$ this is $\delta_0=+0.861$: the well pulls
+the wave inward, where the hard sphere's $\delta_0=-0.5$ pushes it outward.
 
 ## The low-energy cross section
 

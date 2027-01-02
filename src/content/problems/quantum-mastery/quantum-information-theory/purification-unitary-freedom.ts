@@ -22,17 +22,17 @@ export const purificationUnitaryFreedom: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["trace", "partial trace", "traced out", "tracing out"],
+        phrases: ["trace", "partial trace", "traced out", "tracing out", "Tr_B", "ignoring b", "ignore that system", "traced away", "throw b away", "averaging over b"],
         missingFeedback:
           "The reduced state is not the whole state. Say what operation you apply to the global projector to get it, because that operation is what makes W invisible.",
       },
       {
-        phrases: ["unitary", "cancels", "cyclic", "w w-dagger", "identity", "disappears", "removes anything done", "kills w", "sums over anyway"],
+        phrases: ["unitary", "cancels", "cyclic", "w w-dagger", "identity", "disappears", "removes anything done", "kills w", "sums over anyway", "cancelled", "absorbs w", "washed out", "does nothing", "invisible", "doesnt care", "basis independent", "is invariant"],
         missingFeedback:
           "You have named the operation. Now say what happens to W and its adjoint underneath it, and what they come to when they meet.",
       },
       {
-        phrases: ["conjugate rho", "conjugates it directly", "conjugates rho", "is conjugated", "u rho", "nothing absorbs", "nothing to absorb", "survives", "acts directly", "directly on rho", "directly on the reduced state", "transforms rho", "generally changes", "generally different", "conjugates the state", "rotates rho", "rotates the eigenvectors", "on a changes rho", "usually different", "to absorb", "on a nothing"],
+        phrases: ["conjugate rho", "conjugates it directly", "conjugates rho", "is conjugated", "u rho", "nothing absorbs", "nothing to absorb", "survives", "acts directly", "directly on rho", "directly on the reduced state", "transforms rho", "generally changes", "generally different", "conjugates the state", "rotates rho", "rotates the eigenvectors", "on a changes rho", "usually different", "to absorb", "on a nothing", "to eat it", "see it change", "covariantly", "conjugate the reduced", "changes density matrix of a", "nothing kills"],
         missingFeedback: "Now put the unitary on A instead. Does the trace over B still remove it?",
       },
     ],

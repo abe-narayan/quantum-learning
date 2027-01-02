@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ComplexAmplitudeExplorer } from "../ComplexAmplitudeExplorer";
+import { chance } from "../narration";
 import type { SimulatorState } from "@/lib/simulatorLinks";
 
 const page = vi.hoisted(() => ({ query: "", offered: {} as SimulatorState }));
@@ -34,6 +35,27 @@ describe("the amplitude link", () => {
   it("shortens an arrow longer than 1 to the circle, keeping its direction", () => {
     const state = offered("amp_mode=single&amp_re=0.9&amp_im=1.2");
     expect([state.amp_re, state.amp_im]).toEqual(["0.600", "0.800"]);
+  });
+});
+
+describe("the printed chance", () => {
+  it("is 0% or 100% only for an outcome that is impossible or certain", () => {
+    expect([0, 0.0025, 0.5, 0.9997, 1].map(chance)).toEqual(["0%", "under 1%", "50%", "over 99%", "100%"]);
+  });
+
+  it("adds to 100% for the two outcomes at an exact half", () => {
+    // |α| = 0.5 and δ = 150° give P(+) = 1/8.
+    expect([0.125, 0.875].map(chance)).toEqual(["12%", "88%"]);
+  });
+
+  it("is the same after a copied link, on the circle and just inside it", () => {
+    const reread = (query: string) => {
+      page.query = new URLSearchParams(offered(query) as Record<string, string>).toString();
+      return renderToStaticMarkup(createElement(ComplexAmplitudeExplorer));
+    };
+    // 1 + i is cut back to the circle. 0.99 + 0.14i is on the slider's grid, at 0.9997.
+    expect(reread("amp_mode=single&amp_re=1&amp_im=1")).toContain("has probability 100%.");
+    expect(reread("amp_mode=single&amp_re=0.99&amp_im=0.14")).toContain("has probability over 99%.");
   });
 });
 

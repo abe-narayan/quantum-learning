@@ -20,7 +20,7 @@ export const czAmplitudeOnEleven: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Using the same $|0\\rangle\\langle0|\\otimes I + |1\\rangle\\langle1|\\otimes U$ construction with $U=Z$, apply controlled-$Z$ (control = qubit 0, target = qubit 1) to $|11\\rangle$. What is the resulting (real) amplitude on $|11\\rangle$?",
+      "The controlled version of a one-qubit gate $U$ is $|0\\rangle\\langle0|\\otimes I + |1\\rangle\\langle1|\\otimes U$, with the control written first. Taking $U=Z$, apply controlled-$Z$ (control = qubit 0, target = qubit 1) to $|11\\rangle$. What is the resulting (real) amplitude on $|11\\rangle$?",
     inputHint: "as a signed number",
   },
   answer: {
@@ -29,14 +29,14 @@ export const czAmplitudeOnEleven: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "CZ never changes which basis state you're in, only its sign. Recall what Z alone does to $|1\\rangle$.",
     nearMisses: [
-      { value: 1, feedback: "The sign is the whole effect here. Z flips the sign of $|1\\rangle$, and the target is 1, so the amplitude comes out negative." },
-      { value: 0, feedback: "No amplitude leaves $|11\\rangle$: CZ is diagonal, so it never moves probability between basis states. Only the sign changes." },
+      { value: 1, feedback: "+1 is what you get if the target is left untouched. The control is 1 here, so $Z$ does act: check what $Z$ does to $|1\\rangle$." },
+      { value: 0, feedback: "0 would mean the amplitude left $|11\\rangle$, as it would under CNOT. CZ is diagonal, so it never moves amplitude between basis states." },
     ],
   },
   hints: [
     { text: "The control (qubit 0) is 1 in $|11\\rangle$, so the $U = Z$ part of the construction applies to the target." },
-    { text: "$Z|1\\rangle = -|1\\rangle$: $Z$ leaves the basis state unchanged but flips its sign." },
-    { text: "So CZ leaves the state on the same basis state, and only the sign in front changes. Read off the resulting amplitude, sign included." },
+    { text: "The target is in $|1\\rangle$. Write out the matrix of $Z$, or recall its action on the two basis states, and apply it to that one." },
+    { text: "Put the target's result back beside the control, which is unchanged, and read the number in front of $|11\\rangle$, sign included." },
   ],
   solution: {
     steps: [

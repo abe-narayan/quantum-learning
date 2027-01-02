@@ -43,6 +43,13 @@ measurement as an instantaneous, ideal projection. Real readout takes time
 superconducting chip, about 145 μs in the 99.99% result quoted below),
 picks up noise and has a measurable error rate.
 
+This lesson follows superconducting qubits, read through a microwave resonator.
+[Trapped ions](/lessons/quantum-hardware/physical-qubit-platforms/trapped-ions)
+and neutral atoms are read with laser light: in an ion, one state glows and the
+other stays dark. In a
+[spin qubit](/lessons/quantum-hardware/physical-qubit-platforms/spin-qubits),
+the spin decides where a charge sits, and a sensor detects the charge.
+
 ## Dispersive readout and readout error
 
 ### Measuring a resonator instead of the qubit
@@ -88,6 +95,12 @@ comes back differently. Drag the probe frequency below and compare the two
 answers.
 
 <DispersiveTransmission />
+
+For an ideal two-level qubit, the two resonances sit $\chi=g^2/\Delta$ on either
+side of the bare resonator frequency. Here $g$ is the coupling strength and
+$\Delta\gg g$ the gap between the qubit and resonator frequencies. With
+$g/2\pi=50$ MHz and $\Delta/2\pi=1$ GHz, $\chi/2\pi=2.5$ MHz. A transmon's
+third level usually makes it smaller.
 
 ### Readout fidelity
 
@@ -151,6 +164,19 @@ cloud its spread, and it's that spread, not the classifier, that lets
 some $|0\rangle$ shots land on the $|1\rangle$ side of the boundary (and
 vice versa). Along with relaxation during the readout window, this is one
 physical source of single-shot readout errors.
+
+### How long should a readout last?
+
+The separation of the clouds, in spreads, grows as $\sqrt{t}$. A decay from
+$|1\rangle$ spoils the answer mainly if it comes in the first half of the
+window, which has probability $1-e^{-t/2T_1}$. With 3 spreads after 200 ns and $T_1=50$ μs, the
+middle row is the best of these three:
+
+| Readout time $t$ | Separation | Wrong from noise | $\lvert1\rangle$ wrong from decay |
+|---|---|---|---|
+| 200 ns | 3 | 6.7% | 0.2% |
+| 800 ns | 6 | 0.13% | 0.8% |
+| 3.2 μs | 12 | under 0.0001% | 3.1% |
 
 ### Readout error in the error budget
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { COURSES } from "@/lib/content/curriculum";
 import { getLessonMeta } from "@/lib/content/lessons";
 import { getProblem } from "@/lib/problems/registry";
 import type { ProblemProgress } from "@/lib/problems/progress/types";
@@ -69,6 +70,14 @@ describe("placement", () => {
   it("starts a newcomer at one qubit", () => {
     expect(short(recommend(answers(0, 0, 0, 0), checks(null, null)).lesson)).toBe("what-is-a-qubit");
     expect(short(recommend(answers(2, 2, 2, 0), checks(false, null)).lesson)).toBe("what-is-a-qubit");
+  });
+
+  it("offers a newcomer the physics course that needs only school algebra", () => {
+    expect(recommend(answers(0, 0, 0, 0), checks(null, null)).other.lesson).toBe(
+      COURSES.find((course) => course.pillar === "quantum-mechanics")!.modules.map(
+        (module) => `quantum-mechanics/how-quantum-physics-began/${module.slug}`,
+      )[0],
+    );
   });
 
   it("sends a newcomer with the mathematics to the physics courses", () => {

@@ -112,6 +112,7 @@ export function SurgeryCnot() {
       caption="The CNOT in time order. Each line is a whole logical patch, each tall box a merge followed by a split, and the dial the single-patch Z measurement that consumes the ancilla A. The corrections are Paulis, so in practice they are tracked in software."
     >
       <FigureCanvas
+        shrink
         label="Three horizontal lines for the control patch C, the ancilla A prepared in the plus state, and the target patch T. First a Z Z measurement joins C and A with outcome m1, then an X X measurement joins A and T with outcome m2, then A is measured in the Z basis with outcome m3 and ends. Finally Z is applied to C if m2 is minus 1, and X to T if m1 times m3 is minus 1."
         draw={draw}
         widths={[350, 640]}

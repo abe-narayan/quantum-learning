@@ -224,8 +224,9 @@ export const noiseSweepFrames = [
 
 ## Teleportation and superdense coding with imperfect entanglement
 
-Quantum Teleportation and Superdense Coding were derived with state vectors
-and a *perfect* shared Bell pair. Real entanglement distribution is noisy,
+[Quantum Teleportation](/lessons/quantum-computing/quantum-gates-and-circuits/quantum-teleportation)
+and [Superdense Coding](/lessons/quantum-computing/quantum-gates-and-circuits/superdense-coding)
+were derived with state vectors and a *perfect* shared Bell pair. Real entanglement distribution is noisy,
 and a state vector can't describe a noisy pair. A density matrix can, so
 here both protocols are written as channels acting on density matrices.
 
@@ -306,7 +307,9 @@ linearity $\mathcal T(\cdot,\rho_{\Phi^+})$ *is* the identity channel.
 
 Now replace the perfect Bell pair with a dephased one: qubit 2 (Bob's
 half) passed through a dephasing channel with $\lambda=0.2$ before the protocol begins,
-representing decoherence during storage or distribution:
+representing decoherence during storage or distribution. Dephasing of
+strength $\lambda$ applies $Z$ with probability $\lambda/2$, which multiplies
+a qubit's off-diagonal entries by $1-\lambda$:
 
 <MatrixGrid matrix={rhoBellNoisy} basis={["00", "01", "10", "11"]} label="Noisy Bell pair: dephasing $\lambda = 0.2$ on Bob's half" ariaLabel="The noisy shared resource state used in this lesson's worked example" />
 
@@ -325,12 +328,23 @@ Compare Bob's output with the input $\rho_\psi$: the *diagonal* is untouched
 and only the off-diagonal coherences have shrunk. Dephasing on the resource
 comes through the protocol as dephasing of the message.
 
+The reason is that the error passes through Bob's correction. With
+probability $\lambda/2$ there is an extra $Z$ on Bob's qubit, and moving it
+past $X^{m_1}Z^{m_0}$ changes at most an overall sign, which cancels in a
+density matrix. So
+
+$$
+\mathcal T=\Big(1-\frac{\lambda}{2}\Big)\rho_\psi+\frac{\lambda}{2}\,Z\rho_\psi Z.
+$$
+
 ### Comparing with the average teleportation fidelity
 
 The standard figure of merit for a teleportation resource is the
-**average teleportation fidelity** $F_{\text{avg}}=(2F_e+1)/3$, where
+**average teleportation fidelity** $F_{\text{avg}}=(2F_e+1)/3$, averaged with
+equal weight over all pure message states (the Haar average), where
 $F_e=\langle\Phi^+|\rho_R|\Phi^+\rangle$ is the resource's singlet
-fraction. For the dephased pair,
+fraction (the usual name, although the state here is $\Phi^+$). For the
+dephased pair,
 $F_e=$ {singletFraction.toFixed(4)} and
 $F_{\text{avg}}=$ {haarAverageFidelity.toFixed(4)}.
 

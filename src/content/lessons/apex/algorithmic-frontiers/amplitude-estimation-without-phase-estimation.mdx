@@ -319,6 +319,38 @@ The figure does this with 100 shots at each depth.
   explanation="$m = 2$, by a clear margin. The derivative is $(2m+1)\cdot\sin(2(2m+1)\theta)$, a product of a prefactor that grows with $m$ and an oscillating factor that does not. At $m = 2$ the angle $2(2m+1)\theta$ is 112.5°, where the sine is +0.924, so the slope is 5 × 0.924 = 4.62. At $m = 4$ the angle is 202.5°, past the peak, where the sine has dropped to -0.383, so the slope is $9\times (-0.383) = -3.44$. A steeper slope is not the same as more information, though. One shot is a coin flip with variance $P(1-P)$, so what it tells you about $\theta$ (its Fisher information) is $(dP/d\theta)^2/(P(1-P))$. For $P = \sin^2((2m+1)\theta)$ the $\theta$ dependence cancels and leaves $4(2m+1)^2$: 100 at $m = 2$ and 324 at $m = 4$. The $m = 4$ reading has the shallower slope but far less shot noise ($P$ is 0.96 against 0.69), so it is still the more informative round per shot. What it cannot do alone is say which of the many $\theta$ values consistent with its reading is the right one, which is why the combining step needs the whole schedule and not just the largest $m$."
 />
 
+### From the counts to an estimate
+
+With $h_k$ ones in $N$ shots at depth $m_k$, and
+$\phi_k=(2m_k+1)\theta$, the likelihood of an angle is
+
+$$
+L(\theta)=\prod_k\big(\sin^2\phi_k\big)^{h_k}\big(\cos^2\phi_k\big)^{N-h_k}.
+$$
+
+The estimate $\hat\theta$ is the angle that makes $L$ largest. The counts in
+the figure, $4$, $31$, $69$ and $96$ out of $100$, give
+$\hat\theta=11.27°$ and so $\hat a=\sin^2\hat\theta=0.0382$, against the
+true $0.0381$. Those counts are the expected ones, rounded; a real run
+scatters. For many shots, and with the right peak picked, its typical error is
+one over the square root of the total Fisher information, to which each shot at
+depth $m_k$ adds $4(2m_k+1)^2$:
+
+$$
+\begin{aligned}
+\sigma_\theta&\approx\frac1{\sqrt{4N\sum_k(2m_k+1)^2}} \\
+&=\frac1{\sqrt{400\,(1+9+25+81)}}=0.0046\ \text{rad}.
+\end{aligned}
+$$
+
+Since $da/d\theta=\sin2\theta$, that is $\sigma_a\approx0.0018$. These shots
+used $A$ or $A^{-1}$ $100\,(1+3+5+9)=1800$ times, and $1800$ plain samples
+would give $\sqrt{a(1-a)/1800}=0.0045$, an error $2.5$ times larger.
+
+The same formula shows where $1/\epsilon$ comes from. Add rounds of doubling
+depth at fixed $N$, and the deepest ones dominate both the sum and the number
+of calls, so $\sigma_\theta$ roughly halves each time the calls double.
+
 ## Which depths does the schedule query?
 
 <BarChart

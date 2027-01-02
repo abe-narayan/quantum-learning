@@ -26,7 +26,7 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
       // the prompt cannot supply (it writes I/2, never 1/2), so writing the
       // scalar in front of the matrices is what matches.
       {
-        phrases: ["1/2 out", "half out", "pull out", "pulls out", "pulled out", "pull it out", "pull the scalar", "just a number", "just a scalar", "only a scalar", "move the 1/2", "factor the 1/2 out", "take the half outside", "comes out front", "out in front", "commutes with the matrices", "scalars commute", "scalar commutes", "1/2 u", "1/2 uu", "1/2 (u", "(1/2)u", "factor out", "to the front", "1/2 outside", "half outside", "constant comes out", "half is a constant", "scalars can be moved", "scalar comes out"],
+        phrases: ["1/2 out", "half out", "pull out", "pulls out", "pulled out", "pull it out", "pull the scalar", "just a number", "just a scalar", "only a scalar", "move the 1/2", "factor the 1/2 out", "take the half outside", "comes out front", "out in front", "commutes with the matrices", "scalars commute", "scalar commutes", "1/2 u", "1/2 uu", "1/2 (u", "(1/2)u", "factor out", "to the front", "1/2 outside", "half outside", "constant comes out", "half is a constant", "scalars can be moved", "scalar comes out", "commutes with u", "commutes with every", "multiply by one half", "is central", "moved outside", "take out the number", "put the half back", "half of the identity", "half the identity", "the half to the front", "the half is a number", "take 1/2 outside"],
         missingFeedback:
           "Not found: what to do with the plain number inside the matrix product. Say what you are allowed to do with such a number, and do that first.",
       },
@@ -44,6 +44,9 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
           "The number is dealt with, but the argument stops there. Two matrices now sit next to each other; write down the equation they satisfy for every U, not just for H, and substitute it.",
       },
     ],
+    // Both moves in one line of symbols, with the half written as a divisor.
+    // "=I/2" alone would also be found inside "!=I/2".
+    symbolicProofs: [["UU†/2 = I/2"], ["UU†)/2 = I/2"], ["UU†/2", "I = I/2"], ["UU†)/2", "I = I/2"], ["cUU†", "=cI"]],
     incorrectFeedback: "Checking the Hadamard alone, or asserting that the maximally mixed state stays put under every gate, is not a proof. Two moves finish the proof: deal with the number sitting inside the matrix product, then apply the equation U satisfies by definition to what remains.",
     partialFeedback: "One of the two moves is present. The other is either taking the number outside the product, or applying the equation U satisfies by definition to what is left. State both.",
     modelAnswers: [

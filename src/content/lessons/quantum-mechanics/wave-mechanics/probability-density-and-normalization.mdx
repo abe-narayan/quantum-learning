@@ -26,12 +26,18 @@ export const lessonMeta = {
 };
 
 <LessonHook>
-In 1989 Akira Tonomura's group sent electrons one at a time past an electron
-biprism, a fine filament that splits each electron's wave onto two paths as two
+In an experiment published in 1989, Akira Tonomura's group sent electrons one
+at a time past an electron biprism, a fine filament that splits each electron's wave onto two paths as two
 slits would. Each electron left a single dot on the screen. One dot tells you
 little, but as they piled up into the thousands they traced out stripes, the
 shape of the probability density $|\psi(x)|^2$.
 </LessonHook>
+
+In quantum mechanics the **probability density function** for the position of
+a particle on a line is $|\psi(x,t)|^2=\psi^*\psi$, which is real and never
+negative even where $\psi$ is complex. Its integral from $a$ to $b$ is the chance
+that a position measurement at time $t$ finds the particle there. This is the
+Born rule.
 
 You impose normalization, $\int|\psi|^2dx=1$, once, at $t=0$, and after that
 the dynamics keep the total probability at 1 on their own. The
@@ -49,8 +55,8 @@ integrated over all of space must be exactly 1, because the particle is
   src="/images/photos/double-slit-experiment-results-tanamura-4.webp"
   width={1280}
   height={754}
-  alt="Four panels showing the buildup of a two-slit interference pattern from individual electron detections: 11, 200, 6000, and 140000 electrons"
-  caption="Tonomura's 1989 single-electron interference experiment, with an electron biprism in place of two slits: each dot is one detected electron, yet as enough of them accumulate the pattern traces out the probability density |ψ(x)|²."
+  alt="Four panels of white dots on black, from a few scattered dots to vertical stripes, as single electron detections build a two-slit interference pattern: 11, 200, 6000, and 140000 electrons"
+  caption="The single-electron interference experiment that Tonomura's group published in 1989, with an electron biprism in place of two slits: each dot is one detected electron, yet as enough of them accumulate the pattern traces out the probability density |ψ(x)|²."
   title="Double-slit experiment results"
   credit="Dr. Akira Tonomura / Hitachi (via Belsazar and MikeRun, Wikimedia Commons)"
   creditUrl="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tanamura_4.jpg"
@@ -67,7 +73,7 @@ $$
 \int_{-\infty}^{\infty} |\psi(x)|^2\,dx = 1
 $$
 
-Any function with finite $\int|\psi|^2\,dx = N < \infty$ can be
+Any function with $\int|\psi|^2\,dx = N$, where $0 < N < \infty$, can be
 normalized: replace $\psi \to \psi/\sqrt{N}$, since
 $\int|\psi/\sqrt N|^2 dx = (1/N)\int|\psi|^2 dx = N/N = 1$.
 
@@ -94,6 +100,13 @@ density times $\Delta x$) over the relevant grid points. In the Wavefunction
 simulator's Barrier setup, the share that gets through a <Term id="quantum-tunneling">tunneling</Term> barrier
 and the share that stays on the near side are this same integral, taken on
 each side of the barrier.
+
+### Can the probability density be greater than 1?
+
+Yes. It is a probability per unit length, so only the area under it is limited
+to 1. A wavefunction that is constant on a stretch $0.1$ nm wide and zero
+elsewhere has $|\psi|^2=10\ \mathrm{nm}^{-1}$ there, and the area is
+$10\times0.1=1$.
 
 ### Why normalization survives time evolution
 
@@ -134,7 +147,7 @@ preserve the norm on its own, and can diverge outright.
 
 ## Worked example: a Gaussian wavefunction
 
-**$\psi(x) = A\,e^{-x^2/(2\sigma^2)}$ for a real constant $\sigma$. Find
+**$\psi(x) = A\,e^{-x^2/(2\sigma^2)}$ for a positive constant $\sigma$. Find
 $A$, and find $P(-\sigma \le x \le \sigma)$.**
 
 <PredictBeforeReveal
@@ -165,7 +178,7 @@ $A$, and find $P(-\sigma \le x \le \sigma)$.**
 
 <InteractiveSection
   title="Move the two bounds"
-  description="This is the Gaussian of the worked example with $\sigma = 1$. It opens on the left half, from $a = -2$ to $b = 0$. Drag either bound; setting them to $-1$ and $1$ gives the region of the worked example. The probability is the shaded area under $|\psi(x)|^2$.">
+  description="This is the Gaussian of the worked example with $\sigma = 1$. It opens on nearly all of the left half, from $a = -2$ to $b = 0$. Drag either bound; setting them to $-1$ and $1$ gives the region of the worked example. The probability is the shaded area under $|\psi(x)|^2$.">
   <RegionProbability />
 </InteractiveSection>
 
@@ -249,7 +262,7 @@ handling (see Free-Particle Wave Packets).
    the chain assumes that $t$ is small or the state is special, so
    $\int|\psi(x,t)|^2dx = 1$ at every $t$ for every normalized initial state.
    The simulator's Total probability readout sits at $1.0000$ for a parallel
-   reason, each of its split-operator factors being unitary, so a steady
+   reason, each factor that advances its state being unitary, so a steady
    readout is no evidence that a run is accurate. A norm that moves, as in the
    next question, is what would tell you something.
 
@@ -264,7 +277,8 @@ handling (see Free-Particle Wave Packets).
    <summary>Answer</summary>
 
    That the numerical evolution operator being applied is not unitary. The
-   physics cannot lose $0.2\%$ of a particle, so the loss belongs to the
+   total probability is $\|\psi\|^2=0.998^2\approx0.996$. The physics cannot
+   lose $0.4\%$ of a particle, so the loss belongs to the
    integrator, not to the state.
 
    The argument above leaves no room for a physical explanation. Exact
@@ -311,7 +325,7 @@ handling (see Free-Particle Wave Packets).
 
 - $\int|\psi(x)|^2 dx = 1$ is normalization; $\int_a^b|\psi(x)|^2 dx$ is
   the probability of being found in $[a,b]$.
-- Any wavefunction with finite $\int|\psi|^2 dx$ can be normalized by
+- Any function with finite, nonzero $\int|\psi|^2 dx$ can be normalized by
   rescaling.
 - Unitary time evolution preserves the <Term id="inner-product">inner product</Term> exactly, so a
   normalized state stays normalized forever.

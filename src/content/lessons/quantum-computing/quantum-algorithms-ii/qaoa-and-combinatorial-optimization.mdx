@@ -39,10 +39,16 @@ VQE's was an energy.
 
 To retarget it, write the thing you want to maximize as a
 Hamiltonian whose eigenvalue on each candidate answer *is* that answer's
-score. Once you have that, "find the best coloring" and "find the lowest
-energy" are the same problem, and VQE's machinery transfers unchanged.
-Max-Cut is the standard first example, and writing it this way takes two
-lines.
+score. Once you have that, "find the best coloring" is the same problem as
+"find the lowest energy" of minus that Hamiltonian, and VQE's machinery
+transfers unchanged. Max-Cut is the standard first example, and writing it this
+way takes two lines.
+
+Each layer of the circuit has two adjustable angles, $\gamma$ and $\beta$. Run
+it many times at fixed angles: every measurement gives one coloring, whose
+score an ordinary computer counts. The optimizer uses the average score to
+choose new angles. When the average stops improving, the answer is the best
+coloring seen in any run.
 
 ## The parts of the QAOA circuit
 
@@ -183,9 +189,11 @@ colorings, so the uniform-superposition baseline is $|E|/2$ for any graph
 
 <Callout type="mistake">
 **Assuming QAOA always finds the exact maximum cut.** It is a heuristic,
-approximate algorithm with no optimality guarantee. The lesson
-[QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example) shows grid-searched $p=1$ QAOA landing close to but not on the true
-maximum, and adding layers ($p>1$) usually helps without promising to.
+approximate algorithm with no general guarantee at a fixed number of layers. One
+layer at the best angles reaches the maximum on the two small graphs in
+[QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example), but generally not on larger ones. Adding layers
+($p>1$) never lowers the best achievable cut, but makes the best angles harder
+to find.
 </Callout>
 
 ## Practice questions
@@ -214,8 +222,8 @@ maximum, and adding layers ($p>1$) usually helps without promising to.
    $4$: color it alternately, $z=0101$, and every edge crosses.
    A triangle with a pendant
    edge, $(0,1),(1,2),(0,2),(2,3)$, also has four edges and the same
-   baseline of $2$, but its Max-Cut is $3$: the triangle can never give up
-   more than $2$ of its edges, and the pendant edge is always cuttable.
+   baseline of $2$, but its Max-Cut is $3$: at most $2$ of the triangle's
+   $3$ edges can be cut, and the pendant edge can always be cut as well.
 
    The gap between $|E|/2$ and the true maximum is what QAOA is asked to
    close, and its size varies from graph to graph even at a fixed edge count.

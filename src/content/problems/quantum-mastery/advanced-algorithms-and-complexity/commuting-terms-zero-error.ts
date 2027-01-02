@@ -33,9 +33,9 @@ export const commutingTermsZeroError: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "Recall that when operators commute, exponentials of their sum factor exactly, a standard fact from ordinary (commuting) exponent algebra.",
   },
   hints: [
-    { text: "When $A$ and $B$ commute, $e^{A+B}=e^A e^B$ exactly, an ordinary scalar-exponent fact that extends to commuting operators." },
-    { text: "The derived error formula's only source of error is the commutator $[A,B]$." },
-    { text: "If $[A,B] = 0$, every term in the formula that depends on it vanishes, not just the leading one." },
+    { text: "Putting $[A,B]=0$ into the formula settles the $\\delta^2$ term. What is left to decide is what happens to the $O(\\delta^3)$ remainder." },
+    { text: "Expand the three exponentials as power series. At every order, the two sides can differ only in the order in which $A$ and $B$ are multiplied." },
+    { text: "$[A,B]=0$ means $AB = BA$. Ask what that lets you do with the factors in each term of the series, at third order and beyond." },
   ],
   solution: {
     steps: [

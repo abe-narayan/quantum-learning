@@ -35,7 +35,7 @@ export const phaseFlipCodeCorrectsZError: MultipleChoiceProblem = {
   hints: [
     { text: "The phase-flip code is the bit-flip code conjugated by $H^{\\otimes 3}$." },
     { text: "The bit-flip code corrects any single-qubit X error exactly." },
-    { text: "So the phase-flip code should correct any single-qubit Z error exactly, by the same conjugation." },
+    { text: "Apply $H$ to every qubit. What does the $Z$ error on qubit 2 turn into, and what does the bit-flip decoder do with that?" },
   ],
   solution: {
     steps: [{ description: "Conjugating by $H$ turns the $Z$ error into an $X$ error, which the bit-flip correction undoes, so the recovered state matches the original exactly." }],

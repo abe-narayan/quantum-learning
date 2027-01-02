@@ -59,7 +59,8 @@ that ignores part of the system.
 
 Let $Z_0=Z\otimes I$ (Pauli-$Z$ on qubit 0, identity on qubit 1) and
 $Z_1=I\otimes Z$ (identity on qubit 0, Pauli-$Z$ on qubit 1), both
-built as Kronecker products. Their eigenvalues on the four basis states:
+built as Kronecker products. Their eigenvalues on the four basis states,
+where the left digit of each label is qubit 0:
 
 | State | $Z_0$ | $Z_1$ |
 |---|---|---|
@@ -162,11 +163,27 @@ This *is* the Bell state's famous perfect correlation. Measuring qubit 0 as
 $0$ forces qubit 1 to also be $0$, because the only
 $|\Phi^+\rangle$-component consistent with $Z_0{=}{+}1$ is $|00\rangle$.
 There is no $|01\rangle$ component in $|\Phi^+\rangle$ at all. The
-correlation from Bell States and Entanglement is projector-and-collapse
+correlation from [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) is projector-and-collapse
 bookkeeping applied to an entangled input, with no extra ingredient. The bookkeeping reproduces the correlation; it does not
-say whether the outcomes were somehow fixed in advance, and Bell's theorem
-(in the Entanglement, Mixed States & Bell Tests course) is what rules out
+say whether the outcomes were somehow fixed in advance. The $Z$ readings alone
+could have been. Bell's theorem (in the Entanglement, Mixed States & Bell Tests
+course), which compares several axes, is what rules out
 pre-assigned outcomes that respect locality.
+
+## When one outcome leaves a superposition
+
+In $|\Phi^+\rangle$ each $Z_0$ outcome keeps only one term, so one reading
+fixes both qubits. That is not general. Measure $Z_0$ on
+$|\psi\rangle=\tfrac1{\sqrt6}(|00\rangle+2|01\rangle+|11\rangle)$. The outcome
+$+1$ has probability $(1+4)/6=5/6$ and leaves
+
+$$
+|\psi'\rangle = \tfrac{1}{\sqrt5}\left(|00\rangle+2|01\rangle\right)
+$$
+
+so $Z_1$ is still open, with $P(Z_1{=}{+}1)=\tfrac15$ and
+$P(Z_1{=}{-}1)=\tfrac45$. As a check, $\tfrac56\times\tfrac15=\tfrac16$, the
+squared amplitude of $|00\rangle$ in the starting state.
 
 ## Common mistakes
 

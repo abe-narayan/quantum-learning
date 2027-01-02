@@ -141,6 +141,7 @@ export function ControlWiring() {
       caption={`Six qubits that share one readout line need ${TOTAL} lines from room temperature, each anchored, attenuated or filtered at every cold plate (the small blocks). Schematic: a real refrigerator has more plates, different parts on each kind of line and amplifiers on the readout.`}
     >
       <FigureCanvas
+        shrink
         label={`Lines running from room-temperature electronics through plates at about 50 K, about 4 K and 10 to 20 mK down to a chip of six qubits: six drive lines, six flux lines, five coupler lines and one shared readout line, ${TOTAL} in all.`}
         draw={draw}
         widths={[350, 900]}

@@ -56,6 +56,19 @@ export const lessonMeta = {
 A $p$ subshell of hydrogen holds three orbital states, six once you count spin, and their angular shapes are fixed. All of that follows from the commutator $[L_x,L_y]=i\hbar L_z$ with its two cyclic partners, and two facts: a wavefunction has one value at each point, and an electron has spin $\tfrac12$. It is settled before the Hydrogen Atom course writes down a single differential equation.
 </LessonHook>
 
+## The electron's angular momentum in hydrogen
+
+A hydrogen state has [three quantum numbers](/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers):
+$n=1,2,3,\ldots$ for the energy level, $l=0,\ldots,n-1$ and
+$m=-l,\ldots,l$. Its orbital angular momentum has magnitude
+$\sqrt{l(l+1)}\,\hbar$ and $z$ component $m\hbar$. This course derived both;
+$n$ and the limit $l\le n-1$ come from the radial equation in the next one.
+
+For a $2p$ state, $l=1$, so the magnitude is
+$\sqrt2\,\hbar\approx1.49\times10^{-34}$ J·s and $L_z$ is $-\hbar$, $0$ or
+$\hbar$. In the ground state $l=0$, and the orbital angular momentum is zero,
+not the $\hbar$ of Bohr's model.
+
 ## Where the course started
 
 The starting point was $[L_x,L_y]=i\hbar L_z$ with its two cyclic partners,
@@ -88,7 +101,8 @@ carry $j=\tfrac12$.
 
 ## What the Hydrogen Atom course reuses
 
-In a hydrogen atom's Hamiltonian, $H=\frac{p^2}{2m}-\frac{e^2}{4\pi\epsilon_0r}$,
+In a hydrogen atom's Hamiltonian, $H=\frac{p^2}{2m}-\frac{e^2}{4\pi\epsilon_0r}$
+(here $m$ is the electron's mass),
 the potential depends only on the *distance* $r$ from the nucleus, not the
 direction: a **central potential**. For any central potential, $\vec L^{\,2}$ and
 $L_z$ both commute with $H$ (a fact the Hydrogen Atom course proves, building on
@@ -131,7 +145,7 @@ equation.
   explanation="$H$ for a central potential depends on $r$, the radial momentum and $L^2$, never on $L_z$, and every $m$ at a fixed $l$ carries the identical $L^2$ eigenvalue $l(l+1)\hbar^2$. $H$ therefore cannot tell the $m$ states apart, and all $2l+1$ come out at one energy. The matrix comparison below shows this directly: $L_z$'s diagonal changes as you step through the states while $L^2$ does not move. Break the symmetry, for instance by switching on a magnetic field, and the degeneracy splits; that is the Zeeman effect."
 />
 
-Hydrogen's energies turn out to depend only on $n$ (the accident described below), so a shell $n$ collects every $l$ from $0$ to $n-1$ at one energy, and counting the states gives the size of each shell:
+Hydrogen's energies turn out to be $E_n=-13.6\ \text{eV}/n^2$, depending only on $n$ (the accident described below), so a shell $n$ collects every $l$ from $0$ to $n-1$ at one energy, and counting the states gives the size of each shell:
 
 <EnergyLevelDiagram
   levels={hydrogenShellLevels}
@@ -168,6 +182,11 @@ depending on $r$ alone, which makes $\vec L^{\,2}$, $L_z$ and $H$ commute
 and therefore share an eigenbasis. Any $V(r)$ gets the same treatment: the
 three-dimensional oscillator, a nucleus modeled as a uniform sphere, a
 quantum dot with rotational symmetry.
+
+They commute because the components of $\vec L$ differentiate only the
+angles, so they pass straight through $V(r)$. The kinetic energy is a part
+in $r$ alone plus $\vec L^{\,2}/2mr^2$, and $\vec L^{\,2}$ commutes with
+every component.
 
 What hydrogen adds is an accident. Its energies depend only on $n$ and
 not on $l$, so states of different $l$ within one shell are
@@ -233,9 +252,9 @@ $R_{n,l}(r)$ and the resulting energy levels.
 
    Two things the number does not mean. It is not a claim that a
    particular $l=1$ electron is in one of the three. A general $l=1$ state
-   is any superposition $\sum_m c_m Y_1^m$, and the three chemists' real
-   $p_x$, $p_y$, $p_z$ orbitals are precisely such superpositions, chosen
-   real instead of chosen as $L_z$ eigenstates. And it is not the number
+   is any superposition $\sum_m c_m Y_1^m$. Chemists' $p_x$ and $p_y$
+   orbitals are such superpositions of $m=\pm1$, chosen real instead of
+   chosen as $L_z$ eigenstates, and $p_z$ is $Y_1^0$ itself. And it is not the number
    of states in the $n=2$ shell, which is $4$: the $l=0$ state comes along
    as well, and doubles to $8$ once spin is counted.
 
@@ -307,7 +326,7 @@ $R_{n,l}(r)$ and the resulting energy levels.
    pile into the same level and the shell degeneracy climbs to $n^2$.
    That extra coincidence belongs to the $1/r$ potential specifically and
    is not available here. Spin, if the particle has any, multiplies
-   whatever count you end up with by two.
+   whatever count you end up with by $2s+1$, which is two for an electron.
 
    The $2l+1$ part, on the other hand, is guaranteed for every $V(r)$
    there is, because it follows from rotational symmetry rather than from

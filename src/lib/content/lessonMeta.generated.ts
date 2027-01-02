@@ -1054,7 +1054,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "capstone-fault-tolerant-thresholds-and-resource-overhead",
     "order": 1,
     "difficulty": "advanced",
-    "estimatedMinutes": 30,
+    "estimatedMinutes": 35,
     "prerequisites": [
       "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction"
     ],
@@ -1094,7 +1094,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "related": [
       {
         "slug": "quantum-mechanics/operators-observables-measurement/simultaneous-eigenstates-and-compatible-observables",
-        "note": "The general theorem (commuting Hermitian operators share an eigenbasis) that stabilizer generators, as simultaneous +1 eigenstates, are a direct application of."
+        "note": "The general theorem (commuting Hermitian operators share an eigenbasis) behind stabilizer codes, whose states are simultaneous +1 eigenstates of the commuting generators."
       }
     ],
     "slug": "quantum-computing/error-correction-and-fault-tolerance/stabilizer-formalism-basics"
@@ -1298,7 +1298,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "objectives": [
       "Derive $U_f|x\\rangle|{-}\\rangle=(-1)^{f(x)}|x\\rangle|{-}\\rangle$ directly from the oracle's defining relation",
       "Explain why the ancilla qubit's own state is left unchanged by this process",
-      "Show that the bit oracle and the phase oracle are the same operation, using this identity"
+      "Show that the phase oracle is the bit oracle with the ancilla in $|{-}\\rangle$, using this identity"
     ],
     "slug": "quantum-computing/quantum-algorithms-i/phase-kickback"
   },
@@ -1416,7 +1416,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "capstone-hybrid-algorithms-nisq-and-honest-scope",
     "order": 1,
     "difficulty": "advanced",
-    "estimatedMinutes": 25,
+    "estimatedMinutes": 30,
     "prerequisites": [
       "quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example"
     ],
@@ -2166,7 +2166,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "control-electronics",
     "order": 1,
     "difficulty": "intermediate",
-    "estimatedMinutes": 25,
+    "estimatedMinutes": 30,
     "prerequisites": [
       "quantum-hardware/control-and-readout/cryogenic-systems"
     ],
@@ -2304,7 +2304,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "sources-of-noise",
     "order": 1,
     "difficulty": "advanced",
-    "estimatedMinutes": 25,
+    "estimatedMinutes": 30,
     "prerequisites": [
       "quantum-hardware/control-and-readout/calibration"
     ],
@@ -2481,7 +2481,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "trapped-ions",
     "order": 1,
     "difficulty": "intermediate",
-    "estimatedMinutes": 25,
+    "estimatedMinutes": 30,
     "prerequisites": [
       "quantum-hardware/physical-qubit-platforms/superconducting-qubits"
     ],
@@ -2764,7 +2764,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "objectives": [
       "Derive the Sturm-Liouville orthogonality theorem from Lagrange's identity and a vanishing boundary term",
       "Establish that Sturm-Liouville eigenvalues are real, by the same boundary-term technique applied to a function and its own conjugate",
-      "Show explicitly that the infinite square well and the hydrogen radial equation are both special cases of one Sturm-Liouville problem, with different p, q, w, and boundary conditions"
+      "Show explicitly that the infinite square well and the hydrogen radial equation are both special cases of one Sturm-Liouville problem, with the same p and w but different q, intervals and boundary conditions"
     ],
     "related": [
       {
@@ -2940,7 +2940,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "the-lindblad-master-equation",
     "order": 4,
     "difficulty": "master",
-    "estimatedMinutes": 30,
+    "estimatedMinutes": 35,
     "prerequisites": [
       "quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi",
       "quantum-hardware/noise-decoherence-and-scaling/t1-and-t2-decoherence"
@@ -3139,7 +3139,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "related": [
       {
         "slug": "quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement",
-        "note": "That lesson proves $S(\\rho\\|\\sigma) \\ge 0$ for a fixed pair of states via Klein's inequality; this lesson proves the strictly stronger, dynamical statement that any physical channel can only push that same quantity further toward zero, never away from it."
+        "note": "That lesson proves $S(\\rho\\|\\sigma) \\ge 0$ for a fixed pair of states via Klein's inequality; this lesson states, with the proof cited, the stronger fact that no physical channel can raise that quantity, and applies it to mutual information."
       }
     ],
     "slug": "quantum-mastery/quantum-shannon-theory/the-data-processing-inequality"
@@ -3599,7 +3599,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "time-dependent-perturbation-theory",
     "order": 1,
     "difficulty": "advanced",
-    "estimatedMinutes": 25,
+    "estimatedMinutes": 30,
     "prerequisites": [
       "quantum-mechanics/approximation-methods/the-wkb-approximation"
     ],
@@ -3873,6 +3873,205 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "slug": "quantum-mechanics/classical-to-quantum/why-complex-amplitudes"
   },
   {
+    "title": "Atomic Spectra and the Bohr Model",
+    "searchTitle": "Bohr Model of the Atom: What It Gets Right and Wrong",
+    "description": "Why a gas glows in a few sharp colors, how Bohr's model gives hydrogen's energy levels, and where the model is wrong.",
+    "course": "how-quantum-physics-began",
+    "module": "atomic-spectra-and-the-bohr-model",
+    "order": 1,
+    "difficulty": "foundational",
+    "estimatedMinutes": 40,
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"
+    ],
+    "objectives": [
+      "Tell continuous, emission and absorption spectra apart, and say what the lines show about a gas",
+      "State Bohr's three assumptions and the problem they were meant to solve",
+      "Use $E_n = -13.6\\text{ eV}/n^2$ to find the energy and wavelength of the light in a jump, and to decide which photons hydrogen can absorb",
+      "Name what the Bohr model gets right and what it gets wrong"
+    ],
+    "related": [
+      {
+        "slug": "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
+        "note": "The same energies from the Schrödinger equation, with no orbits assumed."
+      },
+      {
+        "slug": "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
+        "note": "What replaces the orbits: the shapes of hydrogen's states, and where the electron is likely to be found."
+      }
+    ],
+    "slug": "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model"
+  },
+  {
+    "title": "Blackbody Radiation and the Photoelectric Effect",
+    "searchTitle": "Photoelectric Effect and Blackbody Radiation",
+    "description": "How quantum physics began: why hot bodies led Planck to $E = hf$ in 1900, and how Einstein's 1905 equation explains electrons freed by light.",
+    "course": "how-quantum-physics-began",
+    "module": "blackbody-radiation-and-the-photoelectric-effect",
+    "order": 1,
+    "difficulty": "foundational",
+    "estimatedMinutes": 55,
+    "prerequisites": [],
+    "objectives": [
+      "Describe the light of a hot body, and say where the classical prediction for it fails",
+      "Use $E = hf$ to find the energy of one quantum of light from its frequency or wavelength",
+      "Use $K_{\\max} = hf - W$ to find electron energies, stopping voltages and threshold frequencies",
+      "Find Planck's constant from measured stopping voltages, and say what the photoelectric effect does and does not show about photons"
+    ],
+    "related": [
+      {
+        "slug": "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
+        "note": "The same $E = hf$ turns the gaps between the energy levels of an atom into the colors of its light."
+      },
+      {
+        "slug": "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
+        "note": "Why an oscillator of frequency $f$ has energies that are a step $hf$ apart, as Planck's formula needs."
+      },
+      {
+        "slug": "quantum-hardware/control-and-readout/cryogenic-systems",
+        "note": "Heat radiation at microwave frequencies disturbs superconducting qubits, and Planck's formula says how cold they must be."
+      },
+      {
+        "slug": "quantum-hardware/physical-qubit-platforms/photonic-qubits",
+        "note": "Single photons used as qubits."
+      }
+    ],
+    "slug": "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"
+  },
+  {
+    "title": "Matter Waves and the de Broglie Wavelength",
+    "searchTitle": "De Broglie Wavelength: Formula, Examples, Evidence",
+    "description": "The de Broglie wavelength of a moving object is λ = h/p. Examples for electrons and a baseball, and the experiments that show matter waves.",
+    "course": "how-quantum-physics-began",
+    "module": "matter-waves-and-the-de-broglie-wavelength",
+    "order": 1,
+    "difficulty": "foundational",
+    "estimatedMinutes": 40,
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering",
+      "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model"
+    ],
+    "objectives": [
+      "Use $\\lambda = h/p$ to find the wavelength of a moving object from its speed, or of an electron from its voltage",
+      "Say when the wave behavior of matter can be seen, and why it is not seen for a baseball",
+      "Explain how electrons scattered by a nickel crystal confirmed the formula",
+      "Say what single electrons at a double slit show, and what they leave open"
+    ],
+    "related": [
+      {
+        "slug": "quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability",
+        "note": "The double slit in numbers, and what a detector at the slits does to the pattern."
+      },
+      {
+        "slug": "quantum-mechanics/wave-mechanics/what-is-a-wavefunction",
+        "note": "The function that describes a matter wave. It uses calculus and vectors."
+      },
+      {
+        "slug": "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
+        "note": "The electron waves of hydrogen in three dimensions, which replace Bohr's orbits."
+      }
+    ],
+    "slug": "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"
+  },
+  {
+    "title": "Photons and Compton Scattering",
+    "searchTitle": "Compton Scattering and Photon Momentum, Explained",
+    "description": "In Compton scattering a photon hits an electron, gives it energy and momentum, and leaves with a longer wavelength set by the angle.",
+    "course": "how-quantum-physics-began",
+    "module": "photons-and-compton-scattering",
+    "order": 1,
+    "difficulty": "foundational",
+    "estimatedMinutes": 35,
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"
+    ],
+    "objectives": [
+      "Find the energy and the momentum of a photon from its wavelength, and say why $p = mv$ does not work for light",
+      "Use $\\Delta\\lambda = (h/m_ec)(1 - \\cos\\theta)$ to find a shift, a new wavelength or an angle",
+      "Explain Compton's result as a collision in which energy and momentum are conserved",
+      "Say why the shift is seen with X-rays and not with visible light"
+    ],
+    "related": [
+      {
+        "slug": "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength",
+        "note": "Turns $p = h/\\lambda$ around: a particle with momentum has a wavelength."
+      },
+      {
+        "slug": "quantum-hardware/physical-qubit-platforms/photonic-qubits",
+        "note": "Single photons used as qubits."
+      }
+    ],
+    "slug": "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering"
+  },
+  {
+    "title": "Schrödinger's Cat and Measurement",
+    "searchTitle": "Schrödinger's Cat Explained: What It Does and Doesn't Say",
+    "description": "Is the cat dead and alive? What Schrödinger argued in 1935, why no one sees such a cat, and what is still an open question.",
+    "course": "how-quantum-physics-began",
+    "module": "schrodingers-cat-and-measurement",
+    "order": 1,
+    "difficulty": "foundational",
+    "estimatedMinutes": 45,
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"
+    ],
+    "objectives": [
+      "Say how a superposition differs from a coin under a cup, and which kind of experiment shows the difference",
+      "Describe Schrödinger's box, what he wanted to show with it, and what he did not claim",
+      "Find the weights of the two parts of the joint state from a half-life",
+      "Say what decoherence explains about the cat and what the measurement problem leaves open"
+    ],
+    "related": [
+      {
+        "slug": "quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition",
+        "note": "The same argument with density matrices: how fast a superposition loses its interference, step by step."
+      },
+      {
+        "slug": "quantum-computing/qubits-and-quantum-states/measurement-and-probability",
+        "note": "The rule for the chances of each result, for the simplest quantum system there is."
+      },
+      {
+        "slug": "quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables",
+        "note": "How experiments test the idea that every result was fixed in advance."
+      }
+    ],
+    "slug": "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement"
+  },
+  {
+    "title": "The Uncertainty Principle",
+    "searchTitle": "Heisenberg Uncertainty Principle in Plain Words",
+    "description": "No particle has both a sharp position and a sharp momentum: $\\Delta x\\,\\Delta p \\ge \\hbar/2$. Why waves require it, with worked numbers.",
+    "course": "how-quantum-physics-began",
+    "module": "the-uncertainty-principle",
+    "order": 1,
+    "difficulty": "foundational",
+    "estimatedMinutes": 40,
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"
+    ],
+    "objectives": [
+      "Say what $\\Delta x$ and $\\Delta p$ mean in terms of repeated measurements",
+      "Explain from waves why a short pulse needs a wide range of momenta",
+      "Use $\\Delta x\\,\\Delta p \\ge \\hbar/2$ to find the smallest spread in momentum and velocity",
+      "Tell the uncertainty principle apart from the observer effect"
+    ],
+    "related": [
+      {
+        "slug": "quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty",
+        "note": "The proof, for any pair of measurable quantities. It uses vectors and operators."
+      },
+      {
+        "slug": "quantum-mechanics/classical-to-quantum/position-and-momentum",
+        "note": "The same limit from the algebra of position and momentum."
+      },
+      {
+        "slug": "quantum-mechanics/operators-observables-measurement/the-energy-time-uncertainty-relation",
+        "note": "The relation between energy and time, which looks alike and means something different."
+      }
+    ],
+    "slug": "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle"
+  },
+  {
     "title": "Bosons & Fermions",
     "searchTitle": "Fermions vs Bosons: Symmetry and Spin",
     "description": "Swap two identical bosons and their state stays the same. Swap two fermions and it changes sign. What each rule allows two particles to do.",
@@ -3940,7 +4139,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "the-pauli-exclusion-principle",
     "order": 1,
     "difficulty": "advanced",
-    "estimatedMinutes": 25,
+    "estimatedMinutes": 30,
     "prerequisites": [
       "quantum-mechanics/identical-particles/bosons-and-fermions"
     ],
@@ -4579,7 +4778,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   {
     "title": "Expectation Values in Position Space",
     "searchTitle": "Expectation Value of Position: ⟨x⟩ and Δx",
-    "description": "The expectation value of position is the average over many measurements: the integral of x|ψ(x)|². Also the spread Δx, with an example.",
+    "description": "The expectation value of position is the average over many measurements: the integral of $x\\,|\\psi(x)|^2$. Also the spread Δx, with an example.",
     "course": "wave-mechanics",
     "module": "expectation-values-in-position-space",
     "order": 1,
@@ -5121,7 +5320,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "module": "tensor-network-methods",
     "order": 1,
     "difficulty": "advanced",
-    "estimatedMinutes": 30,
+    "estimatedMinutes": 35,
     "prerequisites": [
       "quantum-software/simulating-quantum-systems/computational-cost-and-scaling"
     ],
@@ -5153,5 +5352,5 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
  * a ceiling on client-reachable data, so a per-lesson boolean would cost 219
  * entries to answer a question that has one number for an answer.
  */
-export const PREDICTION_LESSON_COUNT = 218;
-export const PREDICTION_INSTANCE_COUNT = 230;
+export const PREDICTION_LESSON_COUNT = 224;
+export const PREDICTION_INSTANCE_COUNT = 238;

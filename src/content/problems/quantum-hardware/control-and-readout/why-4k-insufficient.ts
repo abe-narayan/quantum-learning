@@ -21,12 +21,12 @@ export const why4kInsufficient: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["about 16", "around 16", "approximately 16", "16.2", "is 16", "equals 16", "greater than 1", "greater than one", "above 1", "above one", "exceeds 1", "well over 1", "much larger than 1", "mean photon number", "n̄≈16", "roughly 16", "like 16", "sixteen", "16 thermal"],
+        phrases: ["about 16", "around 16", "approximately 16", "16.2", "is 16", "equals 16", "greater than 1", "greater than one", "above 1", "above one", "exceeds 1", "well over 1", "much larger than 1", "number of 16", "n̄≈16", "roughly 16", "like 16", "sixteen", "16 thermal", "16", "kt far exceeds", "kt is much bigger", "kt is bigger than", "hotter than the qubit"],
         missingFeedback:
           "Give the value of n̄ at 4K, and say how it compares with the threshold value of one.",
       },
       {
-        phrases: ["thermally populated", "randomized", "not reliably ground state", "not in the ground state", "already excited", "often excited", "thermally excited", "wont start in the ground", "cant trust it to start", "excited by heat", "randomized by heat", "thermaly populated", "random state"],
+        phrases: ["thermally populated", "randomized", "not reliably ground state", "not in the ground state", "already excited", "often excited", "thermally excited", "wont start in the ground", "cant trust it to start", "excited by heat", "randomized by heat", "thermaly populated", "random state", "excited", "knocked up", "kicking", "kicked", "flipping it", "random mix", "mixed state", "thermal mixture", "maximally mixed", "equally populated", "nearly as full", "cant initialize", "cannot initialize", "cannot start from", "wont start", "not reliably occupied", "not reliably populated", "cannot be prepared", "no reliable", "jumble", "rules out ground state", "wont stay in", "full of thermal photons"],
         missingFeedback:
           "You have the number. Now say what it means physically for the qubit: what state is it actually sitting in when that quantity is that size?",
       },

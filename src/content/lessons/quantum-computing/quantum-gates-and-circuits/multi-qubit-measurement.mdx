@@ -69,6 +69,10 @@ $$
 P(\text{qubit } k = b) = \sum_{\substack{i:\, \text{bit } k \text{ of } i \,=\, b}} |c_i|^2
 $$
 
+Here $c_i$ is the amplitude of the bit string $i$ in
+$|\psi\rangle=\sum_i c_i|i\rangle$. Qubits are counted from the left, starting
+at 0, so in the string 01 qubit 1 is the 1.
+
 If outcome $b$ occurs, the post-measurement state is obtained by zeroing
 out every amplitude inconsistent with qubit $k=b$, then renormalizing the
 survivors by dividing by $\sqrt{P(\text{qubit }k=b)}$:
@@ -178,7 +182,7 @@ though nothing was done to it directly. Whether anything physical travels betwee
   <LazyTwoQubitExplorer />
 </InteractiveSection>
 
-## Worked example
+## Worked examples
 
 **A 2-qubit state is $\frac{1}{2}|00\rangle+\frac{\sqrt3}{2}|01\rangle$.
 Find $P(\text{qubit }0{=}0)$ and the post-measurement state if that
@@ -191,11 +195,23 @@ this state to begin with. The post-measurement state is unchanged:
 $\frac{1}{2}|00\rangle+\frac{\sqrt3}{2}|01\rangle$. Qubit 1 keeps
 whatever superposition it already had.
 
+**Now one where the rescaling matters: measure qubit 1 of
+$\frac12|00\rangle+\frac12|01\rangle+\frac{1}{\sqrt2}|10\rangle$.**
+
+Outcome 0 keeps $|00\rangle$ and $|10\rangle$, so
+$P(0)=\frac14+\frac12=\frac34$. Dividing those two terms by $\sqrt{3/4}$ gives
+
+$$
+\frac{1}{\sqrt3}|00\rangle+\sqrt{\frac23}\,|10\rangle
+$$
+
+Outcome 1 has probability $\frac14$ and leaves $|01\rangle$.
+
 ## Two mistakes to avoid
 
 <Callout type="mistake">
 **Assuming partial measurement always collapses the other qubits too.**
-Only entangled qubits get disturbed this way; the worked example and the
+Only entangled qubits get disturbed this way; the first worked example and the
 $|+\rangle\otimes|0\rangle$ case above are both counterexamples.
 </Callout>
 

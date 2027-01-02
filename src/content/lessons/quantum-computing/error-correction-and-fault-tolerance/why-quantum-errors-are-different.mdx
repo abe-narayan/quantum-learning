@@ -116,7 +116,8 @@ Take a code that can tell these four errors
 apart on the qubit they hit. Applied to one of its encoded states, $E$
 leaves the register in a *superposition* of four error branches, not in
 any one of them. What collapses that superposition onto a single branch
-is the syndrome measurement itself: its outcome is a random draw among
+is the syndrome measurement itself, a set of checks that says which error is
+present and nothing about the data. Its outcome is a random draw among
 the four, and after the draw the register is left in exactly the branch
 that outcome names, with the continuous coefficients $c_i$ gone. So a
 continuous error becomes a discrete one at the moment you look for it,
@@ -124,6 +125,10 @@ and a discrete one is what the correction gate can undo. This is called
 **error discretization**, and it is the reason a finite code can defend
 against an infinite set of errors. The $Y$ branch needs no machinery of its
 own; *Y as a product of X and Z* below confirms it algebraically.
+
+The error need not be a rotation. Decay from $|1\rangle$ to $|0\rangle$ is the
+operator $|0\rangle\langle1|=(X+iY)/2$, also a sum of Pauli matrices, so the
+same code corrects it.
 
 The smallest case to watch is a rotation of one qubit about the $x$-axis,
 which has only two of the four branches:
@@ -138,6 +143,13 @@ the next lesson, whose two checks ask whether qubits 0 and 1 agree
 when its two qubits disagree. Set the angle, then measure.
 
 <ErrorDiscretization />
+
+Take $\theta=20^\circ$ on qubit 1. The checks read $(0,0)$ with probability
+$\cos^2 10^\circ\approx0.970$, leaving the encoded state as it was. They read
+$(1,1)$ with probability about $0.030$, leaving
+$\alpha|010\rangle+\beta|101\rangle$, which $X_1$ repairs. Either way the
+encoded state comes back exactly, and the angle only sets how often each outcome
+occurs.
 
 ### Obstacle 3: measurement collapses superposition
 

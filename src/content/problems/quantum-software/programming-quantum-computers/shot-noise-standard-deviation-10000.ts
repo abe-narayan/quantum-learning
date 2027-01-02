@@ -33,11 +33,11 @@ export const shotNoiseStandardDeviation10000: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$np(1-p) = 10000\\times  0.5\\times  0.5 = 2500$." },
-    { text: "Take the square root of 2500." },
+    { text: "Work out the variance $np(1-p)$ first." },
+    { text: "The standard deviation is the square root of the variance." },
   ],
   solution: {
-    steps: [{ description: "$\\sigma = \\sqrt{10000\\times 0.5\\times 0.5} = \\sqrt{2500} = 50$." }],
+    steps: [{ description: "$\\sigma = \\sqrt{10000\\times 0.5\\times 0.5} = \\sqrt{2500} = 50$ counts." }],
     finalAnswer: "50",
   },
   explanation: {

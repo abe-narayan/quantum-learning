@@ -21,16 +21,16 @@ export const topHatNormalizationConstant: NumericProblem = {
     type: "numeric",
     value: 0.353553,
     tolerance: 0.001,
-    incorrectFeedback: "Normalization requires the integral of $|A|^2$ over the interval to equal 1: $|A|^2 L = 1$, so $A = 1/\\sqrt{L}$.",
+    incorrectFeedback: "Normalization requires the integral of $|A|^2$ over the interval to equal 1. Write that integral as a product and solve for $A$.",
     nearMisses: [
-      { value: 0.125, feedback: "0.125 is $1/L$. Normalization constrains $|A|^{2}$, so $A$ picks up a square root: $A = 1/\\sqrt{L}$." },
+      { value: 0.125, feedback: "0.125 is $1/L$. That is what normalization gives for $|A|^{2}$, and the question asks for $A$ itself." },
       { value: 8, feedback: "8 is the interval length. A shrinks as the interval grows, since the same total probability spreads further." },
     ],
   },
   hints: [
-    { text: "Normalization is a statement about total probability, which is the area under the squared modulus rather than under $\\psi$ itself." },
-    { text: "Set the integral of the squared modulus over the region where $\\psi$ is nonzero equal to 1. With $\\psi$ constant, that integral is a single multiplication." },
-    { text: "What that gives you is A squared. If your answer came out as 0.125, the root is still outstanding." },
+    { text: "Normalization says the total probability is 1. That is the area under $|\\psi|^2$, not under $\\psi$ itself, so write that area in terms of $A$." },
+    { text: "Set the integral of $|\\psi|^2$ over the region where $\\psi$ is nonzero equal to 1. With $\\psi$ constant, that integral is a single multiplication." },
+    { text: "Solve that equation for $A^2$. One more operation, since $A$ is real and positive, turns it into $A$." },
   ],
   solution: {
     steps: [

@@ -15,7 +15,9 @@ import {
   degreesFromAngles,
   degreesOf,
   fixed,
+  linkedDegrees,
   otherEnd,
+  radiusText,
   rim,
   weightAt,
   weightText,
@@ -68,13 +70,14 @@ function linkedMix(params: { get(key: string): string | null }): Mix | null {
   /* An older link to a state off this slice (a y component) would draw another
      matrix than the one that was shared, so it is ignored. */
   if ([[t1, p1], [t2, p2]].some(([theta, phi]) => Math.abs(Math.sin(theta) * Math.sin(phi)) > 0.01)) return null;
-  const state = (theta: number, phi: number) => degreesFromAngles({ theta: Math.min(Math.PI, Math.max(0, theta)), phi });
+  const state = (theta: number, phi: number) =>
+    linkedDegrees(degreesFromAngles({ theta: Math.min(Math.PI, Math.max(0, theta)), phi }));
   const b = read("dm_b");
   return {
     first: state(t1, p1),
     second: state(t2, p2),
     weight: Math.min(1, Math.max(0, weight)),
-    other: Number.isFinite(b) ? (((b * 180) / Math.PI) % 360 + 360) % 360 : null,
+    other: Number.isFinite(b) ? linkedDegrees((((b * 180) / Math.PI) % 360 + 360) % 360) : null,
   };
 }
 
@@ -184,7 +187,7 @@ export function DensityMatrixExplorer() {
   ) : (
     <>
       The weight is the chance that a state was prepared: here {psi(1)} with {weight.toFixed(2)}, otherwise {psi(2)}.{" "}
-      <i>ρ</i> describes the qubit when you aren’t told which. It is their balance point, {radius.toFixed(2)} of the way
+      <i>ρ</i> describes the qubit when you aren’t told which. It is their balance point, {radiusText(radius)} of the way
       from the center to the rim.
     </>
   );
@@ -289,7 +292,8 @@ export function DensityMatrixExplorer() {
       units={
         <p>
           Angles are in degrees from |0⟩ toward |+⟩, and entropy is in bits. The circle is the x–z slice of the Bloch
-          ball, where every entry of <i>ρ</i> is real. The area of each disc is its weight.
+          ball, where every entry of <i>ρ</i> is real. The matrix is rounded to three decimals. The area of each disc is
+          its weight.
         </p>
       }
     />

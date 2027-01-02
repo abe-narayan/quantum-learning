@@ -118,6 +118,7 @@ export function BasisShadows() {
       caption="Drag the tip of the arrow. Its height splits the upright bar into the chances of 0 and 1, and its sideways position splits the level bar into the chances of + and −. Only states with real amplitudes are drawn, the circle through |0⟩ and |+⟩."
     >
       <FigureCanvas
+        shrink
         label={`A circle with ket 0 at the top, ket 1 at the bottom, ket plus at the right and ket minus at the left, and an arrow for the state. Its shadows on the two diameters give ${spoken}.`}
         widths={[320, 504]}
         draw={draw}

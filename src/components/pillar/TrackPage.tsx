@@ -9,6 +9,7 @@ import { WholeWords } from "@/components/curriculum/readingPosition";
 import { PILLARS, getCourse, getCoursesByPillar, getPillar } from "@/lib/content/curriculum";
 import { getAllLessonsMeta } from "@/lib/content/lessons";
 import type { Pillar } from "@/lib/content/types";
+import { getProblemMetaForCourse } from "@/lib/problems/metaRegistry";
 import { BASE_URL, buildBreadcrumbSchema, buildCourseListSchema, pillarUrl } from "@/lib/structuredData";
 
 /** A track: what to start with, one figure, its courses, and what builds on it. */
@@ -39,6 +40,7 @@ export async function TrackPage({
   });
   const lessonCount = rows.reduce((sum, course) => sum + course.lessons.length, 0);
   const hours = courses.reduce((sum, course) => sum + course.estimatedHours, 0);
+  const problemCount = courses.reduce((sum, course) => sum + getProblemMetaForCourse(course.slug).length, 0);
   const needsThis = (course: (typeof courses)[number]) => course.prerequisites.some((slug) => own.has(slug));
   const leadsTo = PILLARS.filter((other) => other.slug !== pillar && getCoursesByPillar(other.slug).some(needsThis));
   // A track builds on this one if its first course does. In the others only later courses do.
@@ -94,7 +96,10 @@ export async function TrackPage({
           </NextLessonAction>
           <div className="small mt-3 max-w-105">
             <p>
-              {courses.length} courses, {lessonCount} lessons, about {hours} hours.
+              {courses.length} courses, {lessonCount} lessons, about {hours} hours.{" "}
+              <Link href={`/problems?track=${pillar}`} prefetch={false} className="underline">
+                {`${problemCount}\u00a0problems in this track`}
+              </Link>
             </p>
             <Requirement courses={needs} />
             {note ? <p>{note}</p> : null}

@@ -21,13 +21,31 @@ export const whyOutcomeIndependentDisturbance: ConceptualProblem = {
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
+      // That there are two states to look at. Without this, "measurement always
+      // gives 50 50" would pass.
       {
-        phrases: ["both x eigenstates", "both eigenstates", "both outcomes", "both branches", "both post-measurement states", "both cases", "either eigenstate", "either outcome", "whichever outcome", "plus and minus", "either x eigenstate", "either way", "both x states", "both x", "both states", "plus or minus", "no matter which", "regardless of which", "minus sign"],
+        phrases: [
+          "both x eigenstates", "both eigenstates", "both outcomes", "both branches", "both post-measurement states",
+          "both cases", "either eigenstate", "either outcome", "whichever", "plus and minus", "either x eigenstate",
+          "either way", "both x states", "both x", "both states", "plus or minus", "no matter which",
+          "regardless of which", "minus sign", "both are", "both have", "both give", "the two states", "two cases",
+          "each of them", "differ only",
+        ],
         missingFeedback:
           "The X measurement leaves the qubit in one of two states. Say which two, because the answer turns on both of them sharing a feature.",
       },
+      // The feature that the two states share.
       {
-        phrases: ["equal superposition", "50/50 in the Z basis", "same magnitude", "same magnitudes", "equal magnitude", "only a sign", "only the sign", "sign differs", "squaring", "equal probability", "equal weight", "same probabilities", "relative phase", "relative sign", "half 0", "half and half", "50 percent", "50 50", "evenly split", "same amplitude", "differ by a sign", "differ only by a sign", "sign goes away", "sign doesnt matter", "sign does not matter", "amplitude 1", "1/sqrt2"],
+        phrases: [
+          "equal superposition", "equal mix", "equal weight", "same weight", "equal amplitude", "same amplitude",
+          "same magnitude", "equal magnitude", "same coefficient", "same amount",
+          "equally likely", "equal probability", "same probabilities", "half 0", "half and half", "50 percent",
+          "50 50", "evenly split", "halfway between", "coin flip", "equator", "unbiased", "maximally uncertain",
+          "uniform z", "equal angle", "1/sqrt2", "1/sqrt(2)", "1/√2", "1 over root 2",
+          "only a sign", "only the sign", "only a minus", "only by a sign", "only by a phase", "just by a minus", "1/root2", "sign differs", "squaring",
+          "sign goes away", "sign disappears", "sign does not matter", "sign changes nothing",
+          "not affect z", "z cannot see", "insensitive to", "relative phase", "relative sign",
+        ],
         missingFeedback:
           "Each X result has to be checked. Compare the two coefficient lists you get: what is identical between them, what is different, and which of those two features survives the Born rule's modulus?",
       },

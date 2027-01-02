@@ -233,7 +233,12 @@ $$
 U^\dagger|u_i^0\rangle = \sigma_i|v_i^0\rangle + \sqrt{1-\sigma_i^2}\,|v_i^\perp\rangle
 $$
 </DerivationStep>
-<DerivationStep annotation="Unitarity and the two lines above fix $U$ on $|v_i^\perp\rangle$ as well. So $U$ carries the input plane $\mathcal H_i$, spanned by $|v_i^0\rangle$ and $|v_i^\perp\rangle$, onto a different output plane $\tilde{\mathcal H}_i$, spanned by $|u_i^0\rangle$ and $|u_i^\perp\rangle$, and $U^\dagger$ carries it back by the same real $2\times2$ matrix.">
+<DerivationStep annotation="Apply $U$ to the line above, with $UU^\dagger=I$, and insert the second line for $U|v_i^0\rangle$.">
+$$
+U|v_i^\perp\rangle = \sqrt{1-\sigma_i^2}\,|u_i^0\rangle - \sigma_i\,|u_i^\perp\rangle
+$$
+</DerivationStep>
+<DerivationStep annotation="Lines 2 and 4 are the two columns of a matrix. So $U$ carries the input plane $\mathcal H_i$, spanned by $|v_i^0\rangle$ and $|v_i^\perp\rangle$, onto a different output plane $\tilde{\mathcal H}_i$, spanned by $|u_i^0\rangle$ and $|u_i^\perp\rangle$, and $U^\dagger$ carries it back by the same real $2\times2$ matrix.">
 $$
 U\big|_{\mathcal H_i\to\tilde{\mathcal H}_i} = \begin{pmatrix}\sigma_i&\sqrt{1-\sigma_i^2}\\\sqrt{1-\sigma_i^2}&-\sigma_i\end{pmatrix} = R(\sigma_i)
 $$
@@ -331,6 +336,24 @@ $|u_i\rangle=\mathrm{sgn}(\lambda_i)|w_i\rangle$, and since
 $P(\lambda)=\mathrm{sgn}(\lambda)P(|\lambda|)$ for odd $P$ and
 $P(\lambda)=P(|\lambda|)$ for even $P$, *both* branches reduce to the
 ordinary eigenvalue transform $P(A)=\sum_i P(\lambda_i)|w_i\rangle\langle w_i|$.
+
+The smallest even case can be checked by hand. With all three QSP phases zero,
+$d=2$ realizes $P(x)=2x^2-1$, and the shifts give $\theta_0=3\pi/4$,
+$\theta_1=-\pi/2$ and $\theta_2=-\pi/4$. The middle rotation is
+$-i\,(2\Pi_0-I)$, and on the ancilla-zero subspace the outer two are the
+numbers $e^{3\pi i/4}$ and $e^{-i\pi/4}$. The three constants multiply to 1, so
+the circuit's block is
+
+$$
+\begin{aligned}
+&(\langle0|^{\otimes a}\otimes I)\,U^\dagger(2\Pi_0-I)\,U\,(|0\rangle^{\otimes a}\otimes I)\\
+&\qquad=2A^\dagger A-I ,
+\end{aligned}
+$$
+
+because the ancilla-zero block of $U$ is $A$. Each $|v_i\rangle$ is multiplied
+by $2\sigma_i^2-1$, including those with $\sigma_i=0$, where the factor is
+$P(0)=-1$.
 
 The parity of $d$ shows in the path one singular value takes. Each call to $U$
 moves the state from the input plane to the output plane, and each call to

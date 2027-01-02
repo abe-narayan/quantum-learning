@@ -34,6 +34,10 @@ A particle with momentum $p$ behaves as a wave of wavelength $\lambda = h/p$. Th
 
 ## Where does the momentum operator come from?
 
+In position space the momentum operator is $\hat p=-i\hbar\,d/dx$. A wave of
+wavelength $h/p$ is $e^{ipx/\hbar}$, differentiating it multiplies it by
+$ip/\hbar$, and the factor $-i\hbar$ turns that into $p$.
+
 From Classical to Quantum wrote down $[\hat x,\hat p]=i\hbar$ and drew the
 uncertainty principle out of it without justifying it. It couldn't, because
 $\hat p$ is a derivative, and a derivative has nothing to act on until states
@@ -216,6 +220,20 @@ as the derivation required.
 
 A true plane wave isn't normalizable, but a broad Gaussian packet
 built with a definite central momentum approximates one closely.
+
+Such a packet is $\psi(x)=f(x)\,e^{ik_0x}$, with $f$ real, normalized and
+falling to zero at large $|x|$. Its mean momentum is
+
+$$
+\begin{aligned}
+\langle p\rangle &= \int\psi^*\,\hat p\,\psi\,dx \\
+&= \hbar k_0\int f^2\,dx - i\hbar\int f f'\,dx \\
+&= \hbar k_0
+\end{aligned}
+$$
+
+because $ff'$ is the derivative of $f^2/2$ and integrates to zero. A real
+wavefunction ($k_0=0$) therefore has zero mean momentum.
 
 <InteractiveSection
   title="Set the momentum, then read $\langle p\rangle$"

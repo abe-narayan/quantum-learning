@@ -21,17 +21,17 @@ export const whyHCommutesWithLz: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["kinetic", "p squared", "momentum", "p^2", "length of p" ],
+        phrases: ["kinetic", "p squared", "momentum", "p^2", "px^2", "neither p^2", "neither p squared","length of p", "speed", "how fast", "moving energy","motion energy", "laplacian"],
         missingFeedback:
           "The Hamiltonian has two pieces and the argument has to cover both separately. Start with the first one and say why turning the coordinate frame leaves it alone.",
       },
       {
-        phrases: ["potential", "V(r)", "depends only on r", "distance", "depends on r", "radius"],
+        phrases: ["potential", "V(r)", "depends only on r", "distance", "depends on r", "radius", "force field", "how far", "of r only", "only r", "nor r", "only about lengths"],
         missingFeedback:
           "You have one piece. Now do the other: say what it depends on, and why that dependence is blind to a rotation.",
       },
       {
-        phrases: ["generates rotation", "rotation about z", "preserves", "generator of rotation", "generator of the rotation", "d/dphi", "∂/∂φ", "lz rotates", "is what rotates", "rotations leave", "about z"],
+        phrases: ["generates rotation", "rotation about z", "preserves", "generator of rotation", "generator of the rotation", "d/dphi", "∂/∂φ", "lz rotates", "is what rotates", "rotations leave", "about z", "rotation generator", "rotationally invariant", "rotation invariant", "rotationally symmetric", "spherically symmetric", "spherical symmetry", "rotational scalar", "is a scalar", "preferred direction", "invariance", "unchanged by rotation", "not change with rotation", "not change under rotation", "rotation not change", "same after rotation", "look same after", "same in every direction", "turning it does nothing", "turning does nothing", "turning it changes nothing", "turning changes nothing", "not care which way", "changes neither", "neither part cares", "stays the same", "rotations keep", "keep lengths", "not change lengths", "no phi", "no angle dependence", "angle derivative", "derive the angle", "angle phi", "look exactly the same", "look the same"],
         anchors: {
           "∂/∂φ": "The derivative written in symbols strips to nothing, so it is matched raw. It is the form of L_z a student types with unicode.",
         },

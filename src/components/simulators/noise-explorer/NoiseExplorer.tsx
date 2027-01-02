@@ -5,7 +5,7 @@ import { Readouts, Segmented, Slider } from "@/components/figure/controls";
 import { fromAngles } from "@/components/figure/blochGeometry";
 import { SimulatorFrame, usePlayback } from "../shared/SimulatorFrame";
 import { useSimulatorLink, useUrlParams } from "../shared/useSimulatorLink";
-import { chance, CHANNELS, limitOf, MAX_STEPS, pathOf, purityOf, timesOf, type ChannelId } from "./model";
+import { chance, CHANNELS, limitOf, MAX_STEPS, pathOf, purityOf, purityText, timesOf, type ChannelId } from "./model";
 import { hasArrived, isFixed, narrate } from "./narration";
 import { NoisePicture, radians, type Start } from "./NoisePicture";
 
@@ -191,7 +191,7 @@ export function NoiseExplorer() {
         <Readouts
           items={[
             { label: "Arrow x, y, z", value: now.map(fixed).join(", ") },
-            { label: <>Purity Tr {symbol("ρ")}²</>, value: purityOf(now).toFixed(3) },
+            { label: <>Purity Tr {symbol("ρ")}²</>, value: purityText(purityOf(now)) },
             {
               label: (
                 <>

@@ -73,6 +73,10 @@ but it's a small one. Applied to an infinitesimal time step, unitarity alone
 forces the generator to be <Term id="hermitian-operator">Hermitian</Term>, and the rest follows from
 calculus.
 
+The result, for a generator $H$ that does not change in time, is
+$U(t)=e^{-iHt/\hbar}$, and the evolving state obeys the Schrödinger equation,
+$i\hbar\,\tfrac{d}{dt}|\psi(t)\rangle = H|\psi(t)\rangle$.
+
 <Callout type="note">
 **Calculus starts here, and is assumed rather than taught.** You need three
 things from single-variable calculus: a first-order Taylor expansion with a
@@ -97,7 +101,7 @@ can later be identified with energy.
   src="/images/photos/erwin-schrodinger-1933.webp"
   width={250}
   height={354}
-  alt="Portrait photograph of Erwin Schrödinger from 1933"
+  alt="Black-and-white portrait of Erwin Schrödinger in 1933: round glasses, dark hair swept back, a light jacket and a dark tie"
   caption="Erwin Schrödinger in 1933. He wrote his 1926 wave equation down by analogy with classical wave optics. The route from unitarity to the same equation was worked out afterwards and needs no wave analogy at all."
   title="Erwin Schrödinger (1933)"
   credit="Nobel Foundation / Wikimedia Commons"
@@ -204,6 +208,12 @@ U(t) &= e^{-iHt/\hbar} = e^{-i(\omega t/2)(\hat n\cdot\vec\sigma)} \\
 \end{aligned}
 $$
 
+The second line uses $(\hat n\cdot\vec\sigma)^2=I$, which holds because each
+Pauli matrix squares to $I$, different ones anticommute ($XZ=-ZX$), and $\hat n$
+has length 1. In the power series of the exponential, the even powers are then
+all $I$ and sum to the cosine, and the odd powers are all $\hat n\cdot\vec\sigma$
+and sum to the sine.
+
 Read the right-hand side again and compare it to a rotation of the
 Bloch sphere by angle $\theta$ about the axis $\hat n$: they are the same
 formula, with $\theta = \omega t$. Time evolution under a two-level
@@ -222,6 +232,17 @@ with $H$ can oscillate, at a
 frequency set by the energy *difference* between those eigenstates. Only the
 difference shows up, and the individual energies drop out, for the same
 reason that an overall phase is unobservable under Postulate 1.
+
+This gives a recipe for solving the equation from any starting state. Find
+the energies $E_n$ and orthonormal eigenstates $|n\rangle$ of $H$, take
+$c_n=\langle n|\psi(0)\rangle$, and give each term its own phase:
+
+$$
+|\psi(t)\rangle = \sum_n c_n\,e^{-iE_nt/\hbar}|n\rangle
+$$
+
+The answer of the worked example below has this form, with energies
+$\pm\hbar\omega/2$.
 
 ## Worked example: |+⟩ under H = (ħω/2)Z
 

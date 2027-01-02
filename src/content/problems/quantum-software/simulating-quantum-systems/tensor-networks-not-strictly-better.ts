@@ -23,7 +23,8 @@ export const tensorNetworksNotStrictlyBetter: ConceptualProblem = {
       {
         phrases: [
           "entang", "specific structure", "generic state", "trade generality", "conditional",
-          "small circuit", "few qubits",
+          "small circuit", "few qubits", "tangled", "mixed up together", "area law", "volume law",
+          "small number of qubits", "relies on structure",
         ],
         missingFeedback:
           "Say which property of the state or circuit decides whether a tensor network saves anything.",
@@ -32,6 +33,12 @@ export const tensorNetworksNotStrictlyBetter: ConceptualProblem = {
         phrases: [
           "only work", "only under", "no advantage", "not save", "doesnt save", "not help", "doesnt help",
           "no benefit", "simpler", "is simple", "safer", "easier", "is easy", "costs even more", "no need",
+          "only saves", "safe option", "costs more than", "former is preferable", "not compress",
+          "use the state vector", "as much or more", "only help with low", "only with low", "just as big",
+          "statevector is cheaper", "state vector is cheaper",
+          "dense simulation is cheaper", "more parameters than",
+          "gain nothing", "no smaller", "use statevector", "more expensive than",
+          "only win for low",
         ],
         missingFeedback:
           "The condition is half of it. The other half is what that means for choosing the plain state vector.",

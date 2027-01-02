@@ -28,21 +28,21 @@ export const surfaceCodeDistanceScaling: MultipleChoiceProblem = {
     optionFeedback: {
       b: "This misses the surface code's structural advantage: a larger grid reuses the identical local stabilizer pattern.",
       c: "A Shor-style code can be enlarged (d blocks of d qubits gives distance d), but its X checks then span 2d qubits. What grows is not a repeat of one local pattern.",
-      d: "The two families are swapped here. The surface code's vertex and face checks are the same local operators at every distance, weight 4 in the bulk and smaller at the patch's boundary. Concatenating Shor's code does build bigger blocks, but its outer checks span more qubits at each level.",
+      d: "Look again at the surface code. Its vertex and face checks are the same local operators at every distance, weight 4 in the bulk and smaller at the patch's boundary, so a larger distance asks for no fresh stabilizer design.",
     },
     defaultIncorrectFeedback: "Ask, for each family, whether the stabilizer operators themselves change when the distance goes up, or only how many of them there are.",
   },
   hints: [
     { text: "Look at the widest check in each code: how many qubits does it touch at distance 3, and at distance 5?" },
     { text: "Concatenating the Shor code gives bigger blocks, but its outer checks stretch across more qubits at each level." },
-    { text: "Ask which family lets an engineer reach distance 5 by repeating work already done, and which has to measure wider checks to get there." },
+    { text: "Now check the surface code the same way: on a bigger grid, do its vertex and face checks touch more qubits, or are there only more of them?" },
   ],
   solution: {
     steps: [{ description: "Surface codes scale by repeating an identical local pattern on a bigger grid; Shor-style codes reach higher distance only with wider checks, through bigger or concatenated blocks, or by a new design." }],
     finalAnswer: "The surface code needs only a bigger grid of the same stabilizer pattern; Shor-style codes need bigger or concatenated blocks with wider checks, or a new design.",
   },
   explanation: {
-    correctIdea: "This scaling difference, not raw qubit count at any one distance, is the surface code's real structural advantage.",
+    correctIdea: "A surface code reaches a larger distance with the same local checks on a bigger grid, while a Shor-style code's checks widen with the distance. That, more than the qubit count at any one distance, is the surface code's advantage.",
     whyCorrect: "The vertex and face checks are the same local operators at distance 3 and at distance 21, weight 4 in the bulk and weight 3 or 2 where a finite patch's boundary truncates them; only how many of them there are changes. What matters is that the weight is bounded by a constant that does not grow with the distance. A Shor-style code can be enlarged too, with d blocks of d qubits or by concatenation, but its X checks widen as it goes, so each step up is a different measurement rather than more of the same tiling.",
     whyWrong: [
       { optionId: "b", text: "Misses the surface code's structural advantage: a bigger grid reuses the identical local stabilizer pattern." },

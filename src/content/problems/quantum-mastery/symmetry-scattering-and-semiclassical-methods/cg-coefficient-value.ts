@@ -38,7 +38,10 @@ export const cgCoefficientValue: NumericProblem = {
     { text: "The squares of the two coefficients must add to one. Convert the one attached to $|1,0\\rangle|1/2,-1/2\\rangle$ to a decimal." },
   ],
   solution: {
-    steps: [{ description: "$\\langle 1,0;1/2,-1/2|3/2,-1/2\\rangle = \\sqrt{2/3} \\approx 0.8165$, from lowering $|3/2,3/2\\rangle$ twice with $J_{-} = L_{-} + S_{-}$ and normalising: $|3/2,-1/2\\rangle = \\sqrt{2/3}|1,0\\rangle|1/2,-1/2\\rangle  +\\sqrt{1/3}|1,-1\\rangle|1/2,1/2\\rangle$." }],
+    steps: [
+      { description: "Lower $|3/2,3/2\\rangle = |1,1\\rangle|1/2,1/2\\rangle$ once with $J_{-} = L_{-} + S_{-}$: $\\sqrt{3}\\,|3/2,1/2\\rangle = \\sqrt{2}\\,|1,0\\rangle|1/2,1/2\\rangle + |1,1\\rangle|1/2,-1/2\\rangle$." },
+      { description: "Lower again: $2\\sqrt{3}\\,|3/2,-1/2\\rangle = 2\\,|1,-1\\rangle|1/2,1/2\\rangle + 2\\sqrt{2}\\,|1,0\\rangle|1/2,-1/2\\rangle$, so $|3/2,-1/2\\rangle = \\sqrt{2/3}\\,|1,0\\rangle|1/2,-1/2\\rangle + \\sqrt{1/3}\\,|1,-1\\rangle|1/2,1/2\\rangle$ and the coefficient is $\\sqrt{2/3} \\approx 0.8165$." },
+    ],
     finalAnswer: "≈0.8165",
   },
   explanation: {

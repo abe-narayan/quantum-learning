@@ -36,7 +36,7 @@ export const blochXCoordinateCalculation: NumericProblem = {
   },
   hints: [
     { text: "The formula needs two trig values. In degrees, $\\theta = 120^{\\circ}$ and $\\varphi = 60^{\\circ}$." },
-    { text: "120° is in the second quadrant, where sine is positive and $\\sin(180^{\\circ} - x) = \\sin(x)$. Reduce sin(120°) to a first-quadrant value you know, and do the same for cos(60°)." },
+    { text: "120° is in the second quadrant, where sine is positive and $\\sin(180^{\\circ} - u) = \\sin(u)$. Reduce sin(120°) to a first-quadrant value you know; cos(60°) is already one." },
     { text: "Multiply the two factors, then check the sign: $\\cos \\varphi$ is positive here, so $x$ should land on the positive side." },
   ],
   solution: {

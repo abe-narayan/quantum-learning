@@ -36,7 +36,7 @@ export const factorsOf21ViaGcd: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "1 and 21 would mean the reduction failed (trivial factors). Check whether $2^{r/2}$ is actually ≡ ±1 mod 21 first.",
+      b: "1 and 21 are what come out if the whole order is used as the exponent: $2^6 = 64$ gives $\\gcd(63,21) = 21$ and $\\gcd(65,21) = 1$. The exponent to use is half the order.",
       c: "7 and 9 are the raw values $2^{r/2}\\pm1$, the inputs to the gcd rather than its outputs. 9 does not divide 21; running gcd(7,21) and gcd(9,21) is the step that turns them into factors.",
       d: "1 and 1 is what $\\gcd(2^{r/2}, 21)$ gives when the ±1 is dropped: $\\gcd(8,21) = 1$ both times. The shift by one is the step that lands on a number sharing a factor with 21.",
     },
@@ -48,7 +48,7 @@ export const factorsOf21ViaGcd: MultipleChoiceProblem = {
     { text: "The two candidates are $\\gcd(8-1,21) = \\gcd(7,21)$ and $\\gcd(8+1,21) = \\gcd(9,21)$. Run Euclid on each." },
   ],
   solution: {
-    steps: [{ description: `gcd(7,21)=7, gcd(9,21)=3, giving factors ${correctPair}.` }],
+    steps: [{ description: `$2^{r/2} = 2^3 = 8$, which is not $\\pm1$ mod 21. Then gcd(7,21)=7 and gcd(9,21)=3, giving factors ${correctPair}.` }],
     finalAnswer: `${correctPair}`,
   },
   explanation: {

@@ -32,7 +32,7 @@ export const lcuPrepareRegisterSize: NumericProblem = {
       },
       {
         value: 8,
-        feedback: "8 is the number of basis states a 3-qubit register provides. The question asks for the qubit count $k$, not $2^k$.",
+        feedback: "8 is a count of basis states, $2^k$, not a count of qubits. The question asks for $k$ itself.",
       },
       {
         value: 5,
@@ -54,7 +54,7 @@ export const lcuPrepareRegisterSize: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "The ancilla register size in an LCU block encoding is set by $\\lceil \\log_2 m \\rceil$, the number of qubits needed to index $m$ distinct SELECT branches, as this lesson's PREPARE step requires.",
+      "$k$ qubits have $2^k$ basis states, one for each string of $k$ bits, so $m$ terms need only $\\lceil \\log_2 m \\rceil$ ancilla qubits to label them.",
     whyCorrect:
       "This is the general sizing rule this lesson states for PREPARE: an ancilla of $\\lceil \\log_2 m \\rceil$ qubits, since a $k$-qubit register has $2^k$, not $k$, basis states.",
     whyWrong: [

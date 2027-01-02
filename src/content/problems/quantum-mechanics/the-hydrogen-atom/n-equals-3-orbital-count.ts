@@ -12,8 +12,8 @@ export const nEquals3OrbitalCount: NumericProblem = {
     title: "How Many Distinct Orbitals Share n=3?",
     course: "the-hydrogen-atom",
     lesson: "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
-    difficulty: "intermediate",
-    estimatedMinutes: 5,
+    difficulty: "beginner",
+    estimatedMinutes: 3,
     problemType: "numeric",
     tags: ["orbitals", "quantum-numbers"],
     prerequisites: ["quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers"],
@@ -27,7 +27,7 @@ export const nEquals3OrbitalCount: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0,
-    incorrectFeedback: "Sum 2l+1 for $l = 0$ (3s), $l = 1$ (3p), $l = 2$ (3d) and add them up.",
+    incorrectFeedback: "Take $2l+1$ for $l = 0$ (3s), $l = 1$ (3p) and $l = 2$ (3d), and add the three.",
     nearMisses: [
       { value: 3, feedback: "3 counts the subshells s, p and d. Each holds 2l+1 orbitals, so the total runs higher." },
       { value: 5, feedback: "5 counts the 3d orbitals alone. The 3s and 3p orbitals share the same $n = 3$ energy." },
@@ -36,7 +36,7 @@ export const nEquals3OrbitalCount: NumericProblem = {
   },
   hints: [
     { text: "For each of 3s, 3p and 3d, what is $l$, and which values can $m$ take, from $-l$ to $l$?" },
-    { text: "The total should match the $n^{2}$ rule at $n = 3$. Verify your sum against it." },
+    { text: "Each allowed value of $m$ is one orbital. Count them for each of the three values of $l$, then add the counts." },
   ],
   solution: {
     steps: [
@@ -50,6 +50,6 @@ export const nEquals3OrbitalCount: NumericProblem = {
   explanation: {
     correctIdea: "The $n = 3$ shell has $1+3+5 = 9$ orbitals, which is $n^{2}$.",
     whyCorrect: "$1+3+5 = 9 = 3^{2}$, consistent with the general $n^{2}$ formula.",
-    whyWrong: ["Counting only distinct l values (3: s,p,d) instead of every individual m-orbital undercounts by a factor related to 2l+1."],
+    whyWrong: ["Counting only the three subshells s, p and d misses that the subshell with quantum number $l$ holds $2l+1$ orbitals."],
   },
 };

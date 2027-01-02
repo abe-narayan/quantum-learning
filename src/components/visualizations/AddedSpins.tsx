@@ -151,6 +151,7 @@ export function AddedSpins() {
     >
       <Segmented label="State of the pair" value={choice} options={SPIN_STATES} onChange={setChoice} className="grid-cols-4 mb-4" />
       <FigureCanvas
+        shrink
         label={`Vector model of the state ${state.label}: two spins added tip to tail give a total of length ${state.j} ħ with z part ${state.jz} ħ.${singlet ? " The two arrows are exactly opposite." : ""}`}
         draw={draw}
         widths={[310, 560]}

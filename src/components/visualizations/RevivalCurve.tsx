@@ -49,7 +49,7 @@ export function RevivalCurve() {
     <Figure
       panel
       className="not-prose"
-      caption="The probability of finding a qubit in |+⟩ over time, with H = (gap/2) Z. Started in |+⟩, a superposition of the two levels, it swings at the frequency gap/ħ. Started in the level |0⟩ it never moves. With no gap the two levels are degenerate and nothing changes at all."
+      caption="The probability of finding a qubit in |+⟩ over time, with H = (gap/2) Z. Started in |+⟩, a superposition of the two levels, it swings at the angular frequency gap/ħ. Started in the level |0⟩ it never moves. With no gap the two levels are degenerate and nothing changes at all."
     >
       <FigureCanvas
         label={`Probability of measuring plus against time, with ${gapWords}: a curve from the plus state that ${gap === 0 ? "stays at 100%" : "oscillates between 100% and 0%"}, and a flat dashed line at 50% for the zero state.`}

@@ -24,7 +24,8 @@ export const whyNoiseConfoundsDebugging: ConceptualProblem = {
         phrases: [
           "hardware noise", "noisy", "from noise", "the noise", "or noise", "noise or", "its noise",
           "noise can", "noise also", "noise too", "of noise", "errors", "the hardware", "the machine",
-          "physical error",
+          "physical error", "hardware also", "hardware itself", "decoherence",
+          "goes wrong by itself",
         ],
         missingFeedback:
           "Say what else, besides your own circuit, can make a run on a real chip come out wrong.",
@@ -35,6 +36,13 @@ export const whyNoiseConfoundsDebugging: ConceptualProblem = {
           "can not tell", "cannot tell", "cant tell", "do not know", "dont know", "would not know",
           "wouldnt know", "tell apart", "ambiguous", "can not separate", "cant separate", "mixed up",
           "hides", "confus", "could be", "either one", "can also", "also make", "also cause", "only shows",
+          "might not be", "not be your bug", "disentangle", "can not disentangle", "two suspects",
+          "difficult to separate", "hard to separate", "hide the bug", "no longer attributable",
+          "single cause", "can not infer", "another possible cause", "another cause",
+          "only your logic", "second explanation", "alternative explanation",
+          "like a bug", "mixed with", "confound",
+          "no longer uniquely", "instead of your",
+          "another explanation for",
         ],
         missingFeedback:
           "Say what that does to your ability to work out where a wrong result came from.",

@@ -21,7 +21,9 @@ export const fourThousandOneThousandSplitExplanation: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["71", "expected range", "1500", "1,500", "standard deviation", "sigma", "2429", "2571"],
+        phrases: ["71", "expected range", "1500", "1,500", "standard deviation", "sigma", "2429", "2571", "2430", "2570",
+          "noise range",
+        ],
         missingFeedback:
           "Start with what random sampling alone can produce on this many shots. Quote the size of that expected wobble before you judge the data.",
       },
@@ -31,6 +33,11 @@ export const fourThousandOneThousandSplitExplanation: ConceptualProblem = {
           "outside the", "far beyond", "far more than", "far larger", "far too large", "much larger",
           "much bigger", "much more than", "times bigger", "times more", "far off", "off by", "too far",
           "impossible", "a bug", "not consistent", "inconsistent", "something else", "something other",
+          "nowhere near", "can not do it", "can not explain", "twenty times", "more than twenty",
+          "factor of", "exceeds", "more than 40", "systematic", "not 4000", "over 40", "rejected",
+          "not one half",
+          "too much", "can not be statistical", "another error",
+          "times the window", "times the binomial",
         ],
         missingFeedback:
           "The expected wobble is half of the comparison. Measure the actual deviation from the even split, compare the two numbers, and give a verdict.",

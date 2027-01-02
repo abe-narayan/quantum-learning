@@ -48,6 +48,15 @@ first you gain nothing. The gain comes over the next few lessons, where the
 new object describes situations that no ket can. John von Neumann introduced
 the density matrix into quantum mechanics in 1927.
 
+In short, if a system is prepared in the state $|\psi_i\rangle$ with
+probability $p_i$, its density matrix is
+$\rho=\sum_i p_i|\psi_i\rangle\langle\psi_i|$, and a single known ket is the
+case with one term. Its diagonal entries are the probabilities of the
+outcomes in the basis it is written in. The off-diagonal entries, called
+coherences, show up in measurements made in other bases. This lesson builds
+$\rho$ for a single ket; mixtures follow in
+[Pure States and Mixed States](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states).
+
 ## The density matrix ρ = |ψ⟩⟨ψ|
 
 ### Defining the density matrix
@@ -108,8 +117,17 @@ what each one does to the four entries.
 However you turn the ket, the point stays on the surface of the sphere. The
 Bloch-sphere lesson showed that any normalized $(\alpha,\beta)$ gives
 $x^2+y^2+z^2 = 4|\alpha^*\beta|^2 + (|\alpha|^2-|\beta|^2)^2 = (|\alpha|^2+|\beta|^2)^2 = 1$,
-so a pure state's Bloch vector has length 1. The point only moves inside once
-two states are mixed, which happens in the lesson Pure States and Mixed States.
+so a pure state's Bloch vector has length 1. A point inside the sphere
+belongs to no ket. Mixtures of two states, met in the lesson Pure States and
+Mixed States, land there.
+
+So does the qubit in the opening. For the Bell pair
+$|\Phi^+\rangle=\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$, the vector
+$(X\otimes I)|\Phi^+\rangle = \frac{1}{\sqrt2}(|10\rangle+|01\rangle)$ is
+orthogonal to $|\Phi^+\rangle$, so the first qubit has $\langle X\rangle=0$.
+The same check gives $\langle Y\rangle=\langle Z\rangle=0$. These averages are
+the components of its Bloch vector, which therefore has length 0, and no ket
+has that.
 
 ### Hermiticity and unit trace
 
@@ -194,6 +212,18 @@ $\rho Z=\begin{pmatrix}0&0\\0&1\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix
 so $\text{Tr}(\rho Z)=0+(-1)=-1$. This matches the direct calculation
 $\langle1|Z|1\rangle=-1$, $Z$'s eigenvalue on $|1\rangle$, as expected
 since $|1\rangle$ is a $Z$-eigenstate.
+
+With a complex amplitude, remember to conjugate the bra. For
+$|\psi\rangle=\frac{\sqrt3}{2}|0\rangle+\frac{i}{2}|1\rangle$ it is the
+row $\left(\frac{\sqrt3}{2},\,-\frac{i}{2}\right)$, and
+
+$$
+\rho = \begin{pmatrix}3/4 & -i\sqrt3/4\\ i\sqrt3/4 & 1/4\end{pmatrix}
+$$
+
+The diagonal gives $\langle Z\rangle=\tfrac34-\tfrac14=\tfrac12$. With
+$Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix}$, both diagonal entries of $\rho Y$
+are $\sqrt3/4$, so $\langle Y\rangle=\sqrt3/2\approx0.866$.
 
 ## Is ρ a ket or an operator?
 

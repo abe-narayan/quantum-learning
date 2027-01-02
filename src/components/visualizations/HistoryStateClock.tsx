@@ -131,6 +131,7 @@ export function HistoryStateClock() {
       }
     >
       <FigureCanvas
+        shrink
         label="Five rows, t = 0 to 4. Each has a four-bit unary clock reading (0000, 1000, 1100, 1110, 1111) and a computational state phi t, joined downward by gates U1 to U4. The input term acts at t = 0, one propagation term spans each pair of neighboring rows, and the output term acts at t = 4. Below, the malformed clock string 1010 has its 01 pair boxed, which the clock term penalizes."
         draw={draw}
         widths={[350, 620]}

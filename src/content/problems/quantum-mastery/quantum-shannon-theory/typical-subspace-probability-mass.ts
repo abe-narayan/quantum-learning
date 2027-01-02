@@ -15,7 +15,7 @@ export const typicalSubspaceProbabilityMass: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Take $n = 4$ copies of $|\\psi\\rangle = \\sqrt{0.9}\\,|00\\rangle + \\sqrt{0.1}\\,|11\\rangle$. Writing $k$ for the number of copies landing in the $|00\\rangle$ branch, the type-class probabilities (the total probability of all strings with $k$ copies in the $|00\\rangle$ branch) are binomially weighted: $P(k) = \\binom{4}{k}\\, 0.9^k\\, 0.1^{4-k}$. Define the typical set as the integer $k$ values in the inclusive window $[np - \\sigma, np + \\sigma]$, where $\\sigma$ is one standard deviation. Compute the total probability mass in that typical set.",
+      "Take $n = 4$ copies of $|\\psi\\rangle = \\sqrt{0.9}\\,|00\\rangle + \\sqrt{0.1}\\,|11\\rangle$. Writing $k$ for the number of copies landing in the $|00\\rangle$ branch, the type-class probabilities (the total probability of all strings with $k$ copies in the $|00\\rangle$ branch) are binomially weighted: $P(k) = \\binom{4}{k}\\, 0.9^k\\, 0.1^{4-k}$. Define the typical set as the integer $k$ values in the inclusive window $[np - \\sigma, np + \\sigma]$, where $p = 0.9$ and $\\sigma$ is one standard deviation of $k$. Compute the total probability mass in that typical set.",
     inputHint: "as a decimal, to 3 decimal places",
   },
   answer: {
@@ -31,7 +31,7 @@ export const typicalSubspaceProbabilityMass: NumericProblem = {
     ],
   },
   hints: [
-    { text: "Mean type: $np = 4 \\times 0.9 = 3.6$." },
+    { text: "Start with the centre of the window, the mean number of copies in the $|00\\rangle$ branch: $np$, with $n = 4$ and $p = 0.9$." },
     { text: "The binomial standard deviation is $\\sqrt{np(1-p)}$. Work it out, step one deviation either side of the mean, and list the integer $k$ values that land inside that window." },
     { text: "Feed each surviving k back into the binomial formula the prompt gives, and add the results. Only a couple of terms are involved, and the rest of the distribution is discarded, which is the whole content of a typical set." },
   ],
@@ -46,7 +46,7 @@ export const typicalSubspaceProbabilityMass: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "Even at $n = 4$, defining the typical set as types within one standard deviation of the mean already captures the overwhelming majority of the joint Schmidt weight. It is the same window the $n = 6$ worked example in the lesson uses.",
+      "The copies are independent and each lands in the $|00\\rangle$ branch with probability 0.9, so the count $k$ clusters near its mean. The few values within one standard deviation of that mean already carry most of the probability.",
     whyCorrect:
       "The joint Schmidt weight of $n$ independent copies of $|\\psi\\rangle$ is exactly binomially distributed by type $k$ (number of copies in the $|00\\rangle$ branch), so the mass in the window is a plain binomial sum. The window is a by-hand stand-in: at a width of one standard deviation its mass tends to about 0.683 as $n$ grows. The law of large numbers argument behind the $2^{nH(p)}$ formula is about the wider $\\epsilon$-typical set, whose mass tends to 1.",
     whyWrong: [

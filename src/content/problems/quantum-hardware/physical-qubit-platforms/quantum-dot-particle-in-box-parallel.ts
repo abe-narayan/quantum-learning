@@ -21,12 +21,12 @@ export const quantumDotParticleInBoxParallel: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["confine", "boundary condition", "discrete", "quantized levels", "trap", "squeeze", "separate energy", "quantised", "quantized energy", "discreet level"],
+        phrases: ["confine", "boundary condition", "discrete", "quantized levels", "trap", "squeeze", "separate energy", "quantised", "quantized energy", "discreet level", "box for an electron", "certain energies", "only some energ", "energy steps", "small space", "little space", "stuck in"],
         missingFeedback:
           "Say what the two systems have in common physically, and what that shared feature does to the allowed energies.",
       },
       {
-        phrases: ["real electrode", "fabricated", "idealized", "voltage", "finite wall", "finite barrier", "box has infinite", "finite", "not infinite", "not infinitely", "idealis", "electrode", "gate voltage", "soft walls", "you can tune", "real device", "box is perfect", "tunnel", "not a perfect"],
+        phrases: ["real electrode", "fabricated", "idealized", "voltage", "finite wall", "finite barrier", "box has infinite", "walls are finite", "finite depth", "finite well", "finite potential", "finite height", "dot is finite", "not infinite","not infinitely", "idealis", "electrode", "gate voltage", "soft walls", "you can tune", "real device", "box is perfect", "tunnel", "not a perfect", "turn the walls", "leaky"],
         missingFeedback:
           "You have the parallel. The question also asks for the main difference: say what the walls are made of in each case.",
       },

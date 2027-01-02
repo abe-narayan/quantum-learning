@@ -347,7 +347,8 @@ function drawRows(set: Set, bars: readonly BarChartEntry[], frame: Frame): Drawi
   /* Without names beside the bars, the left edge leaves room for half of the zero tick under the axis. */
   const left = nameRoom || Math.ceil(labelWidth(set.tick(0)) / 2) + 2;
   const x = linearScale(domain, [left + (set.signed ? valueRoom : 0), width - valueRoom]);
-  const indent = gutter || (set.signed ? 0 : 12);
+  /* A name under no gutter starts right of the zero line, which "0%" moves in. */
+  const indent = set.signed ? gutter : Math.max(gutter || 12, left + 5);
 
   let y = 28;
   const rows = bars.map((entry, i) => {

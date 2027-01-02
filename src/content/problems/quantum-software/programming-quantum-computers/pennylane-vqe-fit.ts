@@ -14,7 +14,7 @@ export const pennylaneVqeFit: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Why is PennyLane singled out for VQE-style algorithms?",
+    prompt: "Why is PennyLane singled out for algorithms like VQE (the variational quantum eigensolver)?",
     options: [
       { id: "a", text: "It is built around differentiable programming, so circuit gradients come out of its evaluation machinery" },
       { id: "b", text: "It is the only SDK whose circuit gradients are exact rather than finite-difference approximations" },

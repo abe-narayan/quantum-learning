@@ -79,7 +79,8 @@ density-matrix evolution in Entanglement, assumed a closed, isolated
 system. <Term id="kraus-operators-cptp-maps">Kraus operators</Term>, $\rho\to\sum_kK_k\rho K_k^\dagger$,
 generalize that to open systems, with unitary evolution as the special
 one-operator case. Nothing here contradicts what came before: it is a strict
-extension, and the trace-preservation condition can be checked directly.
+extension, and the trace-preservation condition $\sum_kK_k^\dagger K_k=I$ can
+be checked directly.
 
 Started from $|+\rangle$, the two decoherence channels end up in different
 places. Dephasing settles at purity $0.5$. Amplitude damping dips and then
@@ -111,6 +112,22 @@ Watch both channels at once as the coupling strength $\eta$ varies:
     ariaLabel="Two purity curves against the number of channel applications, 0 to 30, both starting from |+> at purity 1, with a slider for the coupling strength eta. The dephasing curve falls without ever turning back and flattens onto 0.5: at eta 0.1 it is still 0.56 after ten applications, at eta 0.7 it has arrived by the third. The amplitude damping curve instead sags to about 0.875 and climbs back to 1. Raising eta slides that dip earlier, from step 7 at eta 0.1 to step 1 at eta 0.5, without making it appreciably deeper."
   />
 </InteractiveSection>
+
+Here $\eta$ stands for the damping probability $\gamma$ and the dephasing
+strength $\lambda$ of [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators).
+After $n$ steps of damping, with $q=(1-\gamma)^n$, the entries are
+$\rho_{11}=q/2$, $\rho_{00}=1-q/2$ and $\rho_{01}=\sqrt q/2$, so
+
+$$
+\begin{aligned}
+\mathrm{Tr}(\rho^2)&=\rho_{00}^2+\rho_{11}^2+2\rho_{01}^2 \\
+&=1-\frac q2+\frac{q^2}2
+\end{aligned}
+$$
+
+This is lowest, $0.875$, at $q=\tfrac12$ and returns to $1$ as $q\to0$.
+Dephasing keeps both populations at $\tfrac12$, so its purity
+$\tfrac12+\tfrac12(1-\lambda)^{2n}$ only falls.
 
 People sometimes use "decoherence" to mean <Term id="von-neumann-entropy-purity">purity</Term> loss, and these two
 channels show why that fails. Both destroy the superposition irreversibly,
@@ -248,7 +265,11 @@ nothing about which approach is "more fundamental."
    $\Delta t$, $\gamma=1-e^{-\Delta t/T_1}$ and
    $\lambda=1-e^{-\Delta t/T_\varphi}$.
 
-   $T_2$ is the total coherence time, which includes both,
+   $T_2$ is the total coherence time, which includes both. In one step,
+   damping multiplies the off-diagonal entry by
+   $\sqrt{1-\gamma}=e^{-\Delta t/(2T_1)}$ and dephasing multiplies it by
+   $1-\lambda=e^{-\Delta t/T_\varphi}$. Setting the product equal to
+   $e^{-\Delta t/T_2}$ gives
    $1/T_2=1/(2T_1)+1/T_\varphi$. That is why $T_2\le 2T_1$ for these
    exponential decays: losing energy destroys phase as a side effect, so
    $T_2$ cannot exceed twice $T_1$, while pure dephasing can and does make

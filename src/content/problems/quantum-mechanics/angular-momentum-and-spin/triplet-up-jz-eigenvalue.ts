@@ -34,7 +34,7 @@ export const tripletUpJzEigenvalue: NumericProblem = {
     incorrectFeedback: "$S_z$ reads off plus a half from each spin-up factor, and $J_z$ sums the contributions of both particles.",
     nearMisses: [
       { value: 0.5, feedback: "0.5 counts one particle. $J_z = S_z\\otimes I + I\\otimes S_z$ sums both, and both spins are up." },
-      { value: 2, feedback: "2 would double-count: it adds $\\hbar$ for each spin. Each spin-1/2 contributes only $\\hbar/2$, so the sum is 1/2 + 1/2 = 1 in units of $\\hbar$." },
+      { value: 2, feedback: "2 adds the Pauli matrix eigenvalue, 1, once for each spin. The spin operator is $S_z = (\\hbar/2)\\sigma_z$, so each spin-up factor contributes less than that." },
       { value: 0, feedback: "0 is the m value of the singlet and of the middle triplet state, where the two spins oppose. Here they align." },
     ],
   },
@@ -44,12 +44,12 @@ export const tripletUpJzEigenvalue: NumericProblem = {
     { text: "Add the two equal contributions. The result should match the m label the triplet notation assigns this state." },
   ],
   solution: {
-    steps: [{ description: "Both particles contribute +1/2 each, summing to exactly 1." }],
+    steps: [{ description: "Each term returns the state times $\\hbar/2$, since its $S_z$ acts on a spin-up factor. Adding the two gives $\\hbar$, so the eigenvalue is 1 in units of $\\hbar$.", latex: "J_z|\\uparrow\\uparrow\\rangle = \\tfrac{\\hbar}{2}|\\uparrow\\uparrow\\rangle + \\tfrac{\\hbar}{2}|\\uparrow\\uparrow\\rangle = \\hbar\\,|\\uparrow\\uparrow\\rangle" }],
     finalAnswer: "1.0",
   },
   explanation: {
-    correctIdea: "This matches the triplet's $m = 1$ label directly: $|\\uparrow\\uparrow\\rangle$ is the $|1,1\\rangle$ state.",
-    whyCorrect: "Applying the tensor-product construction $S_z\\otimes I + I\\otimes S_z$ to $|\\uparrow\\uparrow\\rangle$ gives the same value.",
+    correctIdea: "Both spins point up along z, so each contributes $\\hbar/2$ and the z components add to $\\hbar$: $|\\uparrow\\uparrow\\rangle$ is the $m = 1$ state of the triplet.",
+    whyCorrect: "In $J_z = S_z\\otimes I + I\\otimes S_z$ each term acts on one spin and leaves the other alone, so the two eigenvalues add.",
     whyWrong: ["Answering 0.5 would forget that both particles contribute to the total $J_z$, not just one."],
   },
 };

@@ -37,7 +37,7 @@ export const threeQubitUniformSuperposition: NumericProblem = {
   hints: [
     { text: "$H^{\\otimes 3}|000\\rangle = (1/\\sqrt{8})\\sum_x |x\\rangle$, a sum of 8 equally weighted basis states." },
     { text: "Each amplitude has magnitude $1/\\sqrt{8}$." },
-    { text: "Probability is the squared magnitude: $(1/\\sqrt{8})^2 = 1/8$." },
+    { text: "Probability is the squared magnitude of that amplitude." },
   ],
   solution: {
     steps: [{ description: "Each of the 8 basis states has amplitude $1/\\sqrt{8}$, so probability $(1/\\sqrt{8})^2 = 1/8 = 0.125$." }],

@@ -21,7 +21,7 @@ export const oracleReversibilityProof: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["xor", "⊕", "twice", "cancel", "self-inverse", "self inverse", "own inverse", "undoes itself", "involution", "compute f(x) again"],
+        phrases: ["xor", "⊕", "twice", "second application", "with itself", "modulo 2", "mod 2", "second time", "it again", "apply again", "same thing again", "compute f(x) again", "flip again", "same flip again", "doing it again", "flipped or not"],
         missingFeedback:
           "Reversibility has a concrete test. Try running the operation a second time and say what the target register's bit does under that repeat.",
         anchors: {
@@ -29,7 +29,7 @@ export const oracleReversibilityProof: ConceptualProblem = {
         },
       },
       {
-        phrases: ["same value", "returns", "original", "back to", "back where", "recover", "restores", "identity", "get back", "y again", "be undone", "getting y back", "is just y"],
+        phrases: ["same value", "returns", "original", "back to", "back where", "recover", "restores", "identity", "get back", "y again", "be undone", "getting y back", "is just y", "self-inverse", "self inverse", "own inverse", "inverse of itself", "undoes itself", "involution", "first state", "start state", "y is back", "y can be recovered", "injective", "permutation of basis states", "cancel", "how it was", "undone by", "f(x)=0", "f(x)=y", "=|x>|y>", "input from the output"],
         missingFeedback:
           "Now say what state you are left with at the end, compared with the one you started from.",
       },

@@ -33,9 +33,9 @@ export const gateTimeVsCoherenceRatio: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "The operation budget is a count, so it comes from dividing the available time by the time each operation costs, not from either number on its own.",
   },
   hints: [
-    { text: "The budget you want is a count of operations, not a duration. Check the units of each candidate." },
-    { text: "Picture two platforms: one fast with short coherence, one slow with long coherence. Neither number alone separates them." },
-    { text: "Fitting items of a fixed length into a fixed span is a division." },
+    { text: "The budget is a number of operations done one after another. Think about how long each gate takes and how long the qubit stays coherent." },
+    { text: "Try numbers: a qubit stays coherent for 100 μs and each gate takes 50 ns. Work out how many gates fit end to end." },
+    { text: "Write down the arithmetic you just did with those two times, in words. That is the rule for any qubit." },
   ],
   solution: {
     steps: [{ description: "The operation budget counts how many gate-length intervals fit inside the coherence window, which is coherence time divided by gate time." }],

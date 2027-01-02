@@ -20,17 +20,19 @@ export const whyPHatNeedsI: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    // "makes p anti-Hermitian" must not be read as "p is Hermitian" in other words.
+    asWritten: ["hermitian"],
     requiredConceptGroups: [
       // Bare "hermitian" is a substring of the second group's "anti-hermitian",
       // so "d/dx alone is anti-Hermitian" satisfied both groups without ever
       // stating the requirement that observables be Hermitian.
       {
-        phrases: ["real eigenvalues", "eigenvalues are real", "eigenvalues come out real", "must be hermitian", "has to be hermitian", "have to be hermitian", "needs to be hermitian", "observable must be hermitian", "observables are hermitian", "hermitian operator", "self-adjoint", "real values", "be a real number", "turns it hermitian", "makes it hermitian", "so it is hermitian", "so that p is hermitian"],
+        phrases: ["real eigenvalues", "eigenvalues are real", "eigenvalues come out real", "must be hermitian", "has to be hermitian", "have to be hermitian", "needs to be hermitian", "observable must be hermitian", "observables are hermitian", "hermitian operator", "self-adjoint", "real values", "be a real number", "turns it hermitian", "makes it hermitian", "so it is hermitian", "so that p is hermitian", "give real","not physical","need real","real ones", "has to be real", "have to be real", "must be real", "be real", "real measurement", "real spectrum", "require hermiticity", "need to be hermitian", "needs to be hermitian", "should be hermitian", "observable", "can measure", "measurable", "equal its dagger", "own adjoint", "giving hermitian","not hermitian"],
         missingFeedback:
           "Say what a valid observable has to be, and what property of its measured values that requirement exists to guarantee.",
       },
       {
-        phrases: ["plain derivative", "d/dx alone", "anti-hermitian", "not hermitian without i", "antihermitian", "bare derivative", "derivative alone", "derivative on its own", "derivative by itself", "derivative is not hermitian", "sign flip", "flips the sign", "integration by parts", "minus sign", "plain d/dx"],
+        phrases: ["plain derivative", "d/dx alone", "anti-hermitian", "antihermitian", "bare derivative", "derivative alone", "derivative on its own", "derivative by itself","sign flip", "flips the sign", "integration by parts", "minus sign", "plain d/dx", "imaginary", "skew adjoint", "skew hermitian", "antisymmetric", "d/dx is not","without i", "if no i", "without the i", "wrong kind", "flips sign", "flips it back", "swap sides", "comes out backwards", "partial integration"],
         missingFeedback:
           "You have the requirement. Now test the bare derivative against it: say what it is on its own, and what the extra factor does about that.",
       },

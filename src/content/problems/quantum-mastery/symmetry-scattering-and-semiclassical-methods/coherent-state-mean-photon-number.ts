@@ -38,7 +38,7 @@ export const coherentStateMeanPhotonNumber: NumericProblem = {
       {
         value: meanN,
         feedback:
-          "That is $\\langle N\\rangle$, the first moment. The question asks for the expectation of $N^2$, which is a strictly larger number for any state whose photon number is not sharp.",
+          "That is $\\langle N\\rangle$, the first moment. The question asks for the expectation of $N^2$, which squares each photon number before averaging and is a larger number for this state.",
       },
       {
         value: alpha,
@@ -51,7 +51,7 @@ export const coherentStateMeanPhotonNumber: NumericProblem = {
       text: "The eigenvalue equation only helps when an $\\hat a$ stands immediately to the left of $|\\alpha\\rangle$, or an $\\hat a^\\dagger$ immediately to the right of $\\langle\\alpha|$. Write $(\\hat a^\\dagger\\hat a)^2$ out in full and check where the operators actually sit.",
     },
     {
-      text: "One adjacent pair is in the wrong order. Use the commutator to swap it, which turns the product into a sum of two terms: one fully normal-ordered, and one shorter.",
+      text: "One adjacent pair is in the wrong order. Use the commutator to swap it, which turns the product into a sum of two terms: one fully normal-ordered (every $\\hat a^\\dagger$ to the left of every $\\hat a$), and one shorter.",
     },
     {
       text: "Evaluate the two terms separately. Each surviving $\\hat a$ contributes $\\alpha$ and each $\\hat a^\\dagger$ contributes $\\alpha^*$, so both terms come out as powers of $|\\alpha|^2$; add them and substitute $\\alpha = 2$.",

@@ -26,12 +26,12 @@ export const synthesisBoundVsContinuousSpectrum: ConceptualProblem = {
       // energy above threshold" is not "any energy works"), so a correct answer
       // could not pass. Shorter phrases carry the same idea.
       {
-        phrases: ["decay on both sides", "decay on both", "confined", "normalizable requires specific energies", "only discrete energies", "discrete energies", "go to zero far", "goes to zero", "vanish at infinity", "decay to zero", "decay outside", "die off", "quantized energ", "quantised energ", "quantized levels", "so quantized", "confinement quantiz", "only certain energies", "certain energies", "certain e", "specific energies", "discrete levels", "trapped"],
+        phrases: ["decay on both sides", "decay on both", "confined", "normalizable requires specific energies", "only discrete energies", "discrete energies", "go to zero far", "goes to zero", "vanish at infinity", "decay to zero", "decay outside", "die off", "quantized energ", "quantised energ", "quantized levels", "so quantized", "confinement quantiz", "only certain energies", "certain energies", "certain e", "specific energies", "discrete levels", "trapped", "steps of energy", "wave has to fit", "only some energies", "only special energies", "certain values", "discrete values", "die out", "fade away", "fades away", "special energies", "zero far away"],
         missingFeedback:
           "Take the bound case first. Say what the wavefunction has to do far away on either side, and what that requirement does to the allowed energies.",
       },
       {
-        phrases: ["any energy", "any e above", "continuum", "continuous spectrum", "oscillatory on both sides", "propagating on both sides", "oscillating on at least one side", "oscillate on at least one side","not quantized", "no quantization", "above threshold", "every energy", "all energies", "continuous range of energies", "energy is continuous", "continous", "energy can be anything", "e can be anything"],
+        phrases: ["any energy", "any e above", "continuum", "continuous spectrum", "oscillatory on both sides", "propagating on both sides", "oscillating on at least one side", "oscillate on at least one side","not quantized", "no quantization", "above threshold", "every energy", "all energies", "continuous range of energies", "energy is continuous", "continous", "energy can be anything", "e can be anything", "all e", "any e works", "so any e", "whatever value", "nothing forces special", "any value", "whatever energy", "every e", "all values", "energy is free", "allows all", "not restricted", "unrestricted", "energies all work", "can be any value", "any positive value"],
         missingFeedback:
           "You have the bound case. Now say what a scattering solution does far away instead, and which energies are permitted once that is all you demand.",
       },

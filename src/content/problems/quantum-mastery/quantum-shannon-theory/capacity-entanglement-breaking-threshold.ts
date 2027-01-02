@@ -22,7 +22,7 @@ export const capacityEntanglementBreakingThreshold: NumericProblem = {
     type: "numeric",
     value: 0.6667,
     tolerance: 0.001,
-    incorrectFeedback: "Solve 3p/4 = 1/2 for $p$: $p = (1/2)(4/3) = 2/3$.",
+    incorrectFeedback: "Rearrange the equation to $3p/4 = 1/2$, then multiply both sides by the reciprocal of 3/4 to leave $p$ alone.",
     nearMisses: [
       { value: 2, feedback: "2 comes from setting the symmetric eigenvalue 1/2 − p/4 to zero. That root lies outside the physical range, so it never binds; only the singlet direction does." },
       { value: 0.2524, tolerance: 0.002, feedback: "0.2524 is where the hashing lower bound stops certifying a positive capacity. That is a failure to certify, not a proof of zero capacity. A rigorous zero arrives later, and the channel becomes entanglement-breaking later still." },
@@ -46,7 +46,7 @@ export const capacityEntanglementBreakingThreshold: NumericProblem = {
     correctIdea:
       "The depolarizing channel becomes entanglement-breaking (every state it helps produce via one shared half is separable) at $p = 2/3$, and every entanglement-breaking channel has quantum capacity exactly zero, since no entanglement, and therefore no quantum information, can survive it even in principle.",
     whyCorrect:
-      "This matches the capstone's numerically verified computation: the singlet eigenvalue comes out negative at $p = 0.5$ and lands at 0, to numerical precision, at $p = 2/3$, where the closed-form solution above says it must.",
+      "Below $p = 2/3$ the singlet eigenvalue is negative, so half of a maximally entangled pair sent through the channel stays entangled with its partner. At $p = 2/3$ the eigenvalue reaches 0 and that entanglement is gone, and a channel that cannot keep it for a maximally entangled input cannot keep it for any input.",
     whyWrong: [
       "Solving 1/2 - p/4 = 0 instead gives p=2, outside the physical range [0,1]. That eigenvalue never causes a problem for any valid depolarizing parameter; only the singlet direction does.",
       "This threshold (p=2/3, exact and rigorous) is a larger number than the hashing bound's zero-crossing (p≈0.2524, where a lower-bound certification fails rather than the true capacity provably vanishing). Confusing the two conflates a rigorous zero with a merely uncertified region. (Capacity is in fact known to vanish earlier, from p=1/3, by the no-cloning bound; entanglement-breaking is a sufficient condition, not the sharpest one.)",

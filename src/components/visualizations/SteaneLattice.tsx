@@ -29,7 +29,7 @@ export function SteaneLattice() {
         width={340}
         height={320}
         role="img"
-        aria-label="A triangle of seven qubits split into three four-qubit faces. Qubits 4, 2 and 1 are the corners, 6, 5 and 3 the midpoints of the sides and 7 the centre. The top face carries g1 and g4, the lower left g2 and g5, the lower right g3 and g6. The bottom side, through qubits 2, 3 and 1, carries the logical operators."
+        aria-label="A triangle of seven qubits split into three four-qubit faces. Qubits 4, 2 and 1 are the corners, 6, 5 and 3 the midpoints of the sides and 7 the center. The top face carries g1 and g4, the lower left g2 and g5, the lower right g3 and g6. The bottom side, through qubits 2, 3 and 1, carries the logical operators."
         className="h-auto max-w-full min-[701px]:ml-37.5"
       >
         {FACES.map((face) => (

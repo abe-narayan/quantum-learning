@@ -38,9 +38,18 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="Real hydrogen has neither property">
+<LessonHook eyebrow="Beyond the simple formula">
 Look closely enough at hydrogen's red line and it is two lines. Michelson and Morley saw that in 1887, and the formula $E_n=-13.6\text{ eV}/n^2$, independent of $l$ and $m$, can't produce it, because it came from a non-relativistic Schrödinger equation with a spin-free electron.
 </LessonHook>
+
+## What is the fine structure of hydrogen?
+
+Fine structure is the small shift and splitting of hydrogen's energy levels
+caused by relativity and by the coupling between the electron's spin and its
+orbital motion. States that share one energy in
+[Hydrogen Energy Levels](/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels),
+such as all those with $n=2$, separate according to their total angular
+momentum, labeled $j$.
 
 ## What the Schrödinger treatment leaves out
 
@@ -59,8 +68,9 @@ an energy term $\propto\vec L\cdot\vec S$. This term breaks
 the separation used so far between $\vec L$ (orbital) and
 $\vec S$ (spin, from Angular Momentum & Spin). The states to use are now
 <Term id="eigenvalue-eigenvector">eigenstates</Term> of the total angular
-momentum $\vec J=\vec L+\vec S$ (a direct application of Addition of Angular
-Momentum), in place of separate $L_z$ and $S_z$ eigenstates.
+momentum $\vec J=\vec L+\vec S$ (a direct application of
+[Addition of Angular Momentum](/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum)),
+in place of separate $L_z$ and $S_z$ eigenstates.
 
 **Relativistic kinetic correction.** Everything so far used the
 non-relativistic $p^2/2m$. The next-order relativistic
@@ -129,6 +139,18 @@ each name is $j$: $2p_{3/2}$ is the $2p$ state with $j=\tfrac32$.
 
 <FineStructureLevels />
 
+At $n=2$ the prefactor $\alpha^2(13.6\text{ eV})/n^3$ is $90.6$ µeV. The bracket
+and the shift it gives are
+
+$$
+\begin{aligned}
+j=\tfrac12:&\quad 1-\tfrac38=\tfrac58,\quad -56.6\ \text{µeV} \\
+j=\tfrac32:&\quad \tfrac12-\tfrac38=\tfrac18,\quad -11.3\ \text{µeV}
+\end{aligned}
+$$
+
+The splitting is the difference, $45.3$ µeV.
+
 These levels are why the red line is two lines. That line is the jump from
 $n=3$ to $n=2$. The $n=3$ level splits too, but by less, so the light falls in
 two close groups, separated mainly by the $45.3$ µeV between the two $n=2$
@@ -148,6 +170,10 @@ apart.
   licenseUrl="https://creativecommons.org/licenses/by/4.0/"
   changes="cropped and resized"
 />
+
+The formula gives $2s_{1/2}$ and $2p_{1/2}$ the same energy. In real hydrogen
+$2s_{1/2}$ lies about $4.4$ µeV higher. This is the **Lamb shift**, and it comes
+from the electron's interaction with the quantized electromagnetic field.
 
 ## Where the non-relativistic model holds
 
@@ -211,9 +237,9 @@ high-resolution spectroscopy.
    $$
 
    and the $-p^4/8m^3c^2$ term is the next one. It lowers the energy of
-   states whose electron moves fastest, which are the low-$l$ states
-   penetrating closest to the nucleus, so it depends on $l$ as well as
-   $n$.
+   every state. At a given $n$ it lowers the low-$l$ states most, because they
+   penetrate closest to the nucleus, where the electron moves fastest, so it
+   depends on $l$ as well as $n$.
 
    They are grouped together because they come out the same size. Both are suppressed by $\alpha^2$
    relative to $E_n$, which is not a coincidence: $\alpha=v/c$ for the
@@ -260,9 +286,9 @@ high-resolution spectroscopy.
 
    So $2s_{1/2}$ and $2p_{1/2}$ end up degenerate while $2p_{3/2}$ sits
    above them: same $n$, different $l$, and the energy tracks $j$. Fine
-   structure shifts the levels and also changes which quantum number the
-   energy depends on, which is a statement about which observables are still
-   conserved.
+   structure shifts the levels and also makes the energy depend on $j$, the
+   quantum number of the total $\vec J$, which the coupling conserves while
+   $\vec L$ and $\vec S$ are no longer conserved separately.
 
    </details>
 
@@ -290,8 +316,8 @@ high-resolution spectroscopy.
    In practice, $E_n=-13.6\text{ eV}/n^2$ is correct to the three figures
    it quotes, and with the electron-proton reduced mass in place of $m_e$
    the full formula is good to four or five, which is better than most
-   purposes need. A spectrometer can still see the remaining gap, and one
-   could in 1887, which is how Michelson and Morley found the splitting
+   purposes need. An interferometer can still see the remaining gap, and one
+   did in 1887, which is how Michelson and Morley found the splitting
    decades before anyone could explain it.
 
    </details>
@@ -341,8 +367,8 @@ high-resolution spectroscopy.
    zero. The state count checks out too: $3\times2=6$ states before
    coupling, and $4+2=6$ after, split as $2p_{3/2}$ and $2p_{1/2}$.
 
-   Physically, $\vec L\cdot\vec S$ is a torque each angular momentum exerts
-   on the other, so neither is
+   Physically, the $\vec L\cdot\vec S$ coupling makes each angular momentum
+   exert a torque on the other, so neither vector is
    conserved on its own any more, and $m_l$ and $m_s$ stop being good
    quantum numbers. What is still conserved is the total, because the
    interaction is internal to the atom and the atom as a whole remains

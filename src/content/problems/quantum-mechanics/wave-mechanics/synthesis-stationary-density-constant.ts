@@ -22,12 +22,12 @@ export const synthesisStationaryDensityConstant: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["pure phase", "|psi|^2 unchanged", "probability density constant", "stationary", "global phase", "phase factor", "only a phase", "just a phase", "overall phase", "density does not change", "density is constant", "density is time independent", "phase cancels", "phase factor cancels", "phase drops out", "cancels so nothing changes", "does not depend on time", "doesnt depend on time"],
+        phrases: ["pure phase", "|psi|^2 unchanged", "probability density constant", "stationary", "global phase", "phase factor", "only a phase", "just a phase", "overall phase", "density does not change", "density is constant", "density is time independent", "phase cancels", "phase factor cancels", "phase drops out", "cancels so nothing changes", "does not depend on time", "doesnt depend on time", "spinning phase", "turns its phase", "phase which cancels", "multiplies by a phase", "phase invariance", "times its opposite", "|psi|^2 is constant", "is static", "probabilities dont change", "probabilities never change", "density doesnt move"],
         missingFeedback:
           "Give the direct argument first. Say what time evolution does to an energy eigenstate, and what survives of that in the probability density.",
       },
       {
-        phrases: ["ehrenfest", "d<x>/dt = <p>/m", "derivative is zero", "constant implies zero derivative", "commutator", "time derivative of the expectation", "expectation value has zero derivative", "[h,x]", "[h,p]", "d<p>/dt = 0", "zero rate of change"],
+        phrases: ["ehrenfest", "d<x>/dt = <p>/m", "derivative is zero", "constant implies zero derivative", "commutator", "time derivative of the expectation", "expectation value has zero derivative", "[h,x]", "[h,p]", "[H,A]", "d<p>/dt = 0", "d<A>/dt", "dA/dt", "zero rate of change", "E - E", "E minus E", "E<A>", "how averages change", "how the average", "change rate", "rate of change", "rate equation", "right hand side is zero", "H A minus A H"],
         missingFeedback:
           "You have the density argument. The question asks for a second, independent one: bring in the theorem about how expectation values move, and say what it gives here.",
       },

@@ -71,6 +71,16 @@ says: the physical state of a qubit is a vector $|\psi\rangle$ in the
 2-dimensional complex vector space $\mathbb{C}^2$, normalized so that
 $\langle\psi|\psi\rangle=1$.
 
+Written as a column, that vector is the two amplitudes stacked,
+
+$$
+|\psi\rangle = \begin{pmatrix}\alpha\\\beta\end{pmatrix}, \qquad \langle\psi|\psi\rangle = |\alpha|^2+|\beta|^2 .
+$$
+
+The two terms are the probabilities of reading 0 and 1 (the Born rule, from
+[What Is a Qubit?](/lessons/quantum-computing/qubits-and-quantum-states/what-is-a-qubit)),
+which is why they must add to 1.
+
 Because $\mathbb{C}^2$ is a vector space, if $|0\rangle$ and $|1\rangle$
 are valid states, then *any* linear combination
 $\alpha|0\rangle+\beta|1\rangle$ is a candidate state too. The vector
@@ -158,9 +168,9 @@ One caveat: $|\alpha_1+\alpha_2|^2$ is not yet a probability. With equal
 signs it comes to $2$, and the simulator further down will show that as
 2.00. A physical operation that brings two amplitudes together also scales
 them. The Hadamard gate, for one, gives
-$(\alpha_1+\alpha_2)/\sqrt2$, so the probability you would measure there is
-half of $|\alpha_1+\alpha_2|^2$: $0$ for opposite signs, $1$ for equal
-ones.
+$(\alpha_1+\alpha_2)/\sqrt2$ as the new amplitude of $|0\rangle$, so the
+probability of reading 0 after it is half of $|\alpha_1+\alpha_2|^2$: $0$ for
+opposite signs, $1$ for equal ones.
 
 The same adding and canceling shows up in the laboratory. Akira Tonomura's
 group sent electrons one at a time past a fine charged filament, an electron
@@ -170,7 +180,7 @@ biprism, which splits each electron's wave onto two paths as two slits would.
   src="/images/photos/double-slit-experiment-results-tonomura-2.webp"
   width={500}
   height={1450}
-  alt="Five panels showing an interference pattern building up from individual electron detections: 11, 200, 6000, 40000, then 140000 electrons"
+  alt="Five panels of white dots on black, from a few scattered dots to clear vertical stripes, as single electron detections add up: 11, 200, 6000, 40000, then 140000 electrons"
   caption="Tonomura's two-path electron experiment, with 11, 200, 6000, 40&nbsp;000 and 140&nbsp;000 electrons from top to bottom. Each electron lands as one dot, and together the dots build up interference fringes, the pattern that adding amplitudes before squaring predicts."
   title="Double-slit experiment results"
   credit="Dr. Akira Tonomura, via Wikimedia Commons user Belsazar"
@@ -191,6 +201,10 @@ which is the only reason to keep the formalism.
 
 The bar chart above is the 180° case, where the two amplitudes cancel
 completely. What about a phase in between?
+
+The **relative phase** $\delta$ of two amplitudes is the angle from $\alpha_1$
+to $\alpha_2$ in the complex plane. At equal sizes,
+$\alpha_2=e^{i\delta}\alpha_1$.
 
 <PredictBeforeReveal
   question="Same two amplitude sizes, $|\alpha_1| = |\alpha_2| = 1/\sqrt2$, but now give $\alpha_2$ a relative phase of $90°$ instead of $180°$: $\alpha_1 = 1/\sqrt2$ and $\alpha_2 = i/\sqrt2$. What is $|\alpha_1+\alpha_2|^2$?"
@@ -336,7 +350,8 @@ of the sum) before treating it as a physical state.
    It is $\tfrac12$, half of what adding the probabilities gives.
 
    The cross term is $2\operatorname{Re}(\alpha_1^*\alpha_2)$, which for these
-   sizes equals the cosine of the relative phase. So
+   sizes equals the cosine of the relative phase, because
+   $\alpha_1^*\alpha_2=|\alpha_1|^2e^{i\delta}=\tfrac12e^{i\delta}$. So
 
    $$
    |\alpha_1+\alpha_2|^2 = \tfrac12 + \tfrac12 + \cos 120° = 1 - \tfrac12 = \tfrac12,

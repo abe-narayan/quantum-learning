@@ -22,7 +22,7 @@ export const simonWhyZeroStringUninformative: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["true for every s", "holds for any s", "satisfied regardless of s", "true no matter what s is", "for any s", "for every s", "for all s", "any possible s", "every possible s", "no matter what s", "regardless of s", "whatever s is", "every candidate", "any candidate", "dot product is zero", "dot product is 0", "orthogonal to every", "orthogonal to all", "orthogonal to everything", "all s", "any s works", "all candidates satisfy", "always true", "times zero is zero", "0 dot s is 0"],
+        phrases: ["true for every s", "holds for any s", "satisfied regardless of s", "true no matter what s is", "for any s", "for every s", "for all s", "any possible s", "every possible s", "no matter what s", "regardless of s", "whatever s is", "every candidate", "any candidate", "dot product is zero", "dot product is 0", "orthogonal to every", "orthogonal to all", "orthogonal to everything", "all s", "any s works", "all candidates satisfy", "always true", "times zero is zero", "0 dot s is 0", "any possible hidden", "every possible hidden", "any hidden string", "every hidden string", "any secret string", "every secret string", "0=0", "0.s=0", "z.s=0 is vacuous", "identically", "constrains nothing", "identity on", "holds for any string", "true for every string", "any string at all", "every string gives", "each possible s", "any vector dotted", "every vector dotted", "0=0"],
         missingFeedback:
           "Work out the dot product for this particular measured string. Then say for how many of the candidate strings that equation comes out true.",
       },
@@ -51,13 +51,18 @@ export const simonWhyZeroStringUninformative: ConceptualProblem = {
           "ignore it",
           "sample again",
           "another time",
+          "another query",
+          "another run",
+          "so repeat",
+          "draw another",
+          "once more",
         ],
         missingFeedback:
           "Finish with what the algorithm does about such an outcome: say whether such a run advances the tally of useful equations, and what has to happen next.",
       },
     ],
     incorrectFeedback:
-      "A run that 'gives $z = 0'$ is the observation, not the explanation. Substitute it into the constraint equation and evaluate the left-hand side, then ask which candidate strings that equation excludes.",
+      "A run that 'gives $z = 0$' is the observation, not the explanation. Substitute it into the constraint equation and evaluate the left-hand side, then ask which candidate strings that equation excludes.",
     partialFeedback:
       "What is still open is what the algorithm actually does with such a run, and how many of the useful constraints it ends up contributing.",
     modelAnswers: [

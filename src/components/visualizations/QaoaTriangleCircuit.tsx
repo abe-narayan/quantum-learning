@@ -31,7 +31,7 @@ export function QaoaTriangleCircuit() {
   return (
     <Figure
       className="not-prose"
-      caption="The p = 1 circuit on the triangle. Qubit 0 is at the top. Each bracket marks the gates for one edge's cost phase, then the mixer rotates every qubit and all three are measured."
+      caption="The p = 1 circuit on the triangle. Qubit 0 is at the top. The first three brackets each mark the gates for one edge's cost phase, then the mixer rotates every qubit and all three are measured."
     >
       <Circuit wires={QUBITS.map(() => ({ in: "|0⟩" }))} columns={COLUMNS} stages={STAGES} />
     </Figure>

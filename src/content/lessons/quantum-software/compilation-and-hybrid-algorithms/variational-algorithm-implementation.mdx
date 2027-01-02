@@ -69,7 +69,7 @@ is the thing you want.
   src="/images/photos/femoco-cluster.webp"
   width={500}
   height={934}
-  alt="Structural diagram of the FeMo-cofactor, the iron-molybdenum-sulfur active-site cluster of the nitrogenase enzyme"
+  alt="Line diagram of the FeMo-cofactor, the active-site cluster of nitrogenase: iron and sulfur atoms in two cage-like halves around a central carbon, with molybdenum at the bottom"
   caption="The FeMo-cofactor of nitrogenase, the most-cited target in the quantum-chemistry resource-estimation literature. A variational algorithm aimed at a molecule like this runs the same loop (prepare an ansatz, measure an expectation value, hand it to a classical optimizer) with a Hamiltonian of hundreds of thousands of terms or more in place of 0.6Z + 0.8X, and no exact answer to check against."
   title="FeMoco cluster"
   credit="Smokefoot / Wikimedia Commons"
@@ -79,6 +79,12 @@ is the thing you want.
 />
 
 ## Ansatz, cost function and optimizer
+
+The ansatz is a circuit with adjustable angles. The cost is the energy
+$\langle H\rangle$ of the state it prepares. The optimizer is an ordinary
+program that reads the cost and picks the next angles. It looks for a minimum
+because no state has an $\langle H\rangle$ below the ground energy, so a lower
+value is always a closer one.
 
 ### Building the ansatz as a circuit
 
@@ -149,6 +155,25 @@ grid points:
 The curve reaches the exact ground energy, $-1$, at $\theta=\pi$ and nowhere
 else in the period.
 
+In code, the cost function and the optimizer are a few lines:
+
+```ts
+function cost(theta: number): number {
+  const circuit = new QuantumCircuit(1);
+  circuit.ry(0, theta);
+  const [p0, p1] = runCircuit(circuit).probabilities();
+  return p0 - p1;
+}
+
+let best = { theta: 0, value: cost(0) };
+for (let i = 1; i <= 40; i++) {
+  const theta = (i / 40) * 2 * Math.PI;
+  const value = cost(theta);
+  if (value < best.value) best = { theta, value };
+}
+// best.theta is Math.PI and best.value is -1
+```
+
 ### Extending to a nontrivial Hamiltonian
 
 For $H=0.6Z+0.8X$ (exact ground energy $-1$, since
@@ -166,6 +191,17 @@ amplitudes. A real device would measure $Z$ and $X$ in two separate settings, as
 described in the lesson
 [Hybrid Workflows](/lessons/quantum-software/compilation-and-hybrid-algorithms/hybrid-workflows),
 and add $0.6\langle Z\rangle+0.8\langle X\rangle$.
+
+You can check the number by hand. The ansatz state has Bloch-sphere angles
+$\theta$ and $\varphi$, so $\langle Z\rangle=\cos\theta$,
+$\langle X\rangle=\sin\theta\cos\varphi$, and
+
+$$
+\langle H\rangle = 0.6\cos\theta + 0.8\sin\theta\cos\varphi
+$$
+
+At the grid point $\theta\approx2.244$, $\varphi=\pi$, the two terms are
+$-0.3741$ and $-0.6255$, which add to $-0.9996$.
 
 With two parameters the cost is a surface over the $(\theta,\varphi)$ plane
 instead of a single curve. The contour map below is drawn from a $15\times15$

@@ -33,8 +33,8 @@ export const syndromeForQubit0Error: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "(0,0) means no error was detected, but an X error was applied to qubit 0 here.",
-      c: "(1,1) is the qubit-1 error signature, not qubit 0's.",
-      d: "(0,1) is the qubit-2 error signature, not qubit 0's.",
+      c: "(1,1) is what a flip of qubit 1, the middle one, gives, since it sits in both comparisons. Numbering starts at 0, so qubit 0 is the leftmost.",
+      d: "(0,1) is what a flip of the rightmost qubit gives. Qubits are numbered from the left here, so qubit 0 is the leftmost.",
     },
     defaultIncorrectFeedback: "After the error, check whether qubits 0,1 agree $(s_1)$ and whether qubits 1,2 agree $(s_2)$.",
   },
@@ -44,7 +44,10 @@ export const syndromeForQubit0Error: MultipleChoiceProblem = {
     { text: "Now do the same for $s_2$, on qubits 1 and 2." },
   ],
   solution: {
-    steps: [{ description: "Qubits 0,1 now disagree $(s_1 = 1)$; qubits 1,2 still agree $(s_2 = 0)$, giving syndrome (1,0)." }],
+    steps: [
+      { description: "X on qubit 0 turns the state into $\\alpha|100\\rangle +\\beta|011\\rangle$." },
+      { description: "Qubits 0,1 now disagree $(s_1 = 1)$; qubits 1,2 still agree $(s_2 = 0)$, giving syndrome (1,0)." },
+    ],
     finalAnswer: `(${result.syndrome[0]},${result.syndrome[1]})`,
   },
   explanation: {

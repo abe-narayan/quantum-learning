@@ -26,7 +26,7 @@ export const kineticTermForm: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Check the sign: applying $\\hat{p}$ twice gives $(-i)^2 = -1$, and that minus sign survives into the kinetic term.",
+      b: "A plus sign means the factor of $i$ in $\\hat{p}$ was lost in squaring. Multiply the two constants $(-i\\hbar)(-i\\hbar)$ and watch the sign.",
       c: "This has $\\hbar$ rather than $\\hbar^2$ and only a single derivative, so it is not $\\hat{p}$ squared. The kinetic term needs the second derivative from applying $\\hat{p}$ twice.",
       d: "The two factors of i from applying $\\hat{p}$ twice multiply to -1, a real number, so there should be no leftover factor of i in the final kinetic term.",
     },

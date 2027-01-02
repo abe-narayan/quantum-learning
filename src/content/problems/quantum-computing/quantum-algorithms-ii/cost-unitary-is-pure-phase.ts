@@ -21,7 +21,7 @@ export const costUnitaryIsPurePhase: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["phase factor", "pure phase", "only a phase", "just a phase", "only phases", "just phases", "by a phase", "phases only", "diagonal", "multiplies by", "magnitude 1", "magnitude one", "unit magnitude", "modulus 1", "modulus one", "doesn't change magnitude", "same magnitude", "only changes phase", "changes only phase", "changes only the phase", "adds a phase", "attach a phase", "size 1", "size one", "only its phase", "phaze factor", "phases never interfere"],
+        phrases: ["phase factor", "pure phase", "only a phase", "just a phase", "only phases", "just phases", "by a phase", "phases only", "diagonal", "multiplies by", "magnitude 1", "magnitude one", "unit magnitude", "modulus 1", "modulus one", "doesn't change magnitude", "same magnitude", "only changes phase", "changes only phase", "changes only the phase", "adds a phase", "attach a phase", "size 1", "size one", "only its phase", "phaze factor", "phases never interfere", "only spins", "just spins", "only rotates", "hidden angle", "a twist", "unimodular", "amplitude size", "size is unchanged", "add only a phase", "change the phase", "changes the phase", "magnitude exactly 1", "|e^(i", "same length", "same size", "phases are"],
         missingFeedback:
           "Say what $U_C$ actually does to each basis state's amplitude. Be precise about what it alters and what it leaves alone.",
       },
@@ -30,7 +30,7 @@ export const costUnitaryIsPurePhase: ConceptualProblem = {
       // change" forms were already satisfied by the first group's "doesn't
       // change magnitude", collapsing two required ideas into one.
       {
-        phrases: ["|amplitude|", "amplitude squared", "squared magnitude", "magnitude squared", "born rule", "probabilities unchanged", "probability unchanged", "probabilities are unchanged", "probabilities don't change", "probabilities do not change", "probabilities stay", "same probabilit", "same measurement", "measurement statistics", "statistics unchanged", "expected cut is unchanged", "stays exactly the same", "stay exactly the same", "same chance", "stays the same", "stay the same", "dont affect measurement", "do not affect measurement", "still has probability", "stay uniform", "still uniform"],
+        phrases: ["|amplitude|^2", "amplitude squared", "squared magnitude", "magnitude squared", "born rule", "probabilities unchanged", "probability unchanged", "probabilities are unchanged", "probabilities don't change", "probabilities do not change", "probabilities stay", "same probabilit", "same measurement", "measurement statistics", "statistics unchanged", "same chance", "dont affect measurement", "do not affect measurement", "still has probability", "stay uniform", "still uniform", "nothing measurable", "cannot see the phase", "invisible when", "unobservable", "ignores phase", "same distribution", "populations", "same result", "odds dont move", "dont change the odds", "nothing gets more likely", "more or less likely", "more likely or less", "squared modulus", "square of absolute", "probability is not changed", "probability 1/2^n", "|amp|^2", "|^2 remain", "amp^2 unchanged", "not the probabilities", "depend on magnitude"],
         missingFeedback:
           "Connect what happens to the amplitudes with what a measurement is able to see, and therefore to the average you were asked about.",
       },

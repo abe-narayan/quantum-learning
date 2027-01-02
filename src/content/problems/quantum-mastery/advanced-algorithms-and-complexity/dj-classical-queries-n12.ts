@@ -17,27 +17,27 @@ export const djClassicalQueriesN12: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For $n = 12$, what is the exact (zero-error) worst-case classical deterministic query count needed to decide the Deutsch-Jozsa promise?",
+    prompt: "A function $f$ from $n$-bit strings to one bit is promised to be either constant or balanced (0 on exactly half of the inputs). For $n = 12$, what is the exact (zero-error) worst-case classical deterministic query count needed to decide which (the Deutsch-Jozsa problem)?",
     inputHint: "an integer",
   },
   answer: {
     type: "numeric",
     value,
     tolerance: 0,
-    incorrectFeedback: "Use the exact worst-case formula $2^{n-1}+1$ derived in the lesson, with $n = 12$. The +1 matters: this is an exact count, not an estimate.",
+    incorrectFeedback: "Count the most queries that can all return the same value while a balanced function is still possible, out of $2^{12}$ inputs. Then ask what it takes to settle the question.",
     nearMisses: [
-      { value: 2048, feedback: "2048 is $2^{n-1}$, the number of queries that can still leave both promises live. One more is needed to settle it." },
-      { value: 4096, feedback: "4096 is $2^n$, the full input count. A deterministic algorithm can stop once it has seen just over half of them." },
+      { value: 2048, feedback: "2048 is $2^{n-1}$, half of the inputs. If all those answers agree, a balanced function could still give the other value on every remaining input, so the question is not yet decided." },
+      { value: 4096, feedback: "4096 is $2^n$, every input. The algorithm can stop earlier, because a balanced function cannot give one value on more than half of the inputs." },
     ],
   },
   hints: [
-    { text: "The lesson derives the exact classical worst-case query count as $2^{n-1}+1$." },
-    { text: "With $n = 12$, that's $2^{11}+1$." },
-    { text: "Evaluate $2^{11}$, then add the one extra query that finally settles the promise." },
+    { text: "Think about the worst case, where every query so far has returned the same value. Ask how long a balanced function can keep doing that." },
+    { text: "A balanced function takes each value on exactly half of the $2^n = 4096$ inputs." },
+    { text: "So half of the inputs can all return one value with both cases still possible. Ask what one further query settles, whichever value it returns." },
   ],
   solution: {
     steps: [
-      { description: "The exact classical deterministic worst-case query count is $2^{n-1}+1$." },
+      { description: "A balanced function returns the same value on at most $2^{n-1}$ inputs. After that many equal answers both cases are still possible, and one more query decides, so the worst case is $2^{n-1}+1$." },
       { description: "For $n = 12$: $2^{11}+1 = 2048+1 = 2049$." },
     ],
     finalAnswer: `${value}`,

@@ -28,6 +28,10 @@ export const logicalResultUnchanged: ConceptualProblem = {
           "it stays the same", "remains the same", "not change what", "does not change the result",
           "not change the logic", "doesnt change what", "doesnt change the result",
           "doesnt change the logic", "nothing about the computation",
+          "just cost", "not changing", "not change computation",
+          "not change the computation", "invariant", "unitaries coincide", "state is equal",
+          "no logical change",
+          "end up with the same",
         ],
         missingFeedback:
           "Say whether the routed circuit and the direct one give the same result, at the level of the amplitudes that come out.",
@@ -38,6 +42,10 @@ export const logicalResultUnchanged: ConceptualProblem = {
           "execution cost", "physical execution", "more gates", "extra gates", "takes longer", "more time",
           "more error", "move back", "moves them back", "them back", "back again", "undo", "undone",
           "relabel", "is exact", "are exact", "exact rewrit",
+          "they return", "come back", "comes back", "swapped back", "shuffle them back", "moved back",
+          "moving them back", "inverted", "its inverse", "only for moving", "only resource",
+          "more expensive", "cost is bigger", "extra steps", "longer circuit", "get reversed", "reversed after",
+          "swaps back", "swap back", "slower", "noisier", "more operations", "where they started", "then back",
         ],
         missingFeedback:
           "Give the reason: say what the inserted SWAPs do to the qubits, or what they add to the run.",

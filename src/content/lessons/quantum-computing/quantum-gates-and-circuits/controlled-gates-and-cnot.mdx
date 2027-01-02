@@ -32,6 +32,16 @@ export const lessonMeta = {
 Start two qubits in $|00\rangle$ and apply any single-qubit gates you like to each of them. Can you ever reach $(|00\rangle+|11\rangle)/\sqrt2$? You can't. States like this are called entangled ([Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors)), and making one takes a gate that lets one qubit's value affect what happens to the other.
 </LessonHook>
 
+The usual choice is the CNOT gate (controlled-NOT). It acts on a control
+qubit and a target qubit: if the control is $|1\rangle$ the target is flipped,
+and if the control is $|0\rangle$ nothing happens. With the control written
+first and the basis states in the order 00, 01, 10, 11, its matrix, derived
+below, is
+
+$$
+\text{CNOT} = \begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}
+$$
+
 ## Why single-qubit gates cannot entangle
 
 Tensor products build multi-qubit states, and the lesson [Quantum Circuit Notation](/lessons/quantum-computing/quantum-gates-and-circuits/quantum-circuit-notation) showed how to draw operations on them, borrowing one two-qubit
@@ -132,9 +142,15 @@ target) flips exactly when qubit 0 is 1. This truth table, $00\to00$, $01\to01$,
 $10\to11$, $11\to10$, is CNOT's complete classical-looking behavior on
 basis states. The behavior that has no classical counterpart only shows
 up once the control is in superposition, which is the subject of [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement).
-A control in superposition need not come out as it went in. With the target in
-$|-\rangle$, CNOT turns a control in $|+\rangle$ into $|-\rangle$ and leaves the
-target as it was.
+
+### Does CNOT change the control qubit?
+
+Not when the control is $|0\rangle$ or $|1\rangle$. But a control in
+superposition need not come out as it went in. With the target in $|-\rangle$,
+CNOT turns a control in $|+\rangle$ into $|-\rangle$ and leaves the target as
+it was. The reason is $X|-\rangle = -|-\rangle$: the branch where the control
+is $|1\rangle$ picks up a minus sign, which is the difference between
+$|+\rangle$ and $|-\rangle$. This is called phase kickback.
 
 ### CNOT is its own inverse
 
@@ -161,6 +177,16 @@ state for each qubit, and the target has no definite value of its own
 because its value is tied to the control's. That is <Term id="entanglement">entanglement</Term>. A target
 that starts in $|1\rangle$ gives $\alpha|01\rangle+\beta|10\rangle$, which is
 entangled in the same way.
+
+## Can CNOT copy a qubit?
+
+It copies $|0\rangle$ and $|1\rangle$ onto a target in $|0\rangle$, but not a
+superposition of them. From a control in $0.6|0\rangle+0.8|1\rangle$ it makes
+$0.6|00\rangle+0.8|11\rangle$, which never reads 01 or 10. Two independent
+copies would read each of those with probability
+$(0.6\times0.8)^2\approx0.23$. No other circuit can copy an unknown state
+either, which is
+[the no-cloning theorem](/lessons/quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem).
 
 ## Confirm the truth table on the simulator
 
@@ -249,9 +275,9 @@ the SWAP construction above depends on that.
    So CZ leaves every basis state alone except $|11\rangle$, which it
    multiplies by $-1$. On a basis state that does nothing observable; only
    on a superposition does the sign become a relative phase you can detect.
-   Later circuits use CZ for that, which is why you'll meet it in Grover's
-   diffusion step and in surface-code stabilizer measurement rather than in
-   anything that looks like classical logic.
+   Later circuits use that sign, in Grover's diffusion step (with a second
+   control on three qubits) and in surface-code stabilizer measurement on
+   hardware whose two-qubit gate is CZ.
 
    The diagonal also shows that CZ is symmetric under exchanging the two
    qubits: the construction with control $=$ qubit 1 and target $=$ qubit 0 gives

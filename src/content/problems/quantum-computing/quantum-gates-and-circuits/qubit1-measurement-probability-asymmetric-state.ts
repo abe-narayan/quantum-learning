@@ -38,11 +38,11 @@ export const qubit1MeasurementProbabilityAsymmetricState: NumericProblem = {
   hints: [
     { text: "Qubit 1 is the second (rightmost) label in each ket." },
     { text: "In $|00\\rangle$, qubit 1 = 0; in $|01\\rangle$, qubit 1 = 1. Only one of the two terms contributes." },
-    { text: "Sum $|\\text{amplitude}|^2$ only over the term($s$) where qubit 1 = 0." },
+    { text: "Sum $|\\text{amplitude}|^2$ only over the term(s) where qubit 1 = 0." },
   ],
   solution: {
     steps: [
-      { description: "Identify which term($s$) have qubit 1 = 0: only $|00\\rangle$ does; $|01\\rangle$ has qubit 1 = 1." },
+      { description: "Identify which term(s) have qubit 1 = 0: only $|00\\rangle$ does; $|01\\rangle$ has qubit 1 = 1." },
       {
         description: "Sum $|c_i|^2$ over that one term.",
         latex: "P(\\text{qubit }1{=}0) = \\left|\\frac12\\right|^2 = \\frac14",

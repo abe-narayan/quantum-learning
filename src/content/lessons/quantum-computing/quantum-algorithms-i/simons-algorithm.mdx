@@ -68,7 +68,9 @@ Accept an error rate of one in a billion, and a classical computer can solve the
 
 ## Why can't random sampling solve Simon's problem?
 
-Simon's problem leaves no such shortcut. Given $f:\{0,1\}^n\to\{0,1\}^n$
+Simon's problem leaves no such shortcut. Write $x\oplus s$ for the bitwise
+XOR, which flips the bits of $x$ wherever $s$ has a $1$, so
+$011\oplus101=110$. Given $f:\{0,1\}^n\to\{0,1\}^n$
 *promised* to satisfy $f(x)=f(x\oplus s)$ for exactly one nonzero hidden
 string $s$, a **2-to-1** function, not merely balanced, finding
 $s$ classically requires $\Theta(2^{n/2})$ queries even with randomization
@@ -203,9 +205,9 @@ exactly $1/4$, or 25%, and everything else gets exactly $0$, as the boxed result
 
 A single run gives one constraint: $z\cdot s\equiv0\pmod2$, a linear
 equation over the field $\mathbb{F}_2=\{0,1\}$ (addition and
-multiplication mod 2). One equation doesn't pin down $s$: the solution
-set of a single homogeneous equation in $n$ unknowns over $\mathbb{F}_2$
-is an $(n-1)$-dimensional subspace, generally many candidate strings. Each
+multiplication mod 2). For $n>2$, one equation doesn't pin down $s$: even
+with $z\neq0$, its solutions form an $(n-1)$-dimensional subspace, which
+holds $2^{n-1}-1$ nonzero candidates. Each
 further run gives another constraint, though not always a new one. The
 all-zeros string satisfies $0\cdot s=0$ for *every* $s$ and teaches you
 nothing, and a $z$ that repeats, or is an XOR of ones already collected,
@@ -217,6 +219,10 @@ exactly 1-dimensional: $\{0,\,s\}$. Solving the resulting linear system by
 Gaussian elimination mod 2 (a standard, purely classical computation) then
 recovers $s$ directly, discarding the trivial all-zeros solution. A small
 enough system can also be solved by inspection.
+
+For $n=3$, suppose three runs return $010$, $000$ and $111$. The first says
+$s_2=0$, the second says nothing, and the third says $s_1+s_2+s_3\equiv0$, so
+$s_1=s_3$. The only nonzero string left is $s=101$.
 
 ## How does Simon's algorithm compare with Deutsch-Jozsa?
 
@@ -474,7 +480,9 @@ solve to pin $s$ down.
    rests on no unproven assumption like $P \neq NP$. That
    comes with a limit: it is a statement about query counts to an oracle,
    not about running time on any real problem.
-   Simon's promise problem has no known use of its own. Its importance is
+   Simon's promise problem has few uses of its own (one is an attack on some
+   message authentication codes, if the attacker can query them in
+   superposition: Kaplan and others, 2016). Its importance is
    that Shor built the same circuit pattern into an algorithm that factors.
 
    </details>

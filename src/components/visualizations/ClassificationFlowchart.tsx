@@ -73,7 +73,7 @@ export function ClassificationFlowchart() {
   return (
     <Figure
       className="not-prose @container"
-      caption="Read from the top and stop at the first yes. Beside each exit are claims from this lesson in their scoped form. Whichever tier a claim lands in, finish with Question 4: what specific new result (a general proof, a broader benchmark, a restricted-case theorem extended) would move it up?"
+      caption="Read from the top and stop at the first yes. Beside each exit are claims from this lesson and the complexity capstone, in their scoped form. Whichever tier a claim lands in, finish with one more question: what specific new result (a general proof, a broader benchmark, a restricted-case theorem extended) would move it up?"
     >
       <ol aria-label="Decision tree for classifying a claim" className="border-y border-ink py-4 text-t2">
         {QUESTIONS.map((q, i) => (

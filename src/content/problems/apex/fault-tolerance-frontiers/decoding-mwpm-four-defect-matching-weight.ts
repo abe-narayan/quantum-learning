@@ -50,7 +50,7 @@ export const decodingMwpmFourDefectMatchingWeight: NumericProblem = {
   hints: [
     { text: "Draw the four defects on the 3×3 vertex grid and write the lattice distance between every pair. Three of the six distances come out to 1, so the cheap pairings are not unique and you will have to compare totals." },
     { text: "There are exactly three ways to split four defects into two defect-defect pairs. Compute the total weight of each, then check whether any boundary matching beats all three." },
-    { text: "MWPM returns a matching, not an explanation. Two matchings of different weight are not two readings of the same syndrome: the cheaper one is the more probable error, and that is the whole basis of the decoder." },
+    { text: "Two matchings of different weight both explain the same syndrome, but they are not equally likely: the cheaper one is the more probable error, and that is the whole basis of the decoder." },
   ],
   solution: {
     steps: [

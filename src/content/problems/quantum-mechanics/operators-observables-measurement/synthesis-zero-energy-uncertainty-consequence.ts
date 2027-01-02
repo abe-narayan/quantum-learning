@@ -62,6 +62,9 @@ export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
           "projects the state",
           "isnt in an energy eigenstate",
           "only true before",
+          "out of the energy eigenstate",
+          "after measuring", "into a new state", "new state", "first look changes", "measuring changes",
+          "into a state of a", "replaces the state", "projective measurement", "you change the state", "state is changed", "gap is the collapse",
         ],
         missingFeedback:
           "Locate the gap precisely. $\\Delta E = 0$ describes the state you started with. Something happens between the two measurements that the argument never accounts for, and it is not the waiting. Say what the first measurement leaves behind and why that object no longer satisfies the hypothesis.",
@@ -85,6 +88,9 @@ export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
           "commute with h",
           "a is a conserved",
           "if a is conserved",
+          "commutes with the energy",
+          "a commutes",
+          "constant of motion", "compatibility of a with h", "commute with the energy",
         ],
         missingFeedback:
           "The gap has to be closed: state the condition on A that would make the collapsed state stationary after all, so that the tempting conclusion becomes true rather than merely plausible.",
@@ -116,6 +122,9 @@ export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
           "depending on the time",
           "depending on how long",
           "changes with time",
+          "may get another", "may vanish",
+          "different value", "can be otherwise", "not the same", "can flip", "can be the opposite", "get the opposite",
+          "can hit zero", "oscillates in time", "can change", "delay dependent", "maybe a different",
         ],
         missingFeedback:
           "Say what actually happens when the condition fails. The interesting claim is not that agreement becomes uncertain; it is stronger than that, and it depends on the interval you waited.",
@@ -125,7 +134,7 @@ export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
       "The most common answer here is that the results always agree, because $\\Delta E = 0$ makes the state stationary. That is the argument the question is asking you to break. $\\Delta E = 0$ is true of the state you prepared, not of the state the first measurement leaves behind: collapse puts you in an eigenstate of A, and unless A commutes with H there is no guarantee that this is an energy eigenstate, so in general it evolves.",
     modelAnswers: [
       "The argument breaks at the first measurement. Delta E = 0 is a fact about the state you prepared, and the measurement collapses it to an eigenstate of A, which in general is no longer an energy eigenstate, so it evolves during the wait. The conclusion is guaranteed when A commutes with the Hamiltonian, since then the collapsed state is still stationary. When A does not commute with H the two results can disagree, and how likely that is depends on the interval: take H proportional to Z and A equal to X, and the second measurement is certain to disagree at the right waiting time.",
-      "Zero energy spread applies before you measure anything. The first measurement leaves the collapsed state in an eigenstate of A, and unless A is a conserved quantity that need not be an energy eigenstate, so the state can evolve while you wait. If A commutes with the Hamiltonian the two outcomes must agree. Otherwise they can differ, and for the right interval the second outcome is guaranteed to be the opposite of the first.",
+      "Zero energy spread applies before you measure anything. The first measurement leaves the collapsed state in an eigenstate of A, and unless A is a conserved quantity that need not be an energy eigenstate, so the state can evolve while you wait. If A commutes with the Hamiltonian the two outcomes must agree. Otherwise they can differ, and in some cases, such as H proportional to Z with A equal to X, the second outcome is certain to be the opposite of the first at the right interval.",
     ],
   },
   hints: [

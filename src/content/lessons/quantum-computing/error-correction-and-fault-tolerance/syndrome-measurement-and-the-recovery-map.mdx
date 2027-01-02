@@ -46,6 +46,13 @@ and it works for any stabilizer code with generators $g_1,\dots,g_m$:
    *exactly* the original encoded state, for any error the code was
    designed to handle.
 
+For example, a bit flip on qubit 0 turns $\alpha|000\rangle+\beta|111\rangle$
+into $\alpha|100\rangle+\beta|011\rangle$. In both terms qubits 0 and 1 differ
+and qubits 1 and 2 agree, so $Z_0Z_1$ reads $-1$ and $Z_1Z_2$ reads $+1$.
+Writing bit 1 for $-1$ and bit 0 for $+1$, the syndrome is $(1,0)$. Both terms
+give the same answer, so measuring it leaves the superposition intact. The
+table reads $(1,0)$ as $X_0$, and applying $X_0$ returns the original state.
+
 ### Step 1 is what makes continuous errors correctable
 
 The procedure above only ever names Pauli corrections, and real noise is not
@@ -149,6 +156,11 @@ directly in the bit-flip lesson, and for $Z$ errors in the phase-flip lesson. A 
 correctable by a distance-3 code (consistent with the bit-flip lesson's fourth practice question, about
 simultaneous errors on two data qubits).
 
+Detecting is easier than correcting. By the definition of distance, a
+distance-$d$ code can detect up to $d-1$ errors, while it corrects only
+$\lfloor(d-1)/2\rfloor$. At $d=3$ that means detect 2 or correct 1, not both
+at once.
+
 ## Distance against qubit count
 
 $[[n,k,d]]$ makes the fundamental tradeoff of quantum error correction
@@ -159,8 +171,11 @@ fault-tolerant architectures.
 
 Real devices add a constraint that a 3-qubit lookup table never faces:
 speed. A physical qubit keeps <Term id="noise-decoherence">decohering</Term> while
-the syndrome is being measured and decoded, so the correction has to be
-computed and applied before that error information goes stale. Experimental
+the syndrome is being measured and decoded, so the syndrome is measured
+round after round. A Pauli correction can be recorded in software and taken
+into account later, but the decoded answer is still needed before some gates,
+such as the $T$ gate. A decoder that falls steadily behind makes each of those
+waits longer than the one before. Experimental
 <Term id="surface-codes">surface-code</Term> demonstrations pair syndrome extraction with a
 classical decoder, and keeping that decoder fast enough to match the
 device's measurement rate is a real-time computing problem sitting on top

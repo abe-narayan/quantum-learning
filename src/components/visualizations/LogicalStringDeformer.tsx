@@ -128,6 +128,7 @@ export function LogicalStringDeformer() {
       caption="Squares are the X operators of one logical X̄. Press an X stabilizer to multiply the string by it: an X already on one of its qubits cancels, and the others gain one. Every result acts on the code space in the same way."
     >
       <FigureCanvas
+        shrink
         className="mx-auto max-w-[520px]"
         role="group"
         label={`The distance-3 patch with a logical X string on it. ${verdict}`}

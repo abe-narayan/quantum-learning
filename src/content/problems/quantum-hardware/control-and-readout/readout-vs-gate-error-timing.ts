@@ -20,12 +20,14 @@ export const readoutVsGateErrorTiming: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["gate error", "changes the state", "during computation", "during the operations", "doing the gates", "damages the qubit", "corrupts the state", "while the circuit runs"],
+        // "gate error" alone accepted an answer with the two errors swapped,
+        // so the words that place it in time stand next to "gate".
+        phrases: ["gate error changes the state", "gate changes the actual state", "gate alters the state", "gate alters the qubit", "gate changes what the qubit", "gate corrupts the state", "gate damages the qubit", "gate damage the quantum state", "gate messes up the qubit", "gate perturbs", "gate during computation", "gate during the operations", "gate during the circuit", "gate while the circuit runs", "gate precedes measurement", "doing the gates and damages", "gate error is earlier", "gate qubit really is", "gate actual state drifts", "mistake in what you do to the qubit", "first one damage the quantum state"],
         missingFeedback:
           "Take the two error types one at a time. Say what the first of them does to the qubit, and when in the circuit it happens.",
       },
       {
-        phrases: ["classification", "reporting", "misreport", "misidentif", "discrimination", "records the wrong bit", "wrong label", "writes down the wrong", "reads the wrong", "read the wrong result", "reading it wrong", "read it wrong", "misread", "gets the answer wrong", "record the wrong", "result is wrong", "says 0 when it was 1"],
+        phrases: ["readout classification", "readout reporting", "readout report the wrong", "readout misreport", "readout misclassif", "readout misidentif", "readout discrimination", "readout records the wrong", "readout recorded result", "readout wrong label", "readout writes down the wrong", "readout reads the wrong bit", "readout reads the wrong value", "readout reads the wrong result","readout reading it wrong", "readout misread", "readout gets the answer wrong", "readout record the wrong", "readout result is wrong", "readout says 0 when it was 1", "readout wrong bit", "readout call it wrong", "readout writing down the result", "other result is wrong", "other misread", "other records the wrong", "other reports the wrong", "other looking at it afterwards", "second one decide the wrong bit"],
         missingFeedback:
           "You have said what happens while the circuit runs. Now say what goes wrong in the other case, given that the state itself was correct when the shot ended.",
       },

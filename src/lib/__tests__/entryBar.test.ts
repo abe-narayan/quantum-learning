@@ -88,8 +88,8 @@ describe("the entry bar is assembled from one set of fragments", () => {
   });
 
   it("states the trigonometry and calculus clauses, which are the two that were once missing", () => {
-    // Not decoration. Both roots need trigonometry by their second lesson and
-    // no lesson in the corpus teaches it; calculus is assumed from the second
+    // Not decoration. Every root needs trigonometry by its second lesson and
+    // no lesson in the corpus teaches it; calculus is assumed from the third
     // physics course on and is likewise never taught. A bar that omits either
     // is false by the second sitting. See the module header.
     expect(ENTRY_BAR.toLowerCase()).toContain("trigonometry");

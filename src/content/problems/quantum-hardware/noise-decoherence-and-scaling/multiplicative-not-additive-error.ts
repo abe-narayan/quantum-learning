@@ -26,7 +26,7 @@ export const multiplicativeNotAdditiveError: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "This is the first-order approximation to $p^N$, and it is a decent one while $N(1-p)$ stays small. Pushed to large $N$ it goes negative, which no probability can do.",
+      b: "This subtracts each gate's failure chance $1-p$ in full, as if no run could fail twice. It is close while $N(1-p)$ stays small, but at large $N$ it goes negative, which no probability can do.",
       c: "This holds only at $N = 1$. Each extra gate is another chance to fail, so overall success strictly falls as $N$ grows.",
       d: "This is the complement: the probability that at least one gate fails. The question asks for the probability they all succeed.",
     },
@@ -43,7 +43,7 @@ export const multiplicativeNotAdditiveError: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Success has to hold at every gate, and independent events that must all hold multiply. That product is what makes circuit fidelity decay exponentially in depth.",
-    whyCorrect: "Standard probability theory for independent sequential events.",
+    whyCorrect: "Each gate succeeds in a fraction $p$ of the runs that reach it intact, so after $N$ gates the intact fraction has been multiplied by $p$ a total of $N$ times.",
     whyWrong: [
       { optionId: "b", text: "Uses the linear approximation to $p^N$. It tracks the truth while $N(1-p)$ is small and breaks down at large $N$, the regime of deep circuits." },
       { optionId: "c", text: "Ignores depth. Each additional gate multiplies in another factor of p." },

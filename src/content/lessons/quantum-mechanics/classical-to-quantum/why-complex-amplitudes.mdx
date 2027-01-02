@@ -95,11 +95,14 @@ brightening again. Two possible "directions" can't produce a smooth
 continuum of outcomes. A direction you can adjust continuously can, and a
 complex number's phase is such a direction.
 
+That is the short answer: each amplitude needs a size and an angle that can turn
+continuously, and a complex number has both.
+
 <ExternalFigure
   src="/images/photos/newton-rings.webp"
   width={1280}
   height={854}
-  alt="Concentric bright and dark rings centred on the point where two very slightly convex glass surfaces touch, the rings crowding closer together the further out they sit"
+  alt="A domed glass lens on a dark background showing fine concentric colored rings, centered on the point where two glass surfaces touch and crowding closer together the further out they sit"
   caption="Newton's rings. The gap between two glass surfaces grows smoothly outward from where they touch, so the phase between the waves reflected off them changes smoothly too, and the brightness of each color passes through every value between bright and dark. A sign, which has only two settings, cannot do that."
   title="Newton rings"
   credit="Ulfbastel / Wikimedia Commons"
@@ -219,6 +222,26 @@ require is *some* continuously-variable phase, and complex numbers are the
 minimal, natural mathematical object that has such a phase. (A pair of real
 numbers with a rotation rule would carry a phase too; a complex number is
 that pair with the rule already built in.)
+
+### Water waves are real, so why not amplitudes?
+
+Water waves have real heights and still interfere partially, because what one
+measures is the squared height averaged over time. For two waves
+$a\cos\omega t$ and $a\cos(\omega t+\theta)$, the average of the squared sum is
+$a^2(1+\cos\theta)$. So a phase is doing the work there too, and recording each
+wave takes two real numbers: how much of $\cos\omega t$ and how much of
+$\sin\omega t$. A quantum probability is the squared size of the amplitude at
+one instant, with no average, so the amplitude itself must carry both numbers.
+
+### A second reason: half of an operation
+
+A physical change takes time, so it can be stopped halfway. Take the operation
+$Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$, which flips the sign of the second
+amplitude. Its halfway step is a matrix $M$ with $M^2=Z$. No real $2\times2$
+matrix does this, because $\det(M^2)=(\det M)^2$ cannot be negative and
+$\det Z=-1$. The complex matrix $\begin{pmatrix}1&0\\0&i\end{pmatrix}$ does. A
+real description would need more than two amplitudes, which raises the next
+question.
 
 ## Could a real vector space fake it?
 

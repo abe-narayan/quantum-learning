@@ -131,6 +131,7 @@ export function ProductGrid() {
       caption="Left, the grid of a product state in which each qubit is cos(θ/2)|0⟩ + sin(θ/2)|1⟩; right, the grid of (|00⟩ + |11⟩)/√2. Rows are the bit of qubit 0 and columns the bit of qubit 1, and the area of each gray square is the probability of that outcome. Only real amplitudes are drawn here, so a general qubit, which also has a phase, is left out."
     >
       <FigureCanvas
+        shrink
         widths={[350, 640]}
         label={`Two grids of two by two amplitudes. The product state has c00 = ${product[0]}, c01 = ${product[1]}, c10 = ${product[2]}, c11 = ${product[3]} and determinant 0. The Bell state has c00 and c11 equal to one over root 2, the other two zero, and determinant 0.5.`}
         draw={(frame) => draw(theta0, theta1, frame)}

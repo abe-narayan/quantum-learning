@@ -37,11 +37,18 @@ const SETUPS = [
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
-/** `?chsh=a,a',b,b'` in radians, as degrees. Null if absent or malformed. */
+/**
+ * `?chsh=a,a',b,b'` in radians, as degrees. Null if absent or malformed. The six
+ * decimals of a link move a whole degree by up to 3e-5, which is undone here.
+ */
 function linked(params: { get(key: string): string | null }): Degrees | null {
   const values = params.get("chsh")?.split(",").map(Number) ?? [];
   if (values.length !== 4 || !values.every(Number.isFinite)) return null;
-  const [a, aPrime, b, bPrime] = values.map((v) => (Math.min(Math.PI, Math.max(-Math.PI, v)) * 180) / Math.PI);
+  const [a, aPrime, b, bPrime] = values.map((v) => {
+    const degrees = (Math.min(Math.PI, Math.max(-Math.PI, v)) * 180) / Math.PI;
+    const whole = Math.round(degrees);
+    return Math.abs(degrees - whole) < 1e-4 ? whole : degrees;
+  });
   return { a, aPrime, b, bPrime };
 }
 

@@ -30,7 +30,7 @@ export const halfLineDeficiencyNormalization: NumericProblem = {
     nearMisses: [
       { value: 1, feedback: "1 is $\\int_0^\\infty e^{-x}\\,dx$, forgetting that the norm squares the function first: the integrand is $e^{-2x}$, which decays twice as fast." },
       { value: 2, feedback: "2 inverts the fraction. Integrating $e^{-2x}$ divides by 2 rather than multiplying." },
-      { value: 0, feedback: "A zero norm would mean $\\psi$ is the zero vector, which is never a deficiency solution. The integrand $e^{-2x}$ is positive, so the integral is strictly positive." },
+      { value: 0, feedback: "0 is the value of the antiderivative at the upper limit alone; the value at $x = 0$ still has to be subtracted. The integrand $e^{-2x}$ is positive, so the integral is strictly positive." },
     ],
   },
   hints: [

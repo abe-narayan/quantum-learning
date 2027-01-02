@@ -22,12 +22,12 @@ export const coherenceDecayRateHalfPopulation: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["one of the two terms", "one of its two terms", "only one term", "only one of the two", "only one of them", "only one product", "just one of them contributes", "only one of the terms", "just one term", "only rho p", "from one side", "only one side", "only one index", "counts once", "once not twice"],
+        phrases: ["one of the two terms", "one of its two terms", "only one term", "only one of the two", "only one of them", "only one product", "just one of them contributes", "only one of the terms", "just one term", "only rho p", "from one side", "only one side", "only one index", "counts once", "once not twice", "one of them is nothing", "one of them is zero", "only from", "only once", "only one time", "one index", "entry is zero", "(1+1)", "one term", "0 from the left", "which is 1 for", "only the right", "picked up once", "not 2 rho", "gives only rho", "entry is 0 + rho", "P rho gives zero", "P rho gives 0"],
         missingFeedback:
           "You have located the quantity in the right matrix entry. The numeric factor still needs its source. Two products land in that slot; work out how many of them actually survive there, and then combine that count with the numeric factor the Lindblad equation already carries.",
       },
       {
-        phrases: ["off-diagonal", "rho_01", "coherence", "01 entry", "rho01", "top right"],
+        phrases: ["off-diagonal", "rho_01", "coherence", "01 entry", "rho01", "top right", "element 01", "corner", "entry 0 1"],
         missingFeedback:
           "Say which matrix entry you are tracking. The factor only shows up for one of them, so the answer has to name it.",
       },

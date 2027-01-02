@@ -24,15 +24,15 @@ export const euclideanPropagatorAtOrigin: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "With $x_f=x_i$, the exponential factor is $\\exp(0) = 1$, leaving just the prefactor $\\sqrt{1/2\\pi}$.",
+    incorrectFeedback: "With $x_f=x_i$ the exponential factor is $\\exp(0) = 1$, so only the prefactor $\\sqrt{m/(2\\pi\\hbar\\tau)}$ is left. Check that $2\\pi$ is in the denominator and that the square root covers the whole fraction.",
     nearMisses: [
       { value: 1 / (2 * Math.PI), tolerance: 0.002, feedback: "$1/(2\\pi)$ is the prefactor before the square root. The normalization carries a square root over the whole $m/(2\\pi\\hbar\\tau)$ factor." },
       { value: 0, feedback: "The exponential is $\\exp(0) = 1$, not 0, so nothing zeroes the prefactor. Zero separation gives the propagator its largest value, not its smallest." },
     ],
   },
   hints: [
-    { text: "xf-xi=0, so the exponential term is $\\exp(0) = 1$." },
-    { text: "$K_E(0,0;1) = \\sqrt{1/(2\\pi\\times 1)} \\times 1$." },
+    { text: "Here $x_f - x_i = 0$, so the exponential factor is $\\exp(0) = 1$." },
+    { text: "What is left is the prefactor $\\sqrt{m/(2\\pi\\hbar\\tau)}$. Put the given values of $m$, $\\hbar$ and $\\tau$ into it." },
     { text: "Evaluate $\\sqrt{1/2\\pi}$ as a decimal. The exponential contributed only a factor of one, so the prefactor is the whole answer." },
   ],
   solution: {

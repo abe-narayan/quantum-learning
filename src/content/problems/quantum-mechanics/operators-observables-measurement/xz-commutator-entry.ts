@@ -14,7 +14,7 @@ export const xzCommutatorEntry: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Compute $[X, Z] = XZ - ZX$ directly. What is the magnitude of its (row 0, column 1) entry?",
+    prompt: "Take the Pauli matrices $X = \\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ and $Z = \\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$. Compute $[X, Z] = XZ - ZX$ directly. What is the magnitude of its (row 0, column 1) entry, the top right one?",
     inputHint: "a number",
   },
   answer: {
@@ -24,14 +24,14 @@ export const xzCommutatorEntry: NumericProblem = {
     incorrectFeedback: "Compute the two products $XZ$ and $ZX$ in full first, then subtract entry by entry, and only then take the magnitude. If you got a magnitude of one, you probably stopped at a single product instead of subtracting.",
     nearMisses: [
       { value: -2, feedback: "-2 is the entry itself. The question asks for its magnitude, which drops the sign." },
-      { value: 1, feedback: "1 is the magnitude of that entry in $XZ$ or in $ZX$ alone. The commutator subtracts them, and since they carry opposite signs there, the difference doubles rather than canceling." },
-      { value: 0, feedback: "A vanishing commutator would mean $X$ and $Z$ share an eigenbasis. They do not: $XZ$ and $ZX$ differ in every off-diagonal entry." },
+      { value: 1, feedback: "1 is the magnitude of that entry in $XZ$ or in $ZX$ alone. The commutator is the difference of the two, so subtract the second product from the first, minding the sign of each entry." },
+      { value: 0, feedback: "0 is what you get from the sum $XZ + ZX$, or by assuming that the order does not matter. The commutator is the difference, and here the two products differ in sign." },
     ],
   },
   hints: [
-    { text: "$X$ and $Z$ anticommute, so $ZX$ is not merely a different matrix from $XZ$: it is the same matrix with every sign flipped." },
-    { text: "Multiply the two Paulis in each order, then subtract the second product from the first." },
-    { text: "Because the two products are negatives of each other, the subtraction doubles rather than cancels. Then report the magnitude of the entry asked for, discarding its sign." },
+    { text: "Multiply the two matrices in each order, row into column, and keep the two products apart." },
+    { text: "$X$ and $Z$ anticommute, so $ZX$ is not merely a different matrix from $XZ$: it is the same matrix with every sign flipped. Use that to check your two products." },
+    { text: "Subtract the second product from the first, entry by entry. Then report the magnitude of the entry asked for, discarding its sign." },
   ],
   solution: {
     steps: [

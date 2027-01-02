@@ -27,7 +27,7 @@ export const twoPToThreePSplittingRatio: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Hydrogen's 2p and 3p levels both have $l=1$, and spin-orbit coupling splits each into $j=3/2$ and $j=1/2$. With $E_{\\text{SO}}(n,l,j)$ $= (13.6\\ \\text{eV})\\,\\alpha^2\\,\\dfrac{j(j+1)-l(l+1)-3/4}{2n^3\\,l(l+1/2)(l+1)}$, find the exact ratio $\\Delta E(2p)/\\Delta E(3p)$ of the two splittings without computing either one.",
+      "Hydrogen's 2p and 3p levels both have $l=1$, and spin-orbit coupling splits each into $j=3/2$ and $j=1/2$. With $E_{\\text{SO}}(n,l,j)$ $= (13.6\\ \\text{eV})\\,\\alpha^2\\,\\dfrac{j(j+1)-l(l+1)-3/4}{2n^3\\,l(l+1/2)(l+1)}$, where $\\alpha$ is the fine-structure constant, find the exact ratio $\\Delta E(2p)/\\Delta E(3p)$ of the two splittings without computing either one.",
     inputHint: "a decimal",
   },
   answer: {
@@ -36,8 +36,8 @@ export const twoPToThreePSplittingRatio: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Write the splitting for $n=2$ and for $n=3$ and cancel everything the two share.",
     nearMisses: [
-      { value: 1.5, feedback: "1.5 is the ratio of the principal quantum numbers. The splitting scales as $1/n^3$, so the ratio is that cubed." },
-      { value: 2.25, tolerance: 0.005, feedback: "2.25 is $(3/2)^2$, one power short. The $\\langle 1/r^3\\rangle$ expectation gives a cubic dependence on $n$." },
+      { value: 1.5, feedback: "1.5 is the ratio of the principal quantum numbers themselves. The splitting does not fall off as $1/n$: check which power of $n$ is in the formula's denominator." },
+      { value: 2.25, tolerance: 0.005, feedback: "2.25 is $(3/2)^2$, which would follow from a splitting that fell off as $1/n^2$. Check which power of $n$ is in the formula's denominator." },
       { value: 8 / 27, tolerance: 0.005, feedback: "That is the reciprocal. The smaller $n$ has the larger splitting, so the ratio $\\Delta E(2)/\\Delta E(3)$ exceeds 1." },
     ],
   },

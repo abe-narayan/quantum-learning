@@ -104,8 +104,8 @@ export const lessonMeta = {
 uncomfortable question: **did any of it matter?** Every prediction the
 Quantum Mechanics courses made using the informal shortcuts was correct. Luck had
 nothing to do with it. The systems the Quantum Mechanics courses solved all sit in
-the regime where the informal shortcut and the rigorous theorem agree, and
-there is one place where they come apart.
+the regime where the informal shortcut and the rigorous theorem agree. A
+short step outside it they can come apart.
 
 ## Four shortcuts, reexamined
 
@@ -166,7 +166,7 @@ showed the
 same domain choice is what places the resolvent's poles at the physical
 bound-state energies.
 
-Only this repair leaves a loose end. Reality and
+Of the four repairs, only this last one leaves a loose end. Reality and
 orthogonality survive intact on a singular interval, but *completeness of
 a discrete eigenbasis need not*: hydrogen's bound states are orthogonal
 and are not a basis, because the scattering continuum above $E=0$ is
@@ -219,6 +219,25 @@ The counting behind that verdict is short. On each domain, check which of
 $e^{-x}$ and $e^{x}$ is square-integrable:
 
 <ThreeDomains />
+
+## A shortcut that gives a wrong number
+
+Another habit is to apply an operator twice without checking its domain. Take
+walls at $x=\pm1$ (natural units) and the normalized state
+$\psi=\tfrac{\sqrt{15}}{4}(1-x^2)$, which is zero at both walls. Then
+$\hat H\psi=-\tfrac12\psi''=\sqrt{15}/4$, a constant, and differentiating
+twice more gives $\hat H(\hat H\psi)=0$. With $\langle H\rangle=5/4$, the
+squared energy spread would be $0-25/16$, a negative number.
+
+The mistake is the second $\hat H$. The constant $\hat H\psi$ does not
+vanish at the walls, so it is not in $D(\hat H)$. The spectral theorem gives
+instead
+
+$$
+\langle H^2\rangle=\|\hat H\psi\|^2=\int_{-1}^{1}\frac{15}{16}\,dx=\frac{15}{8},
+$$
+
+so the squared spread is $\tfrac{15}{8}-\tfrac{25}{16}=\tfrac{5}{16}$.
 
 ## The infinite-well spectrum computed four ways
 

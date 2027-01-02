@@ -130,7 +130,7 @@ describe("the privacy page", () => {
     vi.stubEnv("EMAIL_FROM", "site@example.org");
     const on = render();
     expect(on).not.toContain("The site sets no cookies.");
-    for (const words of ["Supabase", "Resend", "sq_in", "How we count visits", "We never sell your data", "within one month"]) {
+    for (const words of ["Supabase", "Resend", "sq_in", "How we count visits", "We never sell your data", "within one month", "the IP address it last signed in"]) {
       expect(on).toContain(words);
     }
   });

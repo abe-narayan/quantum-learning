@@ -12,8 +12,8 @@ export const nEquals2TotalDegeneracy: NumericProblem = {
     title: "Total Degeneracy of the n=2 Level",
     course: "the-hydrogen-atom",
     lesson: "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
-    difficulty: "intermediate",
-    estimatedMinutes: 6,
+    difficulty: "beginner",
+    estimatedMinutes: 3,
     problemType: "numeric",
     tags: ["energy-levels", "degeneracy"],
     prerequisites: ["quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels"],
@@ -27,7 +27,7 @@ export const nEquals2TotalDegeneracy: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0,
-    incorrectFeedback: "Sum 2l+1 for $l = 0$ (giving 1 state, the 2s) and $l = 1$ (giving 3 states, the 2p states with $m = -1$,0,1).",
+    incorrectFeedback: "Work out $2l+1$ for $l = 0$ (the 2s level) and for $l = 1$ (the 2p level, one state for each allowed $m$), then add the two counts.",
     nearMisses: [
       { value: 3, feedback: "3 counts the 2p states only. The 2s state shares the same energy and has to be included." },
       { value: 2, feedback: "2 counts the allowed l values. Each l carries 2l+1 states of its own, so the sum is larger." },
@@ -35,9 +35,9 @@ export const nEquals2TotalDegeneracy: NumericProblem = {
     ],
   },
   hints: [
-    { text: "For $n = 2$, allowed $l$ values are 0 and 1 ($l$ runs from 0 to $n-1$)." },
-    { text: "$l = 0$ contributes 2(0)+1=1 state; $l = 1$ contributes 2(1)+1=3 states." },
-    { text: "Add the two contributions. As a check, the total should match the general $n^{2}$ degeneracy rule." },
+    { text: "For one value of $l$, the magnetic number $m$ runs from $-l$ to $l$ in whole steps. Each allowed $m$ is a separate state." },
+    { text: "Put $l = 0$ and then $l = 1$ into $2l+1$ to get the number of states for each." },
+    { text: "Add the two counts: every state with $n = 2$ has the same energy here, whichever its $l$. Leave spin out." },
   ],
   solution: {
     steps: [

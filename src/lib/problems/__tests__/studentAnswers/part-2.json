@@ -8,7 +8,17 @@
       "all local hiden variable models are out, nonlocal ones are untouched",
       "it excludes any theory with local hidden variables, not just one model. it cant exclude theories where distant particles can influence each other instantly",
       "because it does not care about quantum mechanics at all, it shows no local explanation can produce the data. nonlocal explanations are not affected",
-      "Yes it is stronger. It eliminates the whole class of local theories, while theories with faster than light influences are left alone"
+      "Yes it is stronger. It eliminates the whole class of local theories, while theories with faster than light influences are left alone",
+      "it proves more than quantum being right. it throws out every local hidden variable idea, not the nonlocal ones",
+      "the secret instruction ideas with no faster than light stuff are all wrong now, the ones with faster than light stuff are not touched",
+      "it kills the whole family of local hidden variable theories at once. says nothing about nonlocal ones",
+      "This result excludes all theories with local hidden variables. The theories which are non local are not excluded.",
+      "It is stronger because every local hidden variable theory is impossible now, but nonlocal theory is still possible.",
+      "A violation excludes the entire class of local hidden-variable models, given measurement independence, while nonlocal hidden-variable theories such as de Broglie-Bohm remain consistent with it.",
+      "kills all local hidden variables, leaves nonlocal ones alone",
+      "it tells you no local theory with pre-set answers can be right. nonlocal ones like pilot waves are not ruled out",
+      "basically local realism is dead, but you can still have hidden variables if they are nonlocal",
+      "The experiment refutes all local hidden variable models together. It does not refute the nonlocal models."
     ],
     "wrong": [
       "it rules out all hidden variable theories, local and nonlocal",
@@ -22,7 +32,10 @@
       "it rules out faster than light theories, local hidden variables still work",
       "CHSH cant exclude local hidden variables",
       "local hidden variables are not excluded",
-      "nonlocal theories are ruled out but local ones are not affected"
+      "nonlocal theories are ruled out but local ones are not affected",
+      "it rules out all hidden variable theories whether local or not",
+      "it confirms quantum mechanics is the only possible theory",
+      "it rules out classical physics and leaves quantum physics"
     ]
   },
   "why-concurrence-needs-statevector": {
@@ -34,7 +47,17 @@
       "the formula uses the four coeficients of the ket. a mixed state is not a ket. using it anyway could mislead you",
       "mixed states dont have a wavefunction so you cant read off a b c and d, and plugging something in would silently give a false result",
       "Because its built from the state vector. For a mixed state you would have to pick some numbers and the result would not measure entanglement",
-      "a,b,c,d only exist for pure states. an error is better than an incorrect value you might trust"
+      "a,b,c,d only exist for pure states. an error is better than an incorrect value you might trust",
+      "the formula needs the four numbers a b c d and a mixed state doesnt have them. if you forced it you would get a number that means nothing",
+      "a mixed state isnt one list of a,b,c,d so there is nothing to plug in, and better to say no than give a fake answer",
+      "C=2|ad-bc| is built from pure state amplitudes, a general rho has none. accepting it would spit out a meaningless number",
+      "The formula use the amplitudes of pure state. The mixed state has no amplitudes, so the result would be wrong and user would not know.",
+      "Because a,b,c,d exist only for pure state. If the code accept mixed state, it gives a number without meaning.",
+      "The expression is defined on the amplitudes of a state vector; a mixed state is an ensemble with no unique vector, so applying it would return a number that is not an entanglement measure.",
+      "no a,b,c,d for a mixed state, so any number would be garbage",
+      "you need a b c and d and a mixed state is like a blur of several states so there arent any, and a wrong looking-right answer is worse than none",
+      "the formula wants amplitudes. a mixed rho doesnt give them, so if it took one it would just make something up",
+      "only a pure state has the four coefficients. for mixed input the number would be meaningless"
     ],
     "wrong": [
       "you can apply it to a mixed state using the diagonal entries as the amplitudes, refusing is just convention",
@@ -42,7 +65,11 @@
       "because mixed states are more complicated and the formula is not made for that",
       "the concurrence formula can be applied to a pure two qubit state but not a general mixed density matrix so refusing is better than accepting",
       "it is not a wrong number, the formula with the state vector works for mixtures too",
-      "the state vector formula gives a result that looks right for mixed states so just use it"
+      "the state vector formula gives a result that looks right for mixed states so just use it",
+      "it works on mixed states too, you just take the diagonal of rho as a b c d",
+      "because mixed states are always unentangled so the concurrence is zero and you dont need to compute it",
+      "the formula is slow on matrices so the code refuses them",
+      "it is only a convention of the library with no deeper reason"
     ]
   },
   "why-one-bit-is-the-maximum": {
@@ -54,14 +81,28 @@
       "the entropy is maximised when the eigenvalues are equal, 1/2 each",
       "Yes, because S is the shannon entropy of the two eigenvalues and that peaks at a half",
       "the entorpy is highest when both eigenvalues are .5 and you get log2 of 2 = 1",
-      "if they are equal you know nothing about the outcome, thats the maximum, 1 bit. if one is bigger you know more so entropy is lower"
+      "if they are equal you know nothing about the outcome, thats the maximum, 1 bit. if one is bigger you know more so entropy is lower",
+      "the two eigenvalues are like chances that add to 1, and the surprise is biggest when both are a half, which is 1 bit",
+      "its like a coin flip. a fair coin is hardest to guess so both eigenvalues 0.5 give the most, exactly 1 bit",
+      "eigenvalues p and 1-p, binary entropy peaks at p=1/2, value 1",
+      "The eigenvalues are like two probabilities. Entropy is maximum when they are equal, so each is 0.5 and S is 1 bit.",
+      "When the two eigenvalues are same, 1/2 and 1/2, the uncertainty is the biggest, it is one bit.",
+      "The spectrum (lambda, 1-lambda) is a binary distribution; the binary entropy is strictly concave and symmetric, hence attains its unique maximum at lambda = 1/2, where S = 1 bit.",
+      "binary entropy peaks at 1/2,1/2 where it is 1 bit",
+      "the two numbers are like the chance of heads and tails, and you are most clueless when its 50 50, which is worth exactly one bit",
+      "call them p and 1-p. the entropy is biggest in the middle, p=0.5, and plugging in gives 1",
+      "equal eigenvalues maximise it, 1/2 and 1/2, and that is 1 bit"
     ],
     "wrong": [
       "the maximum is when one eigenvalue is 1 and the other is 0, that gives 1 bit",
       "entropy is lowest when both eigenvalues are 0.5",
       "because a qubit is only one bit so it cant hold more than that",
       "1 bit is the maximum possible entropy for a qubit because its eigenvalues are nonnegative and sum to 1",
-      "the entropy is largest when the eigenvalues are 1 and 0"
+      "the entropy is largest when the eigenvalues are 1 and 0",
+      "the maximum is when one eigenvalue is 1 and the other is 0, which gives 1 bit",
+      "because a qubit can only be 0 or 1 so there is one bit",
+      "entropy is largest when the eigenvalues are most different from each other",
+      "the eigenvalues sum to 1 so the entropy is their sum which is 1"
     ]
   },
   "why-proof-needs-two-qubits": {
@@ -72,13 +113,27 @@
       "Three qubits means 2^3 = 8 coefficients. The identity was only built for 4",
       "the formula ad-bc only knows about 4 terms, with 3 qubits there are 8 so it doesnt make sense",
       "there are too many amplitudes. 8 instead of the four the determinant uses",
-      "it was derived from a 2x2 table of four amplitudes but for three qubits the table is 2 by 4 and has no single determinant"
+      "it was derived from a 2x2 table of four amplitudes but for three qubits the table is 2 by 4 and has no single determinant",
+      "the proof only has four numbers a b c d, but three qubits have eight numbers so ad-bc doesnt make sense anymore",
+      "with 3 qubits there are 8 amplitudes and the formula was made for just 4",
+      "the derivation starts with exactly four amplitudes, a 3 qubit state has 8",
+      "The proof is for four amplitudes only. With three qubits we have eight amplitudes, so the formula is different.",
+      "Because three qubit state has 8 coefficients, and the right side uses only 4.",
+      "The identity is written in the four amplitudes of a 2x2 coefficient matrix; a three-qubit state has eight, forming a 2x4 matrix, whose purity deficit is a sum of six 2x2 minors rather than one determinant.",
+      "3 qubits = 8 amplitudes, formula only knows 4",
+      "the proof is written for four letters a b c d. with three qubits you get eight letters so it doesnt fit",
+      "3 qubits have 2^3 = 8 amplitudes, the proof assumed 4",
+      "theres no single ad-bc for a state with eight amplitudes"
     ],
     "wrong": [
       "because the matrix is bigger and harder to diagonalize",
       "a 3 qubit state still has four amplitudes so it works the same",
       "because it was only made for two qubits",
-      "the identity stops applying to a 3 qubit pure state because the proof writes something different in its first line"
+      "the identity stops applying to a 3 qubit pure state because the proof writes something different in its first line",
+      "because three qubits make an 8x8 matrix which is too hard to diagonalize",
+      "three qubits cannot be entangled so the identity is not needed",
+      "three qubits have six amplitudes instead of four",
+      "because the identity only holds for mixed states and a 3 qubit state is pure"
     ]
   },
   "why-rho-is-hermitian": {
@@ -89,13 +144,26 @@
       "when you take the hermitian conjugate the two just trade places and since both are psi its identical",
       "the adjont flips the outer product and it is symmetric in psi",
       "the i j entry is ci times cj star, and transposing and conjugating gives the same entry",
-      "because (AB)^+ = B^+ A^+, applying it to |psi><psi| returns |psi><psi|"
+      "because (AB)^+ = B^+ A^+, applying it to |psi><psi| returns |psi><psi|",
+      "taking the dagger flips the order and turns the ket into a bra, and since both sides are the same psi you get the same thing back",
+      "when you do the conjugate transpose of psi times its bra, they swap places but its the same psi so nothing changes",
+      "(|psi><psi|)^dagger = (<psi|)^dagger (|psi>)^dagger = |psi><psi|",
+      "The adjoint of |a><b| is |b><a|. Here a=b=psi, so the adjoint is equal to rho itself.",
+      "When we take conjugate transpose, the ket become bra and bra become ket, and we get again the same operator.",
+      "For any vectors, (|a><b|)† = |b><a|; with a = b = psi this gives rho† = rho, without using any property of psi, not even normalisation.",
+      "if you dagger it, the ket turns into a bra and the bra into a ket and they swap, so you get psi psi again",
+      "dagger of ket bra is the reversed ket bra, and reversing psi psi gives psi psi",
+      "(|psi><psi|)† = |psi><psi| because the adjoint reverses order"
     ],
     "wrong": [
       "rho is hermitian because psi is normalized",
       "taking the dagger gives a different matrix, the bra psi times ket psi which is 1",
       "because all density matrices are hermitian",
-      "rho = psi psi is hermitian because rho dagger equals rho for every normalized state"
+      "rho = psi psi is hermitian because rho dagger equals rho for every normalized state",
+      "because rho is real so the dagger does nothing",
+      "because psi is normalized, so rho dagger is the inverse of rho which is rho",
+      "the dagger of |a><b| is |a><b| for any a and b so rho is hermitian",
+      "rho is hermitian because its eigenvalues add to 1"
     ]
   },
   "why-trace-out-everything-is-meaningless": {
@@ -106,7 +174,17 @@
       "it is the full trace = 1, no info about which state you had",
       "you get a 1x1 matrix equal to 1. every state is normalised so all look identical",
       "nothing is left to measure except constants, and the expectation of 1 is always 1 whatever the state",
-      "the reduced state is just the number one, it doesnt depend on the input"
+      "the reduced state is just the number one, it doesnt depend on the input",
+      "if you throw away all the qubits you are just left with the number 1, and every state gives 1 so you learn nothing",
+      "its just 1, because the probabilities add to 1. all states give the same so you cant tell them apart",
+      "tracing everything = full trace = 1 for normalized states, identical for all inputs so no info",
+      "The reduced state is the number 1. It is same for all states, so it cannot distinguish them.",
+      "We get trace of rho which is always one, so two different states give equal result.",
+      "With no retained subsystem the observables are scalars, the defining relation forces rho_A = Tr(rho) = 1, which is constant on the set of normalised states and therefore carries no information.",
+      "its always 1 so every state looks the same",
+      "once no qubits are left all you can say is the total probability which is 1, and thats true for every state",
+      "the reduced state is just the number 1, same for all inputs, so no information",
+      "its the trace of rho = 1. two different states both give 1"
     ],
     "wrong": [
       "you get 0 because there is nothing left, for every state",
@@ -114,7 +192,11 @@
       "it is undefined and meaningless because there are no qubits",
       "the reduced state of zero qubits cannot tell one input state from another because no qubit is kept",
       "you get 1 for one state and 0 for another, so you can tell them apart",
-      "just one state survives, the others give 0"
+      "just one state survives, the others give 0",
+      "the reduced state is 0 because nothing is left",
+      "it is undefined because you cannot trace out all qubits",
+      "you get the identity over 2, which is the maximally mixed state, so it has no information",
+      "you get 1 for pure states and less than 1 for mixed states, so it tells them apart"
     ]
   },
   "encoding-circuit-trace": {
@@ -126,13 +208,27 @@
       "the first cnot flips the second qubit only in the beta part, the next one flips the third qubit there too, ending in a000 + b111",
       "only the 1 term changes. 100 goes to 110 goes to 111. 000 stays",
       "a|000> + B|110> -> a|000> + B|111>",
-      "beta term: 100 -> 110 -> 111. alpha term stays 000 so final is a 000 + b 111"
+      "beta term: 100 -> 110 -> 111. alpha term stays 000 so final is a 000 + b 111",
+      "start a|000> + b|100>. first cnot flips the middle one when the first is 1 so a|000> + b|110>. second flips the last so a|000> + b|111>",
+      "first gate: alpha 000 + beta 110. second gate: alpha 000 + beta 111",
+      "after CNOT(0,1): α|000>+β|110>. after CNOT(0,2): α|000>+β|111>",
+      "After first CNOT the state is a|000>+b|110>. After second CNOT it is a|000>+b|111>.",
+      "The control is first qubit. In term with 1, second qubit flips to get 110, then third flips to get 111.",
+      "Linearity lets each basis term be treated separately: CNOT(0,1) maps |100> to |110> and leaves |000> fixed; CNOT(0,2) then maps |110> to |111>, giving alpha|000> + beta|111>.",
+      "a|000>+b|110> then a|000>+b|111>",
+      "after the first one: a 000 + b 110. after the second one: a 000 + b 111",
+      "cnot 0 to 1 makes a|000>+b|110>. cnot 0 to 2 makes a|000>+b|111>",
+      "only the b term moves: 100 then 110 then 111"
     ],
     "wrong": [
       "a000+b100 then a110+b100 then a111+b101",
       "after the first cnot its a000+b101, after the second its a000+b101",
       "each cnot copies the qubit so you end with three copies of a0+b1",
-      "starting from the state trace through cnot 0 1 then cnot 0 2 showing the state after each step"
+      "starting from the state trace through cnot 0 1 then cnot 0 2 showing the state after each step",
+      "you get a|000> + b|100> unchanged since cnot does nothing",
+      "the cnots copy the qubit so you get (a|0>+b|1>)(a|0>+b|1>)(a|0>+b|1>)",
+      "first a|000>+b|101>, then a|000>+b|101>",
+      "after both gates the state is a|111> + b|000>"
     ]
   },
   "hzh-equals-x-derivation": {
@@ -144,13 +240,27 @@
       "HZH = H(HXH)H = (HH)X(HH) = X",
       "substitute Z = HXH into HZH. you get HHXHH which is IXI which is X",
       "replace Z with HXH, then the double Hs cancel and X is left",
-      "mutiply by H on both sides, HH=I, done: X=HZH"
+      "mutiply by H on both sides, HH=I, done: X=HZH",
+      "put an H on both ends of HXH=Z. the two H's next to each other cancel so you get X = HZH",
+      "multiply by H on the left and right: HHXHH = HZH, and HH is nothing so X = HZH",
+      "H(HXH)H = HZH, H^2=I so LHS = X",
+      "We multiply both sides by H from left and from right. Then H H becomes identity and we have X = HZH.",
+      "Replace Z by HXH inside HZH. We get HHXHH, the HH cancel, result is X.",
+      "HZH = H(HXH)H = (H^2) X (H^2) = X, by associativity and H^2 = I.",
+      "HZH = HHXHH = X",
+      "wrap both sides in H. on the left the double Hs vanish and you get X, on the right you get HZH",
+      "H HXH H = H Z H, and HH = I so X = HZH",
+      "multiply by H on both sides, cancel HH, done: X = HZH"
     ],
     "wrong": [
       "multiply both sides by H on the left and you get HZH = Z",
       "H squared is I so HZH = X follows by symmetry",
       "the Hs cancel in HZH so HZH = Z",
-      "starting from HXH=Z and H squared = I we derive HZH = X algebraically"
+      "starting from HXH=Z and H squared = I we derive HZH = X algebraically",
+      "just swap X and Z because of symmetry",
+      "multiply both sides by H on the left only so X = HZ",
+      "since H^2 = I, HZH = Z",
+      "take the inverse of both sides, HXH inverse is HZH so Z = X"
     ]
   },
   "phase-flip-code-stabilizers": {
@@ -162,7 +272,17 @@
       "XXI, IXX",
       "Z0Z1 goes to X0X1, Z1Z2 goes to X1X2",
       "X_0X_1 and X_1X_2",
-      "first one is X on qubits 0 and 1, second is X on qubits 1 and 2"
+      "first one is X on qubits 0 and 1, second is X on qubits 1 and 2",
+      "the Zs turn into Xs so you get X0X1 and X1X2",
+      "XXI and IXX, because H changes every Z to X",
+      "X0X1, X1X2",
+      "The stabilizer generators are X0X1 and X1X2.",
+      "We change Z to X, so generators: X_0 X_1 and X_1 X_2.",
+      "Conjugation by H⊗H⊗H sends the generators Z0Z1, Z1Z2 to X0X1, X1X2.",
+      "X0X1 & X1X2",
+      "change both Zs to Xs: X0X1 and X1X2",
+      "its XXI and IXX",
+      "X0 X1, X1 X2"
     ],
     "wrong": [
       "Z0Z1 and Z1Z2 stay the same",
@@ -176,7 +296,11 @@
       "ZZI, IZZ",
       "X0 X1 and X0 X2",
       "the generators are X0X1 and X0X2",
-      "X0X1 and X2X3"
+      "X0X1 and X2X3",
+      "they stay Z0Z1 and Z1Z2",
+      "ZZI and IZZ",
+      "XXX and ZZZ",
+      "XII and IIX"
     ]
   },
   "threshold-qualitative-reasoning": {
@@ -188,13 +312,27 @@
       "error correction needs lots of operations, each can break, and when error rate is high the new errors win",
       "the corection circuit is noisy. making the code bigger adds more fault locations than it can handle",
       "you add more parts to fix errors but the parts themselves cause more errors than they fix",
-      "Bigger code = more gates = more errors. Above threshold the errors pile up faster than correction can keep up"
+      "Bigger code = more gates = more errors. Above threshold the errors pile up faster than correction can keep up",
+      "the checking itself uses gates that break, and if they break too often then adding more of them makes more mistakes than they fix",
+      "fixing errors needs extra qubits and steps which can also go wrong. if the parts are too bad you add more problems than you solve",
+      "error correction is itself a noisy circuit. above threshold it introduces more errors than it removes",
+      "The correction circuit also has errors. Above threshold it makes more errors than it corrects.",
+      "To do correction we need more gates and qubits, which are noisy, so the total error becomes bigger, not smaller.",
+      "The syndrome-extraction circuitry is built from the same faulty components; above threshold the number of fault combinations that defeat the code grows faster than its distance suppresses them.",
+      "the correction hardware adds more errors than it removes",
+      "above threshold every extra qubit and gate adds more errors than the code gets rid of",
+      "syndrome extraction is noisy. when p is high it injects errors faster than you can correct them",
+      "The correction need many extra operations, each can fail, so with high error rate we add more errors than we remove."
     ],
     "wrong": [
       "above threshold the code corrects more errors than the extra gates add",
       "the code is not good enough to handle that many errors",
       "error correction uses extra gates but they are perfect, the problem is only the data qubits",
-      "running error correction above the threshold makes the logical error rate worse rather than better"
+      "running error correction above the threshold makes the logical error rate worse rather than better",
+      "because the code can only correct one error",
+      "above threshold the qubits decohere instantly so nothing can be done",
+      "because measuring the qubits collapses the superposition",
+      "the extra gates remove more errors than they add, so it gets better"
     ]
   },
   "vertex-stabilizer-locality": {
@@ -206,14 +344,28 @@
       "the stabilizer is made from the edges next to the vertex, and that stays 4 at any size",
       "Making the lattice bigger adds more stabilizers but each one still touches its 4 nearest qubits",
       "its a local thing, the corner of a square grid point has four neigbors whatever the size",
-      "qubits live on edges and four edges meet at each inside vertex. far away parts of the grid are not involved"
+      "qubits live on edges and four edges meet at each inside vertex. far away parts of the grid are not involved",
+      "it only cares about the edges that touch that one dot, and in a square grid thats always 4, even if the grid is huge",
+      "each corner point has four lines going into it no matter how big the board is",
+      "its defined by the edges incident to the vertex, which is a local thing, so grid size is irrelevant",
+      "The stabilizer acts on the edges which touch the vertex. Inside the grid there are always four, it does not depend on the size.",
+      "Because each inner vertex connects to 4 edges only. Bigger grid has more vertices but not more edges per vertex.",
+      "A vertex operator is supported on the star of the vertex; in a square lattice the coordination number is 4, a local property independent of system size.",
+      "4 edges meet at a vertex, whatever the grid size",
+      "a dot in the middle of the grid has 4 lines coming out of it. thats true for a small grid or a giant one",
+      "its only the edges at that vertex. always 4 inside, grid size doesnt matter",
+      "The operator contain only qubits on the edges which meet at one vertex, and this number not change with lattice size."
     ],
     "wrong": [
       "it touches all the qubits in its row and column so it grows with the grid",
       "a vertex has 4 edges but in a bigger grid the stabilizer touches more",
       "because surface codes are designed to have 4 qubit stabilizers",
       "a vertex stabilizer at an interior vertex touches exactly 4 qubits regardless of the grid size",
-      "it touches all the qubits nearest and far away so it grows"
+      "it touches all the qubits nearest and far away so it grows",
+      "because the code only has 4 qubits",
+      "it touches all the qubits in the row so it grows with the grid",
+      "because 4 errors is the most the code can correct",
+      "vertex stabilizers commute with plaquettes so they must have 4"
     ]
   },
   "why-measurement-would-collapse-superposition": {
@@ -224,7 +376,17 @@
       "it colapses the wavefunction and you cant recover the original state",
       "looking at it turns the superposition into just 0 or just 1, everything about the mix is lost",
       "the qubit jumps to a basis state, erasing a and b",
-      "once measured its only |0> or |1>, the coefficients you wanted to protect are gone"
+      "once measured its only |0> or |1>, the coefficients you wanted to protect are gone",
+      "when you look at it it picks 0 or 1 and the amounts of each that you had before are gone forever",
+      "measuring makes it choose one side, so the mix of 0 and 1 that stored the information is destroyed",
+      "measurement collapses the state to |0> or |1>, so alpha and beta are lost",
+      "The measurement force the qubit to 0 or 1, so the information about alpha and beta disappear.",
+      "After measuring, the qubit is not in superposition any more, the amplitudes are lost.",
+      "A computational-basis measurement projects alpha|0> + beta|1> onto |0> or |1> with probabilities given by the Born rule, irreversibly erasing the relative amplitude and phase that encode the logical information.",
+      "it collapses to 0 or 1 and alpha, beta are gone",
+      "checking it forces it to become just 0 or just 1, and then the original blend is gone and you cant get it back",
+      "measurement collapses it, so you lose alpha and beta which were the actual data",
+      "you get 0 or 1 at random and the superposition is destroyed"
     ],
     "wrong": [
       "measuring does not collapse the superposition, it just reads alpha and beta",
@@ -232,7 +394,11 @@
       "the qubit collapses but alpha and beta are kept so nothing is lost",
       "directly measuring a qubit in superposition to check for errors destroys the information error correction is trying to protect",
       "you measure 0 or 1 and the original values stay the same",
-      "after it collapses you can still read the original values"
+      "after it collapses you can still read the original values",
+      "because measuring adds noise so the answer is a bit inaccurate",
+      "measurement copies the qubit and copying is not allowed",
+      "because the measurement takes too long and the qubit decays",
+      "it collapses but alpha and beta are kept in the outcome so nothing is lost"
     ]
   },
   "y-error-double-detection": {
@@ -244,13 +410,27 @@
       "Y does both things. the inner code only cares about the flip and the outer code only about the sign",
       "Y=XZ up to a phase. inner checks find X, outer checks find Z, neither needs the other",
       "its x and z together. the small blocks correct the bit flip and the three blocks compared correct the phase",
-      "a y error flips the bit and the phase, so both parts of the shor code notice it independantly"
+      "a y error flips the bit and the phase, so both parts of the shor code notice it independantly",
+      "Y is like doing X and Z together. the inside code fixes the X bit and the outside code fixes the Z bit, each on its own",
+      "a Y is a bit flip and a phase flip at the same time, so one layer catches the flip and the other catches the phase",
+      "Y=iXZ, inner repetition code catches X, outer catches Z, they dont interfere",
+      "Because Y = iXZ, it has bit flip and phase flip. The inner code correct the bit flip and outer code correct the phase flip separately.",
+      "Y is combination of X and Z. Each code layer detects its own part without need of the other.",
+      "Y = iXZ, and the global phase i is irrelevant; the intra-block ZZ stabilisers anticommute with the X factor while the inter-block X stabilisers anticommute with the Z factor.",
+      "Y=iXZ: inner code gets the X, outer code gets the Z",
+      "a Y is really an X and a Z stuck together, so the part of the code for X fixes one and the part for Z fixes the other",
+      "Y = iXZ. the inner code takes care of the X, the outer code takes care of the Z",
+      "since Y is both a bit flip and a phase flip, each layer catches its own half on its own"
     ],
     "wrong": [
       "Y is its own error type so it needs a third mechanism",
       "Y = X + Z so only one of the codes needs to catch it",
       "because the shor code can correct any single qubit error",
-      "a Y error is caught by both the inner bit flip and outer phase flip mechanisms independently"
+      "a Y error is caught by both the inner bit flip and outer phase flip mechanisms independently",
+      "because Y is a third kind of error and the Shor code has a third layer for it",
+      "the inner code catches Y and passes it to the outer code to catch again",
+      "the inner code fixes Z and the outer code fixes X, and Y is just X",
+      "the Shor code corrects any single qubit error"
     ]
   },
   "ancilla-unchanged-by-kickback": {
@@ -262,14 +442,28 @@
       "X swaps 0 and 1 which turns 0-1 into 1-0 which is the same thing times -1",
       "flipping minus just multiplies it by -1 and that global sign moves over to the input register",
       "its an eigen state of the gate, so nothing happens to it except a factor",
-      "Yes Uf acts on it but |-> only picks up a plus or minus sign, which really belongs to the x register"
+      "Yes Uf acts on it but |-> only picks up a plus or minus sign, which really belongs to the x register",
+      "flipping the minus state only gives it a minus sign, which is the same state, so it looks unchanged",
+      "the gate either does nothing or flips it, and flipping minus only changes the overall sign",
+      "|-> is an eigenstate of X with eigenvalue -1, so U_f only adds a phase",
+      "The state minus is eigenstate of X. So the U_f only multiplies by a phase and the state is not changed.",
+      "X applied on |-> gives -|->. It is just a sign, so the ancilla remains the same.",
+      "U_f acts on the ancilla as X^{f(x)}; since |-> is an eigenvector of X with eigenvalue -1, the ancilla factorises out unchanged and the scalar (-1)^{f(x)} attaches to |x>.",
+      "|-> is an eigenstate of X so only a phase appears",
+      "|-> is an eigenstate of X with eigenvalue -1 so all that happens is a phase",
+      "X just multiplies |-> by -1, so the ancilla is unchanged",
+      "Minus state is eigenvector of X, so applying X only gives a sign and the ancilla stays in minus."
     ],
     "wrong": [
       "because U_f does not act on the ancilla at all",
       "X turns minus into plus and then back again",
       "the ancilla changes state but we ignore it",
       "the ancilla state is exactly minus both before and after U_f is applied even though U_f acts on it",
-      "X flips the sign of the ancilla so the ancilla is a different state"
+      "X flips the sign of the ancilla so the ancilla is a different state",
+      "because X flips |-> into |+> and then back again",
+      "the ancilla is just ignored after the gate",
+      "since f(x) is zero the ancilla never gets flipped",
+      "X|-> = |+> but the phase is global so it does not matter"
     ]
   },
   "global-phase-bug-diagnosis": {
@@ -281,13 +475,27 @@
       "Measurement only sees magnitudes. multiplying every amplitude by -1 doesnt change any magnitude",
       "squaring the amplitued removes the sign",
       "you square the modulus to get probability, e^i theta has modulus 1 so nothing changes",
-      "both states give the same probabilities because P = |amp|^2 and (-1)^2 = 1"
+      "both states give the same probabilities because P = |amp|^2 and (-1)^2 = 1",
+      "chances come from squaring the numbers, and squaring gets rid of a minus sign, so you see the exact same results",
+      "if you put a minus on everything, the size of each part is the same so the probabilities dont change",
+      "born rule, p = |amp|^2, and |-a|^2 = |a|^2 so no test sees it",
+      "The probability is absolute value squared of amplitude. Minus sign does not change absolute value, so all probabilities are same.",
+      "Because we square the amplitude, the -1 becomes 1 and the result is identical.",
+      "By the Born rule p_x = |<x|psi>|^2, and replacing psi by e^{i theta} psi multiplies each amplitude by a unit-modulus number that drops out of the squared modulus.",
+      "probability = |amplitude|^2, and the -1 squares to 1",
+      "to get a chance you square the number, and minus squared is the same as plus squared, so nothing looks different",
+      "probabilities are |amplitude|^2 and the -1 has size 1 so it drops out",
+      "measuring only sees the magnitudes squared, which a global sign doesnt change"
     ],
     "wrong": [
       "probability is just the amplitude so the sign does change it but the tests miss it",
       "squaring the amplitude keeps the sign so the probabilities are different",
       "because global phases dont matter",
-      "a global phase difference is invisible to any test that only checks measurement probabilities"
+      "a global phase difference is invisible to any test that only checks measurement probabilities",
+      "because the test was not run enough times to see the difference",
+      "global phases dont matter in quantum mechanics so the test is right",
+      "because the minus sign only affects the ancilla which is not measured",
+      "probability is the amplitude itself so the sign averages out"
     ]
   },
   "oracle-reversibility-proof": {
@@ -298,14 +506,28 @@
       "do Uf twice and the f(x) cancels out leaving the original input",
       "f(x) xor f(x) = 0 so two applications is the identity",
       "you keep x so you can always compute f(x) again and remove it from the second register, getting y back",
-      "Yes, XOR is reversable. run it again and you recover y"
+      "Yes, XOR is reversable. run it again and you recover y",
+      "if you do it twice the f(x) gets added and then removed so you are back where you started",
+      "you keep x and flip y using f(x), so flip it again and y is back",
+      "U_f^2 gives y xor f(x) xor f(x) = y, so its self inverse",
+      "If we apply U_f two times we get y XOR f(x) XOR f(x) which is y, so we come back to the start state.",
+      "Because x is saved, and doing XOR again cancel the first one, we return to original.",
+      "U_f^2|x>|y> = |x>|y ⊕ f(x) ⊕ f(x)> = |x>|y>, so U_f is an involution and in particular invertible, independently of any property of f.",
+      "U_f twice = identity, since f(x) xor f(x) = 0",
+      "if you use it again, the f(x) you added gets taken away, so you are back at the beginning",
+      "U_f twice gives back y because f(x) xor f(x) is 0",
+      "When we apply U_f two times, f(x) is added two times by XOR and disappears, so we get the original state."
     ],
     "wrong": [
       "it is reversible because f is reversible",
       "applying it twice gives y xor 2f(x) which is a different state",
       "because quantum gates are always reversible",
       "U_f is reversible for any function f even ones that are not reversible as classical functions",
-      "applying it twice does not give y back"
+      "applying it twice does not give y back",
+      "because every function f is reversible if you use qubits",
+      "because quantum gates are always reversible so nothing to show",
+      "applying it twice gives y xor 2f(x) which is f(x)",
+      "because f must be one to one for the oracle to exist"
     ]
   },
   "qft-reduces-to-hadamard": {
@@ -316,13 +538,27 @@
       "the sum has two terms, k=0 and k=1, both with coefficient 1 over root two. that is the plus state",
       "since jk is 0 the exponential is 1 for both, so its an equal mix of 0 and 1 like hadamard gives",
       "e to the 0 is 1 so QFT|0> = |+>",
-      "both give (|0>+|1>)/sqrt(2) because the phase factor becomes one when j is zero"
+      "both give (|0>+|1>)/sqrt(2) because the phase factor becomes one when j is zero",
+      "when j is 0 all the exponents are e^0 which is 1, so you get (|0>+|1>)/sqrt2, same as H on 0",
+      "put in j=0 and N=2, every phase is just 1, so its the equal mix which is what hadamard does",
+      "QFT|0> = 1/sqrt2 (e^0|0> + e^0|1>) = |+> = H|0>",
+      "For j=0 the exponential is e^0=1 for both k, so we get (|0>+|1>)/√2 which is H|0>.",
+      "All the phases are equal to one, then result is same like Hadamard on zero.",
+      "QFT|j> = 2^{-1/2} sum_k exp(2 pi i jk/2)|k>; for j = 0 every phase equals unity, giving (|0> + |1>)/sqrt(2) = H|0>.",
+      "jk=0, so uniform superposition over 0 and 1, same as H",
+      "with j as 0 the e to the something is just e to the 0 which is 1, so it gives 0 plus 1 over root 2, same as H",
+      "every phase factor becomes 1, so you get the plus state, which is H|0>",
+      "e^0 = 1 for both terms, over sqrt(2), thats exactly H|0>"
     ],
     "wrong": [
       "with j=0 all the phases are -1 so you get the minus state",
       "QFT and hadamard are the same gate for one qubit",
       "with j=0 the exponent is zero so the terms vanish and you get 0",
-      "using the QFT defining formula QFT 0 equals H 0 when n = 1"
+      "using the QFT defining formula QFT 0 equals H 0 when n = 1",
+      "because QFT is the quantum version of hadamard they are equal by definition",
+      "with j=0 the exponent is 0 so every term is 0 and you get |0>",
+      "e^0 = 0 so only the first term survives",
+      "both give |0> because nothing happens to the zero state"
     ]
   },
   "query-complexity-vs-wall-clock": {
@@ -334,7 +570,17 @@
       "you have to be able to implement Uf cheaply, the count ignores the gates inside it",
       "the coherence time must be long enough to run the whole circuit, query complexity says nothing about that",
       "Gate speed. Quantum gates are much slower than classical ones and counting queries does not include time per step",
-      "someone has to compile the oracle into gates. the model just assumes you are given it"
+      "someone has to compile the oracle into gates. the model just assumes you are given it",
+      "you have to actually build the oracle box for the real problem, and counting queries pretends you already have it",
+      "someone needs to make the black box as real gates, the query count doesnt care how long that takes",
+      "an efficient circuit for U_f. query model treats each call as free",
+      "We need to construct the oracle circuit. The query complexity does not include its cost.",
+      "The computer must keep coherence long enough, and query number does not say anything about this.",
+      "One needs a polynomial-size reversible circuit implementing f; the query model abstracts it as a unit-cost black box and so is blind to its gate complexity.",
+      "you must build the oracle; queries assume its free",
+      "you also need to be able to make the oracle for real, and just counting how many times you ask it doesnt say how hard that is",
+      "a real implementation of the oracle. the query count treats it as a free black box",
+      "fault tolerance. the query model assumes perfect gates so its overhead never shows up"
     ],
     "wrong": [
       "you need a good query bound because that already includes all the costs",
@@ -342,7 +588,11 @@
       "it needs to be faster on a real computer",
       "a real quantum algorithm needs one additional requirement beyond a good query complexity bound and the query count does not include it",
       "you get the oracle for free so nothing else is needed",
-      "the oracle comes for free so a good query bound is enough"
+      "the oracle comes for free so a good query bound is enough",
+      "the algorithm needs more queries than the classical one and the count includes that",
+      "it needs a good query bound, which is already enough",
+      "you need to measure the output more times, and that is already counted as queries",
+      "it needs to be proven correct mathematically"
     ]
   },
   "simon-orthogonal-complement-recovers-s": {
@@ -353,14 +603,28 @@
       "n minus 1 independent z's cut the dimension to 1. over F2 that means only 2 vectors. since s is a solution it must be the nonzero one",
       "rank is n-1 so nullity is 1. nullspace = {0, s} because z.s=0 for all measured z",
       "half the strings are removed by each equation leaving two: all zeros and s. we know s passes every test",
-      "dimension n-(n-1)=1 so exactly one nonzero solution, and it is s because all measured z are orthogonal to s"
+      "dimension n-(n-1)=1 so exactly one nonzero solution, and it is s because all measured z are orthogonal to s",
+      "each measurement halves the possible strings, so after n-1 of them only 2 are left, zero and one other. s always passes the test so it is that other one",
+      "you have n unknown bits and n-1 rules, so one bit of freedom is left, which means two answers: all zeros or s",
+      "n-1 independent equations on n variables leave a 1-dim space = {0, v}. s satisfies z.s=0 for all, so v=s",
+      "There are n-1 independent linear equations, so the solution space has dimension 1, it has two vectors. Because s satisfies all equations and is not zero, the nonzero vector is s.",
+      "We have n bits and n-1 independent conditions, so only one nonzero solution exist. s always satisfy them, so it is s.",
+      "By rank-nullity the orthogonal complement of the span of the z_i has dimension 1, hence 2 elements over F_2; since every observed z satisfies z.s = 0 and s is nonzero, it is the unique nonzero element.",
+      "n-1 independent equations leave {0, s}: dimension 1, and s always satisfies them",
+      "every good clue throws out half the strings. after n-1 clues you have two left, all zeros and one other, and the real s never gets thrown out so its the other one",
+      "n-1 independent equations, n unknowns, so one free direction: {0, v}. s solves them all so v = s",
+      "dimension of the complement is n-(n-1)=1 and s is in it, done"
     ],
     "wrong": [
       "n-1 equations leave a space of dimension n-1 so there are many vectors and s is one",
       "the complement has one nonzero vector which must be s because there is only one vector in the space",
       "gaussian elimination gives s",
       "the orthogonal complement of n-1 linearly independent z contains exactly one nonzero vector and that vector must be s",
-      "n-1 equations leave two solutions and either one can be s"
+      "n-1 equations leave two solutions and either one can be s",
+      "because n-1 measurements give n-1 bits of s and you guess the last one",
+      "the orthogonal complement has n-1 vectors and s is the largest one",
+      "n-1 equations leave one vector which is s, because we measured it",
+      "there are two solutions and s is picked at random among them"
     ]
   },
   "simon-why-zero-string-uninformative": {
@@ -371,7 +635,17 @@
       "it gives no constraint since any s works. ignore it and sample again",
       "all candidates satisfy it so it eliminates nothing, try again",
       "it doesnt help narrow down s because anything times zero is zero. run the circuit another time",
-      "its always true so useless, dont count it toward the n-1 and repeat"
+      "its always true so useless, dont count it toward the n-1 and repeat",
+      "zeros dotted with anything is zero, so every possible s passes and you learn nothing. just run it again",
+      "all zeros works for any secret string so it doesnt cross any out, so you throw it away and retry",
+      "0.s = 0 for all s, no constraint. discard and rerun",
+      "The dot product of zero string with any s is zero, so it gives no condition. We should repeat the algorithm.",
+      "Every s satisfy this equation, so we can not remove any candidate. We discard it and run again.",
+      "Since 0.s = 0 identically, the outcome imposes no linear constraint on s; it should be discarded and the circuit re-run until enough independent nonzero vectors are collected.",
+      "every s satisfies 0.s=0, so discard and rerun",
+      "anything times zero is zero so every guess for s passes this test. just run it again",
+      "0...0 . s = 0 for every s so it rules nothing out, rerun",
+      "the condition holds for all s, so the run is wasted and you sample again"
     ],
     "wrong": [
       "it means s is zero so you can stop",
@@ -379,7 +653,11 @@
       "the outcome is a bug in the circuit",
       "measuring all zeros says nothing about s whatever s is",
       "it is always true so s must be zero",
-      "it is true for every s so keep it and count it as one of the n-1 equations"
+      "it is true for every s so keep it and count it as one of the n-1 equations",
+      "it means s is the all zeros string so you stop",
+      "it means the circuit has an error so you should debug it",
+      "zero is orthogonal to nothing so it rules out everything, start over",
+      "keep it as one of the n-1 equations"
     ]
   }
 }

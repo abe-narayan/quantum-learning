@@ -22,12 +22,12 @@ export const whyFiniteWellAlwaysBinds: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["starts at the origin", "at the origin", "the origin", "both curves pass through k=0", "k=0", "k = 0", "at zero", "through zero", "start at zero", "both start", "both begin", "tangent curve begins at zero too", "starts below the quarter circle", "begins below the quarter circle", "starts lower than the quarter circle", "at 0", "from 0", "from zero", "through 0", "begins at zero"],
+        phrases: ["starts at the origin", "at the origin", "the origin", "both curves pass through k=0", "k=0", "k = 0", "at zero", "through zero", "start at zero", "both start", "both begin", "tangent curve begins at zero too", "starts below the quarter circle", "begins below the quarter circle", "starts lower than the quarter circle", "at 0", "from 0", "from zero", "through 0", "begins at zero", "circle starts above the tan", "circle starts higher", "starts below the circle", "starts at the bottom", "starts above the tan", "k equal zero", "starts in the corner"],
         missingFeedback:
           "Compare the two curves right at the left-hand end of the first branch. Say where each of them begins, and which one is above the other there.",
       },
       {
-        phrases: ["always crosses", "must cross", "must intersect", "always intersect", "no matter how small the quarter-circle", "by continuity", "guaranteed", "at least one crossing", "diverges", "intermediate value", "has to cross", "have to cross", "forces a crossing", "forces them to cross", "ends above the quarter circle", "always a crossing", "allways a crossing", "always one crossing", "always an intersection", "always one intersection", "still cross", "still intersect", "still hits", "always hits", "cuts it"],
+        phrases: ["always crosses", "must cross", "must intersect", "always intersect", "no matter how small the quarter-circle", "by continuity", "guaranteed", "at least one crossing", "diverges", "intermediate value", "has to cross", "have to cross", "forces a crossing", "forces them to cross", "ends above the quarter circle", "always a crossing", "allways a crossing", "always one crossing", "always an intersection", "always one intersection", "still cross", "still intersect", "still hits", "always hits", "cuts it", "bump into", "ends below it", "must end above", "must meet", "always meet", "always cross", "always one", "at least once", "become bigger than", "solution must exist", "never disappears", "has a zero", "changes sign", "still meet", "always a solution", "end of the branch it is above"],
         missingFeedback:
           "You have the two curves lined up at the left edge. The conclusion is still missing: follow the tangent branch to the right and say what it does before the branch ends, and what that forces about the two curves.",
       },

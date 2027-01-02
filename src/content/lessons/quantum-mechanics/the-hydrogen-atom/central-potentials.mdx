@@ -99,6 +99,17 @@ $z^2$. The two surviving terms are the same quantity with opposite signs.
 The cancellation works because $x$ and $y$ enter $r^2$ with equal weight,
 which is the algebra's way of saying that no direction is special.
 
+The same holds for any function of $r$, not only $r^2$. With
+$L_z=-i\hbar\,(x\,\partial_y-y\,\partial_x)$, the product rule gives
+
+$$
+[L_z,V]\psi = -i\hbar\left(x\frac{\partial V}{\partial y}-y\frac{\partial V}{\partial x}\right)\psi
+$$
+
+For $V(r)$, $\partial V/\partial x=V'(r)\,x/r$ and
+$\partial V/\partial y=V'(r)\,y/r$, so the parentheses hold
+$V'(r)\,(xy-yx)/r=0$.
+
 The kinetic term $p^2/2m$ commutes with $L_z$ too, because a rotation turns
 the momentum vector without changing its length (worked out below). Both
 pieces of $H$ commute with $L_z$, so $[H,L_z]=0$. The identical argument
@@ -129,6 +140,11 @@ verified there.
 
 These are the angular shapes that energy eigenstates of any central potential
 can be chosen to have, whatever $V(r)$'s radial form.
+
+The potential enters through the radial factor. At each radius $\psi$ must be
+a multiple of $Y_l^m$, and the multiple may differ from one radius to
+another: $\psi=R(r)\,Y_l^m(\theta,\varphi)$. Which $R(r)$ goes with a given
+$V(r)$ is settled by [the radial equation](/lessons/quantum-mechanics/the-hydrogen-atom/the-radial-equation).
 
 ## Showing that $p^2$ commutes with $L_z$
 

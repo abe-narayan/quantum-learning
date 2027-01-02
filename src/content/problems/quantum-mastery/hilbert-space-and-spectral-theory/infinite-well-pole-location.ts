@@ -33,7 +33,7 @@ export const infiniteWellPoleLocation: NumericProblem = {
     ],
   },
   hints: [
-    { text: "Poles occur where $\\sin(2ka) = 0$, i.e. $2ka = n\\pi$." },
+    { text: "With $k = \\sqrt{2E}$, poles occur where $\\sin(2ka) = 0$, i.e. $2ka = n\\pi$." },
     { text: "For the first pole, $n = 1$, so $k = \\pi/(2a)$." },
     { text: "$E = k^2/2$, so $E = \\pi^2/(8a^2)$." },
   ],

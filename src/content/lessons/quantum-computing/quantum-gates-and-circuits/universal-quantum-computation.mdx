@@ -86,12 +86,18 @@ The circuits in this course use H, X, Y, Z, S, T, and CNOT throughout. Is that a
 
 ## What makes a gate set universal?
 
+A set of gates is universal when circuits built from it can come as close as you
+like to any unitary, on any number of qubits: for every target $U$ and every
+tolerance $\varepsilon>0$, some circuit's output state is within $\varepsilon$ of
+$U$'s for every input, up to a global phase. The gates $H$, $T$ and CNOT are such
+a set.
+
 The [lesson on building qubit circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits) computed $HZH=X$ and then said, in passing, that
 composing rotations about different axes is one ingredient in approximating
 *any* gate from a small, fixed set of "universal" ones, a subject left to
 [Quantum Gates & Circuits](/courses/quantum-gates-and-circuits). Since then you've built CNOT, Bell states,
-teleportation, BB84 and superdense coding without pinning down what
-"universal" means or why any small set deserves the name.
+teleportation, BB84 and superdense coding without asking why any small set of
+gates deserves that name.
 
 There are three separate questions here. Is there a set that
 reaches everything? Can it be finite, given that the unitaries form a
@@ -211,7 +217,10 @@ of unitaries that map every Pauli operator to another Pauli operator
 under conjugation, $UPU^\dagger \in \{\pm X,\pm Y,\pm Z,\pm iX,\dots\}$
 for every Pauli $P$. The [lesson on building qubit circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits) already verified $HZH=X$,
 which is this Clifford property for $H$ (Z conjugates to a Pauli, X);
-$S$ and CNOT have the same property (checkable the same way).
+$S$ and CNOT have the same property (checkable the same way). On several qubits,
+a Pauli operator is a choice of $I$, $X$, $Y$ or $Z$ for every qubit, times
+$\pm1$ or $\pm i$. So $S$ passes with $SXS^\dagger=Y$, and CNOT with
+$X\otimes I\to X\otimes X$.
 
 It's tempting to guess $\{H,S,\text{CNOT}\}$ is already universal,
 since it's discrete, includes an entangling gate, and every gate in it
@@ -302,9 +311,9 @@ universal set (Boykin et al. 2000): combined with the universality
 theorem above, it's enough to reach every $n$-qubit unitary to
 arbitrary accuracy. The single-qubit half of the claim, stated here without
 full proof, is that $H$ and $T$
-generate a **dense** subgroup of $SU(2)$, meaning every point on the
-Bloch sphere can be approximated arbitrarily closely by *some* finite
-word in $H$ and $T$, even though $T$'s own rotation angle ($\pi/4$) is
+generate a **dense** subgroup of $SU(2)$, meaning every single-qubit
+rotation can be approximated arbitrarily closely, up to a global phase, by
+*some* finite word in $H$ and $T$, even though $T$'s own rotation angle ($\pi/4$) is
 a perfectly ordinary rational multiple of $\pi$ and would, by itself,
 only ever reach 8 points. Density only emerges because $H$ and $T$
 rotate about *different* axes; non-parallel axes alone do not guarantee
@@ -333,7 +342,18 @@ is what turns "Clifford+T can in principle reach anything" into a
 practically usable compilation target, the discrete analogue of the exact
 continuous $R_z,R_y$ decomposition in [Gate Decomposition](/lessons/quantum-software/compilation-and-hybrid-algorithms/gate-decomposition).
 
-This is also why $T$ gates are the expensive resource in a fault-tolerant
+For example, take the target $\text{diag}(1,e^{i\pi/8})$, half of $T$'s turn.
+Trying every circuit of $H$, $S$ and $T$ with a limited number of $T$ gates gives
+these smallest errors $\varepsilon$:
+
+| $T$ gates allowed | smallest error |
+| --- | --- |
+| 0 | 0.196 |
+| 7 | 0.056 |
+| 16 | 0.014 |
+| 18 | 0.0050 |
+
+$T$ gates are the expensive resource in a fault-tolerant
 quantum computer. Clifford gates (including $H$ and CNOT) can be implemented
 fault-tolerantly comparatively cheaply, transversally in codes like Steane's,
 and by lattice surgery and code deformation on the surface code, while $T$

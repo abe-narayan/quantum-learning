@@ -4,6 +4,7 @@ import { getLessonMeta } from "@/lib/content/lessons";
 import { pickInline } from "@/lib/learning/practice";
 import { RESTATES_PRACTICE } from "@/lib/learning/restatesPractice";
 import { getCourseCheckpointProblems, getProblemsForLesson } from "@/lib/problems/registry";
+import { ProblemFigure } from "@/components/problems/ProblemFigure";
 import { RenderedMathText, RenderedScrollableMathText } from "@/components/problems/RenderedMathText";
 import { renderMathRuns, renderTitle } from "@/components/problems/renderProblemMath";
 import { InlineAnswer } from "./InlineAnswer";
@@ -43,7 +44,7 @@ export function FromMemory({ lesson }: { lesson: string }) {
         Try {chosen.length === 1 ? "it" : "them"} before you scroll back up.
       </p>
       <ol className="rows mt-5">
-        {chosen.map(({ meta: { slug, title }, question }) => (
+        {chosen.map(({ meta: { slug, title }, question, figure }) => (
           // The row's own rule closes the problem, so the solution drops its
           // one. An ink rule and more room mark where the next problem begins.
           <li key={slug} className="pt-6 pb-2 not-last:border-ink not-last:pb-9 [&+li]:pt-9 [&_section:last-child]:border-b-0">
@@ -56,6 +57,7 @@ export function FromMemory({ lesson }: { lesson: string }) {
               <div className="mt-1.5 max-w-measure text-t3 leading-normal font-medium">
                 <RenderedScrollableMathText runs={renderMathRuns(question.prompt)} />
               </div>
+              {figure ? <ProblemFigure name={figure} /> : null}
               <InlineAnswer slug={slug} />
               <p className="small mt-3 print:hidden">
                 On its own page:{" "}

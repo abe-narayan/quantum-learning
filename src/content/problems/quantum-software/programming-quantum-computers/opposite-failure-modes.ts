@@ -30,12 +30,12 @@ export const oppositeFailureModes: MultipleChoiceProblem = {
       c: "Qubit count binds a simulator hard, since memory doubles per qubit. A device pays a different, roughly linear cost per added qubit (control lines, cooling), and what binds it in practice is circuit depth against the error rate.",
       d: "This swaps the two. Floating-point rounding on a simulator is far below the noise floor of any device, and hardware never stores $2^{n}$ amplitudes anywhere; the physical state holds them implicitly.",
     },
-    defaultIncorrectFeedback: "Ask what each one is good at before asking what it is limited by: a simulator's answers are exact, and a device does not pay for its state with exponential memory.",
+    defaultIncorrectFeedback: "Ask what each one is good at before asking what it is limited by, and whether the two limits are the same kind of thing.",
   },
   hints: [
     { text: "Take each system in turn and name what it does well, then what runs out." },
-    { text: "A simulator does exact linear algebra, and holding a general $n$-qubit state takes $2^{n}$ amplitudes in memory." },
-    { text: "Hardware never stores those amplitudes anywhere, but every gate it applies is a physical operation with a real error rate." },
+    { text: "For a simulator, ask what has to be stored to hold a general $n$-qubit state, and how that grows when one qubit is added." },
+    { text: "For a device, ask whether anything has to store those numbers, and what can go wrong each time a gate is applied." },
   ],
   solution: {
     steps: [{ description: "A simulator computes exact amplitudes, and paying for that exactness costs memory that doubles with every qubit. Hardware holds the state physically, so it faces no exponential memory wall, and pays instead in real gate error. The strength of each is the weakness of the other." }],

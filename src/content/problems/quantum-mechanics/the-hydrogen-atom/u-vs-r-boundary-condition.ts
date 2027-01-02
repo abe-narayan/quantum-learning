@@ -27,8 +27,8 @@ export const uVsRBoundaryCondition: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "$u(0) = 0$ constrains $u$, not $R$ directly. $R(r) = u(r)/r$ can stay finite even as the numerator and denominator both go to 0.",
-      c: "0/0 is only undefined in general; here $u(r)\\approx r\\,R(0)$ near $r = 0$, so the limit is exactly $R(0)$, a finite number.",
-      d: "$R(0)=2\\cdot e^0=2$, a finite nonzero value, fully consistent with $u(0)=r\\cdot R(0)|_{r=0}=0$.",
+      c: "A ratio that looks like 0/0 at one point can still have a definite limit. Here $u(r)/r$ is the given $R(r)$ for every $r > 0$, so evaluate that formula as $r\\to 0$.",
+      d: "$u(r) = r\\cdot R(r)$ carries its own factor of $r$, which is zero at the origin. Check whether that already meets the condition before concluding that $R$ is wrong.",
     },
     defaultIncorrectFeedback: "Compute $R(0)$ directly, and separately check that $u(r) = r\\cdot R(r)$ does go to 0 as $r\\to 0$.",
   },
@@ -49,7 +49,7 @@ export const uVsRBoundaryCondition: MultipleChoiceProblem = {
     correctIdea: "The boundary condition constrains u, and the factor of r in u = rR satisfies it on its own. R is free to be finite and nonzero at the origin.",
     whyCorrect: "Evaluating $R(0) = 2$ gives a nonzero $R(0)$ while $u(0) = 0$ still holds.",
     whyWrong: [
-      { optionId: "b", text: "Transfers the constraint from u to R. The factor of r already forces u to vanish, so R is unconstrained by it." },
+      { optionId: "b", text: "Transfers the constraint from u to R. The factor of r already makes u vanish for any finite R(0), so the condition does not require R(0) to be 0." },
       { optionId: "c", text: "Reads $R = u/r$ as an indeterminate form. Near the origin $u$ behaves like $r\\cdot R(0)$, so the ratio tends to $R(0)$, a finite number." },
       { optionId: "d", text: "Concludes the wavefunction is wrong from a tension that is not there. $R(0) \\ne 0$ and $u(0) = 0$ sit together without difficulty." },
     ],

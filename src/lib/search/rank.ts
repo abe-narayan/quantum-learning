@@ -201,8 +201,8 @@ function splitWord(lexicon: Lexicon, word: string, isKnown: boolean) {
 }
 
 /** The query as terms, the words replaced on the way, and the kind of page that
- *  a word asked for, if any did. */
-function read(index: SearchableEntry[], lexicon: Lexicon, tokens: string[], isOpen: boolean) {
+ *  a word asked for, if any did. `name` is a word never to be replaced. */
+function read(index: SearchableEntry[], lexicon: Lexicon, tokens: string[], isOpen: boolean, name?: string) {
   const pages = index.length;
   const corrections = new Map<string, string>();
   const terms: Term[] = [];
@@ -261,7 +261,9 @@ function read(index: SearchableEntry[], lexicon: Lexicon, tokens: string[], isOp
     // Each word that stands nowhere costs a pass over the vocabulary.
     if (!hits) unknown += 1;
     const corrected =
-      (hits && hits.closest >= WORD_START) || unknown > MAX_CORRECTED_WORDS ? null : correctWord(typed, lexicon.words, last);
+      typed === name || (hits && hits.closest >= WORD_START) || unknown > MAX_CORRECTED_WORDS
+        ? null
+        : correctWord(typed, lexicon.words, last);
     // "Braket" stands on one page, and is also how "bra-ket" is typed.
     const inName = hits?.strengths.some((strength) => strength >= NAMES_IT);
     const split = inName ? null : splitWord(lexicon, normal, hits !== null);
@@ -448,7 +450,9 @@ export function rankResults(index: SearchableEntry[], query: string): RankedResu
   if (index.length === 0 || content.length === 0) return none;
 
   const isOpen = /[\p{L}\p{N}]$/u.test(query) && content.at(-1) === typed.at(-1);
-  const { terms, corrections, kind } = read(index, lexicon, content, isOpen);
+  // "Hall effect" and "halo effect" are names, one letter from "hill" and "half".
+  const name = typed.find((word, at) => word.length < 5 && /^effects?\b/.test(typed[at + 1] ?? ""));
+  const { terms, corrections, kind } = read(index, lexicon, content, isOpen, name);
   if (terms.length === 0) return none;
   // A token may still carry its punctuation, or be two words with a hyphen.
   const correct = (tokens: string[]) =>

@@ -68,8 +68,17 @@ A harmonic oscillator is the mass on a spring from this course's first lesson:
 a particle in a potential well shaped like $V(x)=\tfrac12 m\omega^2x^2$, where
 $\omega=\sqrt{k/m}$ is the angular frequency at which the classical mass
 oscillates. No solvable system in quantum mechanics gets
-used more, and countless approximations reduce to it too. The traditional
-way to solve it is with a differential equation, which waits for the Wave
+used more, and countless approximations reduce to it too.
+
+Its Hamiltonian is the kinetic plus the potential energy, with position and
+momentum now operators:
+
+$$
+H = \frac{\hat p^2}{2m} + \frac12 m\omega^2\hat x^2
+$$
+
+The allowed energies are the eigenvalues of $H$. The traditional
+way to find them is with a differential equation, which waits for the Wave
 Mechanics course. There is also an exact route that needs nothing beyond the
 linear algebra you already have: **ladder operators**.
 
@@ -193,8 +202,8 @@ the commutation relation and results already proven earlier in this course.
 The energy of a harmonic oscillator, written symmetrically in the two
 operators, is $H=\tfrac{\hbar\omega}{2}(a^\dagger a+aa^\dagger)$. The
 connection between this $H$ and the physical potential $\tfrac12m\omega^2x^2$
-is made precise once continuous position is developed, in the Position and
-Momentum lesson and beyond; for now, take $H$'s form as the definition of "a
+is written out below and made precise once continuous position is developed, in
+the Position and Momentum lesson and beyond; for now, take $H$'s form as the definition of "a
 quantum harmonic oscillator" at this algebraic level. Since
 $aa^\dagger=a^\dagger a+1$, it equals $\hbar\omega\left(N+\tfrac12\right)$,
 and its eigenvalues follow:
@@ -241,6 +250,30 @@ oscillators instead.
   license="Public domain"
 />
 
+### The ladder operators in terms of x and p
+
+The $H$ above is the Hamiltonian from the start of the lesson in other
+variables. The lowering operator is
+
+$$
+a = \sqrt{\frac{m\omega}{2\hbar}}\left(\hat x + \frac{i\hat p}{m\omega}\right)
+$$
+
+and $a^\dagger$ is the same with $-i$ in place of $i$. Multiply the two, keeping
+the order of $\hat x$ and $\hat p$:
+
+$$
+\begin{aligned}
+\hbar\omega\,a^\dagger a &= \frac{\hat p^2}{2m} + \frac12m\omega^2\hat x^2 + \frac{i\omega}{2}[\hat x,\hat p] \\
+&= H - \frac{\hbar\omega}{2}
+\end{aligned}
+$$
+
+The last step uses $[\hat x,\hat p]=i\hbar$, which the next lesson,
+[Position and Momentum](/lessons/quantum-mechanics/classical-to-quantum/position-and-momentum),
+takes up. The wavefunctions of the levels are found in
+[The Harmonic Oscillator in Position Space](/lessons/quantum-mechanics/wave-mechanics/the-harmonic-oscillator-in-position-space).
+
 ### A finite matrix representation
 
 The true ladder is infinite-dimensional, but truncating to the lowest
@@ -248,12 +281,22 @@ $d$ levels, representing $a,a^\dagger,N$ as $d\times d$
 matrices on the Fock basis $\{|0\rangle,\ldots,|d-1\rangle\}$,
 reproduces every identity above, with one exception: $a^\dagger$ sends the
 top retained level to $0$, because the level it should raise into is not
-in the basis. This is a standard approximation and a safe one as long as
+in the basis. On that one level $aa^\dagger=a^\dagger a+1$ therefore fails
+too. Truncating is a standard approximation and a safe one as long as
 the states you care about sit well below the cutoff.
 
 Truncation turns $a$, $a^\dagger$ and $N$ into ordinary finite matrices,
 so the harmonic oscillator can be handled numerically with the same
 matrix tools as every finite-dimensional operator.
+
+## Why can't the ground state energy be zero?
+
+Zero energy would need the particle at rest at the bottom of the well, with
+position and momentum both exactly zero. The uncertainty bound
+$\Delta x\,\Delta p\ge\hbar/2$, derived in the next lesson, rules that out.
+Squeezing the particle toward the bottom lowers its potential energy but raises
+the spread of its momentum, and with it the kinetic energy. The smallest total
+the bound allows is $\hbar\omega/2$, which is the energy of $|0\rangle$.
 
 ## Measurable effects of zero-point energy
 
@@ -267,9 +310,10 @@ also be computed without mentioning the vacuum, so the attribution is
 partly a matter of taste).
 
 The equal spacing shows up wherever a system approximates an oscillator.
-A molecular bond absorbs and emits near one sharp frequency, each line one
-$n\to n\pm1$ step of a ladder like the one derived above. Real bonds are
-slightly anharmonic, so their spacing shrinks a little at high $n$.
+The bond in a molecule such as carbon monoxide absorbs and emits infrared light
+near one frequency, that of an $n\to n\pm1$ step of a ladder like the one derived
+above. Real bonds are slightly anharmonic, so their spacing shrinks a little with
+each step up.
 
 ## Worked example: a†|2⟩ and E₂
 
@@ -431,10 +475,10 @@ is a specific linear function of $N$, not the same operator.
    $$
 
    independent of $n$. The same cancellation shows that the zero-point term
-   can never be found by measuring *transitions*, since every spectral line
-   reports a difference and the $\tfrac12$ has dropped out of all of them.
-   Its evidence has to come from somewhere else, such as liquid helium and
-   the Casimir effect.
+   can't be found from the *transitions* of one oscillator with a fixed
+   $\omega$, since every spectral line reports a difference and the
+   $\tfrac12$ has dropped out of all of them. Its evidence has to come from
+   somewhere else, such as liquid helium and the Casimir effect.
 
    The predictable slip is answering $E_0=0$, $E_1=2$, $E_2=4$, which is
    $E_n=\hbar\omega n$ with the zero-point energy dropped. Notice that

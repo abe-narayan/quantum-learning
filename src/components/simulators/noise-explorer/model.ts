@@ -72,6 +72,12 @@ export const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1
 
 export const purityOf = ([x, y, z]: Vec3) => (1 + x * x + y * y + z * z) / 2;
 
+/** Purity as it is printed: 1.000 only for a pure state. */
+export function purityText(purity: number) {
+  const text = purity.toFixed(3);
+  return text === "1.000" && purity < 1 - 1e-9 ? "over 0.999" : text;
+}
+
 /** Steps for a distance that keeps `factor` of itself each step to fall by e. */
 const efold = (factor: number) => (factor <= 1e-12 ? 0 : -1 / Math.log(factor));
 

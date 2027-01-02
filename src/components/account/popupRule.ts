@@ -22,9 +22,11 @@ export function offered(work: Work, now: number): string {
 }
 
 /** Two finished things after the offer in the page, and at most once more, much
- *  later. Where the page never made the offer, at the third finished thing. */
-export function mayAsk(stored: string | null, work: Work, now: number): boolean {
+ *  later. Where the page never made the offer, at the third finished thing.
+ *  Never on the page view, begun at `arrived`, in which the page made its own. */
+export function mayAsk(stored: string | null, work: Work, now: number, arrived: number): boolean {
   const [, times, when, before] = ASKED.exec(stored ?? "asked 0 0 1") ?? [];
+  if (Number(when) >= arrived) return false;
   const since = total(work) - Number(before);
   return times === "0" ? since >= 2 : times === "1" && now - Number(when) >= AGAIN_AFTER && since >= AGAIN_AFTER_WORK;
 }

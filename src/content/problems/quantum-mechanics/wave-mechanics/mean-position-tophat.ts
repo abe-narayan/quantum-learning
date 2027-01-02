@@ -28,9 +28,9 @@ export const meanPositionTophat: NumericProblem = {
     ],
   },
   hints: [
-    { text: "The mean position is the density-weighted average of x, and here the density has the same value everywhere the particle can be found." },
-    { text: "With a constant density the weighting contributes nothing beyond the interval's shape, so the answer is fixed by geometry alone." },
-    { text: "The distribution is symmetric about one particular point, and that point is the mean. Note that the interval does not start at zero." },
+    { text: "The mean position $\\langle x\\rangle$ is the average of $x$ weighted by the density $|\\psi|^2$. Find out what that density looks like across [2, 8]." },
+    { text: "It has the same value everywhere on [2, 8], so the distribution is symmetric about one point, and that point is the mean." },
+    { text: "The point lies halfway between the two ends of the interval. Note that the interval does not start at zero." },
   ],
   solution: {
     steps: [

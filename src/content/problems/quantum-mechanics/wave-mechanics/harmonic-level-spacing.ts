@@ -21,17 +21,17 @@ export const harmonicLevelSpacing: NumericProblem = {
     type: "numeric",
     value: 2.5,
     tolerance: 0.01,
-    incorrectFeedback: "Consecutive harmonic oscillator levels are always spaced by exactly $\\hbar\\omega$, regardless of $n$.",
+    incorrectFeedback: "Write $E_2$ and $E_1$ from the oscillator's level formula and subtract. The zero-point term is the same in both.",
     nearMisses: [
       { value: 6.25, tolerance: 0.02, feedback: "6.25 is $E_{2}$ itself, $\\omega(2 + 1/2)$. The question asks for the gap to $E_{1}$." },
-      { value: 1.25, feedback: "1.25 is $\\hbar\\omega/2$, the zero-point energy. The gap between consecutive levels is a full $\\hbar\\omega$." },
+      { value: 1.25, feedback: "1.25 is $\\hbar\\omega/2$, the zero-point energy. It is part of every level, so it cancels in a difference between two levels. Subtract $E_1$ from $E_2$." },
       { value: 5, feedback: "5 is $2\\hbar\\omega$, the gap across two steps of the ladder. $E_{2}$ and $E_{1}$ are adjacent." },
     ],
   },
   hints: [
-    { text: "The oscillator's levels are evenly spaced, so whatever the gap turns out to be, it cannot depend on which adjacent pair was chosen." },
-    { text: "Write both levels out from the level formula and subtract, keeping the zero-point term in each." },
-    { text: "One term is common to both levels and drops out of the difference. Check what is left standing before substituting the frequency." },
+    { text: "Write $E_2$ and $E_1$ from the oscillator's level formula, then subtract one from the other." },
+    { text: "The levels are $E_n = \\hbar\\omega\\,(n + \\tfrac12)$. Keep the $\\tfrac12$ in both." },
+    { text: "The term with $\\tfrac12$ is the same in both levels and drops out of the difference. Check what is left standing before substituting the frequency." },
   ],
   solution: {
     steps: [

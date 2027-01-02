@@ -22,10 +22,10 @@ export const expectationValueCalculation: NumericProblem = {
     type: "numeric",
     value: 0.6,
     tolerance: 0.01,
-    incorrectFeedback: "For a diagonal Hermitian operator, $\\langle\\psi|Z|\\psi\\rangle = |\\alpha|^{2}$·(top eigenvalue) + $|\\beta|^{2}$·(bottom eigenvalue). Weight each eigenvalue by the corresponding probability.",
+    incorrectFeedback: "For a diagonal Hermitian operator, $\\langle\\psi|Z|\\psi\\rangle = |\\alpha|^{2}$·(top eigenvalue) + $|\\beta|^{2}$·(bottom eigenvalue), where $\\alpha$ and $\\beta$ are the two entries of the state. Weight each eigenvalue by the corresponding probability.",
     nearMisses: [
       { value: Math.sqrt(0.8) - Math.sqrt(0.2), tolerance: 0.01, feedback: "That weights the eigenvalues by the amplitudes rather than the probabilities. Square each entry before weighting." },
-      { value: 1, feedback: "1 would require all the weight on the +1 eigenvalue. Here 0.2 of it sits on −1, which pulls the average down." },
+      { value: 1, feedback: "1 is $0.8 + 0.2$, the two weights added without their eigenvalues. The 0.2 sits on $-1$, so it pulls the average down." },
       { value: 0, feedback: "0 is the unweighted average of +1 and −1. The two outcomes are not equally likely: 0.8 against 0.2." },
     ],
   },
@@ -36,7 +36,7 @@ export const expectationValueCalculation: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "Apply the sandwich formula for a diagonal operator.", latex: "\\langle\\psi|Z|\\psi\\rangle = |\\alpha|^2(+1) + |\\beta|^2(-1)" },
+      { description: "Write the state as $(\\alpha,\\beta)$, with $\\alpha=\\sqrt{0.8}$ and $\\beta=\\sqrt{0.2}$, and apply the formula for a diagonal operator.", latex: "\\langle\\psi|Z|\\psi\\rangle = |\\alpha|^2(+1) + |\\beta|^2(-1)" },
       { description: "Substitute $|\\alpha|^2=0.8$, $|\\beta|^2=0.2$.", latex: "\\langle Z\\rangle = 0.8 - 0.2 = 0.6" },
     ],
     finalAnswer: "$\\langle Z\\rangle = 0.6$",
@@ -44,6 +44,6 @@ export const expectationValueCalculation: NumericProblem = {
   explanation: {
     correctIdea: "Expectation value is a probability-weighted average of the eigenvalues.",
     whyCorrect: "0.8 of the 'weight' sits on eigenvalue +1 and 0.2 on eigenvalue -1, giving 0.8-0.2=0.6.",
-    whyWrong: ["Using $\\alpha$ and $\\beta$ directly instead of $|\\alpha|^{2}$ and $|\\beta|^{2}$ skips the Born-rule squaring step this whole course has emphasized."],
+    whyWrong: ["Using $\\alpha$ and $\\beta$ directly instead of $|\\alpha|^{2}$ and $|\\beta|^{2}$ skips the squaring that the Born rule requires."],
   },
 };

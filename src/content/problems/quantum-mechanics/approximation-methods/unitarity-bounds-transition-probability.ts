@@ -25,12 +25,12 @@ export const unitarityBoundsTransitionProbability: ConceptualProblem = {
       // student who typed the squares as ². Both cost this problem its own
       // model answer. The prefix "unitar" and the ² forms cover them.
       {
-        phrases: ["preserv", "conserv", "normali", "norm-preserving", "norm stays", "length stays", "stays 1", "stay 1", "remains 1", "sum to 1", "sums to 1", "sum to one", "sums to one", "add to 1", "add to one", "adds to 1", "adds to one", "add up to 1", "equals 1", "equal 1", "stays one", "does not change the length", "does not change the norm", "respects that constraint"],
+        phrases: ["preserv", "conserv", "normali", "norm-preserving", "norm stays", "length stays", "norm stays 1", "total stays 1", "remains 1", "sum to 1", "sums to 1", "sum to one", "sums to one", "add to 1", "add to one", "adds to 1", "adds to one", "add up to 1", "equals 1", "equal 1", "stays one", "does not change the length", "does not change the norm", "respects that constraint", "never created", "1 in total", "unit vector", "bounded by one", "bounded by 1", "length stay", "cant pass 1", "cannot pass 1", "length 1", "length of 1", "<psi(t)|psi(t)> = 1", "isometry", "stays on the", "everything stays 1", "U†U = 1"],
         missingFeedback:
           "Name the property of time evolution the question points you at, and say what quantity that property holds fixed.",
       },
       {
-        phrases: ["probabil", "unitar", "state vector", "populations", "chance", "|c_i|^2", "|c_f|^2", "|cf|^2", "|c_f|²"],
+        phrases: ["probabil", "unitar", "state vector", "populations", "chance", "|c_i|^2", "|c_f|^2", "|cf|^2", "|c_f|²", "coefficient", "vector length", "component", "P_f", "U|i>", "amplitude", "|c|^2", "arrow", "part along", "no single one", "|ci|^2", "by unitarity", "no probability can"],
         missingFeedback:
           "You have the property. Now write down what it forces about the two amplitudes at every instant, and say why that caps the transition probability.",
       },

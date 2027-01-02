@@ -38,7 +38,7 @@ export const zeroNoiseExtrapolationAtP01: NumericProblem = {
   hints: [
     { text: "$\\langle O\\rangle(1) = (1-0.1)^1 = 0.9$." },
     { text: "$\\langle O\\rangle(3) = (1-0.1)^3 = 0.729$." },
-    { text: "Extrapolated value = $(3\\times  0.9 - 0.729)/ 2 = (2.7 - 0.729)/ 2$." },
+    { text: "Put both values into $\\frac32\\langle O\\rangle(1)-\\frac12\\langle O\\rangle(3)$. As a check, the result should be larger than both measured values, because the noise has shrunk each of them." },
   ],
   solution: {
     steps: [

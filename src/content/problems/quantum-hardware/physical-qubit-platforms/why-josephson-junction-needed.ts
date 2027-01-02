@@ -19,14 +19,15 @@ export const whyJosephsonJunctionNeeded: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["uneven"],
     requiredConceptGroups: [
       {
-        phrases: ["evenly spaced", "harmonic", "equal gaps", "equally spaced", "equal spacing", "equaly spaced", "same spacing", "same gap", "gaps are the same", "gaps are all the same", "same energy", "same frequency", "climbs up the ladder", "because the gaps match"],
+        phrases: ["evenly spaced", "harmonic", "equal gaps", "equally spaced", "equal spacing", "equaly spaced", "same spacing", "same gap", "gaps are the same", "gaps are all the same", "same energy", "same frequency", "climbs up the ladder", "because the gaps match", "same size", "costs the same", "same amount", "levels is always same", "gaps are equal", "every rung", "degenerate", "linear oscillator", "equidistant", "uniformly spaced", "equal rungs", "no isolated transition"],
         missingFeedback:
           "Say what an LC circuit's ladder of energy levels looks like, and why that shape is a problem for a pulse aimed at the bottom transition.",
       },
       {
-        phrases: ["anharmonic", "nonlinear", "non-linear", "junction uneven", "jj uneven", "josephson uneven", "spacing uneven", "junction step different", "junction isolate", "only the bottom two", "gap smaller"],
+        phrases: ["anharmonic", "nonlinear", "non-linear", "junction uneven", "jj uneven", "josephson uneven", "spacing uneven", "junction step different", "junction isolate", "only the bottom two", "gap smaller", "different sizes", "cost something else", "different from 01", "distances different", "changes the step sizes", "breaks that symmetry", "changes the gaps", "only get two", "lowest two", "cosine", "smaller than omega01", "gap unique", "unequal", "non-uniform", "different from the 0-1 gap"],
         missingFeedback:
           "You have the problem. Now say what the junction changes about the ladder, and what that buys you when you drive the circuit.",
       },

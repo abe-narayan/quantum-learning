@@ -88,6 +88,13 @@ grows as $d^2$. Set the error rate and drag the distance:
 
 <SurfaceDistance />
 
+To size a patch, choose a logical error rate and solve the fit for $d$. For
+$p_L=10^{-10}$ at $p=10^{-3}$ it gives $(d+1)/2=9$, so $d=17$ and
+$2\times17^2-1=577$ qubits. At $p=5\times10^{-3}$, half of threshold, each step
+of 2 only halves $p_L$, and the same target needs $d=59$ and 6,961 qubits. A
+number of physical qubits per logical qubit means little without the physical
+error rate behind it.
+
 ## The NISQ era
 
 **NISQ** (Noisy Intermediate-Scale Quantum) names the current era:
@@ -134,6 +141,14 @@ says can cut physical-to-logical qubit overhead by up to 90% relative to
 the <Term id="surface-codes">surface code</Term> in the diagram above. This is one company's
 current, stated target, and quoting it is not a forecast that the
 timeline will hold.
+
+In a simulation by
+[Bravyi and colleagues at IBM (2023)](https://arxiv.org/abs/2308.07915), such a
+code kept 12 logical qubits in 288 physical qubits, 24 each, at a physical error
+rate of 0.1%. They estimate nearly 3,000 for the surface code with the same
+protection. The price is wiring, since each qubit must connect to six others
+instead of four, and the result covers storing information, not computing with
+it.
 
 ## Worked example: 50 logical qubits
 
@@ -251,8 +266,9 @@ It makes no claim about where hardware must remain.
    **Noisy Intermediate-Scale Quantum.** Taking the words in order:
 
    **Noisy:** no full error correction is running, so the physical
-   per-gate error rate is the rate the algorithm sees, and it compounds
-   as $p^N$ over circuit depth exactly as Scaling Challenges computed.
+   per-gate error rate $p$ is the rate the algorithm sees, and the chance
+   of an error-free run falls as $(1-p)^N$ over $N$ gates. (Scaling
+   Challenges wrote $p$ for the fidelity instead.)
 
    **Intermediate-Scale:** tens to a few thousand physical qubits. Large
    enough that classical state-vector simulation is out of reach past a
@@ -293,7 +309,7 @@ It makes no claim about where hardware must remain.
    <summary>Answer</summary>
 
    Because they are built out of *shallow* circuits repeated many times,
-   and $p^N$ punishes gate count while leaving repetition alone.
+   and $(1-p)^N$ punishes gate count while leaving repetition alone.
 
    At 99.9% per-gate fidelity, a
    20-gate circuit succeeds with probability $0.999^{20}\approx0.980$,

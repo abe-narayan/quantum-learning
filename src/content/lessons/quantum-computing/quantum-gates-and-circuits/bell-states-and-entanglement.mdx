@@ -228,6 +228,21 @@ $|00\rangle,|11\rangle$-type Bell states; the other two give the
 $|01\rangle,|10\rangle$-type states, one of which is $|\Psi^+\rangle$,
 worked out in the practice questions below.
 
+Here are all four, and whether the two readings agree in each basis. For the X
+column, apply $H$ to both qubits as before and see which terms are left.
+
+| State | Definition | Z readings | X readings |
+| --- | --- | --- | --- |
+| $\vert\Phi^+\rangle$ | $(\vert00\rangle+\vert11\rangle)/\sqrt2$ | agree | agree |
+| $\vert\Phi^-\rangle$ | $(\vert00\rangle-\vert11\rangle)/\sqrt2$ | agree | disagree |
+| $\vert\Psi^+\rangle$ | $(\vert01\rangle+\vert10\rangle)/\sqrt2$ | disagree | agree |
+| $\vert\Psi^-\rangle$ | $(\vert01\rangle-\vert10\rangle)/\sqrt2$ | disagree | disagree |
+
+The four are orthogonal to one another and form a basis for two qubits, the
+Bell basis. Running the circuit backwards, CNOT and then $H$ on qubit 0, turns
+each into a different computational basis state, so a measurement after that
+tells you which of the four you had.
+
 ## Entangled versus correlated
 
 <Callout type="warning">
@@ -292,10 +307,11 @@ agreement or disagreement in both $Z$ and $X$.
 
    A tempting mistake is to start from $|10\rangle$ because $|\Psi^+\rangle$'s
    first term is $|01\rangle$ and "the qubits should start out disagreeing".
-   Qubit 1 is what the input specifies and CNOT is
-   what changes it, so the input's second digit says nothing directly about
-   the output's second digit. $|10\rangle$ in fact yields $|\Phi^-\rangle$,
-   a state whose two branches agree, which is the opposite of the guess.
+   But $H$ replaces qubit 0's starting value with both values, so qubit 1's
+   starting value alone decides whether the output digits agree.
+   $|10\rangle$ in fact yields
+   $|\Phi^-\rangle$, a state whose two branches agree, which is the opposite of
+   the guess.
 
    </details>
 
@@ -328,7 +344,8 @@ agreement or disagreement in both $Z$ and $X$.
    thing the determinant test says in one line:
    $c_{00}c_{11} - c_{01}c_{10} = 0 - \tfrac12 = -\tfrac12$, nonzero, so
    the amplitude array does not factor as row times column. The determinant
-   has magnitude $\tfrac12$ and the entanglement entropy is $1$ bit, the
+   has magnitude $\tfrac12$ and the
+   <Term id="entanglement-entropy">entanglement entropy</Term> is $1$ bit, the
    maximum.
 
    Stopping at "I tried several $|a\rangle,|b\rangle$ and none worked" would

@@ -21,16 +21,17 @@ export const accountingTableRecall: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["polynomial", "efficient circuit", "computed efficiently", "implemented efficiently", "built efficiently", "done efficiently", "be efficient", "few enough gates", "small number of gates", "reasonable number of gates", "grow slowly", "grows slowly", "fast circuit", "quick circuit", "cheap", "few gates", "not too many gates", "effecient"],
+        phrases: ["polynomial", "efficient circuit", "computed efficiently", "implemented efficiently", "built efficiently", "done efficiently", "be efficient", "few enough gates", "small number of gates", "reasonable number of gates", "grow slowly", "grows slowly", "fast circuit", "quick circuit", "cheap circuit", "circuit is cheap", "has to be cheap", "few gates", "not too many gates", "effecient", "poly size", "poly time", "poly many", "small enough", "not grow exponential", "increase slowly", "not take forever", "be quick", "to be fast", "must be fast", "be small", "o(n^3)", "be few", "poly(log"],
         missingFeedback:
           "Say what the circuit for $a^x \\bmod N$ has to be like for the total running time to stay short. How may its size grow as $N$ gets longer?",
       },
       {
-        phrases: ["every x", "all x", "every value", "all values", "all the values", "all 2^t", "2^t values", "each x", "each value", "every input", "all inputs", "all the inputs", "brute force", "classically", "classical work", "classical computer", "normal computer", "exponential time", "exponential work", "exponentially many", "2^t steps", "one by one"],
+        phrases: ["every x", "all x", "every value", "all values", "all the values", "all 2^t", "2^t values", "each x", "each value", "every input", "all inputs", "all the inputs", "brute force", "classically", "classical work", "classical computer", "normal computer", "exponential time", "exponential work", "exponentially many", "2^t steps", "one by one", "one at a time", "by hand", "tabulat", "exponential in", "all the answers", "all the sums", "all the maths", "classical evaluations", "exponential classical", "not build this circuit", "not build the circuit"],
         missingFeedback:
           "Now say what the simulation does in place of that circuit. How many values of $x$ does it have to work out, and on what kind of machine?",
       },
     ],
+    asWritten: ["laptop"],
     incorrectFeedback: "There is no oracle to assume in factoring, so the cost of the arithmetic counts. Ask how many gates the circuit may use, and what a program has to compute to write the state down without it.",
     partialFeedback: "One half is there. The question asks both what the circuit must be and what the simulation does instead.",
     modelAnswers: [

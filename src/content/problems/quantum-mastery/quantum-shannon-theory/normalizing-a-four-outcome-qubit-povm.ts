@@ -23,7 +23,7 @@ export const normalizingAFourOutcomeQubitPovm: NumericProblem = {
     value: 0.5,
     tolerance: 0.001,
     incorrectFeedback:
-      "$|0\\rangle\\langle 0| + |1\\rangle\\langle 1| = I$ (the computational basis resolves the identity), and separately $|+\\rangle\\langle +| + |-\\rangle\\langle -| = I$ (the Hadamard basis also resolves the identity). So the unscaled sum of all four projectors is $I + I = 2I$, and $c$ must be 1/2 to bring the total back down to I.",
+      "$|0\\rangle\\langle 0| + |1\\rangle\\langle 1| = I$ (the computational basis resolves the identity), and separately $|+\\rangle\\langle +| + |-\\rangle\\langle -| = I$ (the Hadamard basis also resolves the identity). So the unscaled sum of all four projectors is $I + I = 2I$. Choose $c$ so that $c$ times this sum is I.",
     nearMisses: [
       { value: 1, feedback: "With $c = 1$ the four projectors sum to 2I, assigning total probability 2 to every state. The completeness relation demands exactly I." },
       { value: 0.25, feedback: "1/4 divides by the outcome count. The right normalization depends on how the projectors overlap: these four form two complete bases, so their unscaled sum is 2I, not 4I." },
@@ -43,7 +43,7 @@ export const normalizingAFourOutcomeQubitPovm: NumericProblem = {
     finalAnswer: "$c = 0.5$.",
   },
   explanation: {
-    correctIdea: "Each $E_i$ must be positive semi-definite (automatic here, since $c > 0$ and each $|\\phi_i\\rangle\\langle\\phi_i|$ is already a projector) and the full set must sum to exactly I, not merely to some positive multiple of I.",
+    correctIdea: "Each $E_i$ must be positive semi-definite (automatic here, since $c > 0$ and each $|\\phi_i\\rangle\\langle\\phi_i|$ is already a projector) and the full set must sum to exactly I, not merely to some positive multiple of I, so that the four outcome probabilities add to 1 for every state.",
     whyCorrect: "Recognizing $\\{|0\\rangle,|1\\rangle\\}$ and $\\{|+\\rangle,|-\\rangle\\}$ as two separate orthonormal bases, each already summing to I on its own, immediately gives the unscaled total as 2I without needing to expand any matrix entries by hand.",
     whyWrong: [
       "Choosing $c = 1$ (leaving the projectors unscaled) gives $\\sum_i E_i = 2I$, not I. That assigns total outcome probability 2 instead of 1 for every state, which is not a valid probability distribution.",

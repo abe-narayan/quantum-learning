@@ -21,12 +21,12 @@ export const whyPhotonPhotonGatesAreHard: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["shared motional mode", "rydberg", "coupling mechanism", "vibrat", "capacit", "exchange interaction", "exchange coupling", "exchange integral", "coulomb", "collective motion", "phonon", "coupler", "resonator"],
+        phrases: ["shared motional mode", "rydberg", "coupling mechanism", "vibrat", "capacit", "exchange interaction", "exchange coupling", "exchange integral", "coulomb", "collective motion", "phonon", "coupler", "resonator", "shake together", "wobble together", "shared shaking", "shared motion", "motional bus", "normal modes", "blockade", "block each other", "atoms block", "wired", "swap", "overlap"],
         missingFeedback:
           "The question asks for the other platforms first. Name, for each one, the physical thing that lets two of its qubits feel each other.",
       },
       {
-        phrases: ["don't interact", "do not interact", "never interact", "pass through", "no natural interaction", "no natural equivalent", "lack a natural equivalent", "no equivalent", "do not feel", "do not talk", "does not affect", "barely interact", "weakly interact", "no direct interaction", "nothing like that", "dont interact", "dont feel", "dont talk", "doesnt affect"],
+        phrases: ["don't interact", "do not interact", "never interact", "pass through", "no natural interaction", "no natural equivalent", "lack a natural equivalent", "no equivalent", "do not feel", "do not talk", "does not affect", "barely interact", "weakly interact", "no direct interaction", "nothing like that", "dont interact", "dont feel", "dont talk", "doesnt affect", "straight through each other", "go through each other", "without doing anything", "ignore each other", "no photon photon", "no such force", "no such shift", "no direct two qubit", "extremely weak", "negligible", "notice each other", "pass each other", "without any effect"],
         missingFeedback:
           "You have the other platforms covered. Now say what happens when two beams of light meet, and what that leaves photonic gates without.",
       },

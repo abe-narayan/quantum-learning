@@ -25,12 +25,12 @@ export const noInteractionMeansNoEntanglement: ConceptualProblem = {
       // "incorrect", so an answer arguing the opposite verdict used to satisfy
       // this group. These phrases only appear in an answer that actually agrees.
       {
-        phrases: ["stay unentangled", "stays unentangled", "remain unentangled", "remains unentangled", "the claim holds", "the claim is true", "the claim is correct", "this is true", "that is true", "it is true", "the student is right", "the student is correct", "student is right", "student is correct", "agree with the student", "yes the claim", "yes the student", "yes this is", "yes it is true", "stays a product", "stay a product", "remains a product", "remain a product", "still a product", "never entangle", "cannot entangle", "can not entangle", "no way to entangle", "yes because", "yes single qubit", "keep it a product", "agree", "true entanglement", "yes its true", "right with these"],
+        phrases: ["stay unentangled", "stays unentangled", "remain unentangled", "remains unentangled", "the claim holds", "the claim is true", "the claim is correct", "this is true", "that is true", "it is true", "the student is right", "the student is correct", "student is right", "student is correct", "agree with the student", "yes the claim", "yes the student", "yes this is", "yes it is true", "stays a product", "stay a product", "remains a product", "remain a product", "still a product", "never entangle", "cannot entangle", "can not entangle", "no way to entangle", "yes because", "yes single qubit", "keep it a product", "agree", "true entanglement", "yes its true", "right with these", "yeah its true", "yeah true", "true you need", "true local", "yes you need", "yes need", "yes entanglement", "yes if", "yes only", "yes each", "yes separate", "yes u1", "yes provided", "i think yes", "correct starting", "never get linked", "never linked", "cant get linked", "stay product", "remains product", "cannot be generated", "never create entanglement", "no way to make entanglement", "yields a product"],
         missingFeedback:
           "The question asks for a verdict first. Say plainly whether it survives with the gates this course has given you, and what kind of state the pair is left in.",
       },
       {
-        phrases: ["single-qubit gate", "independently", "separately", "own qubit", "one qubit at a time", "tensor product of", "local gate", "local operation", "each qubit on its own", "two-qubit gate", "cnot", "entangling gate", "controlled gate", "multi-qubit gate", "joint gate", "on its own", "touches both"],
+        phrases: ["single-qubit gate", "independently", "separately", "own qubit", "one qubit at a time", "tensor product of", "local gate", "local operation", "each qubit on its own", "two-qubit gate", "cnot", "entangling gate", "controlled gate", "multi-qubit gate", "joint gate", "on its own", "touches both", "interaction term", "without an interaction", "local unitaries", "local circuit", "its own thing", "separate gates", "each gate change", "only its own", "one at a time", "gate on both", "without a gate on both", "tensor u"],
         missingFeedback:
           "You have the verdict. Now justify it from the gate side: say what a gate acting on one wire alone can and cannot do to the pair, or which kind of gate it would take to change that.",
       },
@@ -52,7 +52,7 @@ export const noInteractionMeansNoEntanglement: ConceptualProblem = {
     steps: [
       { description: "Starting from a product state, applying any single-qubit gate to one factor changes only that factor. The result is $(\\text{new }|a\\rangle)\\otimes(\\text{unchanged }|b\\rangle)$, still a product state." },
       { description: "This holds no matter how many single-qubit gates are applied, to either qubit, in any order. The state stays a product state throughout." },
-      { description: "Only a gate that couples the two qubits together, such as CNOT, can produce the specific correlated coefficient pattern (as in the Bell-numerator proof) that no product state can reproduce." },
+      { description: "Only a gate that couples the two qubits together, such as CNOT, can produce the specific correlated coefficient pattern (as in the lesson's proof that the Bell state cannot be factored) that no product state can reproduce." },
     ],
     finalAnswer:
       "The claim holds, given this course's tools: entanglement requires a two-qubit gate connecting the wires. Any sequence of single-qubit gates, each acting independently on its own qubit, keeps a product state a product state.",

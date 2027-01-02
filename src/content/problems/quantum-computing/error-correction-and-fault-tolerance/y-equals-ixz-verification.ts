@@ -29,7 +29,7 @@ export const yEqualsIxzVerification: NumericProblem = {
     tolerance: 0.01,
     incorrectFeedback: "Compute XZ's (0,1) entry first, then multiply by i. A positive answer means Z's minus sign went missing; an answer of zero means the factor of i was dropped or the wrong entry was read.",
     nearMisses: [
-      { value: 1, feedback: "The sign is off. Z's (1,1) entry is −1, and that minus survives into $(XZ)_{01} = -1$, so the imaginary part of $i(-1)$ is −1." },
+      { value: 1, feedback: "The sign is off. Either the minus sign in $Z$ was lost, or the product was taken as $ZX$, whose $(0,1)$ entry has the opposite sign from that of $XZ$. Take row 0 of $X$ against column 1 of $Z$ and carry the sign through." },
       { value: 0, feedback: "A zero imaginary part would mean the entry is real. Multiplying the real number $(XZ)_{01}$ by i makes it purely imaginary; read off its coefficient." },
     ],
   },
@@ -47,7 +47,7 @@ export const yEqualsIxzVerification: NumericProblem = {
   },
   explanation: {
     correctIdea: "Y's standard (0,1) entry is exactly -i, matching iXZ's computed value.",
-    whyCorrect: "Direct matrix multiplication confirms the identity Y=iXZ entry by entry.",
+    whyCorrect: "$Y = iXZ$ says that a $Y$ error is a phase flip followed by a bit flip on the same qubit, up to an overall factor of $i$ that no measurement can detect.",
     whyWrong: ["Computing $XZ$ correctly but forgetting the i factor would leave the real entry -1, whose imaginary part is 0 instead of the correct -1."],
   },
 };

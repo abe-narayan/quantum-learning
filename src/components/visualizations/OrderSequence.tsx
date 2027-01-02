@@ -80,7 +80,7 @@ export function OrderSequence({ N, bases, initial }: { N: number; bases: readonl
     <Figure
       panel
       className="not-prose"
-      caption={`Powers of a mod ${N}, each one found by multiplying the last by a and reducing. Solid dots are the returns to 1. The first return comes at x = r, and from there the list repeats.`}
+      caption={`Powers of a mod ${N}, each one found by multiplying the last by a and reducing. Solid dots mark the value 1. After x = 0 it first comes back at x = r, and from there the list repeats.`}
     >
       <div className="@container">
         <FigureCanvas

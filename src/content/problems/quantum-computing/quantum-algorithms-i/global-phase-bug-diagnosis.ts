@@ -21,15 +21,20 @@ export const globalPhaseBugDiagnosis: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["born rule", "|amplitude|", "magnitude squared", "squared magnitude", "amplitude squared", "squared amplitude", "square of the amplitude", "modulus", "absolute value", "mod squared", "probability depends on", "probabilities depend on", "you square", "squaring the", "|amp|^2", "=|a|^2", "sees magnitude"],
+        phrases: ["born rule", "|amplitude|", "magnitude squared", "squared magnitude", "amplitude squared", "squared amplitude", "square of the amplitude", "modulus", "absolute value", "mod squared", "probability depends on", "probabilities depend on", "you square", "squaring the", "|amp|^2", "=|a|^2", "sees magnitude", "size of amplitude", "size of the amplitude", "size of each", "quadratic", "conjugate phase",],
         missingFeedback:
           "Now say why the probabilities come out the same, in terms of the rule that turns an amplitude into a number a test can check.",
       },
       {
-        phrases: ["same magnitude", "-1 squared", "minus one squared", "sign squares", "squares away", "squares to 1", "squares to one", "identical probabilities", "equal probabilities", "same probabilities", "unchanged", "unaffected", "doesn't change", "does not change", "no change", "cancels", "drops out", "disappears", "vanishes", "same size", "doesnt change", "probabilities are the same", "identical numbers", "removes the sign", "size 1", "nothing changes"],
+        phrases: ["same magnitude", "-1 squared", "minus one squared", "sign squares", "squares away", "squares to 1", "squares to one", "identical probabilities", "equal probabilities", "same probabilities", "unchanged", "unaffected", "doesn't change", "does not change", "no change", "cancels", "drops out", "disappears", "vanishes", "same size", "doesnt change", "probabilities are the same", "identical numbers", "removes the sign", "size 1", "nothing changes", "gets rid of", "never shows", "same results", "same for a and -a", "distribution is identical", "(-a)^2=a^2", "same for every outcome", "not sign", "not the sign", "invariant", "kills the", "insensitive", "same as plus squared", "probabilities identical", "no effect", "changes no probability", "has magnitude 1"],
         missingFeedback:
           "Now finish the arithmetic: say what the rule does to an overall minus sign, and what that means for every number the test compares.",
       },
+    ],
+    // The identity that makes the sign vanish is the whole reason.
+    symbolicProofs: [
+      ["|-z|^2=|z|^2"],
+      ["|-a|^2=|a|^2"],
     ],
     incorrectFeedback: "'Phases don't matter' is the thing to be explained, not the explanation. Two ingredients are wanted: the exact operation that converts a complex coefficient into a likelihood, and the effect that operation has on an overall factor of −1.",
     partialFeedback: "Now say explicitly what happens to each measurement probability when every coefficient in the state picks up the same overall sign.",

@@ -167,6 +167,15 @@ basis. That matrix is not Hermitian, although its eigenvalues turn out to be
 real and non-negative, and finding them is a harder calculation than the one
 determinant above.
 
+With $\lambda_1\geq\lambda_2\geq\lambda_3\geq\lambda_4$ for the square roots
+of the four eigenvalues, the concurrence is
+
+$$
+C(\rho) = \max\big(0,\ \lambda_1-\lambda_2-\lambda_3-\lambda_4\big)
+$$
+
+For a pure state only $\lambda_1$ is non-zero, and it equals $2|ad-bc|$.
+
 ## Do concurrence and entropy always agree?
 
 Yes: they always agree on which of two pure two-qubit states is more
@@ -174,6 +183,15 @@ entangled. One route diagonalizes a <Term id="partial-trace">reduced density mat
 other takes a determinant of amplitudes, and their curves have different
 shapes, but for these states each measure is a function of the other. So
 their agreement checks the algebra and adds no second physical fact.
+
+The eigenvalues of $\rho_A$ add to $1$ and, by the purity identity, multiply
+to $C^2/4$. So they are $\big(1\pm\sqrt{1-C^2}\big)/2$, and the entropy is
+
+$$
+E = h\!\left(\frac{1+\sqrt{1-C^2}}{2}\right)
+$$
+
+where $h(p) = -p\log_2 p - (1-p)\log_2(1-p)$.
 
 The plot below shows the two curves and the gap between them.
 

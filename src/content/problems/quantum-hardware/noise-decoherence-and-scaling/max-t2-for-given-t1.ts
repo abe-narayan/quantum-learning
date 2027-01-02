@@ -26,13 +26,13 @@ export const maxT2ForGivenT1: NumericProblem = {
     tolerance: 1,
     incorrectFeedback: "The maximum comes from saturating the bound: double $T_{1}$. If you answered $T_{1}$ itself, you dropped the factor of two: relaxation destroys coherence at only half the rate it destroys population.",
     nearMisses: [
-      { value: 80, feedback: "80 μs is $T_{1}$ itself. The bound permits $T_{2}$ to reach twice that, when pure dephasing is entirely absent." },
+      { value: 80, feedback: "80 μs is $T_{1}$ itself. The right side of the bound is $2T_{1}$, not $T_{1}$, and $T_{2}$ reaches it only when pure dephasing is entirely absent." },
       { value: 40, feedback: "40 μs halves $T_{1}$. The bound runs the other way: $T_{2} \\le 2T_{1}$, so the extreme case is above $T_{1}$, not below." },
     ],
   },
   hints: [
     { text: "The bound is $T_{2} \\le 2T_{1}$, and the question asks for the extreme case, where the bound is saturated with equality." },
-    { text: "Check your result against $T_{1}$: the bound lets $T_{2}$ reach beyond $T_{1}$, so the maximum should be larger than the $T_{1}$ you were given." },
+    { text: "Put the $T_{1}$ from the question into $T_{2} = 2T_{1}$, then check that the result is larger than $T_{1}$." },
   ],
   solution: {
     steps: [{ description: "$T_{2,\\max}$ = 2 × 80 μs = 160 μs." }],

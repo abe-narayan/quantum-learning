@@ -22,7 +22,7 @@ export const whyCollapseUsesWholeProjector: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["keeps only", "consistent with the outcome", "component within the eigenspace", "projects onto the eigenspace", "part of the state in the eigenspace", "stays inside the eigenspace", "part that survives", "keeps the whole eigenspace", "keeps the whole subspace", "cannot throw any of", "keep everything", "everything in that eigenspace", "whole part", "subspace", "degenerate space", "degenerate states", "which eigenvector", "which vector", "which one", "one vector", "single vector", "pick", "choose", "choosing", "singles out"],
+        phrases: ["keeps only", "consistent with the outcome", "component within the eigenspace", "projects onto the eigenspace", "part of the state in the eigenspace", "stays inside the eigenspace", "part that survives", "keeps the whole eigenspace", "keeps the whole subspace", "cannot throw any of", "keep everything", "everything in that eigenspace", "whole part", "subspace", "degenerate space", "degenerate states", "which eigenvector", "which vector", "which one", "one vector", "single vector", "pick", "choose", "choosing", "singles out", "direction", "component", "arrow", "group", "mix", "amplitude", "everything compatible"],
         missingFeedback:
           "Say what the projector actually does to the state, in terms of which part of it survives.",
       },
@@ -50,6 +50,15 @@ export const whyCollapseUsesWholeProjector: ConceptualProblem = {
           "can't tell", "cant tell", "only tells", "only learn", "only learned", "only know",
           "same reading", "depend on the basis",
           "depends on which basis", "never looked",
+          "no information about", "extra information", "more than you", "never obtained", "nothing is removed",
+          "destroy coherence", "made up info", "only give eigenvalue", "only says which", "only found out",
+          "only find out", "only removes", "only remove", "only rules out", "only ruled out", "got ruled out",
+          "excludes", "consistent with the result", "not tell which", "not distinguish", 
+          "not resolve", "see the difference", "says nothing about", "tells nothing about", "nothing about which",
+          "nothing in the record", "never asked", "never measured",
+          "not measure", "no physical reason", "nothing should", "choice is arbitrary", "basis is arbitrary",
+          "choice of basis", "any basis", "basis independent", "independent of the basis", "depend on the basis",
+          "every basis",
         ],
         missingFeedback:
           "What the projector keeps is covered. The justification for keeping all of it is missing: state exactly what the apparatus reported, and check whether that report says anything at all about direction inside the subspace.",

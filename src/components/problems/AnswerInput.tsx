@@ -36,6 +36,14 @@ function formatLine(problem: Problem): string {
     : "Answer in your own words. A program looks for key phrases, so say each idea plainly.";
 }
 
+/** The label face has only the raised 1, 2 and 3, so "10⁻²⁷" in a hint breaks
+ *  apart. A power of ten is set as a superscript instead. */
+function raisedPowers(text: string) {
+  return text.split(/(?<=10)([⁰¹²³⁴-⁹⁻]+)/).map((part, i) =>
+    i % 2 ? <sup key={i}>{Array.from(part, (c) => "−0123456789"["⁻⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)])}</sup> : part
+  );
+}
+
 /** Only where the reader is told to derive or prove: the word opens a sentence
  *  or follows a comma. "... the methods prove that ..." asks for no steps. */
 function asksForSteps(problem: Problem): boolean {
@@ -162,7 +170,7 @@ export function AnswerInput({
         />
       )}
       <p id={formatId} className="mt-2.5 text-t1 text-ink-2">
-        {formatLine(problem)}
+        {raisedPowers(formatLine(problem))}
       </p>
     </div>
   );

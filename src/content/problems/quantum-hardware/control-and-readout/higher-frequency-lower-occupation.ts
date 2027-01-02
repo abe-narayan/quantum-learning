@@ -26,9 +26,9 @@ export const higherFrequencyLowerOccupation: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Energy per photon is not occupation. $\\bar{n}$ counts how many photons the bath puts in the mode, and a mode costing more per photon is harder for a fixed $k_BT$ to populate, not easier.",
+      b: "Energy per photon is not occupation. $\\bar{n}$ counts photons, and at temperature $T$ a typical thermal fluctuation supplies energy of order $k_BT$. Compare that with the cost $\\hbar\\omega$ of a single photon.",
       c: "$\\bar{n}$ depends on $\\omega$ and $T$ together, through the single ratio $\\hbar\\omega/k_BT$. Holding $T$ fixed and moving $\\omega$ moves $\\bar{n}$.",
-      d: "Right direction, wrong mechanism. This is a statement about $T_{1}$, how fast an already-present excitation leaves. $\\bar{n}$ is the steady-state count the bath maintains, and it is set by $\\hbar\\omega/k_BT$ alone.",
+      d: "Right direction, wrong reason. How fast a photon leaks away is a rate. $\\bar{n}$ is the average number present in equilibrium, where the cold surroundings both take photons and supply them. Look at where $\\omega$ sits in the formula for $\\bar{n}$.",
     },
     defaultIncorrectFeedback: "Raising $\\omega$ raises $\\hbar\\omega/k_BT$, which makes $\\exp(\\hbar\\omega/k_BT)$ larger, which makes $\\bar n = 1/(\\exp(\\hbar\\omega/k_BT) - 1)$ smaller.",
   },

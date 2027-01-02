@@ -125,8 +125,9 @@ export function BarrierReflections() {
       caption="The waves that travel back toward the source at E = 5 and V₀ = 2, at one instant: the reflection off the front face, the wave that comes back out from inside (every further bounce included) and their sum. Drag the edge of the barrier. The dashed lines mark the two resonant widths, where the sum cancels. The waves are magnified: the incident wave, not drawn, has amplitude 1, about eight times the front-face reflection."
     >
       <FigureCanvas
+        shrink
         role="group"
-        label="Three waves to the left of a barrier whose width can be dragged: the reflection off its front face, the wave returning from inside it, and their sum. At width 1.283 and 2.565 the first two are exact opposites and the sum is a flat line. Halfway between, they are nearly in step and the sum is about twice as tall as either."
+        label="Three waves to the left of a barrier whose width can be dragged: the reflection off its front face, the wave returning from inside it, and their sum. At width 1.283 and 2.565 the first two are exact opposites and the sum is a flat line. Halfway between, they are in step and the sum is about twice as tall as either."
         draw={draw}
       />
       <Readouts

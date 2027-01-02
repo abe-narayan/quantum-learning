@@ -29,12 +29,13 @@ export const dispersionFormulaCalculation: NumericProblem = {
     ],
   },
   hints: [
-    { text: "A free packet spreads because its momentum components travel at different speeds, so the width grows with time rather than holding still." },
-    { text: "The spreading law adds in quadrature: the initial width squared, plus a term that grows with t and is inversely scaled by that same initial width. Write it down before substituting." },
-    { text: "What that gives you is the width squared, not the width. If your answer came out as 5, the final step has not been taken." },
+    { text: "A free packet spreads because its momentum components travel at different speeds. Look for the spreading law that gives $\\sigma(t)^2$ from $\\sigma_0$ and $t$." },
+    { text: "The law adds in quadrature: $\\sigma(t)^2 = \\sigma_0^2 + \\left(\\hbar t/(2m\\sigma_0)\\right)^2$. Work out the second term with $\\hbar = m = 1$, $\\sigma_0 = 1$ and $t = 4$." },
+    { text: "Add $\\sigma_0^2$ to that term. The sum is the width squared, so one more operation turns it into the width." },
   ],
   solution: {
     steps: [
+      { description: "A free Gaussian packet spreads as $\\sigma(t)^2 = \\sigma_0^2 + \\left(\\hbar t/(2m\\sigma_0)\\right)^2$." },
       { description: "$\\sigma(4)^2 = 1^2 + \\left(\\dfrac{4}{2\\times1}\\right)^{\\!2} = 1+4 = 5$." },
       { description: "Take the square root.", latex: "\\sigma(4) = \\sqrt5 \\approx 2.236" },
     ],

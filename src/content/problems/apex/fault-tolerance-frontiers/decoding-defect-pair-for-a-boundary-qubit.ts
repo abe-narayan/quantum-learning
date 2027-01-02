@@ -28,7 +28,7 @@ export const decodingDefectPairForABoundaryQubit: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "Right rule, wrong edge. N01 and N11 are the endpoints of V01, one column over. Each edge qubit flips the stabilizers at its own two endpoints.",
-      c: "Being on the boundary is what makes some qubits flip a single stabilizer, so the instinct is sound, but V02 is not one of them. Its column is on the boundary; the edge itself still runs between two vertices that both exist, N02 and N12.",
+      c: "A qubit can flip a single stabilizer only if one end of its edge carries none. In this lattice every vertex, including those along the sides, has a stabilizer, and every edge has a vertex at each end. Being in the outside column takes neither of V02's ends away.",
       d: "Reads the error type as selecting its own stabilizer type. It is the other way round: an X error commutes with the X-type face operators and so leaves them silent, and anticommutes with the Z-type vertex operators, which is what makes those flip.",
     },
     defaultIncorrectFeedback:

@@ -99,9 +99,20 @@ formula, $e^{i\alpha}=\cos\alpha+i\sin\alpha$. That's because the rotation is
 an exponential, $R_{\hat n}(\theta) = e^{-i\theta(n_xX+n_yY+n_zZ)/2}$. The
 reason the expansion terminates in one cosine and one sine term instead of
 running on as an infinite matrix series is that $(n_xX+n_yY+n_zZ)^2=I$ for
-any unit vector $\hat n$, which you can check by matrix multiplication for
-any particular $\hat n$. That identity plays the role $i^2=-1$ plays in
+any unit vector $\hat n$. That identity plays the role $i^2=-1$ plays in
 deriving Euler's formula itself.
+
+<details className="answer-reveal">
+<summary>Why the square is I, and how the series adds up</summary>
+
+Each of $X$, $Y$, $Z$ squares to $I$, and any two different ones anticommute
+($XY=iZ$ while $YX=-iZ$). So in $(n_xX+n_yY+n_zZ)^2$ the cross terms cancel in
+pairs and leave $(n_x^2+n_y^2+n_z^2)\,I=I$. In the series for the exponential,
+every even power of $n_xX+n_yY+n_zZ$ is then $I$ and every odd power is the
+matrix itself. The even terms add up to $\cos(\theta/2)\,I$, and the odd ones
+to $-i\sin(\theta/2)$ times the matrix.
+
+</details>
 
 Once again the half-angle $\theta/2$ appears, the same phenomenon as in the
 Bloch sphere's canonical form and for the same reason: rotating the
@@ -200,6 +211,14 @@ $Z=iR_z(\pi)$, and so on. "Six special gates" and "one continuous family
 of rotations" are the same physics, described at two different levels of
 generality.
 
+For $T$, the axis is $z$ and the angle $\pi/4$: $T=e^{i\pi/8}R_z(\pi/4)$. For
+$H$, take the axis halfway between $x$ and $z$, $\hat n=(1,0,1)/\sqrt2$, and
+turn by $\pi$. The cosine term vanishes, so
+
+$$
+R_{\hat n}(\pi) = -i\,\frac{X+Z}{\sqrt2} = -iH.
+$$
+
 ## Every single-qubit gate is a rotation
 
 **Every possible single-qubit gate is a rotation of the Bloch sphere**.
@@ -261,6 +280,18 @@ $|+\rangle$ has $\theta=\pi/2$, $\varphi=0$. $R_z(\pi/2)$ adds $\pi/2$ to
 $\varphi$, giving $\theta=\pi/2$, $\varphi=\pi/2$, exactly $|{+i}\rangle$.
 This matches the $S$ gate's known action ($S$ and $R_z(\pi/2)$ differ only
 by global phase, so they must agree on where the state lands): $S|+\rangle=|{+i}\rangle$.
+
+**A partial turn changes the readout.** Apply $R_x(60^\circ)$ to $|0\rangle$.
+The half angle is $30^\circ$, so the matrix above gives
+
+$$
+R_x(60^\circ)|0\rangle = \frac{\sqrt3}{2}|0\rangle - \frac{i}{2}|1\rangle .
+$$
+
+A measurement reads 1 with probability $1/4$. For any angle, $R_x(\theta)$ or
+$R_y(\theta)$ on $|0\rangle$ reads 1 with probability $\sin^2(\theta/2)$. On
+hardware that curve is a
+[Rabi oscillation](/lessons/quantum-hardware/control-and-readout/calibration).
 
 ## Common mistakes
 

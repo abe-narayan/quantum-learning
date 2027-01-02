@@ -20,9 +20,10 @@ export const whatAChshViolationRulesOut: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["ruled"],
     requiredConceptGroups: [
       {
-        phrases: ["local hidden variable", "local hidden-variable", "local hidden var", "lhv", "every local", "all local", "any local", "local theor", "local model", "local realis", "locally realistic", "nothing travels faster than light", "nothing goes faster than light", "local explanation", "local ones", "local are dead", "local hiden var"],
+        phrases: ["local hidden variable", "local hidden-variable", "local hidden var", "lhv", "every local", "all local", "any local", "local theor", "local model", "local realis", "locally realistic", "nothing travels faster than light", "nothing goes faster than light", "local explanation", "local ones", "local are dead", "local hiden var", "nothing can influence across distance", "no faster than light", "decided locally", "no local"],
         missingFeedback:
           "Name the class of theories the inequality was proven about, and say that a violation takes out all of them at once rather than confirming one theory.",
       },
@@ -30,13 +31,19 @@ export const whatAChshViolationRulesOut: ConceptualProblem = {
         phrases: [
           "not nonlocal",
           "not non local",
-          "bohm",
-          "de broglie",
-          "pilot wave",
-          "pilot-wave",
+          "not bohm",
+          "bohm escapes",
+          "bohm untouched",
+          "pilot wave untouched",
+          "pilot wave unaffected",
+          "nonlocal are untouched",
+          "nonlocal are unaffected",
+          // "but" comes first so that "rules out nonlocal theories but local
+          // ones are not excluded" is not found.
+          "but nonlocal not excluded",
+          "but nonlocal still possible",
+          "but faster than light still possible",
           "not ruled out",
-          "untouched",
-          "unaffected",
           "says nothing about",
           "still allowed",
           "still viable",
@@ -56,6 +63,20 @@ export const whatAChshViolationRulesOut: ConceptualProblem = {
           "nonlocal hidden variables can still work",
           "nonlocal theories can still work",
           "nonlocal explanations are not affected",
+          "nonlocal theories remain possible",
+          "nonlocal theory is still possible",
+          "leaves nonlocal",
+          "nonlocal one can",
+          "affect each other instantly",
+          "talk to each other instantly",
+          "bohm is still",
+          "non local are not excluded",
+          "nonlocal models are not constrained",
+          "ones with faster than light stuff are not touched",
+          "ones with faster than light",
+          "if they are nonlocal",
+          "message each other instantly",
+          "distant setting are not",
         ],
         missingFeedback:
           "What the violation excludes is covered. The question also asks what escapes: identify the assumption the proof leans on, then ask what happens to a hidden-variable theory that simply declines to make it.",

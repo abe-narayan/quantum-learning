@@ -39,10 +39,10 @@ that value with ladder operators and no potential drawn at all.
 The lesson [The Quantum Harmonic Oscillator](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator)
 left one thing open: "the connection between
 this $H$ and the physical potential $\tfrac12m\omega^2x^2$ is made precise once
-continuous position is developed." Now we can derive the *same* energy spectrum
-a second time, by substituting directly into the position-space Schrödinger
-equation. This route also shows which potential the abstract $H$ was standing
-in for.
+continuous position is developed." Now we can check the *same* energy spectrum
+a second way, by substituting wavefunctions directly into the position-space
+Schrödinger equation. This route also shows which potential the abstract $H$
+was standing in for.
 
 ## The oscillator potential
 
@@ -148,7 +148,18 @@ The raising and lowering operators that gave this spectrum act on an abstract
 <Term id="hilbert-space">Hilbert space</Term>, and here it has come out of a
 differential equation.
 
-Here are the first four, next to the levels of [the infinite square well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well):
+With the normalization included, the wavefunction of level $n$ is
+
+$$
+\begin{aligned}
+\psi_n(x) &= \frac{1}{\sqrt{2^n\,n!}}\left(\frac{m\omega}{\pi\hbar}\right)^{\!1/4} \\
+&\quad\times H_n(\xi)\,e^{-\xi^2/2}
+\end{aligned}
+$$
+
+and further polynomials follow from $H_{n+1}=2\xi H_n-2nH_{n-1}$.
+
+Here are the first four states, next to the levels of [the infinite square well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well):
 
 <OscillatorAndWell />
 

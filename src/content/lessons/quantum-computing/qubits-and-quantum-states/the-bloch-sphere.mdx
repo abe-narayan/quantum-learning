@@ -58,7 +58,7 @@ Felix Bloch publishes the theory of nuclear induction: how nuclear spins tip and
   src="/images/photos/felix-bloch-stanford-university.webp"
   width={200}
   height={250}
-  alt="Black-and-white formal portrait of the physicist Felix Bloch, made by Stanford University's photographic department in 1961"
+  alt="Black-and-white portrait of the physicist Felix Bloch, white-haired, in a dark jacket and tie against a black background, made by Stanford University in 1961"
   caption="Felix Bloch (1905–1983), photographed at Stanford in 1961."
   title="Felix Bloch, Stanford University"
   credit="Stanford University / Courtesy Stanford News Service / Wikimedia Commons"
@@ -150,6 +150,13 @@ rotates through angle $\theta$ on the *Bloch sphere*, but the amplitude
 formula uses $\theta/2$. Keep the two angles, the sphere's $\theta$ and
 the amplitude's $\theta/2$, mentally separate.
 </Callout>
+
+### Why is it θ/2 and not θ?
+
+So that $|0\rangle$ and $|1\rangle$, which are orthogonal, can sit at opposite
+ends of the sphere, $180°$ apart. At $\theta = 180°$ the halved angle is
+$90°$, and the state is $|1\rangle$. With $\theta$ itself in the amplitudes,
+$\theta = 180°$ would give $-|0\rangle$, which is the north pole again.
 
 ### From amplitudes to a point in space
 
@@ -250,8 +257,9 @@ about why.
 ## What each angle controls
 
 $\theta$ alone determines the computational-basis statistics
-($P(0)=\cos^2(\theta/2)$ and $P(1)=\sin^2(\theta/2)$, derived in
-[Measurement and Probability](/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability)). $\varphi$ determines *nothing* about a
+($P(0)=\cos^2(\theta/2)$ and $P(1)=\sin^2(\theta/2)$, the Born rule applied to
+the two amplitudes; [Measurement and Probability](/lessons/quantum-computing/qubits-and-quantum-states/measurement-and-probability) goes on to
+other bases). $\varphi$ determines *nothing* about a
 computational-basis measurement by itself, but you can't throw it away.
 $|+\rangle$ and $|-\rangle$ have the same $\theta$ and different $\varphi$,
 and they behave differently once gates get involved.
@@ -319,6 +327,34 @@ Set $\theta$ and $\varphi$ to these values in the simulator above (in
 degrees: $\theta=60°$, $\varphi=90°$) and confirm $\alpha \approx 0.87$,
 $\beta \approx 0.50i$, matching $\frac{\sqrt3}{2}\approx0.87$ and
 $\frac12=0.50$.
+
+## How do you plot a state on the Bloch sphere?
+
+Go from the amplitudes to $(x,y,z)$, then read the angles. Take
+$|\psi\rangle = 0.6|0\rangle + 0.8i|1\rangle$:
+
+$$
+\begin{aligned}
+x &= 2\operatorname{Re}(0.6 \times 0.8i) = 0 \\
+y &= 2\operatorname{Im}(0.6 \times 0.8i) = 0.96 \\
+z &= 0.36 - 0.64 = -0.28
+\end{aligned}
+$$
+
+Then $\theta = \arccos(-0.28) \approx 106°$, a little below the equator. With
+$x = 0$ and $y$ positive, $\varphi = 90°$, so the point is on the
+$|{+i}\rangle$ side.
+
+## What is inside the sphere, and can it show two qubits?
+
+Points inside stand for
+[mixed states](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states),
+used when no single pair of amplitudes describes the qubit, because its
+preparation is uncertain or it is entangled with something else.
+
+Two qubits do not fit on two spheres in general. A two-qubit state vector takes six
+real numbers (four complex amplitudes are eight, less one for normalization and
+one for global phase), and two points on spheres supply only four.
 
 ## Common mistakes
 

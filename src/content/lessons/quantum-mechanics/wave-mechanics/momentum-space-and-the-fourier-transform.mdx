@@ -44,6 +44,11 @@ might measure spread out. To see why, write the same wavefunction a second way,
 as a function of momentum.
 </LessonHook>
 
+The **momentum-space wavefunction** $\phi(k)$ is the Fourier transform of
+$\psi(x)$, and $|\phi(k)|^2\,dk$ is the probability that a momentum
+measurement finds a wavenumber between $k$ and $k+dk$, where the momentum is
+$p=\hbar k$.
+
 ## Momentum space as a change of basis
 
 Mathematical Foundations proved that changing basis in a finite-dimensional
@@ -95,8 +100,7 @@ $$
 </EquationReveal>
 
 (natural units, $\hbar=1$, so momentum equals wavenumber $k$, the
-convention this whole course uses, consistent with the energy formulas
-already derived in From Classical to Quantum). The $1/\sqrt{2\pi}$ is not arbitrary.
+convention of this course's simulators). The $1/\sqrt{2\pi}$ is not arbitrary.
 It is the factor that makes the transform **<Term id="unitary-operator">unitary</Term>**, so that moving to
 momentum space is a change of description rather than a distortion of the
 state. Parseval's theorem, next, puts that in an equation you can check.
@@ -201,6 +205,19 @@ In $\langle x\rangle$ the two phase factors cancel, and since $\phi$ is
 normalized the first term adds exactly $x_0$ to the mean position.
 
 
+### The Fourier transform with ħ, as a function of p
+
+Many books write the momentum-space wavefunction as a function of $p$ and keep
+$\hbar$:
+
+$$
+\tilde\phi(p) = \frac{1}{\sqrt{2\pi\hbar}}\int_{-\infty}^{\infty} \psi(x)\,e^{-ipx/\hbar}\,dx
+$$
+
+This is the same function rescaled, $\tilde\phi(p)=\phi(p/\hbar)/\sqrt{\hbar}$,
+so that $|\tilde\phi(p)|^2\,dp = |\phi(k)|^2\,dk$ and both forms give the same
+probabilities.
+
 ## The two widths, in x and in k
 
 For a Gaussian packet the trade-off looks like this, with position on the left
@@ -209,8 +226,8 @@ and wavenumber on the right:
 <WidthTradeoff />
 
 That trade-off is the <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>. A
-wavefunction narrow in $x$ is necessarily broad in $k$ and vice versa, and
-this follows from the mathematics of Fourier transforms with no extra
+wavefunction narrow in $x$ is necessarily broad in $k$, and one narrow in $k$
+is necessarily broad in $x$. This follows from the mathematics of Fourier transforms with no extra
 postulate. The relation derived abstractly in From Classical to Quantum from the
 commutator, and re-derived from calculus in The Position and Momentum Operators, is *this* fact
 restated in the language of operators.
@@ -237,6 +254,10 @@ $\Delta x\,\Delta p = \sigma\cdot\dfrac{1}{2\sigma}=\dfrac12$: this
 Gaussian packet exactly saturates the uncertainty bound $\Delta x\Delta
 p\ge\hbar/2$, the minimum-uncertainty state referenced (but not derived)
 in From Classical to Quantum.
+
+With units, for an electron and $\sigma = 0.1$ nm, about the size of an atom,
+$\Delta p = \hbar/(2\sigma) \approx 5.3\times10^{-25}\ \mathrm{kg\,m/s}$, which is
+a velocity spread of about $5.8\times10^{5}\ \mathrm{m/s}$.
 
 <InteractiveSection title="The uncertainty box" description="A box of width $\Delta x = \sigma$ and height $\Delta p = 1/(2\sigma)$, from the Gaussian-packet formulas above, built the same way as the uncertainty box in Position and Momentum, in From Classical to Quantum. Drag $\sigma$ and watch the box narrow while it stretches upward, reading the area $\Delta x\cdot\Delta p$ at each end of the range. In natural units $\hbar/2$ is 1/2, so the area compares directly with the bound.">
   <PhaseSpacePanel

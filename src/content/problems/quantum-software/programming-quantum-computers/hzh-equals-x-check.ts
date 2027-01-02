@@ -20,7 +20,7 @@ export const hzhEqualsXCheck: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Building a circuit with .h(0).z(0).h(0) and running it from $|0\\rangle$, what is P(measuring $|1\\rangle$)?",
+    prompt: "Building a circuit with .h(0).z(0).h(0) (a Hadamard gate, a Z gate and another Hadamard, all on qubit 0) and running it from $|0\\rangle$, what is P(measuring $|1\\rangle$)?",
     inputHint: "as a decimal between 0 and 1",
   },
   answer: {
@@ -47,7 +47,7 @@ export const hzhEqualsXCheck: NumericProblem = {
   },
   explanation: {
     correctIdea: "$HZH$ equals $X$, so running the three gates in order takes $|0\\rangle$ to $|1\\rangle$.",
-    whyCorrect: "Conjugating $Z$ by Hadamards rotates the axis of rotation: $HZH = X$. Starting from $|0\\rangle$ the circuit therefore ends on $|1\\rangle$ with certainty, which is why the probability is 1, up to floating-point rounding, rather than merely close to it.",
+    whyCorrect: "The Hadamards swap the $z$ and $x$ axes of the Bloch sphere, so a half turn about $z$ between them acts as a half turn about $x$: $HZH = X$. Starting from $|0\\rangle$ the circuit therefore ends on $|1\\rangle$ with certainty.",
     whyWrong: ["Answering 0 would suggest confusing this with $HH = I$ (which would leave $|0\\rangle$ unchanged) rather than $HZH = X$."],
   },
 };

@@ -15,7 +15,7 @@ export const uncertaintyBoundYZ: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Using $[Y,Z]=2iX$, compute the uncertainty-relation bound $\\tfrac12|\\langle[Y,Z]\\rangle|$ in the state $|+\\rangle$.",
+      "For the Pauli matrices, $[Y,Z]=2iX$. Compute the uncertainty-relation bound $\\tfrac12|\\langle[Y,Z]\\rangle|$ in the state $|+\\rangle=(|0\\rangle+|1\\rangle)/\\sqrt2$.",
     inputHint: "as a decimal",
   },
   answer: {
@@ -26,7 +26,7 @@ export const uncertaintyBoundYZ: NumericProblem = {
     nearMisses: [
       { value: 2, feedback: "2 is $|\\langle [Y,Z]\\rangle|$ before the bound's factor of 1/2 is applied." },
       { value: 0.5, feedback: "0.5 halves $\\langle X\\rangle$ but drops the commutator's own factor of 2. Both factors are in play: $[Y,Z] = 2iX$, and the bound halves the result." },
-      { value: 0, feedback: "A zero bound would allow both Y and Z to be sharp at once. $|+\\rangle$ is an eigenstate of $X$, not of Y or Z, so $\\langle X\\rangle = 1$ makes the bound as large as it can be." },
+      { value: 0, feedback: "0 is what $\\langle Y\\rangle$ and $\\langle Z\\rangle$ give in $|+\\rangle$. The bound uses the expectation value of the commutator instead, which is proportional to $X$, and $|+\\rangle$ is an eigenstate of $X$." },
     ],
   },
   hints: [
@@ -36,7 +36,7 @@ export const uncertaintyBoundYZ: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "Compute the commutator expectation.", latex: "\\langle[Y,Z]\\rangle = 2i\\langle X\\rangle = 2i" },
+      { description: "Compute the commutator expectation. Since $X|+\\rangle = |+\\rangle$, $\\langle X\\rangle = 1$.", latex: "\\langle[Y,Z]\\rangle = 2i\\langle X\\rangle = 2i" },
       { description: "Take its magnitude and halve it.", latex: "\\tfrac12|2i| = 1" },
     ],
     finalAnswer: "$1$",

@@ -46,7 +46,7 @@ export const blochZAfterSOnPlus: NumericProblem = {
       { description: "S is a rotation about the $z$-axis, so it changes only $\\varphi$ (longitude), never $\\theta$ (latitude)." },
       { description: "Since $z=\\cos\\theta$ depends only on $\\theta$, and $\\theta$ is unchanged, $z$ stays exactly $0$ after applying S." },
     ],
-    finalAnswer: `$z \\approx ${blochZ.toFixed(3)}$`,
+    finalAnswer: "$z = 0$",
   },
   explanation: {
     correctIdea: "Any rotation about the z-axis leaves the z-coordinate fixed, regardless of the rotation angle.",

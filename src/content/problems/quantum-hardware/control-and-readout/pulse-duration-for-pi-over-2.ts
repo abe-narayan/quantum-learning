@@ -41,15 +41,15 @@ export const pulseDurationForPiOver2: NumericProblem = {
   hints: [
     { text: "Everything is substitution once the pieces are lined up: the rotation angle $\\theta$, the Rabi frequency $\\Omega$, and a unit conversion at the end. Keep rad/s and Hz distinct as you go." },
     { text: "$t = \\theta/(2\\Omega) = (\\pi/2)/(2\\times 2\\pi\\times 20\\times 10^{6})$." },
-    { text: "Simplify: the $\\pi$ factors cancel, leaving $t = 1/(160\\times 10^{6})$ seconds. Convert that to nanoseconds." },
+    { text: "Simplify: the $\\pi$ factors cancel. Keep the powers of ten together, and convert seconds to nanoseconds at the end." },
   ],
   solution: {
-    steps: [{ description: "$t = (\\pi/2)/(2\\times 2\\pi\\times 20\\times 10^{6}) = 1/(160\\times 10^{6}) \\approx 6.25$ ns." }],
-    finalAnswer: "≈6.25 ns",
+    steps: [{ description: "$t = (\\pi/2)/(2\\times 2\\pi\\times 20\\times 10^{6}) = 1/(160\\times 10^{6})$ s $= 6.25$ ns." }],
+    finalAnswer: "6.25 ns",
   },
   explanation: {
     correctIdea: "This is exactly half the duration of a full $\\pi$ rotation at the same $\\Omega$, a direct application of the linear relationship between $\\theta$ and $t$.",
     whyCorrect: "Substituting this duration into the exact two-level solution gives $P_{1} = \\sin^{2}(\\pi/4) = 0.5$, matching the expected half-population-transfer for a $\\pi/2$ rotation.",
-    whyWrong: ["Using $t = \\theta/\\Omega$ instead of $t = \\theta/(2\\Omega)$ (forgetting the factor of 2) would double the correct answer to ≈12.5 ns."],
+    whyWrong: ["Using $t = \\theta/\\Omega$ instead of $t = \\theta/(2\\Omega)$ (forgetting the factor of 2) would double the correct answer to 12.5 ns."],
   },
 };

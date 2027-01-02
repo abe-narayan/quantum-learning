@@ -11,6 +11,7 @@ const MATH_PLUGIN = path.resolve(process.cwd(), "src/lib/mdx/rehypeMath.mjs");
 
 const ANSWERS_PLUGIN = path.resolve(process.cwd(), "src/lib/mdx/rehypeAnswers.mjs");
 const QUOTES_PLUGIN = path.resolve(process.cwd(), "src/lib/mdx/remarkCurlyQuotes.mjs");
+const SIMULATOR_LINKS_PLUGIN = path.resolve(process.cwd(), "src/lib/mdx/remarkSimulatorLinks.mjs");
 
 // Security headers for this pure-SSG site (no `output: 'export'` — this repo
 // has no next.config `output` override, so `next build`/`next start` run the
@@ -139,7 +140,7 @@ const withMDX = createMDX({
   options: {
     // Plugins are passed as strings (rather than imported) so they can be
     // used with Turbopack, which can't serialize JS functions.
-    remarkPlugins: ["remark-gfm", "remark-math", QUOTES_PLUGIN],
+    remarkPlugins: ["remark-gfm", "remark-math", QUOTES_PLUGIN, SIMULATOR_LINKS_PLUGIN],
     // rehype-slug adds a stable `id` (github-slugger) to every heading node
     // it visits, which the ToC/reading-progress work needs to `<a href="#...">`
     // + `IntersectionObserver` into.

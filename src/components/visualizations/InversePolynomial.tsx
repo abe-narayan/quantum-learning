@@ -101,7 +101,7 @@ export function InversePolynomial() {
       caption="One simple choice, P(x) = δ/(2x) (1 − (1 − x²)ᵇ) with b = ⌈ln(1/0.01)/δ²⌉, which is within 0.01 of δ/(2x) outside the shaded window. It is not the lowest-degree choice. The dotted line is δ/(2x) inside the window, where P turns back to zero. The dashed curve 1/x passes 1 and runs off the plot."
     >
       <FigureCanvas
-        label={`For x from -1 to 1 with window half-width ${delta}, an odd polynomial of degree ${degree} follows δ over 2x outside the window, passes through zero inside it and stays between -1 and 1. The curve 1/x is at least 1 everywhere and leaves the plot.`}
+        label={`For x from -1 to 1 with window half-width ${delta}, an odd polynomial of degree ${degree} follows δ over 2x outside the window, passes through zero inside it and stays between -1 and 1. The curve 1/x is at least 1 in size everywhere and leaves the plot.`}
         draw={draw(delta)}
       />
       <div className="mt-4 grid gap-x-9 gap-y-3 @xl:grid-cols-2">

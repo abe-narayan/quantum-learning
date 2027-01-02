@@ -21,12 +21,12 @@ export const whyPlaneWaveNotNormalizable: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["|e^(ikx)|^2 = 1", "constant", "modulus 1 everywhere", "never decays", "does not decay", "same everywhere", "uniform", "flat", "independent of x", "magnitude 1", "unit modulus", "never goes to zero", "never go to zero", "spread evenly", "1 everywhere", "integral of 1", "total probability", "doesnt decay"],
+        phrases: ["|e^(ikx)|^2 = 1", "constant", "modulus 1 everywhere", "never decays", "does not decay", "same everywhere", "uniform", "flat", "independent of x", "magnitude 1", "unit modulus", "never goes to zero", "never go to zero", "spread evenly", "1 everywhere", "integral of 1", "total probability", "doesnt decay", "no decay", "same size", "same strength", "same height", "just as big", "never gets smaller", "equally over", "in all places", "is one everywhere", "1 for all x", "integral", "integration", "add up", "adding up", "all space"],
         missingFeedback:
           "Compute the probability density of a plane wave first. Say what it equals as a function of position.",
       },
       {
-        phrases: ["diverges", "integral over all space is infinite", "cannot be normalized", "blows up", "does not converge", "integral is infinite", "infinite norm", "not normalizable", "is infinite", "total equal 1", "be infinite", "cant normalize", "can not normalize", "can not be normalised", "can not be normalized", "cant be normalized", "cant be normalised"],
+        phrases: ["diverges", "cannot be normalized", "blows up", "does not converge", "infinite norm", "not normalizable", "is infinite", "total equal 1", "be infinite", "cant normalize", "can not normalize", "can not be normalised", "can not be normalized", "cant be normalized", "cant be normalised", "sum never stops", "infinitely much", "not square integrable", "square integrability fails", "total cant be 1", "total cannot be 1","never 1", "no finite value", "impossible to normalize", "impossible to normalise", "get infinity", "gives infinity"],
         missingFeedback:
           "You have the density. Now integrate it over all space and say what you get, and what that means for normalizing the state.",
       },

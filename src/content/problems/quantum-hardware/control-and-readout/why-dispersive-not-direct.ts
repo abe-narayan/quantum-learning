@@ -21,7 +21,7 @@ export const whyDispersiveNotDirect: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["disturb", "uncontrolled", "flip the qubit", "flip the state", "flipping", "flip it", "excite", "driving transitions", "driving the qubit from", "change its state", "change the state", "change the very state"],
+        phrases: ["disturb", "uncontrolled", "flip the qubit", "flip the state", "flipping", "flip it", "excite", "driving transitions", "driving the qubit from", "change its state", "change the state", "change the very state", "drives transitions", "jump", "knock", "kicking", "different state", "another state", "another level", "scrambled", "corrupting", "destroys the population", "rotate it", "messing up the qubit", "induces rabi", "throw it into", "dump energy"],
         missingFeedback:
           "Name the risk. Say what going straight at the qubit's energy levels does to the qubit you are trying to read. Collapse on its own is not it, since dispersive readout projects the state too.",
       },
@@ -30,7 +30,7 @@ export const whyDispersiveNotDirect: ConceptualProblem = {
       // as a danger of the direct probe, which "the resonator disturbs the
       // qubit" is not.
       {
-        phrases: ["risk", "avoid", "stops you", "accident", "which can", "can flip", "probing could", "directly could", "directly can", "directly would", "directly will", "if you hit", "if you probe", "if you poke"],
+        phrases: ["risk", "avoid", "stops you", "accident", "which can", "can flip", "probing could", "directly could", "directly can", "directly would", "directly will", "if you hit", "if you probe", "if you poke", "danger", "might", "could", "would", "can change", "we can", "youd", "if we measure", "resonant probe", "interrogation at resonance", "while reading", "before we know"],
         missingFeedback:
           "Say it as a risk: what could probing the qubit head-on do to its state?",
       },

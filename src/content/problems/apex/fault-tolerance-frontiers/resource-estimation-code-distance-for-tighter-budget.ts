@@ -35,11 +35,11 @@ export const resourceEstimationCodeDistanceForTighterBudget: NumericProblem = {
       {
         value: 5,
         feedback:
-          "$d = 5$ rounds the raw 6.40 down to the nearest odd value. Check it against the budget: $(0.1)^{(5+1)/2} = 10^{-3}$, five times larger than the $2\\times 10^{-4}$ allowance, so it fails.",
+          "$d = 5$ does not meet the budget: $(0.1)^{(5+1)/2} = 10^{-3}$, five times the $2\\times 10^{-4}$ allowance. Two slips lead here: rounding a fractional distance down, or treating the required exponent as if it were $d$, when the exponent is $(d+1)/2$.",
       },
       {
         value: 6,
-        feedback: "6 is the raw 6.40 rounded down, and it is even. The question asks for an odd distance, and rounding has to go up to meet the budget, so take the next odd value above 6.40.",
+        feedback: "6 is the fractional solution rounded down, and it is even. It misses the budget, since $(0.1)^{3.5} \\approx 3.2\\times 10^{-4}$ exceeds $2\\times 10^{-4}$. The rounding has to go up, to a distance of the kind the question allows.",
       },
       {
         value: 9,
@@ -63,7 +63,7 @@ export const resourceEstimationCodeDistanceForTighterBudget: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "A looser per-gate error budget (from fewer total gates) requires a smaller code distance than the capstone's own 600-gate, $d = 9$ result. It is the same Step 1→Step 2 algebra, run on different inputs.",
+      "With fewer gates to get through, each one may fail more often, and since every step of 2 in $d$ multiplies $p_L$ by another factor of $p/p_{\\text{th}}$, a looser budget is met at a smaller distance.",
     whyCorrect:
       "This is the same derivation the capstone lesson performs, applied to a smaller $N_T+N_2$, showing explicitly that code distance is not a fixed constant but a computed consequence of the circuit's own gate count and target reliability.",
     whyWrong: [

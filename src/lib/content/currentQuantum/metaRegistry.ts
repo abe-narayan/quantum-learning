@@ -20,7 +20,7 @@ export const CURRENT_QUANTUM_META = [
   {
     slug: "first-quantum-teleportation-1997",
     date: "1997-12-11",
-    title: "The first quantum teleportation experiment",
+    title: "Innsbruck teleports the state of a photon",
     category: "historical experiment",
     relatedLessonSlug: "quantum-computing/quantum-gates-and-circuits/quantum-teleportation",
   },
@@ -132,7 +132,7 @@ export const CURRENT_QUANTUM_META = [
   {
     slug: "ibm-vqe-beh2-kandala-2017",
     date: "2017-09-14",
-    title: "IBM finds molecular ground-state energies with VQE",
+    title: "IBM estimates molecular ground-state energies with VQE",
     category: "algorithms",
     relatedLessonSlug: "quantum-computing/quantum-algorithms-ii/vqe-a-worked-toy-example",
   },
@@ -181,7 +181,7 @@ export const CURRENT_QUANTUM_META = [
   {
     slug: "quantinuum-microsoft-reliable-logical-qubits-2024",
     date: "2024-04-03",
-    title: "Microsoft and Quantinuum report logical errors 800× below physical",
+    title: "Microsoft and Quantinuum report logical errors up to 800× below physical",
     category: "error correction",
     relatedLessonSlug: "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead",
   },
@@ -275,6 +275,13 @@ export const CURRENT_QUANTUM_META = [
     title: "Google wins the magic square game beyond the classical limit",
     category: "algorithms",
     relatedLessonSlug: "quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables",
+  },
+  {
+    slug: "us-post-quantum-priority-algorithms-2026",
+    date: "2026-12-30",
+    title: "US agencies name the cryptography to replace first after AI findings",
+    category: "cryptography",
+    relatedLessonSlug: "quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding",
   },
 ] as const satisfies readonly CurrentQuantumEntryMeta[];
 

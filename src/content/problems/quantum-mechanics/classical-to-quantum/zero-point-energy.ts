@@ -48,7 +48,7 @@ export const zeroPointEnergy: MultipleChoiceProblem = {
   },
   hints: [
     {
-      text: "Write down what the classical resting state claims: a definite position, and a definite momentum, both at the same instant. Then ask whether quantum mechanics permits that pair of claims.",
+      text: "Write down everything the classical resting state claims about the particle. Then test those claims against quantum mechanics.",
     },
     {
       text: "Give the particle a spread $\\Delta x$ about the minimum. The potential term costs energy that grows with $\\Delta x$, and the uncertainty bound forces a momentum spread that costs energy growing as $\\Delta x$ shrinks.",
@@ -81,7 +81,7 @@ export const zeroPointEnergy: MultipleChoiceProblem = {
     correctIdea:
       "The zero-point energy comes from a trade-off between two energies that pull in opposite directions as the particle is localized, so it is not an arbitrary offset added to the spectrum.",
     whyCorrect:
-      "Squeezing the wavefunction narrows the potential energy but widens the momentum distribution, and vice versa. Neither extreme is available, so the ground state settles at the width where the two costs balance, and the $+\\tfrac12$ in $E_n=\\hbar\\omega(n+\\tfrac12)$ is the arithmetic of that balance. The same argument, run on a Coulomb potential instead, is what stops the hydrogen electron from falling into the nucleus.",
+      "Squeezing the wavefunction lowers the potential energy but widens the momentum distribution, which raises the kinetic energy, and spreading it out does the reverse. Neither extreme is available, so the ground state settles at the width where the two costs balance, and the $+\\tfrac12$ in $E_n=\\hbar\\omega(n+\\tfrac12)$ is the arithmetic of that balance. The same argument, run on a Coulomb potential instead, is what stops the hydrogen electron from falling into the nucleus.",
     whyWrong: [
       {
         optionId: "b",

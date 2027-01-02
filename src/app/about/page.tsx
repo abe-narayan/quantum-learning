@@ -66,8 +66,9 @@ export default function AboutPage() {
           <p>{ENTRY_BAR}</p>
           <p>
             Here calculus means derivatives, definite integrals and first-order Taylor expansion. Keep
-            an introductory calculus book nearby for it. It is the one outside book you need. The first physics course, Mathematical Foundations, builds the linear
-            algebra from zero and needs no calculus. The Computing track needs no calculus course,
+            an introductory calculus book nearby for it. It is the one outside book you need. The first two
+            physics courses need no calculus: How Quantum Physics Began works through the experiments, and Mathematical
+            Foundations builds the linear algebra from zero. The Computing track needs no calculus course,
             though a few later lessons use an integral or a derivative in passing. You can look up
             unfamiliar terms in the <Link href="/glossary">glossary</Link>.
           </p>

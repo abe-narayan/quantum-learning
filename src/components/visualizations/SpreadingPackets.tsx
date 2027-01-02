@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Figure } from "@/components/figure/Figure";
 import { FigureCanvas, type Frame } from "@/components/figure/FigureCanvas";
 import { Readouts, Slider } from "@/components/figure/controls";
-import { Label } from "@/components/figure/marks";
+import { Label, labelWidth } from "@/components/figure/marks";
 import { Axes, Curve, plotFrame } from "@/components/figure/plot";
 import { COLOR, STROKE } from "@/components/figure/spec";
 
@@ -58,7 +58,7 @@ export function SpreadingPackets() {
             <path key={sign} d={path(sign)} fill="none" stroke={COLOR.ink} strokeWidth={STROKE.line} />
           ))}
           <Curve plot={plot} data={(x) => envelope(x) * Math.cos(P * x)} />
-          <Label x={plot.x(L) + 4} y={plot.y(0) - 8} halo="ground">
+          <Label x={Math.min(plot.x(L) + 4, width - labelWidth("x = L"))} y={plot.y(0) - 8} halo="ground">
             x = L
           </Label>
         </>

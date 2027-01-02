@@ -30,8 +30,8 @@ export const stepScatteringCalculation: NumericProblem = {
   },
   hints: [
     { text: "With $E$ above the step, nothing is trapped anywhere. The reflection comes purely from the mismatch between the wavenumbers on the two sides." },
-    { text: "Compute the wavenumber on each side from the local kinetic energy, then form their difference over their sum." },
-    { text: "That ratio is a reflected amplitude, not a probability. One further operation stands between it and $R$." },
+    { text: "On each side the wavenumber is $k=\\sqrt{2(E-V)}$, with $V$ the potential on that side. Compute both, then form their difference over their sum." },
+    { text: "That ratio is a reflected amplitude, not a probability. The probability of reflection is the squared size of the reflected amplitude." },
   ],
   solution: {
     steps: [
@@ -41,7 +41,7 @@ export const stepScatteringCalculation: NumericProblem = {
     finalAnswer: "$R \\approx 0.00515$",
   },
   explanation: {
-    correctIdea: "Even a modest step ($V_{0}$ a quarter of E) still produces measurable reflection.",
+    correctIdea: "The wavelength changes abruptly at the step, and that mismatch reflects part of the wave even though the energy is above the step: about half a percent here.",
     whyCorrect: "Direct substitution into the derived closed-form formula.",
     whyWrong: ["Forgetting to square the ratio (using $(k_{1}-k_{2})/(k_{1}+k_{2})$ directly as R) gives a much larger, wrong number, since R is defined via the squared amplitude ratio."],
   },

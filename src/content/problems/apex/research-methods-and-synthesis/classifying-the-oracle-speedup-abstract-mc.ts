@@ -49,13 +49,13 @@ export const classifyingTheOracleSpeedupAbstractMc: MultipleChoiceProblem = {
   hints: [
     { text: "What specific phrase in Theorem 4.2 restricts which algorithms the classical lower bound applies to?" },
     { text: "Is 'the explicit-Hamiltonian setting' the same setting Theorem 4.2 is proven in, or a different one?" },
-    { text: "The correct option should neither call the paper wrong nor treat the numerics as closing the gap." },
+    { text: "Compare the setting Theorem 4.2 is proved in with the setting a reader of the abstract alone would assume." },
   ],
   solution: {
     steps: [
       { description: "Theorem 4.2's classical lower bound holds only for algorithms restricted to black-box query access to $O_H$. That is an oracle/query-model separation, not a statement about algorithms with an explicit description of $H$." },
       { description: "The abstract's 'exponential speedup', stated without this qualification, would naturally be read as covering a Hamiltonian written out explicitly, where no such separation is proven or claimed. With the theorem's promised starting state, a quantum computer can still solve that explicit version in polynomial time; what is missing is any proof that a classical computer cannot do the same." },
-      { description: "The numerical experiments ($n \\leq 20$) test instances within the same oracle-access construction the theorem already covers; they are corroborating evidence for that proven claim, not independent evidence for a broader, unproven one." },
+      { description: "The numerical experiments are on small instances ($n \\leq 20$) and are consistent with the predicted separation. They support that proven claim and are not independent evidence for a broader, unproven one." },
     ],
     finalAnswer: "The abstract is accurate but incomplete: Theorem 4.2 is a real separation in the black-box query model, and the unqualified wording invites a broader reading the theorem never claims.",
   },

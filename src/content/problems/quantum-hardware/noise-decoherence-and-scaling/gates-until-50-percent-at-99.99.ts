@@ -35,10 +35,13 @@ export const gatesUntil50PercentAt9999: NumericProblem = {
   hints: [
     { text: "Independent gates do not each subtract a fixed amount of success. Write down what N of them do to the probability that every one of them worked." },
     { text: "You now have p raised to the Nth power on one side and the target on the other. Taking the logarithm of both sides brings N down from the exponent, where it can be solved for." },
-    { text: "Carry out that solve. Sanity check before trusting the number: it should land about ten times the lesson's 99.9% worked example, since the per-gate error fell tenfold." },
+    { text: "Divide the logarithm of the target by $\\ln p$. Both logarithms are negative, so $N$ comes out positive. Sanity check: a tenfold smaller per-gate error should allow a much deeper circuit than in the lesson's 99.9% example." },
   ],
   solution: {
-    steps: [{ description: "$N = \\ln(0.5)/\\ln(0.9999) \\approx 6931$ gates." }],
+    steps: [
+      { description: "Each gate succeeds with probability $p = 0.9999$, and the gates fail independently, so all $N$ succeed with probability $p^N$." },
+      { description: "Set $p^N = 0.5$ and take logarithms: $N = \\ln(0.5)/\\ln(0.9999) \\approx 6931$ gates." },
+    ],
     finalAnswer: "≈6931 gates",
   },
   explanation: {

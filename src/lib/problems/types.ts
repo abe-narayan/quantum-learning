@@ -224,6 +224,12 @@ export type ConceptualAnswer = {
    * reach.
    */
   symbolicProofs?: string[][];
+  /**
+   * Words of this problem whose synonyms must not count, because the
+   * difference is the point. A phrase holding one of them is found only as it
+   * is written, never through `validators/wordFamilies.ts`.
+   */
+  asWritten?: string[];
   incorrectFeedback: string;
   /** Shown when some but not all concept groups are matched. */
   partialFeedback?: string;

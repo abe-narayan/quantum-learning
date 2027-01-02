@@ -37,6 +37,18 @@ export const afterPhase = applySingleQubitGate(afterFirstH, PAULI_Z, 1);
 Measure $|+\rangle$ and you get 0 or 1 with equal odds. Send it through a Hadamard first, as in the first course, and you get 0 every time, because $H|+\rangle=|0\rangle$.
 </LessonHook>
 
+After the Hadamard, where did outcome 1 go? Write $H|+\rangle$ as
+$(H|0\rangle+H|1\rangle)/\sqrt2$:
+
+$$
+H|+\rangle = \frac{|0\rangle+|1\rangle}{2} + \frac{|0\rangle-|1\rangle}{2} = |0\rangle
+$$
+
+The two contributions to $|0\rangle$ add to 1, and the two contributions to
+$|1\rangle$, $+\frac12$ and $-\frac12$, add to 0. Amplitudes that lead to the
+same outcome are added before they are squared, so they can reinforce
+(constructive interference) or cancel (destructive interference).
+
 ## Interference with two qubits
 
 That was <Term id="phase-interference">interference</Term> on a single qubit. Can the same thing work on
@@ -143,6 +155,10 @@ $$
 
 </LabeledEquation>
 
+Each layer of Hadamards contributes a factor $\frac12$. $Z$ flips the sign when
+$x_1=1$. In the second layer each qubit's $H$ contributes a minus sign when its
+input and output bits are both 1, which gives $(-1)^{x\cdot y}$.
+
 For $|01\rangle$ the two signs are equal in all four terms, so the terms add
 to $1$. For every other output two terms are positive and two are negative,
 and they add to $0$.
@@ -170,6 +186,9 @@ measure it. The *only* way a circuit's design can influence what you're
 likely to observe is by shaping which amplitudes reinforce and which
 cancel before that final measurement. Interference is the mechanism the algorithms in this track use to turn superposition into a useful answer. "Trying all answers at once and picking the right one" is a common but misleading description of superposition; the circuit instead arranges the entire computation so that wrong
 answers' amplitudes cancel and the right answer's amplitude survives.
+[The Deutsch-Jozsa algorithm](/lessons/quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm)
+uses the circuit above, except that a function's values set the signs in place
+of the $Z$.
 
 ## The same circuit with the Z moved
 

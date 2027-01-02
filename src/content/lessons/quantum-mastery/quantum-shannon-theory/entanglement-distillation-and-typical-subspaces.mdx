@@ -113,7 +113,8 @@ Bob, share $n$ copies of a *partially* entangled state, can they use only
 to convert those $n$ imperfect copies into a smaller number of *nearly
 perfect* Bell pairs? (Forbidding direct interaction between them is what
 makes entanglement a resource, since neither party could produce it
-alone.) They can, with a protocol called **entanglement distillation**.
+alone.) They can, with a protocol called **entanglement distillation**,
+also known as entanglement purification.
 Its idea is adapted from Schumacher's proof that quantum data can be
 compressed: for many identical copies of a state, almost all of the
 probability mass concentrates on a comparatively tiny
@@ -186,14 +187,19 @@ at $n=6$, only illustrates them.
 By the law of large numbers (this is the **asymptotic equipartition
 property**), as $n\to\infty$ the binomial distribution
 above concentrates its probability mass on types whose fraction of
-$|00\rangle$-branch copies, $k/n$, lies within any fixed $\epsilon>0$ of
-$p$ (equivalently, whose exponential rate $-\tfrac1n\log_2\lambda_k$ lies
-within $\epsilon$ of $H(p)$). Call this the **typical set** $T_\epsilon$. Its probability
+$|00\rangle$-branch copies, $k/n$, lies close to $p$. Their exponential rate
+$-\tfrac1n\log_2\lambda_k$, which equals $H(p)$ at $k/n=p$, is then close to
+$H(p)$. Call the types whose rate lies within $\epsilon$ of $H(p)$ the
+**typical set** $T_\epsilon$. Its probability
 mass $\to 1$ as $n\to\infty$, while the number of basis strings those
 types contain is only about $2^{nH(p)}$ (to exponential order),
 exponentially smaller than the full
 space of dimension $2^n$ whenever $H(p)<1$, i.e. whenever $|\psi\rangle$
 is not already maximally entangled.
+
+The count cannot be larger: each string in $T_\epsilon$ has weight at least
+$2^{-n(H(p)+\epsilon)}$ and all weights add to $1$, so there are at most
+$2^{n(H(p)+\epsilon)}$ of them.
 
 </TheoremBox>
 
@@ -262,17 +268,18 @@ $E$), but the clean projective argument above is no longer enough on
 its own, because $E$ carries information that could be
 correlated with $A$ or $B$ in ways a single projection doesn't remove.
 Two families of general mixed-state distillation protocol handle this at
-the cost of more involved LOCC. **Entanglement pumping** distills a
+the cost of more involved LOCC. **Recurrence** protocols distill a
 smaller number of higher-fidelity pairs from many noisy ones and then
-iterates; on its own, its yield per input pair falls toward zero as the
+iterate; on their own, their yield per input pair falls toward zero as the
 target fidelity approaches one. **Hashing** spends many copies' worth of
 local Clifford operations and classical syndrome measurements, is
 structurally close to a quantum error-correcting code, and keeps a positive
 yield. With one-way classical communication, random coding of this kind
 achieves at least the **coherent information**
 $I_c(A\rangle B)=S(\rho_B)-S(\rho_{AB})$ defined in
-[Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures) (the hashing bound), and for degradable states no
-one-way protocol does better, although two-way protocols can. That lesson
+[Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures) (the hashing bound), and for degradable states (Bob
+can turn $\rho_{AB}$ into $\rho_{AE}$ by acting on his share alone) no one-way
+protocol does better, although two-way protocols can. That lesson
 introduced the same quantity as a guarantee that a channel can carry
 quantum information; here it is a guaranteed rate for the entanglement
 that using a noisy channel can generate. The
@@ -280,6 +287,29 @@ that using a noisy channel can generate. The
 rests on it. The mixed-state entanglement measures that a general
 distillation protocol is judged against are in
 [Relative Entropy and Mixed-State Entanglement](/lessons/quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement).
+
+### One purification step on two noisy pairs
+
+In the simplest recurrence step (Bennett and coauthors, 1996) Alice and Bob
+hold two noisy pairs, each a mixture with weight $F$ (the **fidelity**) on
+$|\Phi^+\rangle$ and $(1-F)/3$ on each of the other three Bell states.
+
+1. Each applies a CNOT from their qubit of the first pair to their qubit of
+   the second.
+2. Each measures their qubit of the second pair in the 0/1 basis.
+3. They compare results, and keep the first pair only if the results agree.
+
+The kept pair has fidelity
+
+$$
+F'=\frac{F^2+\frac19(1-F)^2}{F^2+\frac23F(1-F)+\frac59(1-F)^2}
+$$
+
+where the denominator is the probability of keeping it. For $F=0.8$ that
+probability is $0.769$ and $F'=0.838$. Whenever $\tfrac12<F<1$, $F'$ is larger
+than $F$. Random local rotations restore the symmetric form of the mixture, so
+the step can be repeated. Each round spends at least two pairs for each one it
+keeps.
 
 ## Distillation in quantum repeaters
 
@@ -292,7 +322,7 @@ end up sharing is never a perfect Bell pair: it degrades roughly
 exponentially with distance. **Quantum repeaters** solve this by
 chaining shorter, higher-fidelity entangled links and periodically
 *distilling*: sacrificing some pairs' worth of noisy entanglement to
-purify the rest, the entanglement-pumping idea above, before
+purify the rest, the recurrence idea above, before
 that entanglement is used for teleportation or quantum key distribution
 (QKD). Without distillation, entanglement-based QKD's security
 guarantees degrade along with the fidelity of the shared state; with it,
@@ -387,7 +417,8 @@ $88.6\%$ of the probability. The asymptotic prediction
 $2^{nH(p)}=2^{6\times0.468996}\approx7.03$ is already close
 to the exact count of $7$, even at this small $n$.
 The asymptotic rate formula gives
-$m\approx nH(p)=6\times0.468996\approx2.81$ ebits for six copies, but the
+$m\approx nH(p)=6\times0.468996\approx2.81$ ebits for six copies (one ebit
+is the entanglement of one Bell pair), but the
 concentration protocol run on only six copies falls well short of it.
 Measuring $k$ and keeping the $\binom6k$-dimensional maximally entangled
 state yields $\sum_kP(k)\log_2\binom6k\approx1.37$ ebits on average: the
@@ -449,8 +480,8 @@ concentration of the *empirical frequency* $k/n$ around $p$, not about
 which single string is most likely; for large $n$, the probability of
 the single all-$|00\rangle$ string, $p^n$, vanishes, even
 though it always remains the single most probable individual string.
-Only in the $n\to\infty$ limit do "typical" and "individually most
-probable" cleanly separate into visibly different sets.
+With the one-standard-deviation window above, $k=n$ already falls outside it
+from $n=10$ on.
 </Callout>
 
 <Callout type="mistake">
@@ -666,7 +697,7 @@ exactly.
   distills $m\approx nH(p)=nS(\rho_A)$ Bell pairs for large $n$, the
   optimal LOCC rate for pure states.
 - For mixed, noisy shared states, more involved LOCC protocols
-  (entanglement pumping, hashing) still work. Hashing with one-way
+  (recurrence, hashing) still work. Hashing with one-way
   communication achieves at least the coherent information
   $I_c(A\rangle B)$, which for degradable states is the best any one-way
   protocol can do. The capstone on channel capacities picks this up.

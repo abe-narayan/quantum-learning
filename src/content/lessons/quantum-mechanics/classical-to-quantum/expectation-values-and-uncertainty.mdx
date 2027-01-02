@@ -34,6 +34,14 @@ export const lessonMeta = {
   position necessarily kicks its momentum around.
 </LessonHook>
 
+In the modern form of that trade-off, $\Delta x$ and $\Delta p$ are standard
+deviations. Measure an observable $A$ on many copies of a state: the
+**expectation value** $\langle A\rangle$ is the average of the results, and the
+**uncertainty** $\Delta A$ is their standard deviation.
+
+If you would like to meet the principle without operators first, read
+[The Uncertainty Principle](/lessons/quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle).
+
 ## Why Heisenberg's microscope is not a proof
 
 The microscope is a vivid picture, but it isn't a proof, and it isn't the
@@ -88,6 +96,25 @@ the state from $|0\rangle$ to $|1\rangle$ and watch both change.
 
 <SpinOutcomes />
 
+### How do you calculate an expectation value and standard deviation?
+
+Weight each result $\lambda_i$ by its probability,
+$\langle A\rangle = \sum_i \lambda_i P(\lambda_i)$, and do the same with the
+squared results to get $\langle A^2\rangle$. Suppose an energy measurement gives
+$1$, $2$ or $4$ eV with probabilities $0.5$, $0.3$ and $0.2$. In eV and eV²,
+
+$$
+\begin{aligned}
+\langle E\rangle &= 0.5(1)+0.3(2)+0.2(4) = 1.9 \\
+\langle E^2\rangle &= 0.5(1)+0.3(4)+0.2(16) = 4.9 \\
+\Delta E &= \sqrt{4.9-1.9^2} \approx 1.14
+\end{aligned}
+$$
+
+No single measurement returns $1.9$ eV: the expectation value is an average,
+not the likeliest outcome. The uncertainty is zero exactly when the state is an
+eigenstate of the observable.
+
 ### Setting up the derivation
 
 Two pieces of notation: the commutator $[A,B]=AB-BA$ is zero when the order
@@ -113,10 +140,10 @@ $\langle g|g\rangle=\operatorname{Var}(B)$.
 ### Applying Cauchy-Schwarz
 
 <PredictBeforeReveal
-  question="The bound we are about to derive will be set by the commutator of $A$ and $B$. Take two fixed Hermitian operators with $[A,B] \ne 0$. Is the lower bound on $\Delta A\cdot\Delta B$ the same in every state?"
+  question="The bound we are about to derive will be set by the commutator of $A$ and $B$. Take two fixed Hermitian operators with $[A,B] \ne 0$. Must the lower bound on $\Delta A\cdot\Delta B$ be the same in every state?"
   options={[
     { label: "Yes, it depends only on A and B", value: "same" },
-    { label: "No, it also depends on the state", value: "state" },
+    { label: "No, it can also depend on the state", value: "state" },
     { label: "Yes, it is always $\\hbar/2$", value: "hbar" },
   ]}
   correctValue="state"
@@ -421,14 +448,13 @@ any trade-off at all.
    $\langle[A,B]\rangle = 0$. Since $B$ was arbitrary, this holds for
    every observable at once.
 
-   Take this route rather than the shortcut of putting
-   $\Delta A = 0$ into $\Delta A\,\Delta B \ge
-   \tfrac12|\langle[A,B]\rangle|$ and reading off $0 \ge
-   \tfrac12|\langle[A,B]\rangle|$. That shortcut does give the right
-   answer here, but it multiplies $\Delta A$ by $\Delta B$ and so
-   assumes $\Delta B$ is finite, which for an unbounded operator on an
-   infinite-dimensional space is just the kind of assumption that
-   fails. Going back to $\langle f|g\rangle$ never forms that product.
+   There is a shortcut: put $\Delta A = 0$ into $\Delta A\,\Delta B \ge
+   \tfrac12|\langle[A,B]\rangle|$ and read off $0 \ge
+   \tfrac12|\langle[A,B]\rangle|$. The longer route shows the reason,
+   which is that $|f\rangle$ is the zero vector. Both assume that
+   $\Delta B$ is finite, which has to be checked for an unbounded operator
+   on an infinite-dimensional space, along with whether $AB$ and $BA$ can
+   act on the state at all.
 
    This is also the general fact behind questions 1 and 2. In $|0\rangle$,
    $\operatorname{Var}(Z)=0$, so $\langle[Z,B]\rangle$ vanishes for

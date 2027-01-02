@@ -63,6 +63,13 @@ algorithm is aimed straight at it.
 modulo $N$, around which the rest of the algorithm is classical number
 theory.
 
+The steps, for an odd $N$ with at least two different prime factors, are:
+
+1. Pick $a$ at random between $2$ and $N-1$. If the greatest common divisor $\gcd(a,N)$ is larger than $1$, it is a factor and you are done.
+2. Find the order $r$ of $a$, the smallest positive $r$ for which $a^r$ leaves remainder $1$ on division by $N$. Only this step needs a quantum computer, and none built so far can do it at RSA sizes.
+3. If $r$ is odd, or $a^{r/2}$ leaves remainder $N-1$, go back to step 1.
+4. Otherwise $\gcd(a^{r/2}-1,N)$ and $\gcd(a^{r/2}+1,N)$ are factors of $N$ other than $1$ and $N$.
+
 The reduction needs no quantum mechanics, and it's worth understanding on
 its own first, because it tells you what the quantum computer is being asked
 to do and how small a job that is. The primary source is P. W. Shor, "Polynomial-Time Algorithms
@@ -74,7 +81,7 @@ FOCS 1994 presentation, also available as arXiv:quant-ph/9508027.
   src="/images/photos/peter-shor-2017-dirac-medal-award-ceremony.webp"
   width={250}
   height={322}
-  alt="Peter Shor, photographed at the 2017 Dirac Medal award ceremony"
+  alt="Peter Shor at the 2017 Dirac Medal award ceremony, white-haired and bearded, in glasses and a dark jacket, speaking in front of a blackboard"
   caption="Peter Shor, who found the first known method for factoring integers in time polynomial in the number of digits. It needs a quantum computer."
   title="Peter Shor 2017 Dirac Medal Award Ceremony"
   credit="International Centre for Theoretical Physics"
@@ -120,7 +127,9 @@ using the difference-of-squares factorization directly. This means $N$
 divides the product $(a^{r/2}-1)(a^{r/2}+1)$. If $N$ divides *neither*
 factor individually (which happens precisely when $a^{r/2}\not\equiv\pm1
 \ (\mathrm{mod}\ N)$), then $N$ must share a nontrivial common factor with each one
-separately. Computing $\gcd(a^{r/2}-1,\,N)$ and $\gcd(a^{r/2}+1,\,N)$
+separately. Neither gcd can be $N$, since $N$ divides neither number, and
+neither can be $1$, since $N$ would then have to divide the other number.
+Computing $\gcd(a^{r/2}-1,\,N)$ and $\gcd(a^{r/2}+1,\,N)$
 therefore reveals nontrivial factors of $N$, by a classical calculation
 (Euclid's algorithm) once $r$ is known. The case $a^{r/2}\equiv1$ can't
 happen, because $r$ is the smallest exponent that gives $1$.

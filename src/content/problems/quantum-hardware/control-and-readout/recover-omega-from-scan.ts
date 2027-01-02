@@ -25,7 +25,7 @@ export const recoverOmegaFromScan: NumericProblem = {
     title: "Recovering Ω From a Rabi Calibration Scan",
     course: "control-and-readout",
     lesson: "quantum-hardware/control-and-readout/calibration",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["calibration", "rabi"],
@@ -71,6 +71,6 @@ export const recoverOmegaFromScan: NumericProblem = {
   explanation: {
     correctIdea: "$1/(4\\times13.89\\ \\text{ns}) = 18.0$ MHz: one measured peak time fixes how strong the drive really is at the qubit.",
     whyCorrect: "The first population maximum sits where $\\Omega t = \\pi/2$, so one inversion turns a measured peak time into a drive strength: $\\Omega = \\pi/(2t)$ with $t = 13.89$ ns gives $2\\pi \\times  18.0$ MHz. A numerical scan of the exact two-level solution finds the same peak.",
-    whyWrong: ["A recovered value far from 18 MHz would indicate either a scan-range or peak-finding error, which a properly scoped scan does not produce."],
+    whyWrong: ["Taking the peak to be at $\\Omega t = \\pi$ instead of $\\pi/2$ gives 36 MHz, and leaving out the division by $2\\pi$ gives 113, which is $\\Omega$ in Mrad/s."],
   },
 };

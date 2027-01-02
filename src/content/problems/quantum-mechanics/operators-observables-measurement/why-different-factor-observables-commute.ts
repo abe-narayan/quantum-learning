@@ -22,12 +22,12 @@ export const whyDifferentFactorObservablesCommute: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["different qubits", "different tensor factors", "independent subsystems", "first qubit second", "one qubit other", "separate qubits", "different qubit", "qubit 0", "first qubit", "other qubit", "own slot", "its slot", "goes slot by slot"],
+        phrases: ["different qubits", "different tensor factors", "independent subsystems", "first qubit second", "one qubit other", "separate qubits", "different qubit", "qubit 0", "first qubit", "other qubit", "own slot", "its slot", "goes slot by slot", "separate qubit", "different factor", "distinct factor", "separate factor", "different slot", "separate slot", "own qubit", "different space", "different system", "separate system", "independent system", "independent subsystem", "different particle", "separate particle", "separate ones", "disjoint", "first qubit other", "one is for the left", "slotwise"],
         missingFeedback:
           "Say where each of the two operators actually acts. That is why the single-qubit failure of commutation does not carry over.",
       },
       {
-        phrases: ["(AC)⊗(BD)", "act independently", "order doesn't matter across factors", "tensor product rule", "multiplication rule", "same product either way", "both orders give", "factor by factor", "acts as the identity", "identity on the other", "do not interfere", "=x⊗z", "either order", "order doesnt matter", "order doesn't matter", "only the identity", "identity commutes", "x times i", "only touches", "only acts on", "dont interfere", "don't interfere", "dont affect", "does not affect", "do not affect"],
+        phrases: ["(AC)⊗(BD)", "act independently", "order doesn't matter across factors", "tensor product rule", "multiplication rule", "same product either way", "both orders give", "factor by factor", "acts as the identity", "identity on the other", "do not interfere", "=x⊗z", "either order", "order doesnt matter", "order doesn't matter", "only the identity", "identity commutes", "x times i", "only touches", "only acts on", "dont interfere", "don't interfere", "dont affect", "does not affect", "do not affect", "identity where the other", "meets the identity", "one identity", "only changes", "factorwise", "factor wise", "not interact", "never meet", "never multiplied", "never touch the same", "nothing to do with the other", "bump into each other", "do nothing", "commutes with everything", "has to be swapped", "order is irrelevant", "ordering is immaterial", "order can be changed", "doesnt matter which"],
         missingFeedback:
           "Acting on separate slots has to be settled with algebra: multiply them in both orders using the way a tensor product of operators composes, and show the two expressions coincide whatever the single-qubit pieces are.",
       },

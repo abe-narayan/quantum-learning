@@ -43,9 +43,10 @@ export default async function LearnPage() {
   const order = allCourses.flatMap((course) => course.lessons);
 
   const start = order.find((lesson) => lesson.slug === START_LEARNING_SLUG)!;
-  const startCourse = allCourses.find((course) => course.lessons.includes(start))!;
-  // The other course that needs nothing first.
-  const maths = allCourses.find((course) => course.requires.length === 0 && course !== startCourse)!;
+  // The other two courses that need nothing first.
+  const firstOf = (slug: string) => allCourses.find((course) => course.slug === slug)!.lessons[0];
+  const physics = firstOf("how-quantum-physics-began");
+  const maths = firstOf("mathematical-foundations");
   const calculus = getCourse("classical-to-quantum")!;
 
   const sideItems = tracks.map((track) => ({ href: `#${track.slug}`, title: track.title }));
@@ -67,7 +68,7 @@ export default async function LearnPage() {
               <h1 className="mt-6 min-[701px]:mt-8 min-[1100px]:mt-13">Courses</h1>
               <p className="lede mt-4">
                 {COURSES.length} courses in {TRACKS} tracks. You need {ENTRY_BAR_MATH}. The physics courses after
-                the first, beginning with{" "}
+                the first two, beginning with{" "}
                 <Link href={getCourseHref(calculus.slug)} className="underline">
                   {calculus.title}
                 </Link>
@@ -79,14 +80,19 @@ export default async function LearnPage() {
                   <Link href={`/lessons/${start.slug}`} className="btn leading-tight">
                     Start with <WholeWords text={start.title} />
                   </Link>
-                  <Link href={`/lessons/${maths.lessons[0].slug}`} className="btn-text">
+                  <Link href={`/lessons/${maths.slug}`} className="btn-text">
                     Start with the mathematics instead
                   </Link>
                 </p>
                 {/* A returning reader's block is laid over this one, and any height it
                     has beyond theirs shows as a gap. */}
                 <p className="small mt-2 max-w-measure text-pretty">
-                  {start.title} takes {start.minutes} min and needs no earlier lesson. Not sure?{" "}
+                  {start.title} takes {start.minutes} min and needs no earlier lesson. For the
+                  experiments that began quantum physics, start with{" "}
+                  <Link href={`/lessons/${physics.slug}`} className="text-ink underline">
+                    {physics.title}
+                  </Link>
+                  . Not sure?{" "}
                   <Link href="/start" className="text-ink underline">
                     Where should I start?
                   </Link>

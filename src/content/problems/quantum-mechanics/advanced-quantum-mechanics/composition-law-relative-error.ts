@@ -20,7 +20,7 @@ export const compositionLawRelativeError: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For $x_f=2$, $x_i=0$, $\\tau=1.5$, the relative error between the discretized two-slice path sum and the exact propagator is roughly $10^k$, on a well-resolved grid in double precision. What is $k$ (a negative integer)?",
+    prompt: "For a free particle in imaginary time ($m=\\hbar=1$), with $x_f=2$, $x_i=0$, $\\tau=1.5$, the relative error between the discretized two-slice path sum and the exact propagator is roughly $10^k$, on a well-resolved grid in double precision. What is $k$ (a negative integer)?",
     inputHint: "as a negative integer, e.g. -8",
   },
   answer: {
@@ -32,12 +32,12 @@ export const compositionLawRelativeError: NumericProblem = {
       { value: -3, tolerance: 1, feedback: "An error around $10^{-3}$ would be a discretization error, the kind a coarse grid leaves behind. On a well-resolved grid the two-slice sum reproduces the exact propagator down to the last bits the double can hold." },
       { value: -8, tolerance: 1, feedback: "$10^{-8}$ is roughly single-precision territory. This computation runs in double precision, and the composition law is exact rather than approximate, so the residual sits far lower." },
     ],
-    incorrectFeedback: "This lesson's worked example reports a relative error around $10^{-15}$ (machine precision), so expect a similarly large-magnitude negative exponent here.",
+    incorrectFeedback: "The composition law is exact, so what is left is double-precision rounding. Think how many significant decimal digits a double carries.",
   },
   hints: [
     { text: "On a fine enough grid, the discretized sum reproduces the exact Gaussian convolution to floating-point precision." },
-    { text: "This lesson's worked example found ~$1.3\\times 10^{-15}$ for a different $(x_f,x_i,\\tau)$." },
-    { text: "Expect a similarly tiny (near machine-precision) relative error here." },
+    { text: "The composition law is exact for these Gaussians, so only rounding is left. About how many significant decimal digits does a double carry?" },
+    { text: "Turn that number of digits into a power of ten for the relative error." },
   ],
   solution: {
     steps: [{ description: "The discretized two-slice sum matches the exact propagator to within floating-point precision (~$10^{-15}$ relative error), since the underlying identity (Gaussian convolution) is mathematically exact." }],

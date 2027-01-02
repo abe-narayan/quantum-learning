@@ -50,7 +50,7 @@ export const ladderLoweringCoefficient: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "The lowering-operator coefficient is the square root of the level the operator acts on, not of the level it produces.",
+      "The squared length of $a|4\\rangle$ is $\\langle4|a^{\\dagger}a|4\\rangle$, the number of quanta in the starting state, which is 4. So the coefficient is $\\sqrt4 = 2$.",
     whyCorrect:
       "The rule reads the occupation of the state it is handed, which is why applying $a$ to $|0\\rangle$ contributes a factor of $\\sqrt0$ and returns nothing at all. That vanishing factor is exactly what terminates the ladder from below and puts a floor under the spectrum.",
     whyWrong: [

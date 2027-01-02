@@ -29,8 +29,8 @@ export const finiteWellGroundStateCalculation: NumericProblem = {
     ],
   },
   hints: [
-    { text: "This cannot be solved algebraically. Use the bisection method." },
-    { text: "Bisect on $g(k) = k\\tan(ka) - \\sqrt{2V_0 - k^2}$, staying on the first tangent branch where $ka < \\pi/2$." },
+    { text: "The ground state is even, so write the even-state matching condition for the wavenumber $k$ inside the well, $k\\tan(ka)=\\sqrt{2V_0-k^2}$. No algebra isolates $k$, so plan to solve it numerically." },
+    { text: "Use bisection on $g(k) = k\\tan(ka) - \\sqrt{2V_0 - k^2}$: keep halving the interval where $g$ changes sign, staying on the first tangent branch, $0 < ka < \\pi/2$." },
     { text: "Once you have $k$, convert it to an energy with $E = k^2/2 - V_0$. Both terms matter: the answer sits above the well floor at -3." },
   ],
   solution: {
@@ -41,7 +41,7 @@ export const finiteWellGroundStateCalculation: NumericProblem = {
     finalAnswer: "$E \\approx -2.7882$",
   },
   explanation: {
-    correctIdea: "The ground state sits at about $-2.79$, some $0.21$ above the floor at $-3$. No formula gives it, so the condition is solved numerically.",
+    correctIdea: "The ground state sits about $0.21$ above the floor at $-3$. Confining the particle costs energy, and because its wave leaks into the walls it costs less than the $0.31$ of infinitely high walls.",
     whyCorrect: "Bisecting the quantization condition on the first tangent branch gives $k \\approx 0.6509$, and the energy follows from $E = k^{2}/2 - V_{0}$.",
     whyWrong: ["Using the infinite-well formula instead ($E_1 = \\pi^2/(2(2a)^2) \\approx 0.308$, ignoring $V_0$ entirely) confuses the two systems. The finite well requires the transcendental equation, not the infinite well's closed form."],
   },

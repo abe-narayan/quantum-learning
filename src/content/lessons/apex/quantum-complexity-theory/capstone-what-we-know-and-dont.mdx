@@ -103,6 +103,14 @@ them up is the most common way popular writing about the subject goes wrong:
 All four are Tier 1 because no cleverer algorithm, faster hardware or new
 experiment could ever overturn them.
 
+A quantum advantage has been proven outright only against restricted
+classical models. Grover's speedup counts only queries. Bravyi, Gosset and König
+([arXiv:1704.00690](https://arxiv.org/abs/1704.00690)) proved that quantum
+circuits of constant depth solve a linear-algebra problem for which classical
+circuits, with a bounded number of inputs per gate, need a depth that grows
+with the problem size. An ordinary classical computer still solves that
+problem efficiently, so $\mathsf{P}\neq\mathsf{BQP}$ does not follow.
+
 The results of lessons 1 to 3 fit into one diagram. Two proven chains run up
 to $\mathsf{PSPACE}$, $\mathsf{P}\subseteq
 \mathsf{BQP}\subseteq\mathsf{QMA}$ and
@@ -178,7 +186,7 @@ than its own evidence supports.
 ### Tier 3: Open questions
 
 - **Is $\mathsf{BQP}\subseteq\mathsf{NP}$?** As with $\mathsf{NP}\subseteq
-  \mathsf{BQP}$, no unrelativized argument settles it
+  \mathsf{BQP}$, neither answer is proven outside the oracle setting
   ([Complexity Classes: P, NP, and BQP](/lessons/apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp)). The main formal evidence against it is an oracle
   separation (Raz and Tal, 2019, put $\mathsf{BQP}$ outside the whole
   polynomial hierarchy relative to an oracle), which is black-box evidence
@@ -258,7 +266,9 @@ gap between the two models of computation.
 
 **Why it is believed to be classically hard.** There is a published
 complexity-theoretic argument, built on the conjecture that the polynomial
-hierarchy does not collapse. Roughly, if a classical computer *could*
+hierarchy does not collapse. (The hierarchy is the ladder of classes above
+$\mathsf{NP}$, and it collapses if, above some step, climbing further adds no
+new problems.) Roughly, if a classical computer *could*
 efficiently sample from the same distribution a random quantum circuit
 produces, a chain of implications (a substantial result of its own in the
 sampling-complexity literature) would force the polynomial hierarchy down to
@@ -289,8 +299,10 @@ classical computers cannot efficiently sample from, for this one specific,
 carefully engineered sampling task, run on real hardware, under the two
 plausible-but-unproven assumptions above: that the polynomial hierarchy
 does not collapse, and that computing output probabilities is hard on
-average. Strictly, this concerns sampling problems ($\mathsf{SampBQP}$
-against $\mathsf{SampBPP}$), not the decision class $\mathsf{BQP}$.
+average. Strictly, this concerns problems that ask for samples rather than a
+yes or no answer ($\mathsf{SampBQP}$ for quantum computers against
+$\mathsf{SampBPP}$ for classical ones), not the decision class
+$\mathsf{BQP}$.
 
 **What it does not establish.** It does not prove any Tier 3 question
 resolved. It does not separate efficient quantum sampling from efficient
@@ -540,8 +552,7 @@ consistent with a theoretical conjecture is neither proof nor noise.
    **Tier 2**. The talk is asserting Tier 1 status for it, and no
    experiment can supply that.
 
-   Three separate things have gone wrong, and only the third, the
-   conditional theory, is about tiers at all.
+   Three separate things have gone wrong.
 
    **An experiment is the wrong kind of object.** A complexity class is a
    statement about a *family* of circuits, quantified over all input

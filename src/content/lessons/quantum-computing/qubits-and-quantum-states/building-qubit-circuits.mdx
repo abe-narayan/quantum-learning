@@ -46,7 +46,8 @@ many others.
 A **circuit** is just a sequence of gates applied one after another. If
 $U_1$ is applied first, then $U_2$, the combined operation is written
 $U_2U_1$: matrix multiplication, read **right to left**, so the gate
-closest to the state acts first. Nearly everyone trips on this at least
+closest to the state acts first. The second gate acts on $U_1|\psi\rangle$, which
+gives $U_2(U_1|\psi\rangle) = (U_2U_1)|\psi\rangle$. Nearly everyone trips on this at least
 once: in $U_2U_1|\psi\rangle$, $U_1$ happens first.
 
 ## Composing gates
@@ -177,6 +178,28 @@ despite starting from a definite state. Compare $H|+\rangle$, which gives
 $|0\rangle$ with $P(0)=1$. The same gate turns certainty into randomness
 or randomness into certainty, depending only on what it is applied to.
 
+## Worked example: H, then T, then H
+
+**Starting from $|0\rangle$, apply $H$, then $T$, then $H$. How likely is each
+outcome?**
+
+$H|0\rangle=|+\rangle$, and $T$ multiplies its $|1\rangle$ amplitude by
+$e^{i\pi/4}$. The last $H$ adds and subtracts the two amplitudes and divides by
+$\sqrt2$:
+
+$$
+HTH|0\rangle = \frac{1+e^{i\pi/4}}{2}|0\rangle + \frac{1-e^{i\pi/4}}{2}|1\rangle
+$$
+
+Since $|1\pm e^{i\pi/4}|^2 = 2\pm\sqrt2$,
+
+$$
+\begin{aligned}
+P(0)&=\frac{2+\sqrt2}{4}\approx0.854 \\
+P(1)&=\frac{2-\sqrt2}{4}\approx0.146
+\end{aligned}
+$$
+
 ## Common mistakes
 
 <Callout type="mistake">
@@ -265,8 +288,8 @@ with the minus sign in a different place. Order is meaningful.
    sits between them, and $HSH$ is a different operation, a
    quarter turn about the $x$-axis rather than about $z$. Sandwiching a gate
    between two $H$s is the standard trick for *converting* a $z$-rotation into
-   an $x$-rotation, which is exactly what question 3 asks you to prove in its
-   cleanest case.
+   an $x$-rotation. $HZH=X$ is its cleanest case, and question 3 asks you to
+   prove the reverse.
 
    Sanity check on the answer: the final point is on the equator, so
    $P(0) = P(1) = \tfrac12$, unchanged from $|+\rangle$. Only the first $H$

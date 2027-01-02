@@ -22,12 +22,14 @@ export const globalPhaseInvariance: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["modulus squared", "magnitude squared", "absolute value squared", "squared magnitude", "squared modulus", "square of the modulus", "square of the magnitude", "amplitude squared", "squared amplitude", "squared absolute value", "square of the absolute value", "norm squared", "squared norm", "born rule", "modulous squared", "mod squared", "length squared", "size squared", "square the magnitude", "squaring the magnitude"],
+        phrases: ["modulus squared", "magnitude squared", "absolute value squared", "squared magnitude", "squared modulus", "square of the modulus", "square of the magnitude", "amplitude squared", "squared amplitude", "squared absolute value", "square of the absolute value", "norm squared", "squared norm", "born rule", "modulous squared", "mod squared", "length squared", "size squared", "square the magnitude", "squaring the magnitude", "how long the arrow is", "born probabilities", "overlap|^2", "only the length", "only on the length", "only the size", "only on the size", "how big the overlap", "density matrix", ">|²"],
+        anchors: { ">|²": "the squared overlap as written" },
         missingFeedback:
           "Say what a measurement probability is actually computed from. The answer turns entirely on what operation stands between an amplitude and a probability.",
       },
       {
-        phrases: ["modulus 1", "magnitude 1", "modulus of 1", "cancel", "goes away", "unit circle", "only rotates", "does not change its length", "doesnt change its length", "doesn't affect the magnitude", "unit modulus", "unit magnitude", "absolute value 1", "absolute value one", "magnitude one", "modulus one", "norm 1", "multiplied by its conjugate", "times its conjugate", "drops out", "disappears", "has size 1", "has size one", "of size 1", "of size one", "size of 1", "size of one", "phase has length 1", "phase has length one", "factor has length 1", "factor has length one", "|e^{i\\alpha}|=1"],
+        phrases: ["modulus 1", "magnitude 1", "modulus of 1", "cancel", "goes away", "unit circle", "only rotates", "does not change its length", "doesnt change its length", "doesn't affect the magnitude", "unit modulus", "unit magnitude", "absolute value 1", "absolute value one", "magnitude one", "modulus one", "norm 1", "multiplied by its conjugate", "times its conjugate", "drops out", "disappears", "has size 1", "has size one", "of size 1", "of size one", "size of 1", "size of one", "phase has length 1", "phase has length one", "factor has length 1", "factor has length one", "|=1", "|e^{i\\alpha}| equals 1","phase factors out", "rotating an amplitude", "spinning an arrow", "unimodular", "conjugate which cancel", "length 1", "size 1", "size is 1", "magnitude is 1", "modulus is 1", "same length", "same size", "by its conjugate", "complex conjugate", "only rotate", "just rotates", "only turns", "just turns", "multiply to 1", "product is one"],
+        anchors: { "|=1": "the size of the phase factor as written" },
         missingFeedback:
           "You have the operation. Now say what size the added factor has, and what that operation does to it.",
       },
@@ -39,10 +41,16 @@ export const globalPhaseInvariance: ConceptualProblem = {
       ["|e^{i\\alpha}|^2|<", ">|^2=|<"],
       ["|e^{i\\alpha}|^2 |<", ">|^2=|<"],
       ["|e^{i\\alpha}|^2=1", ">|^2=|<"],
+      ["|e^{i\\alpha}|=1", ">|^2=|<"],
+      ["|e^(ia)|^2 |<", ">|^2 = |<"],
       ["|e^{i\\alpha}c|^2=|c|^2"],
       ["|e^{i\\alpha} c|^2=|c|^2"],
       ["|e^{i\\alpha}|^2|c|^2=|c|^2"],
       ["|e^{i\\alpha}|^2 |c|^2=|c|^2"],
+      ["|e^{ia}|^2|<", ">|^2=|<"],
+      ["|e^{ia}|^2 |<", ">|^2=|<"],
+      ["|e^{ia}|^2=1", ">|^2 is unchanged"],
+      ["|e^{i\\alpha}|^2=1", ">|^2 is unchanged"],
     ],
     incorrectFeedback:
       "Calling the phase 'unphysical' or 'a convention' states the conclusion without showing it. Show it in two steps: write the formula a probability is computed from, then track what the factor $e^{i\\alpha}$ does to each ingredient of that formula.",

@@ -34,7 +34,7 @@ export const nameAPriorSimulationResult: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Look for a calculation that keeps a list of numbers, one for each basis state, and changes the list step by step." },
-    { text: "Three of these evaluate a formula or run a classical algorithm on plain numbers." },
+    { text: "For each option, write down what is stored at the start and what each step does to it." },
     { text: "Only one builds a state, changes it with a sequence of operators, and then reads probabilities from it." },
   ],
   solution: {
@@ -42,7 +42,7 @@ export const nameAPriorSimulationResult: MultipleChoiceProblem = {
     finalAnswer: "Applying H and CNOT to the list of four amplitudes and squaring the results.",
   },
   explanation: {
-    correctIdea: "State-vector simulation is a specific procedure, evolving a vector of amplitudes under operators, and many results in the Quantum Computing track are produced this way.",
+    correctIdea: "State-vector simulation is a specific procedure, evolving a vector of amplitudes under operators. Every outcome probability then follows from the final amplitudes.",
     whyCorrect: "The list of amplitudes is updated once per gate and then squared. For this circuit it gives 0.5 for $00$ and 0.5 for $11$.",
     whyWrong: [
       { optionId: "b", text: "Runs Euclid's algorithm on two integers. It sits inside a quantum algorithm without being a quantum computation." },

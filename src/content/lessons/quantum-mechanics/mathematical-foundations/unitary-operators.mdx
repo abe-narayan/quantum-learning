@@ -164,10 +164,24 @@ $$
 This is why every gate you've met, if you've studied the
 Quantum Computing track ($X$, $H$, $\mathrm{CNOT}$, all of them), is
 unitary: a gate must take a normalized state to another normalized state,
-and this theorem shows unitarity is enough to guarantee that. (The converse
-also holds for a linear map of a finite-dimensional complex space to itself,
-but it is not proved here.)
+and this theorem shows unitarity is enough to guarantee that. Nothing else
+will do, as shown next.
 </Callout>
+
+### Why a quantum gate has to be unitary
+
+Suppose a linear map $U$ on a finite-dimensional space keeps every normalized
+state normalized. By linearity it keeps the length of every vector, so
+$\|Uu+Uv\|^2 = \|u+v\|^2$. Expanding both sides leaves
+
+$$
+\mathrm{Re}\,\langle Uu|Uv\rangle = \mathrm{Re}\,\langle u|v\rangle
+$$
+
+With $iv$ in place of $v$, the same equation says that the imaginary parts
+agree. So $\langle u|U^\dagger U|v\rangle = \langle u|v\rangle$ for every $u$
+and $v$, which means $U^\dagger U = I$, and in finite dimension
+$UU^\dagger = I$ follows.
 
 ### Theorem: eigenvalues of a unitary operator have modulus $1$
 
@@ -191,7 +205,7 @@ there is a unitary $U$ with $U|e_i\rangle=|f_i\rangle$ for every $i$:
 define $U$ this way on the basis and extend linearly. It preserves inner
 products because both bases are orthonormal:
 $\langle Ue_i|Ue_j\rangle=\langle f_i|f_j\rangle=\delta_{ij}=\langle
-e_i|e_j\rangle$, which is the definition of a unitary map. This is the
+e_i|e_j\rangle$, which says $U^\dagger U=I$ entry by entry. This is the
 operator-level version of the "change of basis" idea from the Vector
 Spaces lesson: moving between two orthonormal bases is always a unitary
 transformation.
@@ -294,7 +308,11 @@ to be both, which is a special case.
 **Forgetting to conjugate when checking unitarity of a complex matrix.**
 The real-matrix analogue of unitary is "orthogonal," $Q^TQ=I$; for
 complex matrices this must be $U^\dagger U=I$, conjugate transpose, not
-plain transpose.
+plain transpose. For example,
+$M=\frac{1}{\sqrt2}\begin{pmatrix}1&i\\i&1\end{pmatrix}$ has $M^\dagger M=I$,
+so it is unitary, but
+$M^\mathsf{T}M = \begin{pmatrix}0&i\\i&0\end{pmatrix}$ would wrongly rule it
+out.
 </Callout>
 
 ## Practice questions

@@ -61,7 +61,7 @@ export function QueryGrowthChart() {
   return (
     <Figure
       className="not-prose"
-      caption="Oracle queries against the number of qubits, each step up the vertical axis doubling the count. Deutsch-Jozsa's deterministic classical count, 2ⁿ⁻¹ + 1, is not drawn: it would run about one step under the top line."
+      caption="Oracle queries against the number of qubits, each unit up the vertical axis doubling the count. Deutsch-Jozsa's deterministic classical count, 2ⁿ⁻¹ + 1, is not drawn: it would run about one unit under the top line."
     >
       <FigureCanvas
         label={`Three lines on a logarithmic scale for n from ${FIRST} to ${LAST}. Classical search, 2 to the n queries, rises with slope 1 to ${end(classical(LAST))}. Grover, pi over 4 times the square root of 2 to the n, rises with half that slope to ${end(grover(LAST))}. Deutsch-Jozsa stays flat at 1 query.`}

@@ -43,7 +43,7 @@ export const lessonMeta = {
   objectives: [
     "Derive the Sturm-Liouville orthogonality theorem from Lagrange's identity and a vanishing boundary term",
     "Establish that Sturm-Liouville eigenvalues are real, by the same boundary-term technique applied to a function and its own conjugate",
-    "Show explicitly that the infinite square well and the hydrogen radial equation are both special cases of one Sturm-Liouville problem, with different p, q, w, and boundary conditions",
+    "Show explicitly that the infinite square well and the hydrogen radial equation are both special cases of one Sturm-Liouville problem, with the same p and w but different q, intervals and boundary conditions",
   ],
   related: [
     {
@@ -71,6 +71,16 @@ class of differential operator and differ only in three functions
 form with the right $p,q,w$, it inherits orthogonality and reality, though
 singular endpoints need an extra hypothesis spelled out below.
 
+The **Sturm-Liouville equation** is
+
+$$
+\frac{d}{dx}\!\left(p(x)\frac{dy}{dx}\right)-q(x)\,y+\lambda\,w(x)\,y=0
+$$
+
+Here $p$, $q$ and $w$ are given functions, $w$ is called the weight, and
+$\lambda$ is unknown: only special values of it, the eigenvalues, allow a
+nonzero $y$ that meets the boundary conditions.
+
 ## The Schrödinger equation as a Sturm-Liouville problem
 
 Every 1D time-independent Schrödinger equation, $-\frac{\hbar^2}{2m}
@@ -84,6 +94,24 @@ Operators' finite-dimensional "if $A=A^\dagger$ then real eigenvalues,
 orthogonal eigenvectors" theorem is the same statement, applied here to
 an *infinite*-dimensional operator built from derivatives instead of a
 matrix.
+
+## How do you put an equation into Sturm-Liouville form?
+
+Start from $y''+b(x)\,y'+\big[c(x)+\lambda\,d(x)\big]y=0$ and multiply by
+$p(x)=e^{\int b\,dx}$. Since $p'=bp$, the first two terms combine into
+$(py')'$, and comparing with the form above gives
+
+$$
+q=-pc,\qquad w=pd
+$$
+
+For example, Hermite's equation $y''-2xy'+\lambda y=0$, from the
+[quantum harmonic oscillator](/lessons/quantum-mechanics/wave-mechanics/the-harmonic-oscillator-in-position-space),
+has $b=-2x$, so $q=0$ and $p=w=e^{-x^2}$:
+
+$$
+\big(e^{-x^2}y'\big)'+\lambda\,e^{-x^2}y=0
+$$
 
 ## Lagrange's identity, orthogonality and real eigenvalues
 
@@ -100,7 +128,7 @@ with $p(x)>0$ and $w(x)>0$ on $(a,b)$, together with boundary conditions
 at $a$ and $b$ that make a specific boundary term (derived below)
 vanish, most commonly Dirichlet ($y=0$), Neumann ($y'=0$), a mixed
 Robin condition, or (for a *singular* endpoint, where $p$ or $w$
-vanishes or the interval is unbounded) simply requiring $y$ stay finite
+vanishes, $q$ blows up or the interval is unbounded) often just requiring $y$ stay finite
 or square-integrable there, the domain-choice question raised in full generality in
 [Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness). The problem is
 called **regular** when the interval is finite, $p,w$ stay positive at
@@ -136,11 +164,13 @@ $$
 ### Orthogonality
 
 If the boundary conditions make the left side vanish (Dirichlet or
-Neumann individually kill each term at each endpoint; a singular
+Neumann individually kill each term at each endpoint; a Robin condition
+$y'=\alpha y$, with the same $\alpha$ for $y_1$ and $y_2$, makes the two
+terms cancel; a singular
 endpoint with $p(a)=0$ or $p(b)=0$ kills it as long as $y$ stays
-bounded and $py'\to0$ there, which is exactly what the finiteness or
-square-integrability condition at a singular endpoint is imposed to
-secure), then for $\lambda_1\ne\lambda_2$:
+bounded and $py'\to0$ there; the condition at a singular endpoint has to
+kill the term, by this route or another, and Practice Question 2 shows a case
+where finiteness alone does not), then for $\lambda_1\ne\lambda_2$:
 
 $$
 \int_a^bw(x)\,y_1(x)\,y_2(x)\,dx = 0
@@ -171,8 +201,8 @@ the same equation" needs $p,q,w$ real, and the step "the same boundary
 conditions kill the left side" needs the *boundary conditions* to be real
 as well. A Robin condition $y'(a)=\alpha y(a)$ with complex $\alpha$ is
 not satisfied by $y^*$, the boundary term does not vanish, and the
-operator is not self-adjoint. So both the coefficients and the boundary
-data have to be real.
+operator is not self-adjoint. So with a separate condition at each end, both
+the coefficients and the boundary data have to be real.
 
 Here are both results together, with everything they assume:
 
@@ -218,8 +248,8 @@ already match everything the lesson
 [Hermitian Operators](/lessons/quantum-mechanics/mathematical-foundations/hermitian-operators)
 proved for matrices.
 Completeness is the one new ingredient, the infinite-dimensional analogue
-of the existence statement that the finite-dimensional spectral theorem
-also had to assume.
+of the existence statement in the finite-dimensional spectral theorem, which
+that lesson also stated without a full proof.
 
 ### The infinite well and the hydrogen radial equation
 
@@ -231,7 +261,7 @@ also had to assume.
     { label: "Only for hydrogen's $l = 0$ states", value: "l0-only" },
   ]}
   correctValue="yes"
-  explanation="Lagrange's identity only needs the boundary term [$p(y_2y_1'-y_1y_2')$] to vanish at each endpoint, which is a fact about $p$ and the boundary condition, not about $q$. The table below shows $p = w = 1$ and a vanishing boundary term hold for both problems despite wildly different $q(x)$, so both inherit orthogonality and reality for free, for every $l$. Note the question asks only about those two conclusions: the boxed theorem's other conclusions, completeness and a purely discrete spectrum, are exactly the ones hydrogen goes on to violate, as the section after the table works out."
+  explanation="Lagrange's identity only needs the boundary term [$p(y_2y_1'-y_1y_2')$] to vanish at each endpoint, which $u(0) = 0$ and the decay at infinity secure for hydrogen. The identity itself never uses the form of $q$. The table below shows $p = w = 1$ and a vanishing boundary term hold for both problems despite wildly different $q(x)$, so both inherit orthogonality and reality for free, for every $l$. Note the question asks only about those two conclusions: the boxed theorem's other conclusions, completeness and a purely discrete spectrum, are exactly the ones hydrogen goes on to violate, as the section after the table works out."
 />
 
 **The infinite square well** ($-a<x<a$, $\hbar=m=1$): $-y''=\lambda y$
@@ -247,8 +277,8 @@ at the singular origin (the physically-forced domain choice
 the half-line discussion in
 [Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness)
 showed can be
-subtle; here $p(0)=1\ne0$, so this isn't the same pathology as the bare
-momentum operator, but it's the same *kind* of question: what condition
+subtle; unlike the bare momentum operator, this one does have
+self-adjoint domains, but it's the same *kind* of question: what condition
 at a boundary makes the boundary term vanish) and $u\to0$ as
 $r\to\infty$ (the natural condition at the other, unbounded, singular
 end).
@@ -302,7 +332,7 @@ eigenvalues accumulate at $E=0$ instead of marching to $+\infty$, and
 "increasing sequence with no finite accumulation point" fails with them.
 So the two *proved* results (orthogonality and reality) survive a singular
 endpoint, while the *cited* one (completeness of a discrete eigenbasis) is
-guaranteed only with the finite interval and the non-vanishing $p,w$ at the
+guaranteed by the boxed theorem only with the finite interval and the non-vanishing $p,w$ at the
 endpoints. Without them a problem may keep
 it, as the harmonic oscillator does, or lose it, as hydrogen does.
 
@@ -332,13 +362,34 @@ That matches the Sturm-Liouville orthogonality prediction
 $\int_{-a}^aw(x)\psi_m\psi_n\,dx=0$ for $m\ne n$ (here $w=1$), with no
 boundary-term algebra involved.
 
+## A worked example with a weight other than 1
+
+Take $(xy')'+\frac{\lambda}{x}\,y=0$ on $[1,e^{\pi}]$ with
+$y(1)=y(e^{\pi})=0$, so $p=x$, $q=0$ and $w=1/x$. The substitution
+$t=\ln x$ turns it into $d^2y/dt^2+\lambda y=0$ on $[0,\pi]$, so
+$y_n=\sin(n\ln x)$ and $\lambda_n=n^2$. For $y_1$ and $y_2$ with the weight,
+$dx/x=dt$, and
+
+$$
+\int_1^{e^{\pi}}y_1y_2\,\frac{dx}{x}=\int_0^{\pi}\sin t\,\sin 2t\,dt=0
+$$
+
+Without the weight, $dx=e^t\,dt$ leaves a factor $e^t$ in the integral:
+
+$$
+\begin{aligned}
+\int_1^{e^{\pi}}y_1y_2\,dx&=\int_0^{\pi}e^t\sin t\,\sin 2t\,dt\\
+&=-\frac{e^{\pi}+1}{5}\approx-4.83
+\end{aligned}
+$$
+
 ## Common mistakes
 
 <Callout type="mistake">
-**Assuming the weight $w(x)$ is always $1$.** It's $1$ for every example
-in this lesson (and every potential the Quantum Mechanics courses
-solve), but other Sturm-Liouville problems (Bessel's equation on an
-interval, where $w(x)=x$, outside this course's scope) have
+**Assuming the weight $w(x)$ is always $1$.** It's $1$ for the
+Schrödinger equation in one dimension and for the radial equation written for
+$u=rR$, which covers every potential the Quantum Mechanics courses solve, but other Sturm-Liouville problems (the two examples
+above, or Bessel's equation on an interval, where $w(x)=x$) have
 nontrivial $w(x)\ne1$, and the orthogonality statement is with respect
 to *that* weight: $\int w\,y_my_n\,dx=0$, not $\int y_my_n\,dx=0$.
 (Legendre's equation, by contrast, has $w=1$ and carries its
@@ -425,8 +476,8 @@ force.
 
    The regrouping is needed. You might want to say "$p(a)=0$
    multiplied by something bounded is zero," but at a singular endpoint
-   $y'$ is typically *not* bounded; that is most of what makes the
-   endpoint singular. The quantity under control is the combination
+   $y'$ need *not* be bounded, even when $y$ is: $y=\sqrt{1-x^2}$ is finite
+   at $x=1$ and its slope is not. The quantity under control is the combination
    $py'$, which is why the identity has to be read with $p$ distributed
    onto the derivatives rather than left outside.
 
@@ -537,8 +588,8 @@ force.
   both endpoints. Drop those and a discrete basis can be incomplete, as
   hydrogen's scattering continuum shows.
 - The infinite well ($q=0$) and the hydrogen radial equation
-  ($q=2V_{\text{eff}}(r)$) are the *same* Sturm-Liouville problem with
-  different $q$ and boundary conditions, with orthogonality checked
+  ($q=2V_{\text{eff}}(r)$) are the *same* kind of Sturm-Liouville problem, with
+  different $q$, intervals and boundary conditions, with orthogonality checked
   independently on the well's eigenfunctions to machine precision. What they share is orthogonality and reality;
-  a complete, purely discrete basis is guaranteed only in the regular case.
+  the boxed theorem guarantees a complete, purely discrete basis only in the regular case.
   A singular one, such as the oscillator, may still have one.

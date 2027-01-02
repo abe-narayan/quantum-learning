@@ -102,7 +102,7 @@ function draw({ width, narrow }: Frame) {
 /** The two amplitudes added tip to tail at relative phases of 0, 90 and 180 degrees. */
 export function AmplitudeSums() {
   return (
-    <Figure caption="The two amplitudes, each of size 1/√2, added tip to tail. The squared length of the sum is 1 + cos δ for relative phase δ. It reaches 2 at δ = 0, so it is not yet a probability.">
+    <Figure caption="The two amplitudes, each of size 1/√2, added tip to tail. Arrows that would overlap are drawn a little apart. The squared length of the sum is 1 + cos δ for relative phase δ. It reaches 2 at δ = 0, so it is not yet a probability.">
       <FigureCanvas
         label="Three arrow additions. At relative phase 0 the two arrows point the same way and the squared length of their sum is 2. At 90 degrees they meet at a right angle and it is 1. At 180 degrees the second arrow retraces the first and the sum is zero."
         draw={draw}

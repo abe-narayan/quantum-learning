@@ -64,6 +64,18 @@ you'll ever see is a sequence of them. The six you need here are $X$, $Y$,
 $Z$, $H$, $S$ and $T$, and each of them has to satisfy one condition that
 most matrices you could write down fail.
 
+The sections below take them in turn. Each rotation is counterclockwise, seen
+from the tip of its axis.
+
+| Gate | Sends $\lvert0\rangle$ to | Sends $\lvert1\rangle$ to | Turns the Bloch sphere |
+| --- | --- | --- | --- |
+| $X$ | $\lvert1\rangle$ | $\lvert0\rangle$ | by $\pi$ about $x$ |
+| $Y$ | $i\lvert1\rangle$ | $-i\lvert0\rangle$ | by $\pi$ about $y$ |
+| $Z$ | $\lvert0\rangle$ | $-\lvert1\rangle$ | by $\pi$ about $z$ |
+| $H$ | $\lvert{+}\rangle$ | $\lvert{-}\rangle$ | by $\pi$ about the axis halfway between $x$ and $z$ |
+| $S$ | $\lvert0\rangle$ | $i\lvert1\rangle$ | by $\pi/2$ about $z$ |
+| $T$ | $\lvert0\rangle$ | $e^{i\pi/4}\lvert1\rangle$ | by $\pi/4$ about $z$ |
+
 ## Why quantum gates must be reversible
 
 Most classical logic gates (AND, OR) are irreversible: given the output of
@@ -106,6 +118,18 @@ $$
 $$
 
 </LabeledEquation>
+
+<details className="answer-reveal">
+<summary>Why it must be the identity</summary>
+
+Write $M=U^\dagger U$. It is its own conjugate transpose, so
+$M_{10}=M_{01}^*$, and $\langle\psi|M|\psi\rangle=1$ for every normalized
+$|\psi\rangle$. The states $|0\rangle$ and $|1\rangle$ give
+$M_{00}=M_{11}=1$. Then $(|0\rangle+|1\rangle)/\sqrt2$ gives
+$1+\operatorname{Re}M_{01}=1$, and $(|0\rangle+i|1\rangle)/\sqrt2$ gives
+$1-\operatorname{Im}M_{01}=1$. So $M_{01}=0$, and $M=I$.
+
+</details>
 
 A matrix satisfying this is called **<Term id="unitary-operator">unitary</Term>**. Unitary matrices are automatically invertible (with
 $U^{-1}=U^\dagger$), which is the reversibility we wanted: undoing a gate
@@ -416,7 +440,8 @@ answer, write out $|\psi\rangle$ as an explicit column vector first.
    returns every point to itself, so the state must come back.
 
    "Exactly" matters because a full turn does *not*
-   guarantee this in general. $R_z(2\pi) = -I$, a full turn that returns every
+   guarantee this in general. The rotation gate $R_z(\theta)$ of the next
+   lesson has $R_z(2\pi) = -I$, a full turn that returns every
    Bloch point but leaves a global phase of $-1$ behind, and that sign does
    matter inside a controlled operation. What makes $T$ different is
    the convention its matrix is written in: $T = \mathrm{diag}(1, e^{i\pi/4})$

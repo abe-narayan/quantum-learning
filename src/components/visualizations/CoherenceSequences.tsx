@@ -133,7 +133,7 @@ export function CoherenceSequences() {
       caption="Each sequence is repeated at many waiting times t, and the fraction of runs that read 1 traces the curve. The numbers are illustrative. The pulses are taken as instantaneous and perfect and every decay as exponential, which low-frequency noise often is not. The last echo pulse turns the opposite way, so that its curve starts at 100% like the Ramsey one."
     >
       <FigureCanvas
-        label="Three pulse sequences and their curves. After a π pulse the chance of reading 1 decays from 100% toward 0% with T1. Two π/2 pulses give oscillating Ramsey fringes that settle at 50% with T2 star. An echo, with a π pulse in the middle, decays smoothly from 100% to 50% with T2."
+        label={`Three pulse sequences and their curves. After a π pulse the chance of reading 1 decays from 100% toward 0% with T1. Two π/2 pulses give ${detuning > 0 ? "oscillating Ramsey fringes that settle" : "a Ramsey curve without fringes that settles"} at 50% with T2 star. An echo, with a π pulse in the middle, decays smoothly from 100% to 50% with T2.`}
         draw={draw}
       />
       <div className="mt-4 grid items-center gap-x-10 gap-y-3 border-t border-rule pt-4 font-sans min-[701px]:grid-cols-[18rem_minmax(0,1fr)]">

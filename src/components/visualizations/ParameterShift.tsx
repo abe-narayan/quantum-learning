@@ -115,7 +115,7 @@ export function ParameterShift() {
     >
       <div className="grid items-center gap-x-10 gap-y-5 min-[701px]:grid-cols-[minmax(0,1fr)_16rem]">
         <FigureCanvas
-          label={`The curve f of theta equals cosine theta. At theta = ${degrees} degrees, the two shifted points have values ${low.toFixed(2)} and ${high.toFixed(2)}; half their difference is ${half.toFixed(2)}, which equals the slope of the tangent at theta.`}
+          label={`The curve f of theta equals cosine theta. At theta = ${degrees} degrees, the two shifted points have values ${formatValue(low, 2)} and ${formatValue(high, 2)}; half their difference is ${formatValue(half, 2)}, which equals the slope of the tangent at theta.`}
           draw={draw}
           widths={[350, 620]}
         />

@@ -20,6 +20,19 @@ const round = (value: number) => Math.round(value * 100) / 100;
 
 const path = (points: readonly Point[]) => `M${points.map(([x, y]) => `${round(x)} ${round(y)}`).join("L")}`;
 
+/** Hydrogen's three lowest energy levels, as 1/n², and the jump from n = 2 to n = 1. */
+function hydrogenLevels() {
+  const y = (n: number) => round(8 + 56 / n ** 2);
+  return (
+    <>
+      {[1, 2, 3].map((n) => (
+        <line key={n} x1={8} y1={y(n)} x2={104} y2={y(n)} {...level} />
+      ))}
+      <Arrow from={[56, y(2)]} to={[56, y(1)]} />
+    </>
+  );
+}
+
 /** A complex number as an arrow in the plane, with its angle. */
 function complexPlane() {
   const [ox, oy] = [36, 58];
@@ -61,22 +74,6 @@ function wavePacket() {
     <>
       <line x1={4} y1={36} x2={108} y2={36} {...axis} />
       <path d={path(points)} {...curve} />
-    </>
-  );
-}
-
-/** A state projected onto a two-dimensional eigenspace (a degenerate outcome). */
-function projection() {
-  const origin: Point = [36, 56];
-  const state: Point = [80, 7];
-  const projected: Point = [80, 46];
-  return (
-    <>
-      <path d="M6 66H78L106 36H34Z" fill={COLOR.fill} {...axis} />
-      <line x1={state[0]} y1={state[1]} x2={projected[0]} y2={projected[1]} {...axis} opacity={EXTENSION_OPACITY} />
-      <Arrow from={origin} to={projected} />
-      <Arrow from={origin} to={state} />
-      <circle cx={origin[0]} cy={origin[1]} r={3} fill={COLOR.ink} />
     </>
   );
 }
@@ -164,10 +161,10 @@ function grover() {
 }
 
 export const COURSE_FIGURES: Record<string, () => ReactNode> = {
+  "how-quantum-physics-began": hydrogenLevels,
   "mathematical-foundations": complexPlane,
   "classical-to-quantum": screens,
   "wave-mechanics": wavePacket,
-  "operators-observables-measurement": projection,
   "qubits-and-quantum-states": blochSphere,
   "quantum-gates-and-circuits": bellCircuit,
   "entanglement-and-measurement": chsh,

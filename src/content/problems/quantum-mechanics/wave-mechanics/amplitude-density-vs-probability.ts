@@ -22,12 +22,12 @@ export const amplitudeDensityVsProbability: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["density", "per unit length", "amplitude density", "not a probability itself", "per length", "its not a probability", "is not a probability", "per square root of length", "only an amplitude", "zero width", "has units"],
+        phrases: ["density", "per unit length", "amplitude density", "not a probability itself", "per length", "its not a probability", "is not a probability", "per square root of length", "only an amplitude", "has units", "per root length", "per root of length", "root of length", "square root of distance", "per square root", "square root of length", "dimension length", "dimensions of length", "length^(-1/2)", "cannot be the chance", "not a chance", "can be complex", "can be negative", "complex or negative", "bigger than 1", "thickly", "chance is spread", "only |psi|^2", "at a point is zero", "exact point is zero"],
         missingFeedback:
           "Say what kind of object $\\psi(x)$ is, if it is not a probability. Its units are the clue.",
       },
       {
-        phrases: ["dx", "interval", "|psi|^2 dx", "requires multiplying by dx", "needs a width", "times a width", "over a range", "multiplied by a length", "integrate", "integral", "width of the interval", "small region", "length element", "by a width", "cell size", "over a region"],
+        phrases: ["dx", "interval", "|psi|^2 dx", "requires multiplying by dx", "needs a width", "times a width", "over a range", "multiplied by a length", "integrate", "integral", "width of the interval", "small region", "length element", "by a width", "cell size", "over a region", "sqrt(dx)", "a width", "little width", "no width", "infinitely thin", "size of chunk", "size of the box", "boxes smaller", "finite width", "small cell", "over region", "per cell"],
         missingFeedback:
           "You have named the kind of object. Now say what has to be supplied alongside it before you get an actual probability, and point to where the scaling puts that in.",
       },

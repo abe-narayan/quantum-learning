@@ -22,16 +22,16 @@ export const plusMinusOrthogonality: NumericProblem = {
     type: "numeric",
     value: 0,
     tolerance: 0.01,
-    incorrectFeedback: "Expand both states in the computational basis and use orthonormality. The most common slip is dropping the minus sign in the second state's expansion; keep it and watch what happens to the surviving terms.",
+    incorrectFeedback: "Expand both states in the computational basis and use orthonormality. A common slip is dropping the minus sign in the second state's expansion; keep it and watch what happens to the surviving terms.",
     nearMisses: [
-      { value: 1, feedback: "1 is what you get by dropping the minus sign in $|-\\rangle$, which turns the calculation into $\\langle +|+\\rangle$. With the sign kept, the two surviving terms cancel." },
+      { value: 1, feedback: "1 is what you get by dropping the minus sign in $|-\\rangle$, which turns the calculation into $\\langle +|+\\rangle$. With the sign kept, one of the two surviving terms is subtracted instead of added." },
       { value: 0.5, feedback: "0.5 keeps only one of the two surviving terms. Both $\\langle 0|0\\rangle$ and $\\langle 1|1\\rangle$ contribute, with opposite signs." },
     ],
   },
   hints: [
-    { text: "Expand the bra and the ket in the computational basis and multiply out, keeping all four cross terms. Do not drop the minus sign carried by the second state." },
+    { text: "Expand the bra and the ket in the computational basis and multiply out, keeping all four terms. Do not drop the minus sign carried by the second state." },
     { text: "Orthonormality kills the two cross terms immediately, leaving the two like-with-like terms, one from each half of the expansion." },
-    { text: "Look at the signs on the two surviving terms: equal in size, opposite in sign. Combine them." },
+    { text: "Evaluate $\\langle0|0\\rangle$ and $\\langle1|1\\rangle$, give each the sign it carries in your expansion, and add them with the overall factor $\\tfrac12$." },
   ],
   solution: {
     steps: [

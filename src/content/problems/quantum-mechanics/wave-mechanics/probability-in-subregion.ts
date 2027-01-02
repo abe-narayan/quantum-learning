@@ -23,7 +23,7 @@ export const probabilityInSubregion: NumericProblem = {
     tolerance: 0.001,
     incorrectFeedback: "$P(a\\leq x\\leq b) = \\int_a^b |\\psi(x)|^2\\,dx$. Here $|\\psi(x)|^2 = 1/10$ is constant, so the probability is just $(b-a)/10$.",
     nearMisses: [
-      { value: 0.949, feedback: "0.949 integrates $\\psi$ itself. Probability is the integral of $|\\psi|^2$, which is $1/10$ here." },
+      { value: 0.949, tolerance: 0.002, feedback: "0.949 integrates $\\psi$ itself. Probability is the integral of $|\\psi|^2$, which is $1/10$ here." },
       { value: 3, feedback: "3 is the subregion's width. It still has to be weighted by the density 1/10." },
       { value: 0.5, feedback: "0.5 uses the endpoint 5 rather than the width 5 − 2. The integral runs from 2, not from 0." },
       { value: 0.2, feedback: "0.2 is 2/10, weighting the lower endpoint rather than the width. The region runs from 2 to 5, so the width is 5 − 2 = 3." },

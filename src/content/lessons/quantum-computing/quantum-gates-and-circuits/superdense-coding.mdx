@@ -188,6 +188,12 @@ messages she's sending.
   explanation="0 or 1 with probability 1/2, and the distribution is exactly the same for all four messages: qubit 0 of $|\Phi^{+}\rangle$, $|\Psi^{+}\rangle$, $|\Phi^{-}\rangle$ and $-|\Psi^{-}\rangle$ all give 50/50. The two bits are not written on the qubit that traveled. They are written in how that qubit relates to the one Bob already had, which is why the decode circuit below has to act on both qubits at once, and why no measurement Bob could have made before Alice's qubit arrived would have told him anything either."
 />
 
+Measuring in another basis does not help. In all four states, the two values
+of qubit 0 are paired with different values of qubit 1, each with an amplitude
+of size $\tfrac{1}{\sqrt2}$, so the chance of finding qubit 0 in
+$u_0|0\rangle+u_1|1\rangle$ is $\tfrac12(|u_0|^2+|u_1|^2)=\tfrac12$, whichever
+message was sent.
+
 ### Bob decodes with a Bell-basis measurement
 
 Bob now holds both qubits. In the lesson
@@ -205,6 +211,18 @@ $100\%$ measurement probability, the global phase again unobservable). Bob
 measures both qubits and reads off the two bits Alice sent, every
 time, with no ambiguity.
 
+| Bits sent | Bob holds | After $\text{CNOT}(0,1)$ | After $H$ on qubit&nbsp;0 |
+|---|---|---|---|
+| $00$ | $(\vert00\rangle+\vert11\rangle)/\sqrt2$ | $\vert{+}\rangle\otimes\vert0\rangle$ | $\vert00\rangle$ |
+| $01$ | $(\vert10\rangle+\vert01\rangle)/\sqrt2$ | $\vert{+}\rangle\otimes\vert1\rangle$ | $\vert01\rangle$ |
+| $10$ | $(\vert00\rangle-\vert11\rangle)/\sqrt2$ | $\vert{-}\rangle\otimes\vert0\rangle$ | $\vert10\rangle$ |
+| $11$ | $(\vert10\rangle-\vert01\rangle)/\sqrt2$ | $-\vert{-}\rangle\otimes\vert1\rangle$ | $-\vert11\rangle$ |
+
+The $\text{CNOT}$ puts the second bit on qubit 1, which reads $0$ if the two
+digits in each term agreed and $1$ if they differed. The first bit is the sign
+between the two terms, left on qubit 0 as $\vert{+}\rangle$ or
+$\vert{-}\rangle$, and $H$ turns that into $0$ or $1$.
+
 Here is the whole protocol as one circuit. Step through Alice's four
 possible messages below and watch only the middle of the circuit change: an
 $I$ box (do nothing), one gate or two, depending on which two bits she's
@@ -220,6 +238,10 @@ $\text{CNOT}$-then-$H$: the same two gates as the preparation, in
 the opposite order. Because the two halves mirror each other, the decode is
 still the inverse of the preparation, whatever Alice's encoding step inserts
 in between.
+
+The first experiment, with entangled photons in 1996, could tell only three of
+the four messages apart. That allows at most $\log_2 3\approx1.58$ bits per
+photon sent, still more than one.
 
 ### Why superposition alone is not enough
 

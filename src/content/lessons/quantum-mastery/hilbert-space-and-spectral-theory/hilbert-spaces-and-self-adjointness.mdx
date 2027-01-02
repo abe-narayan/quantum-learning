@@ -94,6 +94,11 @@ missing condition is **self-adjointness**, which is stronger than
 Hermiticity, and on the half-line the gap between the two is an obstruction
 you can't work around.
 
+In short, for a matrix the two words mean the same thing. For a differential
+operator, Hermitian (or symmetric) means that the integration-by-parts check
+passes on the operator's domain, and self-adjoint means in addition that the
+adjoint acts on no function outside that domain.
+
 ## What is the domain of an operator?
 
 In finite dimensions, "$A$ maps vectors to vectors, and $\langle
@@ -272,6 +277,19 @@ directly mirroring the well-worn "wavefunction vanishes at a wall").
 Whether *any* choice of domain makes this operator self-adjoint is
 settled by von Neumann's deficiency-index theorem.
 
+First find the adjoint. For $\phi$ and $\psi$ in $H^1(0,\infty)$, integrating
+by parts gives
+
+$$
+\langle\phi|{-i\psi'}\rangle-\langle{-i\phi'}|\psi\rangle=i\,\phi^*(0)\,\psi(0).
+$$
+
+Every $\psi$ in $D(\hat p)$ has $\psi(0)=0$, so the right side vanishes
+whatever $\phi(0)$ is. So $\hat p$ is symmetric, and every
+$\phi\in H^1(0,\infty)$ lies in $D(\hat p^\dagger)$, with
+$\hat p^\dagger\phi=-i\phi'$, even when $\phi(0)\ne0$. No rougher function
+qualifies (cited), so $D(\hat p^\dagger)=H^1(0,\infty)$.
+
 <TheoremBox title="von Neumann's deficiency-index criterion" provenance="cited">
 
 Let $A$ be a **densely defined symmetric** operator on a Hilbert space
@@ -368,6 +386,11 @@ has exactly one $L^2(0,\infty)$ solution ($n_+=1$), while $\psi'=+\psi$
 **no self-adjoint extension of $\hat p$ on the half-line exists at
 all**, not the Dirichlet choice above, not any other local boundary
 condition. Every domain choice leaves it merely symmetric at best.
+
+The eigenvalue $i$ does not contradict the rule that a symmetric operator has
+only real eigenvalues. The function $e^{-x}$ is not zero at the wall, so it is
+an eigenvector of $\hat p^\dagger$, which is not symmetric, and not of
+$\hat p$.
 
 ## Boundary conditions and Stone's theorem
 

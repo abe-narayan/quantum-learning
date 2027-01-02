@@ -25,15 +25,13 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
+      // One group, not two: "the bound is proved only against a black box" and
+      // "a written-out instance is not one" are the same reason, and the prompt
+      // asks for the reason once.
       {
-        phrases: ["black-box", "black box", "blackbox", "oracle", "query model", "query complexity result", "brute force"],
+        phrases: ["black-box", "black box", "blackbox", "oracle", "query model", "query complexity result", "brute force", "only query", "only queries", "only evaluate", "locked box", "sealed box", "blind search", "searching blind", "unstructured search", "only guessing", "guessing and checking", "cant look inside", "structured", "explicitly given", "explicit instance", "real 3-sat", "structure", "reads the clauses", "read the clauses", "see the clauses", "look at", "see inside", "inside of the function", "actual formula", "real formula", "np problems are", "clever algorithm", "shortcuts", "white box", "mystery box", "cant open", "unstructured"],
         missingFeedback:
           "Name the setting the two lower-bound techniques actually operate in. The proof is airtight there, and the conjecture is about somewhere else.",
-      },
-      {
-        phrases: ["structured", "explicitly given", "explicit instance", "real 3-sat", "structure", "reads the clauses", "read the clauses", "see the clauses", "look at", "see inside", "inside of the function", "actual formula", "real formula", "np problems are", "clever algorithm", "shortcuts"],
-        missingFeedback:
-          "You have named the model the proof lives in, but not what is different about an NP-complete formula a solver is handed. Say what such an input gives the algorithm that the model deliberately withholds.",
       },
       {
         phrases: [
@@ -54,7 +52,7 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
           "circuit separation",
           "no quantum algorithm",
           "no polynomial time quantum algorithm",
-          "no fast quantum algorithm",
+          "no fast quantum algorithm", "no quantum program", "no quantum method", "no fast way", "every possible quantum", "proof that works even", "standard circuit model", "sat is not in bqp", "sat has no", "no poly size", "unrelativized","not only relative", "separation for real", "valid without", "general quantum circuit", "no such limit", "any way at all", "solve them fast",
         ],
         missingFeedback:
           "You have said why the bound does not transfer. What is missing is the second half of the question: what kind of result would settle it, and why no stretching of the query-model techniques can produce that result. A named barrier from earlier in this course explains exactly this.",
@@ -76,7 +74,7 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "The adversary method and the polynomial method both prove Grover's $\\Theta(\\sqrt{N})$ optimality specifically in the black-box query model: no algorithm that only queries an oracle can beat quadratic speedup for unstructured search, for every possible oracle." },
+      { description: "The adversary method and the polynomial method both prove Grover's $\\Theta(\\sqrt{N})$ optimality specifically in the black-box query model: no quantum algorithm that only queries an oracle, and has to work for every possible oracle, can beat a quadratic speedup for unstructured search." },
       { description: "An NP-complete problem given explicitly (a real 3-SAT formula, with its clauses fully visible) is not a black box. A structure-exploiting algorithm could, in principle, do better than generic unstructured search suggests, so the black-box lower bound doesn't transfer automatically." },
       { description: "This is the same shape of gap the P, NP and BQP lesson flagged for BBBV: real, rigorous evidence in a restricted model, believed to generalize, but not a proof for the unrestricted, structured setting." },
       { description: "Upgrading this to a Tier 1 theorem would require an unconditional circuit-complexity separation, a technique that works outside the black-box model. The Baker-Gill-Solovay relativization barrier is why extending query-complexity-style arguments this way is an open problem, not a matter of more careful bookkeeping." },

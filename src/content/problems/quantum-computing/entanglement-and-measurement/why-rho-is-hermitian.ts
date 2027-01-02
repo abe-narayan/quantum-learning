@@ -21,7 +21,7 @@ export const whyRhoIsHermitian: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["dagger", "conjugate transpose", "conjugate-transpose", "adjoint", "adjont", "hermitian conjugate", "conjugate and transpose", "transposing and conjugating", "conjugating and transposing", "^+"],
+        phrases: ["dagger", "conjugate transpose", "conjugate-transpose", "adjoint", "adjont", "hermitian conjugate", "conjugate and transpose", "transposing and conjugating", "conjugating and transposing", "^+", "mirror it and conjugate", "|b><a|", "conjugate a ket"],
         anchors: {
           "^+": "A plus sign in the exponent is how a dagger is typed on a phone.",
         },
@@ -29,10 +29,14 @@ export const whyRhoIsHermitian: ConceptualProblem = {
           "What reversing an outer product does is described. Name the operation it is reversed under, the one this whole claim is a statement about.",
       },
       {
-        phrases: ["outer product", "reverses", "reversing", "swaps the two", "swaps ket and bra", "swapping the ket", "exchanges the two", "flips the order", "flips", "same ket", "same state", "same vector", "identical matrix", "identical operator", "gives back the same", "unchanged", "symmetric", "same thing", "same operator", "same matrix", "equal to itself", "its own", "nothing changes", "psi again", "trade places", "identical", "same entry", "returns psi"],
+        phrases: ["reverses","reversing", "swaps the two", "swaps ket and bra", "swapping the ket", "exchanges the two", "flips the order", "flips", "same ket", "same state", "same vector", "identical operator", "gives back the same", "unchanged", "symmetric", "same thing", "same operator", "same matrix", "equal to itself", "its own", "nothing changes", "psi again", "trade places", "identical", "same entry", "returns psi", "both are psi", "same outer product", "reproduces", "not changed", "halves are the same", "a = b", "rho_ij", "where you started", "factor through psi", "swaps psi"],
         missingFeedback:
           "The operation is named. Now apply it to this particular object and say what comes back, given that nothing distinguishes the ket from the bra here.",
       },
+    ],
+    // The dagger of the projector written as the projector is the proof.
+    symbolicProofs: [
+      ["dagger=|psi><psi|"],
     ],
     incorrectFeedback: "Try the general rule first: apply the operation to $|a\\rangle\\langle b|$ and see what comes out, then specialize.",
     partialFeedback: "Specialize the general rule to the case $a = b = \\psi$, then compare the result with what you started from.",

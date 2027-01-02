@@ -187,6 +187,8 @@ describe("signed in", () => {
     expect(answer.headers.get("content-disposition")).toContain("attachment");
     const file = (await answer.json()) as Row;
     expect(Object.keys(file)[0]).toBe("about");
+    // The sign-in service keeps it with the session, and the file leaves it out.
+    expect((file.about as string[]).find((line) => line.startsWith("Not in this file"))).toContain("IP address");
     expect(file).toMatchObject({
       account: {
         email: "reader@example.com",

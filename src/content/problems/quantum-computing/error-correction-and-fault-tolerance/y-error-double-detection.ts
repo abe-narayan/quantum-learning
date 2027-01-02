@@ -21,12 +21,12 @@ export const yErrorDoubleDetection: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["y = ixz", "y=ixz", "ixz", "both x and z", "x and z", "x and a z", "combination", "product of x and z", "simultaneously an x", "x part and", "x component", "x times z", "x error and a z error", "y = xz", "flip and the sign", "flips the bit and", "does both things"],
+        phrases: ["y = ixz", "y=ixz", "ixz", "both x and z", "x and z", "x and a z", "combination", "product of x and z", "simultaneously an x", "x part and", "x component", "x times z", "x error and a z error", "y = xz", "flip and the sign", "flips the bit and", "does both things", "two mistakes in one", "two errors in one", "xz", "same time", "stuck together", "is both a bit flip"],
         missingFeedback:
           "Start with the algebra. Write Y in terms of the other two Paulis, because that decomposition is the whole argument.",
       },
       {
-        phrases: ["inner code", "outer code", "each mechanism", "each code", "both mechanisms", "own component", "own piece", "separately", "independently", "inner layer", "outer layer", "each layer", "bit-flip code", "phase-flip code", "bit-flip layer", "phase-flip layer", "bit flip code", "phase flip code", "inner checks", "outer checks", "small blocks", "three blocks", "both parts", "independantly"],
+        phrases: ["inner code", "outer code", "each mechanism", "each code", "both mechanisms", "own component", "own piece", "separately", "independently", "inner layer", "outer layer", "each layer", "bit-flip code", "phase-flip code", "bit-flip layer", "phase-flip layer", "bit flip code", "phase flip code", "inner checks", "outer checks", "small blocks", "three blocks", "both parts", "independantly", "inside code", "outside code", "inside a block", "across blocks", "each level", "one layer", "other layer", "each decoder", "intra block", "inter block", "small groups", "big checks", "part of the code for x"],
         missingFeedback:
           "You have the decomposition. Now say who catches what: name the two layers of the code and pair each with the piece of the error it is responsible for.",
       },

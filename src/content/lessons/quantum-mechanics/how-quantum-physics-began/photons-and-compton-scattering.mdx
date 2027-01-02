@@ -1,0 +1,483 @@
+import { PracticeLinks } from "@/components/problems/PracticeLinks";
+import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { ComptonCollision } from "@/components/visualizations/ComptonCollision";
+import { ComptonShift } from "@/components/visualizations/ComptonShift";
+import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+
+export const practiceProblems = getProblemMetaForLesson(
+  "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering"
+);
+
+export const lessonMeta = {
+  title: "Photons and Compton Scattering",
+  searchTitle: "Compton Scattering and Photon Momentum, Explained",
+  description:
+    "In Compton scattering a photon hits an electron, gives it energy and momentum, and leaves with a longer wavelength set by the angle.",
+  course: "how-quantum-physics-began",
+  module: "photons-and-compton-scattering",
+  order: 1,
+  difficulty: "foundational",
+  estimatedMinutes: 35,
+  prerequisites: [
+    "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect",
+  ],
+  objectives: [
+    "Find the energy and the momentum of a photon from its wavelength, and say why $p = mv$ does not work for light",
+    "Use $\\Delta\\lambda = (h/m_ec)(1 - \\cos\\theta)$ to find a shift, a new wavelength or an angle",
+    "Explain Compton's result as a collision in which energy and momentum are conserved",
+    "Say why the shift is seen with X-rays and not with visible light",
+  ],
+  related: [
+    {
+      slug: "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength",
+      note: "Turns $p = h/\\lambda$ around: a particle with momentum has a wavelength.",
+    },
+    {
+      slug: "quantum-hardware/physical-qubit-platforms/photonic-qubits",
+      note: "Single photons used as qubits.",
+    },
+  ],
+};
+
+<LessonHook>
+Shine X-rays of one wavelength on a block of graphite and measure the X-rays that come out sideways. Some of them have a longer wavelength than any that went in. In 1923 Arthur Compton explained this as a collision between a packet of light and an electron.
+</LessonHook>
+
+In the [previous lesson](/lessons/quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect),
+light of frequency $f$ handed over its energy in amounts of $E = hf$. One such
+amount is a <Term id="photon">photon</Term>. Does a photon also carry momentum,
+and can it knock an electron away as one ball knocks another? This lesson
+answers both questions with school algebra and a cosine.
+
+A ball of mass $m$ and velocity $v$ has the momentum $p = mv$. Momentum points
+the way the ball moves. When two balls collide and nothing else pushes on them,
+their total momentum is the same before and after.
+
+## What is the momentum of a photon?
+
+A photon of wavelength $\lambda$ has the frequency $f = c/\lambda$, where
+$c = 2.998\times10^{8}$ m/s is the speed of light. With Planck's constant
+$h = 6.626\times10^{-34}$ J s, its energy is therefore
+
+$$
+E = hf = \frac{hc}{\lambda}
+$$
+
+Light that carries an energy $E$ also carries a momentum $E/c$. Maxwell's theory
+of light waves predicted this, and Nichols and Hull confirmed the push of light
+on a surface in 1903. So the momentum of one photon is
+
+$$
+p = \frac{E}{c} = \frac{h}{\lambda}
+$$
+
+A short wavelength means a large energy and a large momentum.
+
+Take green light of wavelength $500$ nm, and use $hc = 1240$ eV nm. An
+electronvolt (eV) is $1.602\times10^{-19}$ J. One photon has
+
+$$
+\begin{aligned}
+E &= \frac{hc}{\lambda} = \frac{1240\text{ eV nm}}{500\text{ nm}} = 2.48\text{ eV} \\[4pt]
+p &= \frac{h}{\lambda} = \frac{6.626\times10^{-34}\text{ J s}}{500\times10^{-9}\text{ m}} \\
+&= 1.33\times10^{-27}\text{ kg m/s}
+\end{aligned}
+$$
+
+That is a very small momentum. A green laser pointer with a power of $1$ mW and
+a wavelength of $532$ nm sends out about $2.7\times10^{15}$ photons each second,
+and a black wall that absorbs them all feels a push of only
+$3.3\times10^{-12}$ N. That force is the momentum that the wall receives each
+second.
+
+### Does a photon have mass?
+
+In today's physics a photon has no mass, and no experiment has found one. From
+measurements of the magnetic field in the solar wind, any mass must be below
+$10^{-18}\text{ eV}/c^2$. The mass of an electron is $511\,000\text{ eV}/c^2$. An
+energy divided by $c^2$ is a mass, as in $E = mc^2$.
+
+How can something without mass have momentum? The formula $p = mv$ is an
+approximation for things that move much slower than light, so it says nothing
+about a photon. The relation that holds at every speed comes from Einstein's
+theory of relativity:
+
+$$
+E^2 = (pc)^2 + (mc^2)^2
+$$
+
+Put $m = 0$ into it and you get $E = pc$, which is the formula above. Put $p = 0$
+into it and you get $E = mc^2$, the energy of a body at rest.
+
+## What did Compton measure?
+
+X-rays are light with a wavelength thousands of times shorter than that of
+visible light. Compton used X-rays from molybdenum, a metal, with a wavelength of
+about $71$ pm. One **picometer** (pm) is $10^{-12}$ m, a thousandth of a nanometer.
+He let them fall on graphite, which is carbon, and measured the wavelength of
+the X-rays that came out at a chosen angle $\theta$ from their first direction.
+
+What does classical physics, the physics from before quantum theory, suggest?
+There light is only a wave. The beam is weak, so the wave shakes an electron in
+the graphite at its own frequency and hardly pushes it along. A shaking charge
+sends out waves of the frequency at which it shakes. So the scattered X-rays
+should have the same wavelength as before, at every angle.
+
+Compton found X-rays with the old wavelength and also X-rays with a longer one.
+This change of wavelength is the **Compton effect**.
+
+The outer electrons of an atom are loosely held: freeing one takes far less
+energy than one X-ray photon carries.
+
+<PredictBeforeReveal
+  question="The same X-rays are scattered through 90° by carbon and then by aluminum. In both cases they hit loosely held electrons. Which increase in wavelength is larger?"
+  options={[
+    { label: "The one from aluminum, because its atoms are heavier", value: "aluminum" },
+    { label: "They are the same", value: "same" },
+    { label: "The one from carbon, because its atoms are lighter", value: "carbon" },
+  ]}
+  correctValue="same"
+  explanation="They are the same. Each photon meets a single electron, and the electrons in carbon and in aluminum are identical. The mass of the atom does not enter, only the mass of the electron does. That is a strong hint that the X-rays collide with electrons one at a time."
+/>
+
+## A collision between a photon and an electron
+
+Compton treated the event as a collision of two bodies. Before it, there is a
+photon and an electron at rest. After it, a photon leaves at the angle $\theta$
+to its old direction, and the electron recoils: it is knocked away. Two
+quantities have the same total before and after:
+
+- **Energy.** The electron gains energy, so the photon that leaves has less than
+  the one that came in. Since $E = hc/\lambda$, less energy means a longer
+  wavelength.
+- **Momentum.** Momentum has a direction, so it adds like arrows. The arrows of
+  the outgoing photon and the electron together make the arrow of the incoming
+  photon.
+
+<ComptonCollision />
+
+The two conditions together leave only one possible increase in wavelength for each angle:
+
+<LabeledEquation labels={[
+  { term: "t-cs-shift", symbol: "Δλ", text: "increase in wavelength", narrow: "increase", side: "below" },
+  { term: "t-cs-size", symbol: "h/mₑc", text: "Compton wavelength, 2.43 pm", narrow: "2.43 pm", side: "above" },
+  { term: "t-cs-angle", symbol: "1 − cos θ", text: "from 0 to 2, set by the angle", narrow: "from 0 to 2", side: "below" },
+]}>
+
+$$
+\term{t-cs-shift}{\Delta\lambda} = \term{t-cs-size}{\frac{h}{m_ec}}\,\term{t-cs-angle}{(1-\cos\theta)}
+$$
+
+</LabeledEquation>
+
+- $\Delta\lambda = \lambda' - \lambda$ is the wavelength after the collision,
+  $\lambda'$, minus the wavelength before, $\lambda$.
+- $h/m_ec$ contains Planck's constant, the mass of the electron $m_e$ and the
+  speed of light. It is a length, the **Compton wavelength** of the electron,
+  and its value is $2.426$ pm.
+- $1-\cos\theta$ is $0$ for a photon that goes straight on, $1$ at $90°$ and $2$
+  for a photon that comes straight back, because $\cos 180° = -1$.
+
+The old wavelength is not in the formula. X-rays of every wavelength get the same
+increase at the same angle.
+
+<ComptonShift />
+
+<details className="answer-reveal">
+<summary>Where the formula comes from (algebra only)</summary>
+
+Call the momentum of the photon $p$ before and $p'$ after, and the momentum of
+the electron $p_e$. The electron can be fast, so its energy needs the relation
+from relativity, $E_e^2 = (p_ec)^2 + (m_ec^2)^2$.
+
+<DerivationSteps>
+  <DerivationStep annotation="Momentum: the three arrows form a triangle, and the law of cosines gives its third side.">
+
+$$
+p_e^2 = p^2 + p'^2 - 2pp'\cos\theta
+$$
+
+  </DerivationStep>
+  <DerivationStep annotation="Energy: the photon brings $pc$ and the electron at rest has $m_ec^2$.">
+
+$$
+pc + m_ec^2 = p'c + E_e
+$$
+
+  </DerivationStep>
+  <DerivationStep annotation="Solve for $E_e$, square it, and use the relation from relativity. Then divide by $c^2$.">
+
+$$
+(p - p' + m_ec)^2 = p_e^2 + (m_ec)^2
+$$
+
+  </DerivationStep>
+  <DerivationStep annotation="Put in $p_e^2$ from the first step and multiply out the left side. The terms $p^2$, $p'^2$ and $(m_ec)^2$ cancel.">
+
+$$
+m_ec\,(p - p') = pp'(1-\cos\theta)
+$$
+
+  </DerivationStep>
+  <DerivationStep annotation="Divide by $m_ec\,pp'$, multiply by $h$, and use $h/p = \lambda$ and $h/p' = \lambda'$.">
+
+$$
+\lambda' - \lambda = \frac{h}{m_ec}(1-\cos\theta)
+$$
+
+  </DerivationStep>
+</DerivationSteps>
+
+</details>
+
+## Worked example: X-rays scattered at 90°
+
+**X-rays of wavelength $71.1$ pm are scattered through $90°$ by electrons that
+are almost free. Find the new wavelength and the energy that each electron gets.**
+
+Since $\cos 90° = 0$, the increase is one Compton wavelength:
+
+$$
+\begin{aligned}
+\Delta\lambda &= (2.426\text{ pm})(1 - 0) \\
+&= 2.43\text{ pm}
+\end{aligned}
+$$
+
+The new wavelength is
+
+$$
+\begin{aligned}
+\lambda' &= 71.1\text{ pm} + 2.43\text{ pm} \\
+&= 73.5\text{ pm}
+\end{aligned}
+$$
+
+which is $3.4\%$ longer. For the energies use $hc = 1239.8$ keV pm, the same
+number as $1239.8$ eV nm, and keep one more digit of $\lambda'$:
+
+$$
+\begin{aligned}
+E &= \frac{1239.8\text{ keV pm}}{71.1\text{ pm}} = 17.44\text{ keV} \\[4pt]
+E' &= \frac{1239.8\text{ keV pm}}{73.53\text{ pm}} = 16.86\text{ keV}
+\end{aligned}
+$$
+
+The electron gets the difference as kinetic energy,
+$K = E - E' = 17.44 - 16.86 = 0.58$ keV. That is far more than the $11.3$ eV that
+it takes to remove the first electron from a carbon atom, so treating the outer
+electrons as free is a good approximation.
+
+Compton's own numbers, from his paper of 1923, were $70.8$ pm before and
+$73.0$ pm after at $90°$. His increase of $2.2$ pm is close to the $2.4$ pm of the
+formula.
+
+Other angles go the same way:
+
+| Angle $\theta$ | $1-\cos\theta$ | Increase $\Delta\lambda$ |
+| --- | --- | --- |
+| $0°$ | $0$ | $0$ |
+| $45°$ | $0.293$ | $0.711$ pm |
+| $90°$ | $1$ | $2.43$ pm |
+| $135°$ | $1.707$ | $4.14$ pm |
+| $180°$ | $2$ | $4.85$ pm |
+
+The formula also works backwards. From a measured increase,
+$\cos\theta = 1 - \Delta\lambda/(2.426\text{ pm})$, and the inverse cosine key of
+a calculator then gives $\theta$.
+
+## Why do some X-rays keep their wavelength?
+
+The X-rays from molybdenum are strongest at a few sharp wavelengths. In a second
+paper of 1923 Compton reported that after scattering each of these appears twice,
+once with the old wavelength and once with a longer one. Some electrons, above all
+the inner ones, are held tightly by their atom. When such an electron stays in
+place, the whole atom takes the recoil. Then the mass in the formula is that of the
+atom. A carbon atom has about $22\,000$ times the mass of an electron, so the
+increase is about $22\,000$ times smaller, far too small to see here.
+
+## Why does nobody see this with visible light?
+
+Repeat the calculation for green light of $500$ nm at $90°$. The increase is
+again $2.43$ pm, and $500$ nm is $500\,000$ pm:
+
+$$
+\begin{aligned}
+\frac{\Delta\lambda}{\lambda} &= \frac{2.43\text{ pm}}{500\,000\text{ pm}} \\
+&= 0.000005 = 0.0005\%
+\end{aligned}
+$$
+
+No eye could notice such a change of color. There is a second reason. A green
+photon has only $2.48$ eV, less than it costs to free an electron from most
+solids. So the electrons do not behave as if they were free, and the real change
+is smaller still. X-rays have a short wavelength and a large energy, and both
+help.
+
+## What a photon is not
+
+The word "collision" suggests two small balls. The picture gives the right
+energies, momenta and angles, and it breaks down in two places.
+
+- Quantum theory gives a photon no path between the source and the detector.
+  Light still shows interference, which a stream of small balls does not. Compton himself
+  measured his wavelengths with a crystal, and that works because X-rays
+  interfere like waves.
+- The formula does not say at which angle the next photon will leave. Quantum
+  theory gives only the probability of each angle.
+
+<InsightBlock>
+A photon carries the energy $hf$ and the momentum $h/\lambda$, and light also
+interferes like a wave. Both are facts from experiments, and neither small balls
+nor classical waves explain both.
+</InsightBlock>
+
+<HistoricalMoment date="May 1923" place="St. Louis">
+  Compton’s paper appeared in the Physical Review while he was at Washington
+  University. He concluded that “a radiation quantum carries with it directed
+  momentum as well as energy”. In 1927 he shared the Nobel Prize in Physics with
+  C. T. R. Wilson, who had found a way to make the paths of charged particles
+  visible.
+</HistoricalMoment>
+
+## Common mistakes
+
+<Callout type="mistake">
+**A longer wavelength means more momentum.** It is the other way around. In
+$p = h/\lambda$ the wavelength is below the line, so the scattered photon, with
+its longer wavelength, has less momentum.
+</Callout>
+
+<Callout type="mistake">
+**$\theta$ is the angle of the electron.** It is the angle of the scattered
+photon, measured from the direction of the photon that came in. The electron
+leaves in another direction: in the figure of the collision, $\theta = 90°$ and
+the electron goes off at $44°$ on the other side.
+</Callout>
+
+<Callout type="mistake">
+**The photon slows down when it loses energy.** Light in empty space always moves
+at $c$. A photon that loses energy has a lower frequency and a longer
+wavelength, and the same speed.
+</Callout>
+
+<Callout type="mistake">
+**Using $p = mv$ for light.** With $m = 0$ it would give no momentum at all. Use
+$p = h/\lambda$ or $p = E/c$.
+</Callout>
+
+## Practice questions
+
+1. X-rays are scattered through $60°$. By how much does their wavelength grow?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   $\cos 60° = 0.5$, so
+
+   $$
+   \begin{aligned}
+   \Delta\lambda &= (2.426\text{ pm})(1 - 0.5) \\
+   &= 1.21\text{ pm}
+   \end{aligned}
+   $$
+
+   You do not need the first wavelength, because the increase does not depend on
+   it.
+
+   </details>
+
+2. A sodium atom at rest absorbs one photon of yellow light with a wavelength of
+   $589$ nm. The mass of the atom is $3.82\times10^{-26}$ kg. How fast does it
+   move afterwards?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The atom takes over the momentum of the photon:
+
+   $$
+   \begin{aligned}
+   p &= \frac{6.626\times10^{-34}\text{ J s}}{589\times10^{-9}\text{ m}} \\
+   &= 1.12\times10^{-27}\text{ kg m/s}
+   \end{aligned}
+   $$
+
+   The atom is slow, so $p = mv$ is fine for the atom:
+
+   $$
+   \begin{aligned}
+   v &= \frac{1.12\times10^{-27}\text{ kg m/s}}{3.82\times10^{-26}\text{ kg}} \\
+   &= 0.029\text{ m/s}
+   \end{aligned}
+   $$
+
+   That is about $3$ cm each second. An atom that flies at $600$ m/s would need
+   about $20\,000$ such pushes, all against its motion, to stop. Laser cooling
+   slows atoms in this way.
+
+   </details>
+
+3. Loosely held electrons scatter some X-rays, and their wavelength grows by
+   $1.00$ pm. Through what angle were these X-rays scattered?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   Solve the formula for the cosine:
+
+   $$
+   \begin{aligned}
+   \cos\theta &= 1 - \frac{1.00\text{ pm}}{2.426\text{ pm}} \\
+   &= 0.588
+   \end{aligned}
+   $$
+
+   The inverse cosine gives $\theta = 54°$. The increase is less than one Compton
+   wavelength, so the angle is less than $90°$.
+
+   </details>
+
+4. A friend says: "The X-rays lost energy in the graphite, so they came out
+   slower." What would you correct?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The first half is right. Photons that hit loosely held electrons came out
+   with less energy. But they did not come out slower, because light in empty
+   space always has the speed $c$. By $E = hc/\lambda$, less energy shows up as a
+   longer wavelength.
+
+   </details>
+
+<PracticeLinks problems={practiceProblems} />
+
+## Summary
+
+- A photon of wavelength $\lambda$ has the energy $E = hc/\lambda$ and the momentum
+  $p = E/c = h/\lambda$. It has no mass, and $p = mv$ does not apply to it.
+- X-rays scattered by loosely held electrons come out with a longer wavelength.
+  A classical wave would keep its wavelength.
+- Conservation of energy and momentum gives
+  $\Delta\lambda = (h/m_ec)(1-\cos\theta)$, with $h/m_ec = 2.426$ pm.
+- The increase depends only on the angle. It is largest at $180°$, $4.85$ pm.
+- For visible light the same few picometers are a tiny part of the wavelength.
+- A photon is not a small ball with a path. Light also shows interference.
+
+## Sources
+
+- A. H. Compton, [A Quantum Theory of the Scattering of X-rays by Light Elements](https://doi.org/10.1103/PhysRev.21.483), Physical Review 21, 483 (1923).
+- A. H. Compton, [The Spectrum of Scattered X-Rays](https://doi.org/10.1103/PhysRev.22.409), Physical Review 22, 409 (1923), for the two lines.
+- OpenStax, University Physics, volume 3, [section 6.3, The Compton Effect](https://openstax.org/books/university-physics-volume-3/pages/6-3-the-compton-effect).
+- OpenStax, University Physics, volume 2, [section 16.4, Momentum and Radiation Pressure](https://openstax.org/books/university-physics-volume-2/pages/16-4-momentum-and-radiation-pressure).
+- NIST, CODATA 2022 value of the [Compton wavelength](https://physics.nist.gov/cgi-bin/cuu/Value?ecomwl).
+- NIST, [ionization energy of carbon](https://physics.nist.gov/PhysRefData/Handbook/Tables/carbontable1.htm).
+- Particle Data Group, [limits on the mass of the photon](https://pdg.lbl.gov/2024/listings/rpp2024-list-photon.pdf) (2024).
+- The Nobel Foundation, [The Nobel Prize in Physics 1927](https://www.nobelprize.org/prizes/physics/1927/summary/).
+
+Next: [Atomic Spectra and the Bohr Model](/lessons/quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model),
+where the energy of a photon shows the steps between the energies of an atom.
+Later, [Matter Waves and the de Broglie Wavelength](/lessons/quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength)
+turns $p = h/\lambda$ around and gives an electron a wavelength.

@@ -35,7 +35,7 @@ export const sharedMotionalModeMechanism: MultipleChoiceProblem = {
   hints: [
     { text: "Ions in one trap sit in a chain, held apart by their mutual repulsion, and vibrate together like coupled pendulums." },
     { text: "That collective motion is a quantum degree of freedom in its own right, and a laser can couple an ion's internal state to it." },
-    { text: "Excite the shared motion conditionally on one ion's state, then let the other ion respond to that motion." },
+    { text: "A two-qubit gate needs what happens to the second ion to depend on the first ion's state. Ask what both ions are coupled to that could pass that dependence along." },
   ],
   solution: {
     steps: [{ description: "The shared motional mode is the intermediary: one ion's internal state couples into it, the other ion's internal state responds to it, and the two end up entangled without ever touching." }],

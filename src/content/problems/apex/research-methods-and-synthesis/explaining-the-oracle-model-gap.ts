@@ -23,12 +23,12 @@ export const explainingTheOracleModelGap: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["oracle", "black box", "black-box", "query access", "query model", "query lower bound", "only query", "not allowed to look", "cannot look inside", "can not look inside"],
+        phrases: ["oracle", "black box", "black-box", "query access", "query model", "query lower bound", "only query", "not allowed to look", "cannot look inside", "can not look inside", "locked box", "ask the box", "peek", "relativized", "sealed box", "question box"],
         missingFeedback:
           "Name the access model Theorem 4.2 assumes. Everything narrow about its scope follows from that one word.",
       },
       {
-        phrases: ["explicit", "not unconditional", "not proven", "does not extend", "doesn't extend", "different setting", "written out", "see inside", "look at", "says nothing", "real instances", "abstract drops", "only holds", "only covers", "only for", "only against", "only proven", "proven only", "can only"],
+        phrases: ["explicit", "not unconditional", "not proven", "does not extend", "doesn't extend", "different setting", "written out", "see inside", "look at", "says nothing", "real instances", "abstract drops", "only holds", "only covers", "only for", "only against", "only proven", "proven only", "can only", "only counts", "only faster","if you write the matrix down", "cant see inside", "without this condition", "too strong", "overstate", "only compares", "compares only", "restricted to", "restriction", "query limited", "says nothing about", "real life", "where you see everything", "nothing outside", "beyond it", "narrow because", "unrelativized", "every computer", "any computer"],
         missingFeedback:
           "You have named the model. Now say what the abstract's unqualified phrase would have to cover instead, and whether the theorem reaches that far.",
       },
@@ -59,7 +59,7 @@ export const explainingTheOracleModelGap: ConceptualProblem = {
           "same model",
           "same thing",
           "same setup",
-          "same construction",
+          "same construction", "same game", "too little", "small tests", "small simulations", "small numerics", "small n", "finite", "consistency check", "sanity check", "repeat that", "illustrative", "classically trivial", "classically simulable", "are little", "toy size", "same access model",
         ],
         missingFeedback:
           "The restriction on the theorem is covered. The numerics are a separate problem. Runs at $n \\le 20$ sit inside the very construction the theorem already covers, and they sample one narrow band of sizes. Say what that means about what they can and cannot carry.",

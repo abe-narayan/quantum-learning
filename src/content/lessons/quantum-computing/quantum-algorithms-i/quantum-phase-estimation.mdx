@@ -41,7 +41,7 @@ Every <Term id="eigenvalue-eigenvector">eigenstate</Term> of a unitary $U$ satis
 for some phase $\varphi\in[0,1)$, and that one number is everything
 $U$ does to the eigenstate. **<Term id="quantum-phase-estimation">Quantum phase estimation (QPE)</Term>** reads
 $\varphi$ out into an ordinary qubit register, as a binary fraction, using
-nothing but controlled-$U$ applications and the inverse QFT.
+Hadamards, controlled-$U$ applications and the inverse QFT.
 
 Shor's algorithm is
 phase estimation applied to a modular-multiplication unitary, and the
@@ -87,8 +87,23 @@ $\frac{1}{\sqrt{2^t}}\sum_{x=0}^{2^t-1}|x\rangle$, with $x$'s bits the
 precision qubits. Each controlled-$U^{2^{t-1-q}}$, conditioned on
 precision qubit $q$ being $1$, multiplies the eigenstate by
 $e^{2\pi i\varphi\cdot2^{t-1-q}}$ (since $|\psi\rangle$ is a $U$-eigenstate,
-applying $U^{2^{t-1-q}}$ just raises the eigenvalue to that power). The
-contributions from every qubit whose bit is set in $x$ add up in the exponent
+applying $U^{2^{t-1-q}}$ just raises the eigenvalue to that power).
+
+That factor ends up on the precision qubit. When a qubit in
+$(|0\rangle+|1\rangle)/\sqrt2$ controls $U^m$, only its $|1\rangle$ branch
+applies $U^m$, which gives
+
+$$
+\begin{aligned}
+&\frac{|0\rangle|\psi\rangle+|1\rangle U^m|\psi\rangle}{\sqrt2} \\
+&\quad =\frac{|0\rangle+e^{2\pi i\varphi m}|1\rangle}{\sqrt2}\,|\psi\rangle
+\end{aligned}
+$$
+
+This is [phase kickback](/lessons/quantum-computing/quantum-algorithms-i/phase-kickback).
+The eigenstate is unchanged.
+
+The contributions from every qubit whose bit is set in $x$ add up in the exponent
 to exactly $e^{2\pi i\varphi x}$, because $x=\sum_q b_q2^{t-1-q}$ (the
 ordinary binary expansion, MSB-first) is the sum of the individual bit
 contributions. So after all controlled-$U$ applications:
@@ -150,6 +165,11 @@ qubit is still in $|1\rangle$.
 So all the probability is on outcome $3$ and the other seven outcomes have
 none. That is what "exactly representable" means in practice.
 
+You can check this qubit by qubit. The controlled $U^4$, $U^2$ and $U$ write
+$\frac32$, $\frac34$ and $\frac38$ of a turn on qubits $0$, $1$ and $2$.
+Without the whole turn these are $0.1_2$, $0.11_2$ and $0.011_2$, the three
+phases in the product form of $\text{QFT}|011\rangle$.
+
 ## What happens when the phase does not fit
 
 The derivation needed $\varphi N$ to be an integer at one step.
@@ -173,6 +193,12 @@ while the two outcomes on either side of it keep about the same share of the
 probability between them.
 
 <PhaseBins />
+
+With $t$ precision qubits the readout moves in steps of $1/2^t$, and one run
+lands within one step of the phase with probability at least
+$8/\pi^2\approx0.81$. The circuit applies $U$ a total of
+$1+2+\cdots+2^{t-1}=2^t-1$ times, so each extra bit about doubles the work:
+$t=10$ gives steps of about $0.001$ and takes $1023$ applications.
 
 <Callout type="mistake">
 **Expecting an exact answer for a phase not representable in $t$ bits.**

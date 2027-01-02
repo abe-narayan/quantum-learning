@@ -64,11 +64,11 @@ export const lessonMeta = {
 
 ## When are two observables compatible?
 
-The course From Classical to Quantum proved that commuting observables have no
-uncertainty tradeoff: $[A,B]=0$ makes the general bound $\Delta A\,\Delta
-B\ge\tfrac12|\langle[A,B]\rangle|$ vacuous ($\ge 0$, always true). That
-ran in one direction only. Underneath it is a statement about shared
-eigenbases, and that one goes both ways.
+The course From Classical to Quantum showed that when $[A,B]=0$ the general
+bound $\Delta A\,\Delta B\ge\tfrac12|\langle[A,B]\rangle|$ reads
+$\Delta A\,\Delta B\ge 0$, which forbids nothing. That alone does not produce
+a state with both values sharp. Producing one takes a theorem about shared
+eigenbases, and that theorem goes both ways.
 
 ## What has to be proved
 
@@ -111,11 +111,11 @@ A\big(B|a\rangle\big) &= (AB)|a\rangle = (BA)|a\rangle \\
 \end{aligned}
 $$
 
-using $AB=BA$ in the middle step. So $B|a\rangle$ is *also* an
-eigenvector of $A$ with eigenvalue $a$, but the eigenvalue $a$ is
+using $AB=BA$ in the middle step. So $B|a\rangle$ is either zero or *also* an
+eigenvector of $A$ with eigenvalue $a$. The eigenvalue $a$ is
 nondegenerate, so its eigenspace is only one-dimensional, meaning
 $B|a\rangle$ must be proportional to $|a\rangle$:
-$B|a\rangle=\mu|a\rangle$ for some scalar $\mu$. That is the statement
+$B|a\rangle=\mu|a\rangle$ for some scalar $\mu$, possibly zero. That is the statement
 that $|a\rangle$ is *also* an eigenvector of $B$, with eigenvalue $\mu$.
 Since this holds for every nondegenerate eigenvector of
 $A$, $A$ and $B$ share an eigenbasis wherever $A$'s spectrum is
@@ -221,7 +221,8 @@ $Z$-rotation to it, once in each order.
 **Assuming any two Hermitian operators share *some* common eigenvector.**
 Even that weaker property is not guaranteed, let alone a full eigen*basis*:
 for a generic pair with $[A,B]\ne0$, *no* nonzero vector is an
-eigenvector of both.
+eigenvector of both. Particular pairs in three or more dimensions can still
+share a few. What $[A,B]\ne0$ rules out is a complete basis of them.
 </Callout>
 
 <Callout type="mistake">
@@ -293,8 +294,8 @@ itself.
    single shared vector.
 
    Spelled out, the derivation above showed that for any eigenvector
-   $|a\rangle$ of $A$, commuting makes $B|a\rangle$ another eigenvector of
-   $A$ with the same eigenvalue $a$. Nondegeneracy says that eigenspace is
+   $|a\rangle$ of $A$, commuting gives $A(B|a\rangle)=a(B|a\rangle)$, so
+   $B|a\rangle$ lies in the eigenspace of $a$. Nondegeneracy says that eigenspace is
    one-dimensional, so $B|a\rangle$ has nowhere to go but back along
    $|a\rangle$: $B|a\rangle=\mu|a\rangle$. Nothing in that chain singled
    out which eigenvector was chosen, so it runs identically for each of
@@ -307,8 +308,8 @@ itself.
    generally not an eigenvector of $A$ at all, and $A$ and $B$ typically
    share no nonzero eigenvector, as the Common Mistakes note warns.
 
-   Drop nondegeneracy, and $B|a\rangle$ is still an $A$-eigenvector with
-   eigenvalue $a$, but now the eigenspace has room. $B|a\rangle$ can be
+   Drop nondegeneracy, and $B|a\rangle$ still lies in the eigenspace of
+   $a$, but now the eigenspace has room. $B|a\rangle$ can be
    some *other* vector inside it, and $|a\rangle$ need not be an eigenvector
    of $B$. The conclusion is recovered, but only after an extra step:
    $B$ restricted to that eigenspace is Hermitian on it and has its own

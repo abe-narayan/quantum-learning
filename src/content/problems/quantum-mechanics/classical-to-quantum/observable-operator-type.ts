@@ -26,7 +26,7 @@ export const observableOperatorType: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Unitary operators are what Postulate 4 requires for dynamics, not observables.",
+      b: "Unitary operators are what Postulate 4 requires for dynamics. Their eigenvalues are complex numbers of modulus 1, so in general they cannot be measured values.",
       c: "Anti-Hermitian operators have purely imaginary expectation values, the opposite of what a real-valued measurement outcome needs.",
       d: "Most invertible operators aren't Hermitian and would allow complex eigenvalues, which can't be measurement outcomes.",
     },
@@ -44,7 +44,7 @@ export const observableOperatorType: MultipleChoiceProblem = {
     finalAnswer: "Hermitian, the class that has real eigenvalues together with an orthonormal eigenbasis.",
   },
   explanation: {
-    correctIdea: "Postulate 2's requirement traces back to the real-eigenvalue theorem for Hermitian operators.",
+    correctIdea: "Measured values are real numbers and the outcome probabilities must add to 1. A Hermitian operator has real eigenvalues and an orthonormal set of eigenstates, which gives both.",
     whyCorrect: "Real measurement outcomes require real eigenvalues and the Born rule requires an orthonormal eigenbasis, and Hermiticity secures both.",
     whyWrong: [
       { optionId: "b", text: "Names the requirement Postulate 4 places on dynamics, which is a different postulate with a different justification." },

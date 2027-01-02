@@ -22,12 +22,12 @@ export const qubitAsInstanceOfPostulates: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["two-dimensional", "2-dimensional", "two-level", "c^2", "c2", "dimension 2", "two dimensions", "2d hilbert space", "dimension two", "two dimen", "2 dimen", "2d", "dim 2", "two basis", "two state"],
+        phrases: ["two-dimensional", "2-dimensional", "two-level", "c^2", "c2", "dimension 2", "two dimensions", "2d hilbert space", "dimension two", "two dimen", "2 dimen", "2d", "dim 2", "two basis", "two state", "smallest quantum system", "smallest nontrivial", "minimal nontrivial", "2 level", "C^2", "two-level system", "vector in C"],
         missingFeedback:
           "Say what a qubit is, as a mathematical object, in the vocabulary the postulates themselves use.",
       },
       {
-        phrases: ["same postulates", "general framework", "not new physics", "specific instance", "special case", "no new postulates", "same four postulates", "no new rules", "nothing new", "no extra rules", "specialization", "no separate rules", "nothing extra", "nothing beyond", "nothing more", "no extra", "no new", "no additional", "does not need", "doesnt need", "are enough", "is enough", "described completely", "completely described", "postulates cover"],
+        phrases: ["same postulates", "general framework", "not new physics", "specific instance", "special case", "no new postulates", "same four postulates", "no new rules", "nothing new", "no extra rules", "specialization", "no separate rules", "nothing extra", "nothing beyond", "nothing more", "no extra", "no new", "no additional", "does not need", "doesnt need", "enough", "suffice", "sufficient", "cover it", "described completely", "completely described", "dont need to add", "do not need any", "no other rule", "needs no other", "no rule beyond", "nothing qubit specific", "no fifth", "without amendment", "just the postulates", "nothing added", "no supplementary", "no supplementation", "everything else is", "vocabulary not physics", "apply as they are", "postulates apply", "no extras"],
         missingFeedback:
           "You have said what the object is. Now say what the postulates have to be given for it, and answer the question directly: is anything added?",
       },

@@ -193,10 +193,15 @@ export const lessonMeta = {
 
 ## From one qubit to many
 
-The one-qubit example was too small to show what happens to that training
+The one-qubit [VQE worked example](/lessons/quantum-computing/quantum-algorithms-ii/vqe-a-worked-toy-example)
+was too small to show what happens to that training
 process as the ansatz scales up to real problem sizes. Gradients get
 exponentially harder to find as the circuit grows, and the cost is paid in
 shots.
+
+This is a **barren plateau**: over random parameter settings, the variance
+of the gradient falls exponentially as qubits are added, so nearly every
+random starting point looks level.
 
 ## The mean and variance of the gradient
 
@@ -364,6 +369,33 @@ scaling, although five noisy points cannot by themselves rule out a
 somewhat slower law; the exponential form rests on the theorem), a
 measured factor of roughly $17\times$ shrinkage from $n=2$ to $n=6$.
 
+### An exact value to compare with
+
+If everything after the first gate were Haar-random, the variance would be
+exactly
+
+$$
+\mathrm{Var}=\frac{2^{n-1}}{4^n-1}\approx2^{-(n+1)}
+$$
+
+For $n=2$ to $6$ this gives $0.133$, $0.063$, $0.031$, $0.0156$ and
+$0.0078$. The measured variances are within 14% of these.
+
+<details className="answer-reveal">
+<summary>Where the formula comes from</summary>
+
+The first gate is an $R_y$ on qubit $0$, and for its angle
+$\partial C/\partial\theta_0=\mathrm{Im}\,\langle\phi|O|\chi\rangle$. Here
+$|\phi\rangle$ is the state just after that gate,
+$|\chi\rangle=Y|\phi\rangle$ (with $Y$ on qubit $0$) is orthogonal to it,
+and $O=V^\dagger Z^{\otimes n}V$, where $V$ is the rest of the circuit. For
+Haar-random $V$ in $d=2^n$ dimensions the average of
+$|\langle\phi|O|\chi\rangle|^2$ is $d/(d^2-1)$, a standard Haar integral.
+The phase is uniformly random, so the imaginary part carries half of it,
+and the mean is zero.
+
+</details>
+
 ### Cost curves along one parameter
 
 Fix every parameter except the one being differentiated at a random
@@ -444,15 +476,17 @@ $n$ and shallow depth, only becoming clean once the depth scales
 appropriately with $n$, as it does in the deeper ($4n$-layer) numbers
 used above. This limits what the concentration argument covers; it is no
 way out of the plateau. With a global cost like $Z^{\otimes n}$, shallow
-circuits have exponentially vanishing gradients too (Cerezo and
-coauthors, 2021).
+circuits can have exponentially vanishing gradients too: Cerezo and
+coauthors (2021) proved it for layered circuits built from small random
+blocks.
 </Callout>
 
 <Callout type="mistake">
 **Concluding that VQE is therefore useless at any real qubit count.**
-Either of two things is enough to produce a barren plateau: a circuit
-deep enough to be "sufficiently random", whatever the observable, or a
-*global* cost function like $Z^{\otimes n}$, even on a shallow circuit.
+Even without noise, either of two things can produce a barren plateau: a
+circuit deep enough to be "sufficiently random", whatever the observable,
+or a *global* cost function like $Z^{\otimes n}$, even on shallow layered
+circuits of random blocks.
 So the mitigations work together: shallower, problem-tailored ansätze
 (not generic random circuits) combined with *local* cost functions
 (few-qubit terms in place of an all-qubit observable) are active,
@@ -460,6 +494,17 @@ partially effective strategies in real research; the
 phenomenon derived here is an obstacle for the generic case, not
 a no-go theorem for every possible variational circuit design.
 </Callout>
+
+## Does noise, or a gradient-free optimizer, change this?
+
+Noise makes it worse. Under local Pauli noise that shrinks all three Bloch
+components of every qubit, in circuits whose depth grows linearly with $n$,
+the gradient vanishes exponentially for any parameter values, not only for
+random ones (Wang and coauthors, 2021).
+
+Giving up gradients does not help. Optimizers such as Nelder-Mead and
+COBYLA compare cost values, and in a barren plateau those differences are
+exponentially small too (Arrasmith and coauthors, 2021).
 
 ## Practice questions
 
@@ -574,8 +619,8 @@ a no-go theorem for every possible variational circuit design.
    $n=2$ to $n=3$ before turning over. The theorem does not yet cover a
    shallow circuit. That is a limit of this argument, not a promise that shallow
    circuits train: with a global cost such as $Z^{\otimes n}$ the variance
-   still vanishes exponentially at constant depth, by the different argument
-   in Question 4.
+   can still vanish exponentially at constant depth, by the different
+   argument in Question 4.
 
    The two results also differ in logical type. The mean result
    is exact at every finite $n$ and every depth. The variance result is
@@ -691,8 +736,8 @@ a no-go theorem for every possible variational circuit design.
    has effective dimension $2^{O(d)}$ rather than $2^n$, and concentration
    of measure is correspondingly weaker. For $Z^{\otimes n}$ the
    observable's support is all $n$ qubits from the outset, so the effective
-   dimension is $2^n$ immediately and the concentration is exponential in
-   $n$ at any depth at all.
+   dimension is $2^n$ immediately. In layered circuits of random blocks the
+   concentration is then exponential in $n$ even at small depth.
 
    This is the content of the cost-function-dependent barren plateau
    result (Cerezo, Sone, Volkoff, Cincio and Coles, 2021): for a global
@@ -723,7 +768,7 @@ a no-go theorem for every possible variational circuit design.
   by a short, elementary and rigorous derivation.
 - The gradient's *variance* shrinks as $O(2^{-n})$ for sufficiently deep,
   sufficiently random ansätze (and, for global cost functions, even for
-  shallow ones), via
+  shallow layered circuits of random blocks), via
   concentration of measure (Lévy's lemma / McClean et al. 2018, cited
   rather than fully re-derived). This, and not the zero mean, is the
   barren plateau.

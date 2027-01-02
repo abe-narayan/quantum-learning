@@ -93,7 +93,7 @@ const ROWS: { name: string; order: readonly Turn[] }[] = [
 ];
 
 const LABEL =
-  "A closed book turned a quarter turn about two axes, in both orders. It starts lying flat with its cover up. Turned about x and then about y, it ends standing with its spine on top and the cover facing away. Turned about y and then about x, it ends standing upright with the cover facing forward.";
+  "A closed book turned a quarter turn about two axes, in both orders. It starts lying flat with its cover up. Turned about x and then about y, it ends standing with its spine on top and the cover on the left, out of sight. Turned about y and then about x, it ends standing upright with the cover facing forward.";
 
 /** Two quarter turns do not commute: the same two turns of a book in both orders. */
 export function BookTurns() {
@@ -133,7 +133,7 @@ export function BookTurns() {
       className="not-prose"
       caption="A closed book given two quarter turns, each counterclockwise seen from the end of its axis. The spine is dark and the cover has a label. The same two turns in the other order leave the book in a different position."
     >
-      <FigureCanvas label={LABEL} draw={draw} />
+      <FigureCanvas shrink label={LABEL} draw={draw} />
     </Figure>
   );
 }

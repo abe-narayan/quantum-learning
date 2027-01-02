@@ -65,6 +65,11 @@ entangled pair needs the same kind of description, and there nobody flips any
 coins ([Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states)
 shows why).
 
+A **pure state** is one that a single ket describes. A **mixed state** has no
+ket of its own, and its density matrix is a weighted average of the matrices
+of two or more kets. The test is $\text{Tr}(\rho^2)$, which is 1 for a pure
+state and less than 1 for a mixed one.
+
 ## Mixtures and superpositions
 
 ### Building a mixture
@@ -192,6 +197,16 @@ signals a mixture, down to a minimum of $1/d$ in dimension $d$, reached only
 by the maximally mixed state. The Bloch ball below gives the proof for a
 single qubit, and the lesson [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information)
 adds the entropy that goes with it.
+
+This also shows why no ket describes the coin flip. For any ket,
+$\rho^2=|\psi\rangle\langle\psi|\psi\rangle\langle\psi|=\rho$, so
+$\text{Tr}(\rho^2)=\text{Tr}(\rho)=1$, and the mixture gives $0.5$.
+
+Because $\rho$ is Hermitian, $\text{Tr}(\rho^2)$ is the sum of
+$|\rho_{ij}|^2$ over every entry. For
+$\rho=\begin{pmatrix}0.7&0.2\\0.2&0.3\end{pmatrix}$ that is
+$0.49+0.04+0.04+0.09=0.66$, so the state is mixed, although its off-diagonal
+entries are not zero.
 
 ### Mixed states inside the Bloch ball
 

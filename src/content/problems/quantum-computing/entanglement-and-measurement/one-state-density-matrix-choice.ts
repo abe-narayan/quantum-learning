@@ -28,7 +28,7 @@ export const oneStateDensityMatrixChoice: MultipleChoiceProblem = {
     optionFeedback: {
       b: "That is $\\rho$ for $|0\\rangle$, not $|1\\rangle$. Check which basis vector carries the amplitude.",
       c: "That matrix is not an outer product of $|1\\rangle$ with itself. It carries off-diagonal entries, and $|1\\rangle\\langle 1|$ is diagonal.",
-      d: "That matrix isn't Hermitian, so it can't be any valid density matrix.",
+      d: "That is $|0\\rangle\\langle1|$, which has two different states in the outer product. It isn't Hermitian, so it can't be any valid density matrix.",
     },
     defaultIncorrectFeedback: "Compute the outer product directly: $|1\\rangle\\langle 1| = (0,1)^{T}(0,1)$.",
   },
@@ -48,7 +48,7 @@ export const oneStateDensityMatrixChoice: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "The outer product of $|1\\rangle$ with itself puts a 1 in the bottom-right corner and 0 everywhere else.",
-    whyCorrect: "Direct matrix multiplication of the column and row vectors gives exactly this matrix.",
+    whyCorrect: "The diagonal entries are the probabilities of reading 0 and 1, and a qubit in $|1\\rangle$ always reads 1.",
     whyWrong: [
       { optionId: "b", text: "The density matrix of $|0\\rangle$, with the 1 in the wrong corner." },
       { optionId: "c", text: "Off-diagonal where $|1\\rangle\\langle 1|$ is diagonal. Its trace is 0, so it is not a density matrix at all." },

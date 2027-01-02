@@ -39,13 +39,13 @@ export const stateWithCertainPlusOutcome: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "Use $P(+)=\\left|\\frac{\\alpha+\\beta}{\\sqrt2}\\right|^2$ and check which option's amplitudes make this exactly 1.",
   },
   hints: [
-    { text: "Certainty in a basis means the state is already one of that basis's own states, so ask which option lives in the X basis." },
-    { text: "Try each option's amplitudes in the X-basis formula and see which one gives exactly 1." },
-    { text: "For a state $\\alpha|0\\rangle+\\beta|1\\rangle$, $P(+)=\\tfrac12|\\alpha+\\beta|^2$, so certainty needs $|\\alpha+\\beta|^2 = 2$. Which option reaches that?" },
+    { text: "Certainty of the outcome $+$ means the state is already the X basis's own $+$ state, so test each option against that." },
+    { text: "For a state $\\alpha|0\\rangle+\\beta|1\\rangle$, $P(+)=\\tfrac12|\\alpha+\\beta|^2$, so certainty needs $|\\alpha+\\beta|^2 = 2$." },
+    { text: "For each option, read off $\\alpha$ and $\\beta$, add them, and then take the squared modulus of the sum." },
   ],
   solution: {
     steps: [
-      { description: "$P(+) = 1$ requires the state's overlap with $|+\\rangle$ to have magnitude 1, which only happens when the state equals $|+\\rangle$ itself." },
+      { description: "$P(+) = 1$ requires the state's overlap with $|+\\rangle$ to have magnitude 1, which only happens when the state equals $|+\\rangle$ itself, up to a global phase." },
       {
         description: "Check directly: applying H to $|+\\rangle$ gives $|0\\rangle$ exactly, so measuring afterward (equivalent to X-basis measurement) always returns the $+$ outcome.",
         latex: `P(+)_{|+\\rangle} = ${pPlusForPlusState.toFixed(4)}`,

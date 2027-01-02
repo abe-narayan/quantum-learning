@@ -24,7 +24,7 @@ export const shellCapacityNEquals4: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0,
-    incorrectFeedback: "If you got 16, you counted the orbitals but forgot that each one holds two electrons of opposite spin. Also check the order of operations: square n first, then multiply by 2.",
+    incorrectFeedback: "Count the orbitals in the shell first: there are $n^{2}$ of them. Then allow two electrons of opposite spin in each.",
     nearMisses: [
       { value: 16, feedback: "16 is $n^{2}$, the orbital count. Each orbital takes two electrons of opposite spin." },
       { value: 64, feedback: "64 is $(2n)^{2}$, doubling before squaring. Square $n$ first, then double." },

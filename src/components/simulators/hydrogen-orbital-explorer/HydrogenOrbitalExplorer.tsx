@@ -243,7 +243,7 @@ export function HydrogenOrbitalExplorer({ initialOrbitalId = "2pz" }: { initialO
         shell ? (
           <>
             The shell between {range} holds {share} of the probability, and {inShell.toLocaleString("en-US")} of the{" "}
-            {count.toLocaleString("en-US")} dots are in it.
+            {count.toLocaleString("en-US")} dots {inShell === 1 ? "is" : "are"} in it.
           </>
         ) : (
           <>
@@ -256,7 +256,7 @@ export function HydrogenOrbitalExplorer({ initialOrbitalId = "2pz" }: { initialO
         !shell
           ? suggestion(orbital)
           : onNode
-            ? "This shell lies across a node, and very few dots land there."
+            ? "This shell lies across a node, and few dots land there."
             : atPeak
               ? leaveThePeak(orbital)
               : "Move the knob to where the curve is highest and watch the shell fill."

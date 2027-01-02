@@ -39,7 +39,7 @@ export const latticeSurgeryMergeSplitMeasuredOperatorMc: MultipleChoiceProblem =
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "The operator is right and the back-action is not. $|+\\rangle_L$ is not an eigenstate of $Z_{L_1}Z_{L_2}$, so the merge cannot leave it where it was: the joint state splits into two computational-basis branches and the reported outcome selects one of them. The rule is not 'Z-type checks leave X-type information alone'; it is that a measurement disturbs whatever the state was not already an eigenstate of.",
+      b: "The operator is right and the back-action is not. $|+\\rangle_L|0\\rangle_L$ is not an eigenstate of $Z_{L_1}Z_{L_2}$, so the merge cannot leave it where it was: the joint state splits into two computational-basis branches and the reported outcome selects one of them. The rule is not 'Z-type checks leave X-type information alone'; it is that a measurement disturbs whatever the state was not already an eigenstate of.",
       c: "This is the reading the lesson warns against by name. The seam generators multiply together into the product of the two patches' logical $Z$ operators, and the product is the only thing the syndrome reports. The seam reads neither patch's $Z$ on its own, just as measuring $Z\\otimes Z$ on two bare qubits records a parity without recording either bit. Both values can be worked out here only because $L_2$ was already known to be in $|0\\rangle_L$: that knowledge comes from the preparation, not from the measurement.",
       d: "Boundary type decides which logical operator a merge reads, but not in the direction this option assumes. These patches face each other along their rough edges, where the truncated stabilizers are the face ($X$-type) ones and each patch's logical $X$ string terminates. The gap column between two rough edges carries new vertex ($Z$-type) sites, so the generators the merge switches on are $Z$-type and their product is $Z_{L_1}Z_{L_2}$. A smooth-boundary merge is the one that measures the product of the two logical $X$ operators.",
     },
@@ -48,8 +48,8 @@ export const latticeSurgeryMergeSplitMeasuredOperatorMc: MultipleChoiceProblem =
   },
   hints: [
     { text: "Which stabilizer type the seam turns on depends on which boundary the gap runs along. These patches meet along the edges where each one's logical X string terminates, and the merge measures the logical that runs parallel to the seam, not the one that ends on it." },
-    { text: "Write $|+\\rangle_L |0\\rangle_L$ out in the two patches' computational basis, then ask which of its terms the operator you just named is an eigenvector of." },
-    { text: "Two of the four readings agree on the operator and disagree about what happened to $L_1$. Settle that half by asking what a projective measurement does to a state that is not already an eigenstate of the measured operator." },
+    { text: "Write $|+\\rangle_L |0\\rangle_L$ out in the two patches' computational basis, then ask what each term's eigenvalue is under the operator you just named." },
+    { text: "Once you have the operator, ask what a projective measurement does to a state that is not already an eigenstate of it." },
   ],
   solution: {
     steps: [
@@ -63,7 +63,7 @@ export const latticeSurgeryMergeSplitMeasuredOperatorMc: MultipleChoiceProblem =
       },
       {
         description:
-          "Outcome $m=-1$ projects onto the second term, leaving $|1\\rangle_{L_1}|0\\rangle_{L_2}$. The parity is now fixed at odd, and $L_1$ sits in a definite $Z$ eigenstate: the $X_{L_1}$-definite superposition it started in is gone. That is the lesson's Case 2, run with the other outcome.",
+          "Outcome $m=-1$ projects onto the second term, leaving $|1\\rangle_{L_1}|0\\rangle_{L_2}$. The parity is now fixed at odd, and $L_1$ sits in a definite $Z$ eigenstate: the $X_{L_1}$-definite superposition it started in is gone. That is the lesson's Case 2, with outcome $-1$.",
       },
       {
         description:

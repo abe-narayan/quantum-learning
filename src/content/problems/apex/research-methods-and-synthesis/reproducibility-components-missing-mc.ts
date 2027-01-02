@@ -40,16 +40,16 @@ export const reproducibilityComponentsMissingMc: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "The Calibration lesson showed that a real device's performance (gate fidelities, decoherence times, readout asymmetry) drifts day to day. The same physical device, named correctly, can still perform differently a week later without a calibration snapshot attached. A device model name alone does not fix this.",
-      c: "Treats the two hardest gaps as house style. Calibration drifts day to day on the same physical device, and Quantum Error Mitigation's own worked example turned an 80% raw measurement into a 94% corrected one, a swing that came entirely from an unstated post-processing choice.",
+      c: "Treats the two hardest gaps as house style. Calibration drifts day to day on the same physical device, and Quantum Error Mitigation's own worked example turned an 80% raw measurement into a 94% corrected one, a swing that came from post-processing alone.",
       d: "A number's precision on the page says nothing about how many shots produced it. Without the shot count and an interval, 90% could rest on one run or on a million, and a reader has no way to tell which.",
     },
     defaultIncorrectFeedback:
       "Recall the four independent components of a reproducible claim from Reproducing and Designing Experiments: exact circuit, exact hardware/simulator with calibration data, exact classical post-processing/error-mitigation pipeline, and statistical uncertainty reporting. A claim missing several of these needs all of them supplied, not just one substituted for the others.",
   },
   hints: [
-    { text: "Re-read the four components in Reproducing and Designing Experiments: are the four components independent of each other, or does fixing one automatically fix the others?" },
+    { text: "Using Reproducing and Designing Experiments, list what another group would need in hand to repeat this run and check the 90% figure." },
     { text: "Consider Quantum Error Mitigation's own worked example: raw 80% became corrected 94% purely from post-processing, with no change to shots or hardware. Does that mean post-processing and statistics are the same gap?" },
-    { text: "The correct option should treat all four missing pieces as separately necessary, not pick a single one as sufficient." },
+    { text: "For each item on your list, ask whether the quoted sentence supplies it, and whether knowing the other items would let you work it out." },
   ],
   solution: {
     steps: [

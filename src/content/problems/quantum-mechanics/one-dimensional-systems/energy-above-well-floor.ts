@@ -37,8 +37,8 @@ export const energyAboveWellFloor: NumericProblem = {
     finalAnswer: "$\\approx 0.7036$",
   },
   explanation: {
-    correctIdea: "This is the energy measured from the bottom of the well, the natural comparison point against the infinite well's $E_1$.",
-    whyCorrect: "Direct arithmetic on the bisection result.",
+    correctIdea: "Only energy differences are physical: taking the well's floor as zero instead of the outside shifts every energy up by $V_0$, and measured that way the ground state can be compared with the infinite well's $E_1$.",
+    whyCorrect: "The floor lies at $-V_0$ on the original scale, so the height above it is $E-(-V_0)=E+V_0$.",
     whyWrong: ["Comparing $E\\approx-4.2964$ directly to the infinite well's $E_1\\approx1.2337$ sets side by side numbers measured from two different zero points. Shift to a common reference, the well's floor, first."],
   },
 };

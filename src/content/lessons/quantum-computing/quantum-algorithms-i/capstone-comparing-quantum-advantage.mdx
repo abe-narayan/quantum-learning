@@ -41,11 +41,23 @@ Google announces that its 53-qubit Sycamore processor has sampled the output of 
 
 ## Deutsch-Jozsa and Grover compared
 
+### Exponential and quadratic speedups
+
+Both algorithms are handed a function $f$ on $n$-bit inputs as a black box,
+and each use of it is one query. Deutsch-Jozsa is promised that $f$ is either
+constant or balanced (equal to $1$ on exactly half of the inputs) and has to
+say which. Grover has to find the single input, among $N=2^n$, with $f(x)=1$.
+
+A speedup is **quadratic** when the quantum count is about the square root of
+the classical one. It is **exponential** when the classical count grows
+exponentially with $n$ and the quantum count grows only as a power of $n$, or
+not at all.
+
 ### The two query counts side by side
 
 | | Classical queries (worst case) | Quantum queries | Separation |
 |---|---|---|---|
-| Deutsch-Jozsa | $2^{n-1}+1$ (deterministic) | $1$ | Exponential, against deterministic classical algorithms only |
+| Deutsch-Jozsa | $2^{n-1}+1$ (must be certain) | $1$ | Exponential, only against classical algorithms that must be certain |
 | Grover's search | $N$ (i.e. $2^n$) | $O(\sqrt N)=O(2^{n/2})$ | Quadratic |
 
 Deutsch-Jozsa's single query comes from the exact $\pm1$/$0$ amplitude
@@ -108,9 +120,10 @@ to be constant or balanced and nothing else.
 
 Remove the promise (ask "is $f$ constant?" for an arbitrary $f$ with no
 guarantee) and the quantum algorithm can no longer settle the question. A
-nonzero outcome still proves $f$ is not constant, but all zeros proves
-nothing, because the derivation used the promise to rule out every amplitude
-value except $0$ and $\pm1$. Deutsch-Jozsa's exponential separation is real,
+nonzero outcome still proves $f$ is not constant, but all zeros does not prove
+that it is, because the derivation used the promise to rule out every amplitude
+value except $0$ and $\pm1$. For large $n$, a function equal to $1$ on a single
+input gives all zeros almost every time. Deutsch-Jozsa's exponential separation is real,
 but its problem was *engineered* to show off interference, so it isn't
 evidence that exponential speedups are available whenever you want one.
 
@@ -133,6 +146,15 @@ problem than the query-count theorems address. Unless an efficient oracle
 exists for a real problem, a quadratic (or even exponential) advantage in
 queries doesn't make a faster *wall-clock* algorithm. Getting from "provably
 fewer queries" to "useful today" is often the harder job.
+
+A quadratic speedup also has to make up for a slower machine. Suppose, for
+illustration, that one Grover iteration takes $1$ millisecond and one classical
+check $1$ nanosecond. The running times, $\frac{\pi}{4}\sqrt N\times10^{-3}$ s
+and $N\times10^{-9}$ s, are equal at $N\approx6\times10^{11}$, and only larger
+searches favor the quantum machine.
+[Babbush and coauthors](https://arxiv.org/abs/2011.04149) concluded that
+quadratic speedups are unlikely to pay off on early error-corrected hardware
+unless error correction improves greatly.
 
 ## What do the two speedups have in common?
 
@@ -170,8 +192,8 @@ and the gap between "exponential" and "quadratic" only widens as $n$ grows.
 <Callout type="mistake">
 **Treating "quantum computers are exponentially faster" as a general
 fact.** In the query model it holds for specially-constructed promise
-problems like Simon's, and for Deutsch-Jozsa only against deterministic
-classical algorithms. It's false for unstructured search (Grover, quadratic,
+problems like Simon's, and for Deutsch-Jozsa only against classical
+algorithms that must be certain. It's false for unstructured search (Grover, quadratic,
 provably optimal) and false in general: most problems have no known
 <Term id="quantum-advantage-supremacy">quantum speedup</Term> at all.
 </Callout>
@@ -232,7 +254,7 @@ the ones here skip it by construction.
    separation says: *there exists* a problem on which a quantum algorithm
    beats every deterministic classical one exponentially. That is a
    statement about one engineered promise, and it collapses when the
-   classical side is allowed randomness. Grover's optimality says: *for all*
+   classical side is allowed randomness and a small chance of error. Grover's optimality says: *for all*
    quantum algorithms, unstructured search costs $\Omega(\sqrt N)$ queries.
    It is a lower bound, proved against every algorithm anyone will ever
    write, so the $\sqrt N$ is not a current best effort waiting on someone
@@ -271,7 +293,7 @@ the ones here skip it by construction.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The step is the interpretation of the boxed amplitude
+   The step is the interpretation of the final amplitude
 
    $$
    \begin{aligned}

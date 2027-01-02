@@ -123,7 +123,7 @@ export function AmplitudeLikelihoods({
       caption={`How likely each angle makes the observed count, for each depth on its own (dashed) and for all depths up to that one (filled), every curve scaled to a peak of 1. The counts are the expected values rounded to whole shots; a real run scatters around them.`}
     >
       <FigureCanvas
-        label={`Four rows over angles from 0 to 90 degrees, one for each depth ${depths.join(", ")}. A single depth above zero has several equal peaks: ${rows.map((r) => `m = ${r.depth} saw ${r.ones} ones in ${shots}`).join(", ")}. The product of the depths so far keeps one peak, at ${truth.toFixed(2)} degrees, and it narrows with each added depth.`}
+        label={`Four rows over angles from 0 to 90 degrees, one for each depth ${depths.join(", ")}. A single depth above zero has several equal peaks: ${rows.map((r) => `m = ${r.depth} saw ${r.ones} ones in ${shots}`).join(", ")}. The product of the depths so far keeps one peak, close to the true ${truth.toFixed(2)} degrees, and it narrows with each added depth.`}
         draw={draw}
         widths={[350, 640]}
       />

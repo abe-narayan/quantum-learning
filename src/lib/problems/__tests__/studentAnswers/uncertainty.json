@@ -1,0 +1,31 @@
+{
+  "a-gentler-detector": {
+    "right": [
+      "The limit is there even if nothing is disturbed. To squeeze a wave into a small space you need to combine lots of wavelengths, and wavelength sets momentum.",
+      "You never measure the same electron twice, so the kick can't matter. It's because a localized wave has to contain many different momenta.",
+      "The limit is about how the electron was prepared, not how it is measured. A wave packet that is narrow in space is made of many wavelengths.",
+      "The kick is not the reason. The position and momentum spreads are measured on separate groups of electrons. Narrow waves need a big range of wavelengths and p = h/λ.",
+      "The uncertainty is in the electron itself. If it has an exact momentum its wave goes on forever so it has no position.",
+      "the detector isn't the cause. each electron only gets measured one time, and a short pulse has lots of wavelengths in it",
+      "It is an intrinsic property of quantum particles and not a limitation of instruments. A confined wave is a mix of wavelengths.",
+      "A gentler detector changes nothing since the spread exists before you look. A wave squeezed into a small space has to contain a lot of different momenta.",
+      "You could measure position on half of them and momentum on the other half, so nothing gets kicked twice. You still get the limit because of the wave nature of electrons, p = h/lambda",
+      "The uncertainty principle is about the state of the electron, not about measuring it. If the position is sharp the wave is short, and a short wave has no definite wavelength so no definite momentum"
+    ],
+    "wrong": [
+      "With a perfect detector we could beat the limit, because the electron is a wave and a perfect detector would not disturb the wave.",
+      "The electron is measured once and gets kicked by the photon, which changes its matter wave.",
+      "It is intrinsic that every measurement gives a kick, because light comes in many wavelengths.",
+      "a perfect detector does not exist so the photon always gives the electron different momenta",
+      "The kick is built in. The photon acts like a wave and hits the electron.",
+      "A gentler detector would help, because before the measurement the electron has an exact position and the kick gives it a range of momenta.",
+      "Before you measure, the electron has one position and one momentum, we just do not know them because it behaves like a wave.",
+      "your friend is right, the electron is a wave so touching it with a perfect detector still moves it",
+      "a gentler detector uses a long wavelength and then the position is blurry",
+      "different electrons get different kicks from the photon, which has a short wavelength",
+      "because we can never know everything about the electron",
+      "light has a wavelength and a photon always gives the electron momentum h/lambda so you cannot avoid the kick",
+      "the photon has momentum h/lambda, so a gentler one with long wavelength kicks less and then the limit is beaten"
+    ]
+  }
+}

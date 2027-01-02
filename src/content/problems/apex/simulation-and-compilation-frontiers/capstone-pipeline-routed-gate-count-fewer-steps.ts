@@ -33,7 +33,7 @@ export const capstonePipelineRoutedGateCountFewerSteps: NumericProblem = {
     value,
     tolerance: 0,
     incorrectFeedback:
-      "First scale both gate types by 15 steps (not 20): two-qubit gates = $50 \\times 15 = 750$, T gates = $30 \\times 15 = 450$. Then apply the 2.5× routing multiplier to the two-qubit count only: $750 \\times 2.5 = 1875$. Add the untouched T-count: 1875 + 450.",
+      "Two multiplications act on two different quantities. Scale both per-step counts by 15 steps, not 20. Then apply the 2.5× routing multiplier to the two-qubit count only, and add the T-count, which routing leaves alone.",
     nearMisses: [
       {
         value: (rawTwoQubitGatesPerStep * 20 * swapOverheadMultiplier) + rawTGatesPerStep * 20,
@@ -55,7 +55,7 @@ export const capstonePipelineRoutedGateCountFewerSteps: NumericProblem = {
     ],
   },
   hints: [
-    { text: "Stage 2 of the capstone scales each per-step count by the number of Trotter steps: two-qubit gates = 50 x steps, T gates = 30 x steps." },
+    { text: "Stage 2 of the capstone scales each per-step count by the number of Trotter steps: two-qubit gates = 50 × steps, T gates = 30 × steps." },
     { text: "Stage 3 applies the 2.5× SWAP-overhead multiplier to the two-qubit gate count only, never to the T-count, since T gates are single-qubit and need no routing." },
     { text: "Add the two stages' outputs: the routed two-qubit count and the untouched T-count. Sanity check the result against the capstone's own 20-step total of 3100, which this shortened circuit should come in below." },
   ],
@@ -69,7 +69,7 @@ export const capstonePipelineRoutedGateCountFewerSteps: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "Trotter-step scaling (Stage 2) and routing overhead (Stage 3) are two separate multiplications applied to two different quantities. Step count scales both gate types, but the SWAP-overhead multiplier applies only to the two-qubit gate count.",
+      "Every Trotter step repeats the same gates, so both counts grow with the number of steps, but only a two-qubit gate can need SWAPs to bring its qubits next to each other.",
     whyCorrect:
       "This mirrors how the capstone computed its own 20-step numbers (1000 raw two-qubit gates → 2500 routed, 600 T gates untouched, 3100 total), re-run at 15 steps instead of 20.",
     whyWrong: [

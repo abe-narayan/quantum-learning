@@ -136,6 +136,17 @@ of $H$, for the same algebraic reason a denominator vanishes at
 resonance. The analogy stops there: for a discrete eigenvalue the blow-up
 is a pole, and for a value in a continuous spectrum it isn't.
 
+The **Green's function** is the position-space form of $R(E)$,
+$G(x,x';E)=\langle x|R(E)|x'\rangle$: the response at $x$ to a point source
+at $x'$. For $E$ outside the spectrum, the driven equation $(E-H)\psi=f$ has
+the solution
+
+$$
+\psi(x)=\int G(x,x';E)\,f(x')\,dx'.
+$$
+
+Many books define the resolvent as $(H-E)^{-1}$, the negative of the one here.
+
 ## Poles, branch cuts and Sokhotski-Plemelj
 
 ### The resolvent, derived from the spectral theorem
@@ -267,6 +278,14 @@ differs depending on which side of the axis you approach from, and a
 function with two different boundary values across a line has a cut
 there, by definition.
 
+The word retarded refers to time. With $\hbar=1$ and $\varepsilon>0$,
+
+$$
+\frac{1}{E+i\varepsilon-H}=-i\int_0^\infty e^{i(E+i\varepsilon)t}\,e^{-iHt}\,dt,
+$$
+
+so this side of the cut uses the evolution $e^{-iHt}$ only at times $t>0$.
+
 ### The free-particle Green's function, derived from a jump condition
 
 $G_0(x,x';E)\equiv\langle x|R(E)|x'\rangle$ satisfies $(E-H)G_0=\delta(x-x')$
@@ -298,6 +317,10 @@ $\mathrm{Im}\sqrt z>0$, the resolvent is
 $G(0,0;z)=-i/(\sqrt{2z}-ig)$. It has one pole, at $z=-g^2/2$, the energy of
 the bound state, and a cut along $z\ge0$, where $\mathrm{Im}\,G$ changes sign
 as you cross.
+
+The residue at the pole is $g$. That is $|\psi_b(0)|^2$ for the bound state
+$\psi_b(x)=\sqrt g\,e^{-g|x|}$, the projector $|\psi_b\rangle\langle\psi_b|$
+evaluated at the origin.
 
 <ResolventPlane />
 

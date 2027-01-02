@@ -28,7 +28,7 @@ export const simonOracleOutputS10X3: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "For $n=2$, hidden string $s=10$ (binary), the oracle is $f(x)=\\min(x,x\\oplus s)$. Using the same method as the Worked Example (which covered $s=01$), compute $f(11)$ (i.e. $x=3$) as a decimal integer (interpret the 2-bit binary output as a decimal number, e.g. binary $01 \\to 1$).",
+      "For $n=2$, hidden string $s=10$ (binary), the oracle is $f(x)=\\min(x,x\\oplus s)$, where $\\oplus$ is bitwise XOR and $\\min$ compares the two strings as binary numbers. Compute $f(11)$ (i.e. $x=3$) as a decimal integer (interpret the 2-bit binary output as a decimal number, e.g. binary $01 \\to 1$).",
     inputHint: "as an integer 0-3",
   },
   answer: {
@@ -56,7 +56,7 @@ export const simonOracleOutputS10X3: NumericProblem = {
   },
   explanation: {
     correctIdea: "$f(x) = \\min(x, x\\oplus s)$ always pairs $x$ with $x\\oplus s$ under the same output value, the defining 2-to-1 structure of Simon's oracle.",
-    whyCorrect: "Direct evaluation of $\\min(x, x\\oplus s)$ for $x = 11$ and $s = 10$ gives the same value.",
+    whyCorrect: "The inputs $11$ and $01$ share one output. So once the output register is measured to hold it, the input register is left in an equal superposition of those two, and interfering them reveals information about $s$.",
     whyWrong: ["Reporting $x$ itself or the hidden string $s$ misses the definition: the output is the smaller member of the pair $\\{x, x\\oplus s\\}$."],
   },
 };

@@ -24,13 +24,13 @@ export const barrierTransmissionCalculation: NumericProblem = {
     incorrectFeedback: "Compute $k_2=\\sqrt{2(E-V_0)}$ first, then $T = \\left[1 + \\dfrac{V_0^2\\sin^2(k_2L)}{4E(E-V_0)}\\right]^{-1}$.",
     nearMisses: [
       { value: 0.0484, tolerance: 0.001, feedback: "That is $R = 1 - T$, the reflection probability. The question asks for transmission." },
-      { value: 1, feedback: "$T = 1$ happens only on resonance, where $\\sin(k_{2}L)$ vanishes. Here $k_{2}L \\approx 2.45$ radians, so the sine is nowhere near zero and a little flux reflects." },
+      { value: 1, feedback: "$T = 1$ happens only on resonance, where $\\sin(k_{2}L)$ vanishes. Here $k_{2}L \\approx 2.45$ radians, so the sine is nowhere near zero and a little flux reflects. A sine taken in degrees also gives a value that rounds to 1." },
     ],
   },
   hints: [
-    { text: "The energy sits above the barrier top here, so the wavenumber inside the barrier is real. Transmission oscillates with the width rather than decaying exponentially." },
-    { text: "Get the inside wavenumber from the reduced kinetic energy $E-V_0$, then form the barrier's phase: that wavenumber times the width." },
-    { text: "The transmission is the reciprocal of one plus a term built from $\\sin^2$ of that phase. Take the sine of an argument in radians, not degrees." },
+    { text: "The energy sits above the barrier top here, so the wavenumber inside the barrier is real and transmission oscillates with the width instead of decaying. Start with that inside wavenumber." },
+    { text: "The kinetic energy inside the barrier is $E-V_0$, so $k_2=\\sqrt{2(E-V_0)}$. Then form the barrier's phase: that wavenumber times the width." },
+    { text: "Use $T=\\left[1+\\dfrac{V_0^2\\sin^2(k_2L)}{4E(E-V_0)}\\right]^{-1}$, taking the sine of the phase in radians, not degrees." },
   ],
   solution: {
     steps: [

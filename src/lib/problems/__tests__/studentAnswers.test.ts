@@ -8,8 +8,9 @@ import { validateAnswer } from "../validators";
  * Answers in a student's words for every problem with a written answer, and
  * wrong ones that must not pass. The phrases of the problems were chosen with
  * these at hand, so a green run says that nothing broke, not how often a new
- * right answer is recognised: on 525 answers nobody had tuned for, that was
- * 59% on January 2, 2027, and 35% before.
+ * right answer is recognised. Measured on January 2, 2027 on 525 right and 175
+ * wrong answers that nobody had tuned for: 81% of the right ones were accepted
+ * (36% by the version of December 29) and 16% of the wrong ones (5% before).
  */
 const DIR = path.join(__dirname, "studentAnswers");
 const bySlug = new Map(PROBLEMS.map((problem) => [problem.meta.slug, problem]));

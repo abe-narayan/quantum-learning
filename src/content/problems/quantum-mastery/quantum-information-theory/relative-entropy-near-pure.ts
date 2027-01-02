@@ -15,7 +15,7 @@ export const relativeEntropyNearPure: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Compute $S(\\rho\\|\\sigma)$ in bits for $\\rho=\\mathrm{diag}(0.99, 0.01)$ and $\\sigma=I/2$ (both already diagonal in the same basis).",
+      "Compute the quantum relative entropy $S(\\rho\\|\\sigma)$ in bits for $\\rho=\\mathrm{diag}(0.99, 0.01)$ and $\\sigma=I/2$ (both already diagonal in the same basis).",
     inputHint: "bits, to 3 decimal places",
   },
   answer: {
@@ -31,7 +31,7 @@ export const relativeEntropyNearPure: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$\\rho$ and $\\sigma$ are simultaneously diagonal, so the general definition reduces to the classical KL divergence between (0.99,0.01) and (0.5,0.5)." },
+    { text: "$\\rho$ and $\\sigma$ are simultaneously diagonal, so the general definition reduces to the classical Kullback-Leibler (KL) divergence between (0.99,0.01) and (0.5,0.5)." },
     { text: "$0.99\\log_2 1.98 + 0.01\\log_2 0.02$." },
   ],
   solution: {

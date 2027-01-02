@@ -38,21 +38,21 @@ export const bb84MismatchedBasisProbability: NumericProblem = {
         feedback:
           "0 is the matching-basis answer: if Bob had measured in Z he would read Alice's bit 0 every time. The X-basis measurement destroys that determinism.",
       },
-      { value: 1, feedback: "Certainty of reading 1 would mean the mismatched basis reliably inverts Alice's bit. It does something worse for Eve and better for security: it randomizes it." },
+      { value: 1, feedback: "Certainty of reading 1 would mean the mismatched basis reliably inverts Alice's bit, as applying $X$ would. Bob applies $H$: look at both amplitudes of $H|0\\rangle$." },
     ],
   },
   hints: [
     { text: "Bob measuring in X means: apply $H$ to Alice's state, then measure in the computational basis." },
     { text: "$H|0\\rangle = |+\\rangle$." },
-    { text: "$|+\\rangle$ has equal probability on both outcomes." },
+    { text: "Write $|+\\rangle$ in the computational basis and apply the Born rule to the amplitude on $|1\\rangle$." },
   ],
   solution: {
     steps: [
       { description: "Alice's state: $|0\\rangle$ (Z-basis encoding of bit 0)." },
       { description: "Bob's X-basis measurement applies $H$ first.", latex: "H|0\\rangle = |+\\rangle = \\tfrac{1}{\\sqrt2}(|0\\rangle+|1\\rangle)" },
-      { description: "Reading off computational-basis probabilities of $|+\\rangle$ gives an even split.", latex: `P(1) = ${probabilityBobReadsOne.toFixed(2)}` },
+      { description: "Reading off computational-basis probabilities of $|+\\rangle$ gives an even split.", latex: `P(1) = \\left|\\tfrac{1}{\\sqrt2}\\right|^2 = ${probabilityBobReadsOne.toFixed(2)}` },
     ],
-    finalAnswer: `$P(1) = ${probabilityBobReadsOne.toFixed(2)}$. A mismatched basis destroys all information about Alice's bit, as the lesson's mismatch case derives.`,
+    finalAnswer: `$P(1) = ${probabilityBobReadsOne.toFixed(2)}$. Bob's result in a mismatched basis carries no information about Alice's bit.`,
   },
   explanation: {
     correctIdea: "A mismatched basis always gives a uniformly random result (probability 1/2 on each outcome), regardless of which specific bit Alice encoded.",

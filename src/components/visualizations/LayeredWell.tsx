@@ -89,7 +89,7 @@ export function LayeredWell() {
       caption="Above, a thin layer of gallium arsenide between two layers of aluminum gallium arsenide, in cross-section. Below, the potential a conduction electron meets along x. Schematic: the layers are not to scale, the interfaces are drawn perfectly sharp, and the change in the electron's effective mass between the two materials is left out."
     >
       <FigureCanvas
-        label="Three stacked layers, AlGaAs, GaAs and AlGaAs, above a graph of the conduction-band edge. The edge is at zero in both AlGaAs layers and drops by V0 across the GaAs layer, from x = −a to x = a, forming a square well."
+        label="Three layers side by side, AlGaAs, GaAs and AlGaAs, above a graph of the conduction-band edge. The edge is at zero in both AlGaAs layers and drops by V0 across the GaAs layer, from x = −a to x = a, forming a square well."
         draw={draw}
         widths={[350, 640]}
       />

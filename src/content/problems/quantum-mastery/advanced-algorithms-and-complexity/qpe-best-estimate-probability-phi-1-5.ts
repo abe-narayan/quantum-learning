@@ -28,7 +28,7 @@ export const qpeBestEstimateProbabilityPhi15: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For $\\varphi = 1/5$ with $t = 4$ precision qubits $(N = 16)$, use the lesson's derived closed form $P(m) = (1/N^2)\\sin^2(\\pi\\varepsilon N)/\\sin^2(\\pi\\varepsilon)$, $\\varepsilon = \\varphi -m/N$, to compute $P(b)$ where $b$ is the nearest integer to $\\varphi N$.",
+    prompt: "For $\\varphi = 1/5$ with $t = 4$ precision qubits $(N = 16)$, use the lesson's derived closed form for the probability of measuring the integer $m$, $P(m) = (1/N^2)\\sin^2(\\pi\\varepsilon N)/\\sin^2(\\pi\\varepsilon)$, $\\varepsilon = \\varphi -m/N$, to compute $P(b)$ where $b$ is the nearest integer to $\\varphi N$.",
     inputHint: "as a decimal between 0 and 1",
   },
   answer: {
@@ -55,7 +55,7 @@ export const qpeBestEstimateProbabilityPhi15: NumericProblem = {
     finalAnswer: `≈${value.toFixed(4)}`,
   },
   explanation: {
-    correctIdea: "The closed-form probability formula applies to any phase, exactly representable or not, and gives a specific, checkable number.",
+    correctIdea: "$\\varphi N = 3.2$ lies close to the integer 3, so the terms that add up in the amplitude for outcome 3 stay nearly in phase, and most of the probability lands there.",
     whyCorrect: "This value comfortably exceeds the worst-case $4/\\pi^2 \\approx 0.405$ guarantee, exactly as expected since $\\delta = 0.2$ is well short of the worst case $\\delta = 0.5$.",
     whyWrong: ["Using the $4/\\pi^2$ floor itself as the answer confuses the guaranteed minimum with this specific phase's actual (higher) success probability."],
   },

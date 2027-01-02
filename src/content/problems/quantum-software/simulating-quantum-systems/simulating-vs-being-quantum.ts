@@ -21,7 +21,14 @@ export const simulatingVsBeingQuantum: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["exact", "linear algebra", "not an approximation", "isnt an approximation"],
+        phrases: [
+          "exact", "linear algebra", "not an approximation", "isnt an approximation", "answers are correct",
+          "numbers are correct", "numbers are precise",
+          "right quantum answers",
+          "true amplitudes", "apart from rounding", "up to rounding", "computer rounding", "ideal device would",
+          "result is correct",
+          "perfectly correct", "real quantum ones",
+        ],
         missingFeedback:
           "Deal with the mathematics first. Say what the simulation actually computes, and how faithful those numbers are.",
       },
@@ -30,7 +37,10 @@ export const simulatingVsBeingQuantum: ConceptualProblem = {
           "classical", "substrate", "not physically a quantum device", "not real qubits", "real qubits",
           "not a real quantum", "no actual quantum", "nothing is physically", "physical device",
           "physically a quantum computer", "ordinary computer", "ordinary transistors", "normal computer",
-          "regular computer", "the hardware",
+          "regular computer", "the hardware", "normal one", "ordinary chip", "normal chip",
+          "ordinary bits", "instead of qubits", "no actual qubits", "no real qubits", "not actual qubits",
+          "two states at once",
+          "nothing in the computer is", "no qubit",
         ],
         missingFeedback:
           "The numbers being right is half of it. The other half is what differs from a real quantum computer, given that the arithmetic does not.",

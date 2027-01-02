@@ -18,7 +18,7 @@ export const lessonMeta = {
   module: "trapped-ions",
   order: 1,
   difficulty: "intermediate",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-hardware/physical-qubit-platforms/superconducting-qubits"],
   objectives: [
     "Explain how an ion trap confines a charged atom using oscillating electric fields",
@@ -33,7 +33,7 @@ A trapped-ion quantum computer starts with a single charged atom hanging in vacu
 
 ## The trapped-ion qubit
 
-A superconducting qubit is an artificial circuit. A trapped-ion qubit is
+A [superconducting qubit](/lessons/quantum-hardware/physical-qubit-platforms/superconducting-qubits) is an artificial circuit. A trapped-ion qubit is
 an atom, with the qubit encoded in two of its naturally occurring internal
 energy levels, and that different starting point shows up in the
 platform's tradeoffs.
@@ -68,11 +68,12 @@ So how does a trapped-ion quantum computer hold a single ion still enough to com
 
 ## The Paul trap and the shared motional mode
 
-### How the Paul trap holds an ion
+### What is an ion trap?
 
-The answer is a **Paul trap**. It confines the ion with rapidly
-oscillating (radio-frequency) electric fields, since a static one is
-ruled out. The field oscillates fast enough that the ion feels an
+An **ion trap** holds charged atoms in a vacuum with electric fields, away
+from every surface. The usual kind for computing is the **Paul trap**. It
+confines the ion with rapidly oscillating (radio-frequency) electric
+fields, since static ones alone are ruled out. The field oscillates fast enough that the ion feels an
 effective, time-averaged confining potential. Multiple ions in the
 same trap arrange themselves in a line, held apart by mutual Coulomb
 repulsion balanced against the trap's confinement:
@@ -116,6 +117,15 @@ gates with microwave fields from their own electrodes instead). So the
 engineering burden has moved from the fridge to the optics table, and it
 is still there.
 
+### Which ions are used?
+
+Mostly beryllium, magnesium, calcium, strontium, barium or ytterbium, each
+with one electron removed. That leaves a single outer electron, and so a
+fairly simple set of levels for lasers to address. A **hyperfine qubit** uses
+two levels of the ground state that the nuclear spin splits apart (by
+12.6 GHz in ytterbium-171). An **optical qubit** uses the ground state and a
+long-lived excited state.
+
 ### Why coherence times are so much longer
 
 The qubit states are two atomic energy levels, split either by the
@@ -135,7 +145,7 @@ The cost falls mainly on **two-qubit** gate speed. These gates go through
 the ions' shared mechanical (vibrational) motion, which is slow compared
 with a superconducting circuit's direct capacitive coupling, typically tens
 to hundreds of microseconds instead of nanoseconds. A <Term id="single-qubit-gates">single-qubit gate</Term>, a laser driving
-one ion's internal transition with no shared motion involved, isn't slowed
+[Rabi oscillations](/simulators/rabi-explorer) on one ion's internal transition with no shared motion involved, isn't slowed
 the same way and can be considerably faster. It is the entangling step
 that pays the speed cost.
 
@@ -266,6 +276,18 @@ modes, gate fidelity and speed both degrade. The Noise, Decoherence &
 Scaling course develops this constraint.
 </Callout>
 
+## How is a trapped-ion qubit read out?
+
+By looking for light. A laser is tuned to a transition that is resonant
+from only one of the two qubit states. An ion in that state absorbs and re-emits
+photons over and over, so it glows; an ion in the other state stays dark.
+
+Suppose a glowing ion gives 50,000 detector counts a second and stray
+light gives 1,000. In 300 μs a bright ion then averages 15.3 counts and a
+dark one 0.3. Call the ion bright at 4 counts or more, and the random
+scatter of the counts makes either answer wrong only 2 or 3 times in
+10,000.
+
 ## Speed against coherence time
 
 Superconducting qubits give up coherence time for speed and (relatively)
@@ -327,10 +349,10 @@ superconducting budget falls to about $10^2$.
    \frac{\partial^2U}{\partial x^2}+\frac{\partial^2U}{\partial y^2}+\frac{\partial^2U}{\partial z^2}=0.
    $$
 
-   A minimum in 3D needs all three of those second derivatives positive,
+   A bowl-shaped minimum in 3D needs all three of those second derivatives positive,
    which would make the sum positive. The sum is zero. So if the field
-   curves upward in $x$ and $y$, it must curve downward in $z$ by exactly
-   as much. Every static configuration gives a saddle, never a bowl. That
+   curves upward in $x$ and $y$, it must curve downward in $z$ by as much
+   as those two together. Every static configuration gives a saddle, never a bowl. That
    is Earnshaw's theorem, and the ion always finds the downhill direction
    and leaves.
 
@@ -343,8 +365,8 @@ superconducting budget falls to about $10^2$.
 
    A Paul trap keeps the saddle and keeps flipping it. An RF drive swaps
    the confining and anti-confining axes fast compared to the ion's
-   response, so the ion is pushed inward along whichever axis is
-   momentarily downhill before it can travel far along the other one.
+   response, so the axis along which the ion was being pushed
+   outward becomes confining before it can travel far along it.
    Averaged over a drive cycle, the ion feels an effective pseudopotential
    that does have a minimum. Earnshaw's theorem still holds; the field is
    just no longer static.
@@ -462,7 +484,8 @@ superconducting budget falls to about $10^2$.
 
    **Advantage: coherence, and so gate budget.** About 1 s against about
    10 μs is five orders of magnitude, and it converts into $10^4$ gates
-   inside a coherence time against $10^3$. Connectivity is a second
+   inside a coherence time against $10^3$, or $10^2$ counting the
+   superconducting two-qubit gate. Connectivity is a second
    advantage: within one trap every ion can be entangled with every other,
    which on five qubits is ten available pairs against the superconducting
    chain's four.
@@ -473,7 +496,8 @@ superconducting budget falls to about $10^2$.
    That is wall-clock time, and it is not free just because the budget is
    larger: a circuit of fixed depth takes a thousand times longer to run,
    and the number of shots per second, which sets a variational
-   algorithm's runtime, drops by the same factor.
+   algorithm's runtime, drops by the same factor when gates take up most of
+   each shot.
 
    Which of the two matters more depends on the workload. A deep circuit
    run once is limited by how many gates it can hold, where ions have the

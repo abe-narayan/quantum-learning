@@ -40,7 +40,7 @@ loop repeats hundreds of times?
   src="/images/photos/simplified-scale-model-of-the-quantum-computing.webp"
   width={1280}
   height={792}
-  alt="A labeled scale model of a compact trapped-ion quantum computer in two standard 19-inch equipment racks: an optics rack of lasers, fiber switching and control electronics, and a trap rack holding the trap module, its amplifiers and supplies, and a PC"
+  alt="A labeled drawing of colored blocks stacked in two open 19-inch equipment racks, a compact trapped-ion quantum computer: an optics rack of lasers, fiber switching and control electronics, and a trap rack holding the trap module, its amplifiers and supplies, and a PC"
   caption="A whole quantum computer drawn to scale in two 19-inch racks. The optics rack holds the laser generation, stabilization and fiber switching, under the laser controller and control electronics. The trap rack holds the ion trap module at the bottom, and above it the 729 nm splitting module, the AOM amplifiers, the trap's dc and rf supplies, a wavemeter and vibration controller, and the PC. The classical optimizer's parameters go down through this equipment to the ions, and the measured results come back up."
   fullSizeLink
   title="Simplified scale model of the quantum computing demonstrator housed in two 19-inch racks with major components labeled"
@@ -55,9 +55,9 @@ loop repeats hundreds of times?
 
 The loop is like tuning a guitar by ear. You pluck a string (the quantum
 step), listen for how far off it is, turn the peg a little (both classical)
-and pluck again. Each pluck is quick. The expense is in the repetition,
-because the cycle runs hundreds of times before the string settles, and in
-VQE every pluck runs the compiled circuit again, inserted SWAP gates and all.
+and pluck again. Each pluck is quick. In VQE the expense is in the
+repetition: the cycle runs hundreds of times before the cost settles, and
+every pluck runs the compiled circuit again, inserted SWAP gates and all.
 
 ## The hybrid loop and its cost
 
@@ -92,6 +92,24 @@ runs on a quantum device:
     { label: "Repeat until convergence", detail: "classical" },
   ]}
 />
+
+### The loop on one qubit
+
+Take one qubit, cost operator $H=Z$ and ansatz $R_y(\theta)|0\rangle$. The
+exact cost is $\cos\theta$, lowest ($-1$) at $\theta=\pi$. The same circuit also
+gives the slope of the cost: run it at $\theta+\pi/2$ and at $\theta-\pi/2$, and
+take half the difference of the two averages (the parameter-shift rule). The
+classical side then steps downhill, $\theta\to\theta-\text{slope}$. From
+$\theta=1$, with exact averages:
+
+| Iteration | $\theta$ | Cost | Slope |
+| --- | --- | --- | --- |
+| 1 | 1.00 | $0.54$ | $-0.84$ |
+| 2 | 1.84 | $-0.27$ | $-0.96$ |
+| 3 | 2.81 | $-0.94$ | $-0.33$ |
+| 4 | 3.14 | $-1.00$ | $-0.01$ |
+
+Each row takes three circuits, one for the cost and two for the slope.
 
 ### Why compilation overhead adds up here
 
@@ -137,7 +155,10 @@ $\langle H\rangle$
 takes more than one circuit execution. The Hamiltonian's Pauli terms have
 to be measured in the right bases: terms that commute qubit by qubit can
 share one measurement setting, the rest need settings of their own, and
-each setting needs enough shots to beat down statistical shot noise. Take
+each setting needs enough shots to beat down statistical shot noise. With $N$
+shots, the average of one Pauli term has a standard error of at most
+$1/\sqrt N$: about 0.022 at $N=2{,}000$, and halving that takes four times the
+shots. Take
 a modest example: 2,000 shots per setting, and a Hamiltonian whose 5 Pauli
 terms all need different settings. One cost evaluation is then
 $5\times2{,}000=10{,}000$ circuit executions, and one evaluation per
@@ -380,9 +401,9 @@ optimization run needs.
    **Not exclusivity.** The parameter-shift rule is general and every
    major SDK implements it. Any of them can run this loop.
 
-   **Not exactness.** Parameter-shift is exact wherever it applies, in
-   PennyLane and everywhere else. It is not a finite-difference
-   approximation, and it carries no step-size tradeoff.
+   **Not extra exactness.** Parameter-shift is exact wherever it applies, in
+   PennyLane and everywhere else, apart from shot noise. It is not a
+   finite-difference approximation, and it carries no step-size tradeoff.
 
    **Not relocation of the optimizer.** The optimizer stays classical and
    the round trip to the device stays. Nothing about differentiable

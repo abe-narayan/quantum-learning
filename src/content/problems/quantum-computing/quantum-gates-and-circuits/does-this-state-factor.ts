@@ -56,7 +56,7 @@ export const doesThisStateFactor: MultipleChoiceProblem = {
       d: "$|-\\rangle\\otimes|+\\rangle=\\frac12(|00\\rangle+|01\\rangle-|10\\rangle-|11\\rangle)$, whose sign on $|10\\rangle$ does not match the target.",
     },
     defaultIncorrectFeedback:
-      "Set up the four coefficient equations $a_0b_0=\\frac12$, $a_0b_1=\\frac12$, $a_1b_0=\\frac12$, $a_1b_1=-\\frac12$ and look for a contradiction, the same method as the lesson's Bell-numerator proof.",
+      "Set up the four coefficient equations $a_0b_0=\\frac12$, $a_0b_1=\\frac12$, $a_1b_0=\\frac12$, $a_1b_1=-\\frac12$ and look for a contradiction, the same method as the lesson's proof that the Bell state cannot be factored.",
   },
   hints: [
     { text: "Match coefficients: $a_0b_0=\\frac12$, $a_0b_1=\\frac12$, $a_1b_0=\\frac12$, $a_1b_1=-\\frac12$." },

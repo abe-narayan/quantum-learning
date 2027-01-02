@@ -39,8 +39,8 @@ export const channelsReusedInHardwarePillar: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "That is the depolarizing channel's fixed point, not these two. $I/2$ is where a channel that shrinks the whole Bloch vector toward the origin ends up. Amplitude damping instead drives the vector to a pole, and dephasing moves it only in the plane.",
-      c: "The two channels are the right way round in another option. Damping is the one that moves probability between the levels, since its Kraus operator carries $|0\\rangle\\langle1|$; dephasing's Kraus operators are diagonal, so they cannot move population at all.",
+      b: "That is the depolarizing channel's fixed point, not these two. $I/2$ is where a channel that shrinks the whole Bloch vector toward the origin ends up. Amplitude damping instead drives the vector to a pole, and dephasing moves it only horizontally, straight toward the $z$ axis.",
+      c: "Damping is the one that moves probability between the levels, since its Kraus operator carries $|0\\rangle\\langle1|$; dephasing's Kraus operators are diagonal, so they cannot move population at all.",
       d: "Removing the coherences is not the same as removing the information. Dephasing kills the off-diagonal entries and leaves the diagonal untouched, so a $\\rho$ that began at 90/10 populations still reads 90/10 afterwards. It reaches $I/2$ only from the states that already had even populations.",
     },
     defaultIncorrectFeedback:

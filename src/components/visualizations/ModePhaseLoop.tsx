@@ -30,18 +30,21 @@ export function ModePhaseLoop() {
   const [degrees, setDegrees] = useState(360);
   const angle = (degrees * Math.PI) / 180;
   const closed = degrees === 360;
-  const inPi = `${Number((phase(angle) / Math.PI).toFixed(3))}π`;
+  const turns = Number((phase(angle) / Math.PI).toFixed(3));
+  const inPi = turns === 0 ? "0" : `${turns}π`;
 
   const draw = ({ width, narrow }: Frame) => {
     const height = narrow ? 300 : 400;
     /* One unit of position is as long as one unit of momentum. */
-    const yDomain: [number, number] = [-1.15, 1.15];
     const probe = plotFrame({
       width,
       height,
       x: { name: "", domain: [-1, 1] },
-      y: { name: "", domain: yDomain },
+      y: { name: "", domain: [-1, 1], ticks: [-1, 0, 1] },
     });
+    /* Both loops reach 1.41 to the side, which has to fit on the narrowest phone. */
+    const yMax = Math.max(1.15, (1.5 * (probe.bottom - probe.top)) / (probe.right - probe.left));
+    const yDomain: [number, number] = [-yMax, yMax];
     const perUnit = (probe.bottom - probe.top) / (yDomain[1] - yDomain[0]);
     const half = (probe.right - probe.left) / perUnit / 2;
     const plot = plotFrame({
@@ -104,11 +107,15 @@ export function ModePhaseLoop() {
     <Figure
       panel
       className="not-prose max-w-178"
-      caption="The center-of-mass mode, in which both ions move together, drawn as a point with a position and a momentum. When both qubits are pushed the same way, the point runs round a loop and the pair picks up a phase equal to the shaded area. When they are pushed opposite ways the forces cancel and the point stays at the center. Ideal gate: one mode, a force of constant strength, no heating. The strength is chosen so that the closed loop gives π/2."
+      caption="The center-of-mass mode, in which both ions move together, drawn as a point with a position and a momentum. When both qubits are pushed the same way, the point runs round one of the two loops and the pair picks up a phase equal to that loop's shaded area. When they are pushed opposite ways the forces cancel and the point stays at the center. Ideal gate: one mode, a force of constant strength, no heating. The strength is chosen so that the closed loop gives π/2."
     >
       <FigureCanvas
         label={`Position and momentum of the shared motional mode at δt = ${degrees} degrees. Two circular loops start at the center, one to the right for both qubits at plus 1 and one to the left for both at minus 1. ${
-          closed ? "Both are closed and the mode is back at rest" : "The loops are not yet closed, so the mode is still moving"
+          closed
+            ? "Both are closed and the mode is back at rest"
+            : degrees === 0
+              ? "The drive has not started and the mode is at rest"
+              : "The loops are not yet closed, so the mode is still moving"
         }. The phase so far is ${inPi}.`}
         draw={draw}
         widths={[350, 640]}

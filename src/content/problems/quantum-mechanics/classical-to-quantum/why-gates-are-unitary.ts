@@ -26,27 +26,27 @@ export const whyGatesAreUnitary: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Computational convenience is not the physical reason. The requirement traces to Postulate 4 and normalization preservation.",
+      b: "Ease of multiplication is a computational matter and would not force any matrix to be unitary. The requirement is physical: ask what a gate does to the state over time.",
       c: "Real eigenvalues is the Hermitian requirement (for observables), not the unitary requirement (for dynamics). Those are different postulates.",
-      d: "It's a physical requirement, derived from unitarity being necessary and sufficient for preserving total probability.",
+      d: "It is not a convention: a gate is something a physical system does over a stretch of time, and that process obeys a physical law. Ask what that law has to protect.",
     },
     defaultIncorrectFeedback: "Recall the Time Evolution lesson's identification of a gate as a fixed-duration step of $U(t)$.",
   },
   hints: [
     { text: "Ask what a gate is, physically, before asking what constraint it satisfies." },
     { text: "A gate is $U(t)$ evaluated at one fixed, useful time interval, so whatever constrains $U$ constrains it." },
-    { text: "Postulate 4 required unitary evolution for a reason. Recall which quantity it was protecting." },
+    { text: "Quantum mechanics requires time evolution to be unitary for a reason. Recall which quantity that requirement protects." },
   ],
   solution: {
     steps: [
       { description: "A gate is a discrete instance of the continuous evolution operator $U(t)=e^{-iHt/\\hbar}$." },
-      { description: "Postulate 4 requires evolution to be unitary specifically because normalization (total probability) must be preserved." },
+      { description: "Evolution must preserve normalization (total probability), and a linear map on a finite-dimensional space keeps $\\langle\\psi|\\psi\\rangle$ unchanged for every state exactly when $U^\\dagger U = I$." },
     ],
     finalAnswer: "Gates are unitary because they're evolution operators of a closed system, and any closed-system evolution, even a time-dependent one, must preserve normalization.",
   },
   explanation: {
-    correctIdea: "There is nothing quantum-computing-specific about the unitarity requirement; it is this course's Postulate 4 applied to a specific time interval.",
-    whyCorrect: "This directly reuses the Time Evolution lesson's derivation rather than treating it as a separate rule.",
+    correctIdea: "A gate is the system's own time evolution over a fixed interval, and that evolution must keep the total probability equal to 1 for every state, which makes it unitary.",
+    whyCorrect: "For a closed system with Hamiltonian $H$, the Schrödinger equation gives $U(t)=e^{-iHt/\\hbar}$ when $H$ is constant in time, and because $H$ is Hermitian, $U^\\dagger U = I$.",
     whyWrong: [
       { optionId: "b", text: "Gives a computational reason for a physical constraint. Ease of multiplication would not force anything." },
       { optionId: "c", text: "Swaps the two postulates: real eigenvalues is what Hermiticity gives observables, and unitarity is what dynamics needs." },

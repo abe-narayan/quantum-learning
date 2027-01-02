@@ -424,6 +424,31 @@ import { whatPhaseProvides } from "@/content/problems/quantum-mechanics/classica
 import { whyEnergyIsConserved } from "@/content/problems/quantum-mechanics/classical-to-quantum/why-energy-is-conserved";
 import { whyGatesAreUnitary } from "@/content/problems/quantum-mechanics/classical-to-quantum/why-gates-are-unitary";
 import { zeroPointEnergy } from "@/content/problems/quantum-mechanics/classical-to-quantum/zero-point-energy";
+import { aGentlerDetector } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/a-gentler-detector";
+import { angleFromTwoPhotonEnergies } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/angle-from-two-photon-energies";
+import { brighterLightOnSodium } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/brighter-light-on-sodium";
+import { catAliveAfterThirtyMinutes } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/cat-alive-after-thirty-minutes";
+import { comptonShiftOfVisibleLight } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/compton-shift-of-visible-light";
+import { electronReleasedFromTenNanometers } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/electron-released-from-ten-nanometers";
+import { electronSpeedFromANickelCrystal } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/electron-speed-from-a-nickel-crystal";
+import { electronsAfter200Volts } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/electrons-after-200-volts";
+import { halfThePositionSpread } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/half-the-position-spread";
+import { hydrogenFourToThreeWavelength } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/hydrogen-four-to-three-wavelength";
+import { ionizeHydrogenFromSecondLevel } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/ionize-hydrogen-from-second-level";
+import { largestComptonShift } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/largest-compton-shift";
+import { momentumOfARedPhoton } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/momentum-of-a-red-photon";
+import { photoelectricMaxKineticEnergy } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/photoelectric-max-kinetic-energy";
+import { photonHydrogenCannotAbsorb } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/photon-hydrogen-cannot-absorb";
+import { planckConstantFromStoppingVoltages } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/planck-constant-from-stopping-voltages";
+import { radiusOfTheFourthBohrOrbit } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/radius-of-the-fourth-bohr-orbit";
+import { redLampAndUltravioletLamp } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/red-lamp-and-ultraviolet-lamp";
+import { tellingASuperpositionFromACoin } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/telling-a-superposition-from-a-coin";
+import { velocitySpreadOfADustGrain } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/velocity-spread-of-a-dust-grain";
+import { wavelengthAfterScatteringAt120Degrees } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/wavelength-after-scattering-at-120-degrees";
+import { wavelengthOfAMovingElectron } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/wavelength-of-a-moving-electron";
+import { whatTheCatWasMeantToShow } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/what-the-cat-was-meant-to-show";
+import { whenTheTwoWeightsAreEqual } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/when-the-two-weights-are-equal";
+import { whichBeamCanACrystalDiffract } from "@/content/problems/quantum-mechanics/how-quantum-physics-began/which-beam-can-a-crystal-diffract";
 import { antisymmetricEigenvalueCheck } from "@/content/problems/quantum-mechanics/identical-particles/antisymmetric-eigenvalue-check";
 import { bosonsVsFermionsClustering } from "@/content/problems/quantum-mechanics/identical-particles/bosons-vs-fermions-clustering";
 import { oxygen2pElectronCount } from "@/content/problems/quantum-mechanics/identical-particles/oxygen-2p-electron-count";
@@ -982,6 +1007,31 @@ export const PROBLEMS: Problem[] = [
   whyEnergyIsConserved,
   whyGatesAreUnitary,
   zeroPointEnergy,
+  aGentlerDetector,
+  angleFromTwoPhotonEnergies,
+  brighterLightOnSodium,
+  catAliveAfterThirtyMinutes,
+  comptonShiftOfVisibleLight,
+  electronReleasedFromTenNanometers,
+  electronSpeedFromANickelCrystal,
+  electronsAfter200Volts,
+  halfThePositionSpread,
+  hydrogenFourToThreeWavelength,
+  ionizeHydrogenFromSecondLevel,
+  largestComptonShift,
+  momentumOfARedPhoton,
+  photoelectricMaxKineticEnergy,
+  photonHydrogenCannotAbsorb,
+  planckConstantFromStoppingVoltages,
+  radiusOfTheFourthBohrOrbit,
+  redLampAndUltravioletLamp,
+  tellingASuperpositionFromACoin,
+  velocitySpreadOfADustGrain,
+  wavelengthAfterScatteringAt120Degrees,
+  wavelengthOfAMovingElectron,
+  whatTheCatWasMeantToShow,
+  whenTheTwoWeightsAreEqual,
+  whichBeamCanACrystalDiffract,
   antisymmetricEigenvalueCheck,
   bosonsVsFermionsClustering,
   oxygen2pElectronCount,

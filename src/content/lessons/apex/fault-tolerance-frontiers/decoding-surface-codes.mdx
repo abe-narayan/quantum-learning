@@ -183,6 +183,12 @@ the shortest correction chain from the defect to the boundary, which
 is never less than 1. No edge in this graph is free, because clearing
 a defect always means flipping at least one real qubit.
 
+If every qubit fails independently with the same probability $p<1/2$, a
+particular chain of $\ell$ qubits is $\big(p/(1-p)\big)^{\ell}$ times as
+probable as no error, so its weight is $\ell\,\log\frac{1-p}{p}$. The common
+factor cannot change which matching is cheapest, so drop it and count
+qubits.
+
 Given that weighted graph, "find the most probable error consistent
 with this syndrome" becomes: **pair up every defect with a partner (a
 real defect, or the virtual boundary) such that the total edge weight
@@ -209,7 +215,8 @@ and compare their totals.
    vertex (or several, per boundary segment), edges weighted by a
    monotonic function of "how plausible is a single chain connecting
    these two." A defect's edge to the boundary is weighted by its
-   distance to that boundary, never less than 1.
+   distance to that boundary, never less than 1. The boundary may be the
+   partner of any number of defects, or of none.
 3. Find a **perfect matching** (every defect gets exactly one partner)
    of **minimum total weight**.
 4. For each matched pair, apply the correction corresponding to *some*
@@ -224,6 +231,15 @@ face/X-type stabilizers) are decoded on **two separate, independent**
 graphs, since under the standard independent-error model an X error and
 a Z error contribute independent syndrome information. The same
 reduction runs twice, once per error type.
+
+### When a check is read wrongly
+
+On hardware the readout can be wrong too, so the checks are measured round
+after round, and a defect is then a check whose value **differs from the
+round before**. A single wrong readout makes two defects at the same check
+in consecutive rounds, because the value changes and then changes back. The
+decoding graph gains a time direction, with edges joining each check to
+itself one round later, and the same matching runs on this larger graph.
 
 ### The threshold and the distance-scaling law
 
@@ -514,7 +530,7 @@ $X$ chain needs four qubits to cross from boundary to boundary
 errors is $d=4$, even though a $Z$ string needs only three. Distance 4
 guarantees correction of any $\lfloor (d-1)/2 \rfloor = 1$ error and
 makes no promise about two, and the guarantee is tight. Once a
-real chain's length reaches about $d/2$, the boundary stubs that
+real chain lying along a shortest crossing reaches about $d/2$, the boundary stubs that
 complete it into a logical operator become jointly as cheap as, or
 cheaper than, the chain itself, and the decoder can no longer separate
 the true explanation from the fatal one. A logical failure therefore
@@ -539,8 +555,8 @@ enough to out-error the errors it's meant to fix.
 above is minimum-weight matching working as designed: the boundary
 matching it chose was a minimum-weight explanation of the
 observed syndrome. The failure is that two explanations tied and the
-true one lost the tie-break. Whenever a real chain reaches about half
-the code distance, a rival explanation becomes at least as cheap under
+true one lost the tie-break. Whenever a real chain along a shortest
+crossing reaches about half the code distance, a rival explanation becomes at least as cheap under
 the decoder's own model, and no decoder can tell the two apart from the
 syndrome alone.
 </Callout>
@@ -609,9 +625,9 @@ syndrome alone.
 
    Closeness to the boundary isn't quite the variable.
    What competes with the true explanation is *the cheapest
-   completion of the true chain into a logical operator*, and a decoder
-   fails exactly when that completion costs no more than the chain
-   itself. Near a boundary the completion is two short stubs. In the
+   completion of the true chain into a logical operator*, and a
+   minimum-weight decoder can fail only when that completion costs no more
+   than the chain itself. Near a boundary the completion is two short stubs. In the
    interior it is a whole crossing of the patch.
 
    That gives a guarantee. Let $E$ be the true error and $C$

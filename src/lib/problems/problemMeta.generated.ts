@@ -59,7 +59,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Reading the Subnormalization Factor Off a Block",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 8,
     "problemType": "numeric",
     "tags": [
@@ -96,7 +96,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "First-Order Trotter Steps at t=10",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/capstone-the-toolbox-that-ate-quantum-algorithms",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -148,7 +148,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Polynomial Degree for a Target Inversion Accuracy",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -1458,7 +1458,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Reduced Purity of |Ψ−⟩ via the Boxed Identity",
     "course": "entanglement-and-measurement",
     "lesson": "quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -1721,7 +1721,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "The Bit-Flip Code's Syndrome for a Z Error",
     "course": "error-correction-and-fault-tolerance",
     "lesson": "quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -2787,7 +2787,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Measurement Probability in a Bell State",
     "course": "quantum-gates-and-circuits",
     "lesson": "quantum-computing/quantum-gates-and-circuits/multi-qubit-measurement",
-    "difficulty": "intermediate",
+    "difficulty": "beginner",
     "estimatedMinutes": 4,
     "problemType": "numeric",
     "tags": [
@@ -4018,7 +4018,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Recovering Ω From a Rabi Calibration Scan",
     "course": "control-and-readout",
     "lesson": "quantum-hardware/control-and-readout/calibration",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -4403,7 +4403,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "π-Pulse Duration at Ω=2π×25 MHz",
     "course": "physical-qubit-platforms",
     "lesson": "quantum-hardware/physical-qubit-platforms/superconducting-qubits",
-    "difficulty": "intermediate",
+    "difficulty": "beginner",
     "estimatedMinutes": 5,
     "problemType": "numeric",
     "tags": [
@@ -4636,7 +4636,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Extrapolating Gradient Variance from n=4 to n=6",
     "course": "advanced-algorithms-and-complexity",
     "lesson": "quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -4987,7 +4987,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Amplitude Damping's Choi-Matrix Block Eigenvalue",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -5100,7 +5100,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Entanglement Entropy from Schmidt Coefficients",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/schmidt-decomposition-and-purification",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -5132,7 +5132,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Dephasing Strength for a Target Superdense-Coding Success Rate",
     "course": "quantum-information-theory",
     "lesson": "quantum-mastery/quantum-information-theory/rigorous-teleportation-and-superdense-coding",
-    "difficulty": "master",
+    "difficulty": "intermediate",
     "estimatedMinutes": 5,
     "problemType": "numeric",
     "tags": [
@@ -5839,7 +5839,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "The (0,0) Entry of [Jx,Jy] − iJz at j=2",
     "course": "angular-momentum-and-spin",
     "lesson": "quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 6,
     "problemType": "numeric",
     "tags": [
@@ -5996,8 +5996,8 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "The Integral of |Y₀⁰|² Over the Sphere",
     "course": "angular-momentum-and-spin",
     "lesson": "quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics",
-    "difficulty": "intermediate",
-    "estimatedMinutes": 5,
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
     "problemType": "numeric",
     "tags": [
       "spherical-harmonics"
@@ -6621,6 +6621,407 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     ],
     "prerequisites": [
       "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator"
+    ]
+  },
+  {
+    "slug": "a-gentler-detector",
+    "title": "Would a Gentler Detector Beat the Limit?",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 6,
+    "problemType": "conceptual",
+    "tags": [
+      "uncertainty",
+      "position-momentum"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle"
+    ]
+  },
+  {
+    "slug": "angle-from-two-photon-energies",
+    "title": "Which Way Did the Photon Go?",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 7,
+    "problemType": "numeric",
+    "tags": [
+      "compton-scattering",
+      "photon-energy"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering"
+    ]
+  },
+  {
+    "slug": "brighter-light-on-sodium",
+    "title": "Twice as Much Violet Light",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect",
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
+    "problemType": "multiple-choice",
+    "tags": [
+      "photoelectric-effect"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"
+    ]
+  },
+  {
+    "slug": "cat-alive-after-thirty-minutes",
+    "title": "A Box with a Shorter Half-Life",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement",
+    "difficulty": "beginner",
+    "estimatedMinutes": 4,
+    "problemType": "numeric",
+    "tags": [
+      "half-life",
+      "schrodingers-cat",
+      "probability"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement"
+    ]
+  },
+  {
+    "slug": "compton-shift-of-visible-light",
+    "title": "Why Scattered Lamplight Keeps Its Color",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 5,
+    "problemType": "conceptual",
+    "tags": [
+      "compton-scattering"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering"
+    ]
+  },
+  {
+    "slug": "electron-released-from-ten-nanometers",
+    "title": "An Electron Released from 10 Nanometers",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 7,
+    "problemType": "numeric",
+    "tags": [
+      "uncertainty",
+      "position-momentum"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle"
+    ]
+  },
+  {
+    "slug": "electron-speed-from-a-nickel-crystal",
+    "title": "Electron Speed from a Nickel Crystal",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 7,
+    "problemType": "numeric",
+    "tags": [
+      "de-broglie-wavelength",
+      "davisson-germer-experiment",
+      "electron-diffraction"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"
+    ]
+  },
+  {
+    "slug": "electrons-after-200-volts",
+    "title": "Electrons After 200 Volts",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 5,
+    "problemType": "numeric",
+    "tags": [
+      "de-broglie-wavelength",
+      "matter-waves"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"
+    ]
+  },
+  {
+    "slug": "half-the-position-spread",
+    "title": "Half the Spread in Position",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle",
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
+    "problemType": "multiple-choice",
+    "tags": [
+      "uncertainty",
+      "position-momentum"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle"
+    ]
+  },
+  {
+    "slug": "hydrogen-four-to-three-wavelength",
+    "title": "A Hydrogen Line That the Eye Cannot See",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 6,
+    "problemType": "numeric",
+    "tags": [
+      "bohr-model",
+      "atomic-spectra",
+      "photon-energy"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model"
+    ]
+  },
+  {
+    "slug": "ionize-hydrogen-from-second-level",
+    "title": "Freeing an Electron from the Second Level",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model",
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
+    "problemType": "numeric",
+    "tags": [
+      "bohr-model",
+      "ionization-energy"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model"
+    ]
+  },
+  {
+    "slug": "largest-compton-shift",
+    "title": "The Largest Possible Shift",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering",
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
+    "problemType": "multiple-choice",
+    "tags": [
+      "compton-scattering"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering"
+    ]
+  },
+  {
+    "slug": "momentum-of-a-red-photon",
+    "title": "The Momentum of a Red Photon",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering",
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
+    "problemType": "numeric",
+    "tags": [
+      "photon-momentum"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering"
+    ]
+  },
+  {
+    "slug": "photoelectric-max-kinetic-energy",
+    "title": "The Fastest Electrons from Aluminum",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect",
+    "difficulty": "beginner",
+    "estimatedMinutes": 4,
+    "problemType": "numeric",
+    "tags": [
+      "photoelectric-effect",
+      "photon-energy"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"
+    ]
+  },
+  {
+    "slug": "photon-hydrogen-cannot-absorb",
+    "title": "Which Photon Does the Atom Leave Alone?",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 5,
+    "problemType": "multiple-choice",
+    "tags": [
+      "bohr-model",
+      "absorption-spectrum"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model"
+    ]
+  },
+  {
+    "slug": "planck-constant-from-stopping-voltages",
+    "title": "Planck’s Constant from a Zinc Plate",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 6,
+    "problemType": "numeric",
+    "tags": [
+      "photoelectric-effect",
+      "planck-constant"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"
+    ]
+  },
+  {
+    "slug": "radius-of-the-fourth-bohr-orbit",
+    "title": "The Fourth Orbit in Bohr’s Model",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model",
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
+    "problemType": "numeric",
+    "tags": [
+      "bohr-model",
+      "bohr-radius"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model"
+    ]
+  },
+  {
+    "slug": "red-lamp-and-ultraviolet-lamp",
+    "title": "A Strong Red Lamp and a Faint Ultraviolet One",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 5,
+    "problemType": "conceptual",
+    "tags": [
+      "photoelectric-effect",
+      "threshold-frequency"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"
+    ]
+  },
+  {
+    "slug": "telling-a-superposition-from-a-coin",
+    "title": "Telling a Superposition from a Coin",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 4,
+    "problemType": "multiple-choice",
+    "tags": [
+      "superposition",
+      "phase-interference",
+      "measurement"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement"
+    ]
+  },
+  {
+    "slug": "velocity-spread-of-a-dust-grain",
+    "title": "The Velocity Spread of a Dust Grain",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle",
+    "difficulty": "beginner",
+    "estimatedMinutes": 5,
+    "problemType": "numeric",
+    "tags": [
+      "uncertainty",
+      "position-momentum"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle"
+    ]
+  },
+  {
+    "slug": "wavelength-after-scattering-at-120-degrees",
+    "title": "X-rays Scattered through 120°",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering",
+    "difficulty": "beginner",
+    "estimatedMinutes": 4,
+    "problemType": "numeric",
+    "tags": [
+      "compton-scattering"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering"
+    ]
+  },
+  {
+    "slug": "wavelength-of-a-moving-electron",
+    "title": "The Wavelength of a Moving Electron",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength",
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
+    "problemType": "numeric",
+    "tags": [
+      "de-broglie-wavelength",
+      "matter-waves"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"
+    ]
+  },
+  {
+    "slug": "what-the-cat-was-meant-to-show",
+    "title": "What the Cat Was Meant to Show",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement",
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
+    "problemType": "multiple-choice",
+    "tags": [
+      "schrodingers-cat",
+      "measurement"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement"
+    ]
+  },
+  {
+    "slug": "when-the-two-weights-are-equal",
+    "title": "When the Two Weights Are Equal",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 5,
+    "problemType": "numeric",
+    "tags": [
+      "half-life",
+      "schrodingers-cat",
+      "superposition"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement"
+    ]
+  },
+  {
+    "slug": "which-beam-can-a-crystal-diffract",
+    "title": "Which Beam Shows Its Waves at a Crystal?",
+    "course": "how-quantum-physics-began",
+    "lesson": "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 5,
+    "problemType": "multiple-choice",
+    "tags": [
+      "de-broglie-wavelength",
+      "matter-waves",
+      "electron-diffraction"
+    ],
+    "prerequisites": [
+      "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"
     ]
   },
   {
@@ -7849,8 +8250,8 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Total Degeneracy of the n=2 Level",
     "course": "the-hydrogen-atom",
     "lesson": "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
-    "difficulty": "intermediate",
-    "estimatedMinutes": 6,
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
     "problemType": "numeric",
     "tags": [
       "energy-levels",
@@ -7865,8 +8266,8 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "How Many Distinct Orbitals Share n=3?",
     "course": "the-hydrogen-atom",
     "lesson": "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
-    "difficulty": "intermediate",
-    "estimatedMinutes": 5,
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
     "problemType": "numeric",
     "tags": [
       "orbitals",
@@ -8399,8 +8800,8 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "Checking a Numerical Wall Height Against the Time Step",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states",
-    "difficulty": "intermediate",
-    "estimatedMinutes": 6,
+    "difficulty": "beginner",
+    "estimatedMinutes": 3,
     "problemType": "numeric",
     "tags": [
       "split-operator",
@@ -8592,7 +8993,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
     "title": "SWAP Overhead for Control=1, Target=4",
     "course": "compilation-and-hybrid-algorithms",
     "lesson": "quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation",
-    "difficulty": "intermediate",
+    "difficulty": "beginner",
     "estimatedMinutes": 4,
     "problemType": "numeric",
     "tags": [

@@ -11,7 +11,7 @@ export const gradientVarianceAtN4Recall: NumericProblem = {
     title: "Extrapolating Gradient Variance from n=4 to n=6",
     course: "advanced-algorithms-and-complexity",
     lesson: "quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability",
-    difficulty: "master",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["barren-plateaus", "vqe"],

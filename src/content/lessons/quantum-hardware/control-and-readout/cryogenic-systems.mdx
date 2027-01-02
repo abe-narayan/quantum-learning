@@ -43,7 +43,10 @@ The leftover glow of the Big Bang keeps empty intergalactic space at about 2.7 K
 
 Superconducting qubits and <Term id="spin-qubits">spin qubits</Term>
 operate at millikelvin temperatures, as you saw in Physical Qubit
-Platforms. To see why a chip needs to be that cold, count the
+Platforms. [Trapped ions](/lessons/quantum-hardware/physical-qubit-platforms/trapped-ions)
+and neutral atoms don't need this: they are held in vacuum and reset with
+lasers, and heat radiated by room-temperature walls almost never disturbs the
+qubit. To see why a chip needs to be that cold, count the
 thermal photons occupying the qubit's mode.
 
 <AnnotatedFigure
@@ -119,7 +122,9 @@ Room temperature is hopeless ($\bar n\sim1000$, more than a thousand
 thermal photons in the mode). Cooling to 4 K, as in the prediction above,
 cuts $\bar n$ by about 77 times and still leaves it well above 1. Only the
 two millikelvin rows are below 1. For a qubit treated as an ideal two-level system,
-the chance of finding it excited by heat is $\bar n/(2\bar n+1)$: about 48%
+heat fills the two levels in the ratio
+$P_1/P_0=e^{-\hbar\omega/k_BT}=\bar n/(\bar n+1)$, so the chance of finding it
+excited is $P_1=\bar n/(2\bar n+1)$: about 48%
 at 4 K, close to a coin flip, and about one time in nine million at 15 mK.
 
 Sweeping the same formula continuously over temperature shows that the
@@ -127,7 +132,7 @@ crossover is smooth, with no cliff. Both scales are
 logarithmic, so that values as small as $10^{-7}$ and as large as
 $10$ fit on one plot:
 
-<InteractiveSection title="Cross the $\bar{n} = 1$ line" description="Drag the temperature up from 15 mK. The point sits far below the dashed $\bar{n} = 1$ line at the 100 mK stop and lands almost exactly on it at 350 mK, which is the crossover the worked example below derives by hand. Every stop past it is already above 1, including 1 K and 2 K, which are still colder than the 4 K stage. Each step up the left scale is a factor of 1000.">
+<InteractiveSection title="Cross the $\bar{n} = 1$ line" description="Drag the temperature up from 15 mK. The point starts far below the dashed $\bar{n} = 1$ line, is still a factor of ten below it at the 100 mK stop, and lands almost exactly on it at 350 mK, which is the crossover the worked example below derives by hand. Every stop past it is already above 1, including 1 K and 2 K, which are still colder than the 4 K stage. Each step up the left scale is a factor of 1000.">
   <ThermalOccupationPlot />
 </InteractiveSection>
 
@@ -180,6 +185,17 @@ before it reaches the still, then cooled further by heat exchangers past the
 still and the **cold plate** before it crosses the phase boundary again.
 
 <HeliumLoopDiagram />
+
+### Heat also arrives down the wires
+
+The chip is still wired to [the room-temperature electronics that send its
+microwave pulses](/lessons/quantum-hardware/control-and-readout/control-electronics),
+and a cable from 300 K carries noise with $\bar n\approx1250$ at 5 GHz. An
+attenuator that cuts power a hundredfold passes 1/100 of that noise and adds
+99/100 of the noise of its own stage. With one each at 4 K, 100 mK and 15 mK,
+$\bar n$ on the line falls to 28.5, then 0.384, then 0.0038. That is still about
+34,000 times the occupation at 15 mK in the table, so the wiring needs as much
+care as the base temperature.
 
 ## Is 4 K cold enough?
 
@@ -349,8 +365,8 @@ frequencies rather than much lower ones.
 
    **Cooling power collapses as it gets colder.** A pulse tube removes
    watts at 4 K. A mixing chamber removes hundreds of microwatts at 100
-   mK and only tens of microwatts near 20 mK, a fall of several orders
-   of magnitude over two decades of temperature. Every milliwatt that
+   mK and only tens of microwatts near 20 mK, a fall of about five
+   orders of magnitude between 4 K and 20 mK. Every milliwatt that
    reaches the bottom of the fridge is therefore catastrophic in a way
    the same milliwatt at 4 K is not.
 
@@ -426,7 +442,7 @@ frequencies rather than much lower ones.
    factor of ten below the base temperature of a standard commercial
    dilution refrigerator, and it is not a matter of buying a bigger one.
    Real low-frequency qubits get round this by resetting actively: a
-   fluxonium qubit at 14 MHz has been initialised with 97% fidelity by
+   fluxonium qubit at 14 MHz has been initialized with 97% fidelity by
    pumping it through its higher levels.
 
    All of this comes down to one scaling relation. $\bar n$ is a function

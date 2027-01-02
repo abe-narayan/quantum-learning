@@ -27,9 +27,9 @@ export const superdenseNonOrthogonalMessagesConsequence: MultipleChoiceProblem =
     type: "multiple-choice",
     correctOptionId: "b",
     optionFeedback: {
-      a: "Repetition needs copies, and Bob has exactly one qubit pair per message. His measurement destroys it, and no-cloning stops him making a second. With a single copy, two overlapping states cannot be separated with certainty by any measurement.",
-      c: "The number of qubits Alice sends stays at one. What breaks is Bob's ability to tell two specific messages apart reliably.",
-      d: "No-cloning is about copying an unknown state, not about the distinguishability of two known, fixed candidate states, so it is not the obstruction here.",
+      a: "Repetition needs copies, and Bob has exactly one qubit pair per message. His measurement can change its state, and no-cloning stops him copying it beforehand.",
+      c: "Nothing in the question changes how many qubits Alice sends: it is still one per message. Ask what Bob can read from the states now produced.",
+      d: "No-cloning limits copying. It does not forbid anyone from preparing two overlapping states, so nothing is violated.",
     },
     defaultIncorrectFeedback:
       "Think about what orthogonality buys a measurement: it's exactly the condition that makes a set of quantum states perfectly, reliably distinguishable.",
@@ -37,7 +37,7 @@ export const superdenseNonOrthogonalMessagesConsequence: MultipleChoiceProblem =
   hints: [
     { text: "A measurement can perfectly distinguish a set of quantum states only if those states are mutually orthogonal." },
     { text: "If two of Alice's messages produced non-orthogonal states, some measurement outcomes would have nonzero probability under both." },
-    { text: "Bob's decode circuit ends in a measurement, so those two messages would sometimes be reported as the wrong one, or as ambiguous." },
+    { text: "Bob has one pair for each message, and his measurement gets one result from it. Ask what he can conclude when that result is possible for both messages." },
   ],
   solution: {
     steps: [

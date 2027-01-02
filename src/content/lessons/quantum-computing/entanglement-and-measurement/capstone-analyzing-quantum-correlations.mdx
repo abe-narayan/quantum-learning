@@ -241,6 +241,17 @@ $0.8\,\rho_\psi$ by $0.05$, so they are $0.85, 0.05, 0.05, 0.05$, all
 positive, and the entropy is about $0.848$ bits. The purity, Hermiticity
 and unit-trace checks need no diagonalization for any $4\times4$ matrix.
 
+**So how entangled is the noisy state?** The mixed-state (Wootters)
+concurrence, built in
+[Relative Entropy and Mixed-State Entanglement](/lessons/quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement),
+answers that. The only off-diagonal entries of $\rho_{\text{noisy}}$ link
+$|00\rangle$ and $|11\rangle$, and for such a state it reduces to
+$C = 2\max\big(0,\ |\rho_{00,11}| - \sqrt{\rho_{01,01}\,\rho_{10,10}}\big)$,
+where $\rho_{00,11}=\langle 00|\rho_{\text{noisy}}|11\rangle$. Here
+$|\rho_{00,11}| = 0.8\sqrt{0.21} \approx 0.3666$ and
+$\rho_{01,01} = \rho_{10,10} = 0.05$, so $C \approx 0.633$, down from
+$0.917$.
+
 ### The CHSH test at the Bell-state angles
 
 $C\approx0.92$ says this state is strongly entangled but not maximally
@@ -284,6 +295,14 @@ over all four angles by hand, on a Bell state instead of this one, if
 you want to see the standard configuration recovered as the optimum
 there.)
 
+**Where those numbers come from.** Here $\langle Z\otimes Z\rangle = 1$,
+$\langle X\otimes X\rangle = 2\,\text{Re}(a^*d) = k$, and $Z\otimes X$ and
+$X\otimes Z$ average to zero. With $A=Z$, $A'=X$ and Bob's angles at
+$\pm\beta$, $S = 2(\cos\beta + k\sin\beta)$, which peaks at
+$2\sqrt{1+k^2}$ where $\tan\beta = k$. Replacing Bob's $X$ by
+$\cos\varphi\,X+\sin\varphi\,Y$ with $\varphi = \pi/3$ undoes the phase and
+turns $k$ into $C$, because $\langle X\otimes Y\rangle = C\sin\varphi$.
+
 Below, each result sits on its own scale. The CHSH scale starts at 2
 rather than 0, since a value of 2 or less shows nothing that a local hidden
 variable could not also produce.
@@ -326,6 +345,11 @@ same thing" disagree, check first that they were measuring the same thing.
 Each formula also has limits. A pure-state formula applied to a mixed input
 returns a plausible-looking number that means nothing, and a $2\times2$
 closed form can't be applied to a $4\times4$ matrix at all.
+
+CHSH does apply to the noisy state. The $I/4$ part contributes nothing to
+these correlations, so each $S$ is $0.8$ times its value for $|\psi\rangle$:
+about $1.65$ at the standard angles, below the bound of 2, and $2.17$ for the
+best axes.
 
 ## Does a relative phase change concurrence or entropy?
 

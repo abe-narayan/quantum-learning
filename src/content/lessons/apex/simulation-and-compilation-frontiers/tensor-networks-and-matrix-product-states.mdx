@@ -83,6 +83,23 @@ export const bondDimensionSkewed = [lambda1Skewed, lambda2Skewed].filter((lambda
   chain of small tensors can hold the same information.
 </LessonHook>
 
+## What is a matrix product state?
+
+A **matrix product state** (MPS) writes each amplitude of an $n$-qubit state
+as a product of matrices, one for each qubit:
+
+$$
+\psi_{i_1i_2\cdots i_n}=A^{i_1}_{(1)}A^{i_2}_{(2)}\cdots A^{i_n}_{(n)}
+$$
+
+The value of qubit $k$, $0$ or $1$, picks which matrix is used at site $k$.
+The first is a row and the last a column, so the product is a single number.
+The two matrices at one site form a **tensor**, an array of numbers with
+several indices, and tensors joined by summing over shared indices make a
+**tensor network**. With matrices of size at most $\chi$, the chain holds at most
+$2n\chi^2$ numbers: for $n=50$ and $\chi=10$ that is $10{,}000$, against
+$2^{50}\approx1.1\times10^{15}$ amplitudes.
+
 ## What bond dimension is and how to compute it
 
 Cut the state after qubit $k$, take the singular value decomposition (SVD),
@@ -225,10 +242,9 @@ Schuch, Wolf, Verstraete and Cirac, arXiv:0705.0292.) Keep the largest
 singular values and discard the tail, and the discarded weight controls the
 fidelity error. For a gapped, local 1D ground state the number that has to
 be kept to reach error $\varepsilon$ is $\chi=\mathrm{poly}(n,1/\varepsilon)$,
-against $2^{n/2}$ for a volume-law state and no bound at all when nothing is
-truncated, as in the constructions here. So the MPS memory cost from the lesson Tensor
-Network Methods, $\sim 32n\chi^2$ bytes, stays *polynomial* in $n$ for an
-area-law state instead of climbing back toward $2^n$. $\chi$ may still grow
+against order $2^{n/2}$ for a generic state. So the MPS memory cost from the lesson Tensor
+Network Methods, $\sim 32n\chi^2$ bytes, stays *polynomial* in $n$ for such a
+ground state instead of climbing back toward $2^n$. $\chi$ may still grow
 with $n$, but polynomially rather than exponentially.
 
 The two kinds of spectrum look like this across the middle cut of a short
@@ -289,9 +305,9 @@ qubits 2 and 3:
 
 Its eigenvalues are $\lambda_1=\lambda_2=1/2$, which are $\sigma^2$. Both
 singular values are nonzero, so the **bond dimension across this cut is 2**,
-matching the Schmidt rank, and the von Neumann entropy is 1 bit, the answer
-the lesson Entanglement Entropy for Pure Bipartite States gets for any Bell-pair-like,
-maximally entangled cut.
+matching the Schmidt rank, and the von Neumann entropy is 1 bit, the
+[entanglement entropy](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
+of any Bell-pair-like, maximally entangled cut.
 
 At the second cut (qubits 1,2 versus qubit 3, rows $(i_1,i_2)$ in order
 $00,01,10,11$, column $i_3$) the matrix is
@@ -305,9 +321,9 @@ Purification, not just the $2\times2$ case) guarantees that the *same*
 nonzero eigenvalues appear on whichever side you check, so the
 2-dimensional side is enough. Tracing out qubits 1 and 2 leaves qubit 3 in
 $\mathrm{diag}(1/2,1/2)$ again, with entropy 1 bit and **bond dimension 2**.
-Both cuts of $|\text{GHZ}\rangle$ need $\chi=2$. That is a fact about this
-highly symmetric state, not a law about every state's cuts (see "Is bond
-dimension the same as entanglement entropy?" below).
+Both cuts of $|\text{GHZ}\rangle$ need $\chi=2$. In a longer chain the cuts of
+one state can need different $\chi$ (see "Is bond dimension the same as
+entanglement entropy?" below).
 
 ### The three tensors
 
@@ -335,6 +351,11 @@ The same $\chi=2$ tensors tile out to any $n$, with $n-2$ interior sites at
 $8$ numbers each, for $8+8(n-2)$ numbers in all against $2^n$ amplitudes.
 The two costs cross at $n=5$ and diverge from there.
 
+These tensors are not the only ones for this state. Multiply both matrices at
+site $k$ on the right by an invertible matrix $X$, and both at site $k+1$ on
+the left by $X^{-1}$: the two meet as $XX^{-1}=I$, so no amplitude changes.
+This is called **gauge freedom**.
+
 ## Is bond dimension the same as entanglement entropy?
 
 <PredictBeforeReveal
@@ -349,12 +370,11 @@ The two costs cross at $n=5$ and diverge from there.
 />
 
 <Callout type="mistake">
-**Assuming every cut of an MPS shares the same bond dimension.** GHZ's
-$\chi=2$ at both of its cuts is a special symmetry of that particular
-state; a generic state's Schmidt rank is a
-different number at each cut (often larger toward the middle of a chain,
-smaller near the ends, since $\chi_k\leq 2^{\min(k,n-k)}$ caps it
-differently at every $k$).
+**Assuming every cut of an MPS shares the same bond dimension.** A GHZ
+state has $\chi=2$ at every cut however long the chain is, and that is
+special to states like it. A generic state's Schmidt rank reaches the cap
+$\chi_k=2^{\min(k,n-k)}$, which is larger toward the middle of a chain and
+smaller near the ends: $2,4,8,4,2$ at the five cuts of six qubits.
 </Callout>
 
 <Callout type="mistake">
@@ -534,8 +554,8 @@ present, not how evenly they're weighted.
   nothing, and the exact Schmidt rank of such a state can still be full.
   What the proofs behind the law deliver is fast singular-value decay, so an
   $\varepsilon$-accurate truncated MPS needs only
-  $\chi=\mathrm{poly}(n,1/\varepsilon)$, against $2^{n/2}$ for a
-  volume-law state. That is the mechanism
+  $\chi=\mathrm{poly}(n,1/\varepsilon)$, against order $2^{n/2}$ for a
+  generic state. That is the mechanism
   behind tensor networks being a primary classical tool for simulating
   large 1D (and, via PEPS/MERA, higher-dimensional) quantum many-body
   systems.

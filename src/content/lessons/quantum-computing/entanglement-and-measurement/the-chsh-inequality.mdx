@@ -49,9 +49,34 @@ $2\sqrt2\approx2.83$. No local hidden-variable model can push $S$ past 2.
 
 ## The classical bound |S| ≤ 2
 
+Alice chooses one of two settings, $a$ or $a'$, Bob chooses $b$ or $b'$, and
+every result is $+1$ or $-1$. $E(a,b)$ is the average of the product of their
+two results at those settings, and
+
+$$
+\begin{aligned}
+S &= E(a,b) + E(a,b') \\
+&\quad+ E(a',b) - E(a',b')
+\end{aligned}
+$$
+
 The lesson [Bell's Theorem and Local Hidden Variables](/lessons/quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables)
 proved $|S|\leq2$ for *every* local hidden-variable model. The bound holds
 no matter how baroque the hidden variables are.
+
+In short, suppose each pair carries fixed answers, $A$ and $A'$ for Alice's
+two settings and $B$ and $B'$ for Bob's, each $+1$ or $-1$. Then
+
+$$
+\begin{aligned}
+&AB + AB' + A'B - A'B' \\
+&\quad= A(B+B') + A'(B-B')
+\end{aligned}
+$$
+
+One of $B+B'$ and $B-B'$ is $0$ and the other is $\pm2$, so every pair scores
+$+2$ or $-2$. If the settings are chosen independently of these answers, $S$
+is the average score, which cannot leave the range from $-2$ to $2$.
 
 Quantum mechanics predicts a value above that bound for a particular
 entangled state at particular angles, by a margin large enough to survive
@@ -160,6 +185,11 @@ state at these angles. A fine-grained numerical search over
 $\theta_b,\theta_{b'}$ with $\theta_a,\theta_{a'}$ held fixed finds no larger
 value for any choice of $B,B'$ with this state.
 
+Photon experiments quote half these angles, because turning a polarizer by
+$\alpha$ turns the measured direction on the Bloch sphere by $2\alpha$. There
+Alice uses $0^{\circ}$ and $45^{\circ}$, and Bob $22.5^{\circ}$ and
+$-22.5^{\circ}$.
+
 <InteractiveSection title="Run the experiment yourself" description="The source sends $|\Phi^{+}\rangle$ pairs, and you turn the settings on Alice's and Bob's dials. Choose Standard ($a = 0^{\circ}$, $a' = 90^{\circ}$, $b = 45^{\circ}$, $b' = -45^{\circ}$, the configuration derived above), check that the predicted S reads 2.828, and press Run to watch the counted S settle near it. Then choose $b$ ↔ $b'$ ($b = -45^{\circ}$, $b' = 45^{\circ}$, the same physical settings relabeled), read S again and compare it with the worked swap below. Finally, try to turn the dials until S passes $2\sqrt{2}$ in either direction. Tsirelson's bound says how that will go.">
   <LazyCHSHBellTestExplorer />
 </InteractiveSection>
@@ -247,6 +277,10 @@ This gives a testable meaning, already checked in experiments, to the claim
 that entanglement is not an ordinary correlation with some local detail
 hidden inside it. It exceeds, by a measurable margin, anything locality
 permits.
+
+A violation does not let Alice and Bob send each other a message. Each side's
+own results are $+1$ and $-1$ half the time each, whatever the other side
+does, and the correlation shows only when the two records are compared.
 
 ## Example: swapping Bob's two settings
 

@@ -28,7 +28,7 @@ export const lcuSuccessProbabilityPlusState: NumericProblem = {
       {
         value: Math.SQRT1_2,
         feedback:
-          "$1/\\sqrt{2}$ is the norm of $A|+\\rangle$, the amplitude. The post-selection probability is that norm squared, so square it once more.",
+          "$1/\\sqrt{2}$ is the norm of $A|+\\rangle$, the amplitude. The post-selection probability is that norm squared, so square it.",
       },
       {
         value: 0.25,

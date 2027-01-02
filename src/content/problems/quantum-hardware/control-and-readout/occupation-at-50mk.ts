@@ -24,23 +24,26 @@ export const occupationAt50Mk: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "Expect a value between the 15 mK $(\\sim 10^{-7})$ and 100 mK (~0.10) results. Because $\\bar{n}$ depends on T through an exponential, it is not a linear interpolation between them.",
+    incorrectFeedback: "Check three things: $\\omega = 2\\pi\\times 5\\times10^9$ rad/s, the temperature is in kelvin (50 mK = 0.050 K), and the 1 is subtracted from the exponential before you take the reciprocal.",
     nearMisses: [
       { value: 0.87, tolerance: 0.01, feedback: "This comes from using $5\\times10^9$ as $\\omega$. It is the frequency $f$; $\\omega = 2\\pi f$." },
     ],
   },
   hints: [
-    { text: "Use the same formula and constants as the lesson's table." },
-    { text: "$\\hbar\\omega/k_BT$ will be a moderately large number, giving a small but not negligible $\\bar{n}$." },
-    { text: "Compare your answer to the lesson's 15 mK $(\\sim 1.1\\times 10^{-7})$ and 100 mK (~0.10) values. 50 mK should sit between them, though not linearly." },
+    { text: "Work out the exponent $x = \\hbar\\omega/k_BT$ on its own first, with $T$ in kelvin." },
+    { text: "The top of that fraction is $\\hbar$ times $2\\pi\\times5\\times10^9$ rad/s, and the bottom is $k_B$ times 0.050 K. Both are energies in joules, so $x$ has no units." },
+    { text: "Raise $e$ to the power $x$, subtract 1, and take the reciprocal." },
   ],
   solution: {
-    steps: [{ description: "Direct substitution into the Bose-Einstein formula with $f = 5$ GHz, $T = 0.05$ K gives $\\bar{n} \\approx 0.0083$." }],
+    steps: [
+      { description: "The exponent is $x = \\frac{\\hbar\\omega}{k_BT} = \\frac{(1.055\\times10^{-34})(2\\pi\\times5\\times10^9)}{(1.381\\times10^{-23})(0.050)} = \\frac{3.314\\times10^{-24}\\,\\text{J}}{6.905\\times10^{-25}\\,\\text{J}} \\approx 4.80$." },
+      { description: "Then $\\bar{n} = \\frac{1}{e^{4.80}-1} = \\frac{1}{121.5-1} \\approx 0.0083$." },
+    ],
     finalAnswer: "≈0.0083",
   },
   explanation: {
     correctIdea: "At 50 mK a 5 GHz mode holds about 0.008 thermal photons, far below one. Dilution refrigerators aim well under 100 mK for this reason.",
-    whyCorrect: "At 5 GHz and 50 mK the exponent $\\hbar\\omega/k_BT$ is about 4.8, so $e^{4.8} - 1 \\approx 120$ and the occupation lands near 1/120. Well below one thermal quantum means the qubit really does sit in its ground state between operations.",
+    whyCorrect: "At 5 GHz and 50 mK the exponent $\\hbar\\omega/k_BT$ is about 4.8, so $e^{4.8} - 1 \\approx 120$ and the occupation lands near 1/120. Well below one thermal quantum means the qubit, left to settle, is in its ground state about 99% of the time.",
     whyWrong: ["An answer larger than the 100 mK value (0.10) would be inconsistent with $\\bar{n}$ decreasing as temperature decreases."],
   },
 };

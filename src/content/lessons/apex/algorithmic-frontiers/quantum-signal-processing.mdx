@@ -194,7 +194,7 @@ Write $P(x)$ for the $(0,0)$ entry of $U_{\vec\phi}(x)$.
 Then, for every choice of phases:
 
 1. **Boundedness.** $|P(x)|\leq1$ for all $x\in[-1,1]$, because $P(x)$ is one entry of a unitary matrix's row, and a unitary matrix's rows are unit vectors in $\mathbb{C}^2$, and no single entry of a unit vector can exceed magnitude $1$.
-2. **Degree and parity.** $P(x)$ is a polynomial in $x$ of degree at most $d$, with parity matching $d$ (even $d$: only even powers of $x$; odd $d$: only odd powers), never a bare square root of $s=\sqrt{1-x^2}$, even though $W(x)$'s own off-diagonal entries individually contain one.
+2. **Degree and parity.** $P(x)$ is a polynomial in $x$ of degree at most $d$, with parity matching $d$ (even $d$: only even powers of $x$; odd $d$: only odd powers). No bare factor of $s=\sqrt{1-x^2}$ survives in it, even though $W(x)$'s own off-diagonal entries each contain one.
 
 <TheoremNote>
 
@@ -265,7 +265,16 @@ This has degree $1$ and is odd (matching $d=1$), and $|P(x)|=|x|\leq1$ for *any*
 
 ### Worked derivation: $d=2$, and the Chebyshev connection
 
-For $d=2$, three phases $\phi_0,\phi_1,\phi_2$ sandwich two copies of $W(x)$. Repeating the same block-by-block multiplication (first $W(x)e^{i\phi_1Z}\cdot W(x)$, then sandwiching with $e^{i\phi_0Z}\,(\cdot)\,e^{i\phi_2Z}$) and reading off the $(0,0)$ entry gives
+For $d=2$, three phases $\phi_0,\phi_1,\phi_2$ sandwich two copies of $W(x)$. Repeating the same block-by-block multiplication (first $W(x)e^{i\phi_1Z}\cdot W(x)$, then sandwiching with $e^{i\phi_0Z}\,(\cdot)\,e^{i\phi_2Z}$) and reading off the $(0,0)$ entry takes two steps. For the first product that entry is, with $s^2=1-x^2$,
+
+$$
+\begin{aligned}
+&x\,e^{i\phi_1}\,x+(is)\,e^{-i\phi_1}\,(is)\\
+&\qquad=e^{i\phi_1}x^2-e^{-i\phi_1}(1-x^2),
+\end{aligned}
+$$
+
+and the outer rotations multiply it by $e^{i(\phi_0+\phi_2)}$:
 
 <TheoremBox title="Degree-2 QSP closed form" provenance="derived">
 
@@ -331,9 +340,17 @@ Every layer of QSP does two things. $W(x)$ is the one place in the circuit where
 
 A large fraction of "what quantum algorithm solves problem $X$" questions in current research reduce to two separate sub-problems: (1) what polynomial (or, after QSVT generalizes this to matrices, what function) approximates the operation you actually want, and (2) how to realize that exact polynomial via QSP. A truncated Jacobi–Anger/Chebyshev expansion answers (1) for $e^{-iHt}$ in Hamiltonian simulation; a carefully shaped odd polynomial answers it for $1/x$ in matrix inversion; a smoothed sign function answers it for an eigenvalue filter. (2) has a clean answer: the achievability theorem above says that essentially any polynomial satisfying the stated degree/parity/boundedness/completeness conditions is realizable, exactly, by *some* phase sequence. That turns "redesign a circuit for this new function" into "solve one classical numerical problem for these new phases", and this reframing, more than any single algorithm built from it, is why one circuit template covers the algorithms in this course.
 
-Finding the phase sequence $\phi_0,\dots,\phi_d$ for a given target $(P,Q)$ is itself a nontrivial computational problem, distinct from the existence theorem. It is a *solved* one, with known classical algorithms (via optimization over the phases, or via an explicit factorization procedure recovering them one at a time from $P$ and $Q$'s roots) that run in time polynomial in $d$. The existence theorem is what makes it meaningful to say "compute the phases classically".
+Finding the phase sequence $\phi_0,\dots,\phi_d$ for a given target $P$ is itself a nontrivial computational problem, distinct from the existence theorem. It is a *solved* one, with known classical algorithms (via optimization over the phases, or via an explicit procedure that finds a complementary $Q$ from the roots of $1-|P(x)|^2$ and then peels the phases off one at a time) that run in time polynomial in $d$. The existence theorem is what makes it meaningful to say "compute the phases classically".
 
 The straightforward root-finding route, though, is numerically unstable: the polynomial's roots cluster badly, and at the degrees a useful Hamiltonian-simulation or matrix-inversion polynomial actually needs (hundreds to thousands), double precision is not enough and the recovered phases drift. Practical implementations either work in extended precision or use optimization-based methods designed around the instability.
+
+The case $d=2$ can be solved by hand. The target $x^2$ cannot be the whole $(0,0)$ entry, because the closed form always carries a $(1-x^2)$ term of modulus-1 coefficient, but it can be the real part. With $A=\phi_0+\phi_1+\phi_2$ and $B=\phi_0-\phi_1+\phi_2$,
+
+$$
+\operatorname{Re}P(x)=\cos A\;x^2-\cos B\,(1-x^2),
+$$
+
+so we need $\cos A=1$ and $\cos B=0$. Taking $A=0$ and $B=\pi/2$ gives, for instance, the phases $(\pi/8,\,-\pi/4,\,\pi/8)$ and $P(x)=x^2-i(1-x^2)$. Negating every phase conjugates $P(x)$, so averaging the two sequences, with one extra ancilla, leaves exactly $x^2$.
 
 <ResearchConnection
   title="The two halves of QSP, in their original papers"
@@ -379,7 +396,7 @@ canceling:
   ariaLabel="The achieved polynomial P(x) for x from -1 to 1, computed via real complex matrix multiplication for QSP degree d=1 through d=4 with all phases zero, showing the Chebyshev polynomials T₁ through T₄ with visibly increasing oscillation as d grows"
 />
 
-The imaginary part is zero on all four curves, because every $s$-factor in the $(0,0)$ entry arrives in a pair whose product is real: in $U_{\vec0}(x)=\cos(d\arccos x)I+i\sin(d\arccos x)X$ the $i\sin$ term sits entirely off the diagonal. Each additional call to $W(x)$, with its phase, buys one more degree of oscillation, from a single monotonic ramp at $d=1$ to a four-lobed curve at $d=4$.
+The imaginary part is zero on all four curves, because every $s$-factor in the $(0,0)$ entry arrives in a pair whose product is real: in $U_{\vec0}(x)=\cos(d\arccos x)I+i\sin(d\arccos x)X$ the $i\sin$ term sits entirely off the diagonal. Each additional call to $W(x)$, with its phase, buys one more degree of oscillation, from a single monotonic ramp at $d=1$ to a curve that crosses zero four times at $d=4$.
 
 ## Is P(x) always real, with degree exactly d?
 

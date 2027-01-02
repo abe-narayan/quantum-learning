@@ -20,9 +20,10 @@ export const linearSystemsReadoutVsFullVector: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["all"],
     requiredConceptGroups: [
       {
-        phrases: ["small readout", "expectation value", "expectaion value", "observable", "few measurements", "O(1) measurements", "few shots", "few numbers", "single number", "one number", "one value", "one average", "average value", "one property", "property of x", "summary", "global quantit", "small thing"],
+        phrases: ["small readout", "expectation value", "expectaion value", "observable", "few measurements", "O(1) measurements", "few shots", "few numbers", "single number", "one number", "one value", "one average", "average value", "one property", "property of x", "summary", "global quantit", "small thing", "small fact", "one quantity", "mean value", "a scalar", "global property", "few observables", "only need something", "one small", "needs only few", "property of the solution", "functional of x", "expectation of", "something small", "single thing", "summary statistic", "global number", "a total", "overlap", "few amplitudes", "named amplitudes", "few specific entries", "few entries", "functional", "does not depend on n"],
         missingFeedback:
           "You have said what full readout costs. Now say what kind of output would be cheap enough to leave the advantage standing, and roughly how much of the state you would have to touch to get it.",
       },
@@ -39,21 +40,22 @@ export const linearSystemsReadoutVsFullVector: ConceptualProblem = {
           "destroys the speedup",
           "kills the speedup",
           "exponential in n",
-          "every amplitude",
-          "all n amplitudes",
           "takes forever",
+          "order n shots",
+          "order n measurements",
           "costs n",
           "costs at least n",
           "linear in n",
           "grow with n",
-          "n measurements",
+          "takes n measurements",
+          "needs n measurements",
           "speedup is gone",
           "no exponential speedup",
           "throws away the advantage",
           "slow as classical",
           "cant see",
           "can not see them",
-          "reading all of them",
+          "at least n","at least a million", "at least order n", "pays at least n", "proportional to dimension", "increases with n", "too many measurements", "cost dominates", "omega n", "as expensive as classical", "as long as a normal computer", "not fast anymore", "speed is lost", "no more advantage", "crazy number of times", "gets worse the bigger", "can not see the amplitudes", "measurements increases","not a classical description", "bye bye", "kills it", "cancels the", "not all n", "not all of x", "again and again", "so many runs", "eats the speedup",
         ],
         missingFeedback:
           "You have named the cheap side but not the expensive one. Rebuilding the entire solution vector to fixed precision is a measurement job in its own right, and its price is what cancels the advantage of holding $N$ numbers on $\\log_2N$ qubits.",

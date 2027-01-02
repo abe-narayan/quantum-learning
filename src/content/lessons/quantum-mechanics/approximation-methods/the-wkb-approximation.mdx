@@ -98,10 +98,24 @@ $$
 $$
 
 with a local wavelength $2\pi\hbar/p(x)$ that stretches out as the momentum
-falls. Here it is for the oscillator with $m=\omega=\hbar=1$, against the
-exact eigenfunction:
+falls. The factor $1/\sqrt{p}$ makes the particle likelier to be found where
+it moves slowly, as a classical particle would be. Here is the wave for the
+oscillator with $m=\omega=\hbar=1$, against the exact eigenfunction:
 
 <WkbWave />
+
+<details className="answer-reveal">
+<summary>Where this form comes from</summary>
+
+The Schrödinger equation reads $\hbar^2\psi''=-p^2\psi$. If $p$ were
+constant, $e^{\pm ipx/\hbar}$ would solve it. When $p$ varies slowly, try
+$\psi=A\,e^{iS/\hbar}$ with $A$ and $S$ real. The imaginary part of the
+equation is $2A'S'+AS''=0$, which says $(A^2S')'=0$. The real part is
+$(S')^2=p^2+\hbar^2A''/A$, and WKB drops the last term, which is safe when
+$\hbar\,|dp/dx|\ll p^2$. Then $S'=\pm p$, so $A^2p$ is constant and
+$A=C/\sqrt{p}$. The two signs combine into the cosine.
+
+</details>
 
 ### The quantization condition
 
@@ -120,10 +134,10 @@ $$
 
 </LabeledEquation>
 
-for $n=0,1,2,\ldots$ This is the **Bohr-Sommerfeld quantization condition** (with the
-$\frac12$ Maslov correction for two smooth/"soft" turning points, the
-standard case for a smooth confining potential like the harmonic
-oscillator). To check it numerically, take the left side as a Riemann sum
+for $n=0,1,2,\ldots$ This is the **Bohr-Sommerfeld quantization condition**.
+The $\frac12$, called the Maslov correction, belongs to two "soft" turning
+points, where $V(x)$ crosses $E$ with a finite slope, as in the harmonic
+oscillator. To check the condition numerically, take the left side as a Riemann sum
 over the grid where $E>V(x)$ and bisect on $E$ until it matches the right
 side for a given $n$. The finite well in One-Dimensional Systems was solved
 with the same bisection.
@@ -160,10 +174,11 @@ $$
 \frac{E}{\omega} = \left(n+\tfrac12\right)\hbar \quad\Longrightarrow\quad E_n = \left(n+\tfrac12\right)\hbar\omega
 $$
 
-which is the exact spectrum at every $n$. Nothing about semiclassical
-validity was needed: the action integral for a quadratic potential happens
-to be exactly linear in $E$, and a linear condition has an exact solution.
-So any disagreement in the table below comes from the grid.
+which is the exact spectrum at every $n$. The agreement did not rely on $n$
+being large: the action integral for a quadratic potential is linear in $E$,
+so the condition gives evenly spaced levels starting at $\hbar\omega/2$, as
+the exact spectrum does. So any disagreement in the table below comes from
+the grid.
 
 ## When is WKB accurate?
 
@@ -173,7 +188,7 @@ quantization condition: the $\hbar$, and the $\tfrac12$ that records how
 the wave joins its decaying tails. It works
 best when the potential varies slowly over one de Broglie wavelength,
 which is the large-quantum-number regime where a system starts to behave
-classically.
+classically: many short wavelengths then fit between the turning points.
 
 For generic potentials WKB is *asymptotically* good: it improves at large
 $n$. For the oscillator it is *exactly* right at every $n$, because the
@@ -346,7 +361,7 @@ correction has to be there.
 
    Because a linear action makes the quantization condition a linear
    equation, whose solution is evenly spaced levels, and the harmonic
-   oscillator's true spectrum is evenly spaced. Both sides are linear in
+   oscillator's true spectrum is evenly spaced. Both spectra are linear in
    $n$ with the same slope and the same intercept, so they agree at every
    $n$ and not only asymptotically: they are the same formula.
 

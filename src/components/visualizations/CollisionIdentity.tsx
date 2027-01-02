@@ -130,7 +130,7 @@ export function CollisionIdentity({ ariaLabel }: { ariaLabel: string }) {
       className="not-prose"
       caption="Time runs downward. The balls carry their numbers through the collision because each has an unbroken path. The curve is the density of finding a particle at each position. It looks the same whether the two packets passed through each other or bounced, so nothing in it says which outgoing hump came in from the left. Simplified: the packets do not spread, and their momenta are taken to differ by much more than their momentum spread."
     >
-      <FigureCanvas label={ariaLabel} draw={draw} widths={[350, 640]} />
+      <FigureCanvas shrink label={ariaLabel} draw={draw} widths={[350, 640]} />
     </Figure>
   );
 }

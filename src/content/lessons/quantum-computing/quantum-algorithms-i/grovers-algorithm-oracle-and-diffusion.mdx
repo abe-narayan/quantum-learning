@@ -83,6 +83,18 @@ $|x\rangle\to-|x\rangle$ for the marked $x$, unchanged
 otherwise. In the lesson [Phase Kickback](/lessons/quantum-computing/quantum-algorithms-i/phase-kickback) we derived this
 phase-oracle form from the bit-oracle model with the ancilla in $|-\rangle$.
 
+### How does the oracle know which item to mark?
+
+It does not have to know. It only has to check a candidate. Suppose $x$ is a
+password and what you have is its hash. The oracle is a reversible circuit
+that computes the hash of $x$, compares it with the stored value and flips the
+sign when the two agree. The circuit contains the hash function and the stored
+value, but not the password.
+
+In the three-qubit example below the marked item $101$ is chosen by hand. Its
+oracle is an $X$ on the middle qubit, a doubly controlled $Z$ (which flips the
+sign of $|111\rangle$ alone), and the same $X$ again.
+
 ### The diffusion operator, derived
 
 Let $|s\rangle=H^{\otimes n}|0\rangle^{\otimes n}$ be the uniform
@@ -132,6 +144,11 @@ $H^{\otimes n}$ again.
   caption="The diffusion operator on three qubits. The highlighted box is the sign flip on every basis state except 000, drawn as one box and not broken into elementary gates."
 />
 
+In standard gates the box is usually an $X$ on every qubit, a doubly controlled
+$Z$, and an $X$ on every qubit again. That flips the sign of $|000\rangle$
+alone, which is the negative of the box, and the overall sign changes no
+probability in plain Grover search.
+
 Why does this reflect about the average? Write a state as
 $|\psi\rangle=\sum_x a_x|x\rangle$ and let $\bar a$ be the average of its $N$ amplitudes.
 Then $\langle s|\psi\rangle=\frac{1}{\sqrt N}\sum_x a_x=\sqrt N\,\bar a$, so
@@ -161,6 +178,9 @@ measurement probability is still $1/8$, so the marked item is no more
 likely than any other and measuring at that point would tell you nothing.
 The information sits in a sign, which a measurement in this basis can't
 see, until diffusion turns it into a difference in magnitude.
+
+One iteration takes the chance of $101$ from $1/8$ to $0.884^2=0.781$. A second
+raises it to $0.945$, and a third overshoots and drops it to $0.330$.
 
 ### Can measurements detect the overall sign of the diffusion operator?
 
@@ -203,7 +223,8 @@ sign flip.
 **Building the reflection by flipping $|0\rangle$'s sign instead of
 everything else's.** The resulting operator is $-(2|0\rangle\langle0|-I)$,
 which differs from the correct diffusion operator by a global phase.
-Measurement statistics can't show it, but the operator is still wrong.
+Measurement statistics of plain search can't show it, but the operator is not
+$D$, and under a control the sign can be measured.
 </Callout>
 
 <Callout type="mistake">

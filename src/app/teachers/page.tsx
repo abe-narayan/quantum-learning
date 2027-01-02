@@ -53,6 +53,7 @@ export default async function TeachersPage() {
       })),
     };
   });
+  const physics = tracks.flatMap((track) => track.courses).find((course) => course.slug === "how-quantum-physics-began")!;
 
   return (
     <div className="wrap with-rail pb-28 max-[700px]:pb-16">
@@ -66,6 +67,21 @@ export default async function TeachersPage() {
             {getLessonMeta(START_LEARNING_SLUG)!.title}
           </Link>
         </p>
+
+        <Part id="physics-class" title="For a physics class">
+          <p className="mt-3">
+            The course{" "}
+            <Link href={`/courses/${physics.slug}`} prefetch={false} className="underline">
+              {physics.title}
+            </Link>{" "}
+            is at school level: {physics.lessons} lessons, about {physics.estimatedHours} hours. School algebra and
+            trigonometry are enough.
+          </p>
+          <p className="mt-3">
+            There’s no separate view for teachers. To see a problem’s worked solution, open the problem, give an answer
+            (a guess counts) and press “Show the solution”.
+          </p>
+        </Part>
 
         <Part id="link-a-section" title="Linking to a section">
           <p className="mt-3">
@@ -99,7 +115,6 @@ export default async function TeachersPage() {
             questions and any prediction you’ve opened. “Print without answers” leaves those out, and on the last lesson
             of a course it also leaves out the checkpoint.
           </p>
-          <p className="mt-3">On a problem page, the worked solution opens after a first answer.</p>
         </Part>
 
         <Part id="classroom" title="Google Classroom">

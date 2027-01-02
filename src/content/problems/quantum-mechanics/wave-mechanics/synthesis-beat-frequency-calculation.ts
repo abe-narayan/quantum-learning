@@ -29,11 +29,13 @@ export const synthesisBeatFrequencyCalculation: NumericProblem = {
     ],
   },
   hints: [
-    { text: "A superposition of two energy eigenstates keeps a relative phase that winds at a rate set by the gap between the energies, not by either energy alone." },
-    { text: "Write down the infinite-well levels for $n = 1$ and $n = 2$ at this width, then take their difference." },
+    { text: "A superposition of two energy eigenstates keeps a relative phase that winds at a rate set by the gap between the energies. So first find the two energies." },
+    { text: "The infinite-well levels are $E_n = n^2\\pi^2\\hbar^2/(2mL^2)$. Write them for $n = 1$ and $n = 2$ with $\\hbar = m = 1$ and $L = 10$." },
+    { text: "Subtract $E_1$ from $E_2$. Both carry the same factor in front of $n^2$, so you can subtract the two values of $n^2$ first and multiply by that factor afterwards." },
   ],
   solution: {
     steps: [
+      { description: "With $\\hbar = m = 1$ and $L = 10$, the levels are $E_n = n^2\\pi^2/(2L^2) = n^2\\pi^2/200$." },
       { description: "$E_1 = \\dfrac{\\pi^2}{200} \\approx 0.04935$, $E_2 = \\dfrac{4\\pi^2}{200} \\approx 0.19739$." },
       { description: "$\\omega_{\\rm beat} = E_2-E_1 \\approx 0.19739 - 0.04935 = 0.14804$." },
     ],

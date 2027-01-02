@@ -22,16 +22,17 @@ export const whyUZeroKillsTheBoundaryTerm: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["both vanish", "both eigenfunctions vanish", "dirichlet", "both functions vanish", "functions vanish", "functions are zero", "both zero", "u1 and u2 are 0", "u1 and u2 are zero", "u1 and u2 vanish", "u1 or u2 evaluated", "function that is zero", "u=0", "u(0)=0", "u is zero", "u vanishes", "both eigenfunc are zero", "eigenfunctons are zero"],
+        phrases: ["both vanish", "both eigenfunctions vanish", "dirichlet", "both functions vanish", "functions vanish", "functions are zero", "both zero", "u1 and u2 are 0", "u1 and u2 are zero", "u1 and u2 vanish", "u1 or u2 evaluated", "function that is zero", "u=0", "u(0)=0", "u1(0)=u2(0)=0", "u is zero", "u vanishes", "both eigenfunc are zero", "eigenfunctons are zero", "value is zero", "u at zero is zero", "0 times u1"],
         missingFeedback:
           "State the condition you are given and say which functions it applies to. That is what determines whether the bracket has anything left in it.",
       },
       {
-        phrases: ["each term", "product", "zero times", "multiplied by zero", "every term", "zero factor", "factor of zero", "times 0", "both pieces", "u1(0)u2'(0)", "u2(0)u1'(0)", "thing is 0"],
+        phrases: ["each term", "product", "zero times", "multiplied by zero", "every term", "zero factor", "factor of zero", "times 0", "both pieces", "u1'(0) - u1(0)u2'(0)", "0*u1' - 0*u2'", "both summands", "each summand", "thing is 0", "zero minus zero", "first term is zero", "every piece"],
         missingFeedback:
           "You have the condition. Now substitute it into the bracket and say what each of the two pieces inside it comes to.",
       },
     ],
+    symbolicProofs: [["u1(0)=0", "u2(0)=0", "0-0"], ["u1(0)=0", "u2(0)=0", "0 - 0"]],
     incorrectFeedback:
       "Do the substitution rather than describing it. Write the bracket out as p(0)(u₂(0)u₁′(0)−u₁(0)u₂′(0)), put the radial boundary condition into it, and show what happens to the two pieces separately. Check that the derivatives stay finite while that happens.",
     partialFeedback: "Good. Now be explicit about why the bracket dies without any help from the derivatives: take the two pieces one at a time and say what factor sits inside each of them.",

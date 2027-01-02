@@ -31,7 +31,7 @@ export const freeParticleGreensFunctionMagnitude: NumericProblem = {
     nearMisses: [
       { value: 0.0625, tolerance: 0.002, feedback: "$1/k^2$ squares the magnitude. $|G_0|$ is itself a magnitude, so it is the reciprocal of $k$, not of $k^2$." },
       { value: 4, feedback: "4 is k. The Green's function's magnitude is its reciprocal." },
-      { value: 0.125, tolerance: 0.002, feedback: "0.125 is $1/(2k)$ or $1/E$; $k = \\sqrt{2E} = 4$, so the magnitude is 1/4." },
+      { value: 0.125, tolerance: 0.002, feedback: "0.125 is $1/E$ or $1/(2k)$. The prefactor is $-i/k$, so neither $E$ nor $2k$ belongs in the denominator, only $k = \\sqrt{2E}$." },
     ],
   },
   hints: [

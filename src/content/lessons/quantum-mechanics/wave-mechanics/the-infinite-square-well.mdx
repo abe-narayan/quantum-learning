@@ -162,6 +162,17 @@ general in Mathematical Foundations: distinct eigenvalues of a <Term id="hermiti
 operator have orthogonal eigenvectors), and a numerical overlap between different-$n$ eigenstates comes out as zero
 to within grid error.
 
+## Why is the ground state energy not zero?
+
+A classical ball can lie at rest in the box with zero energy. This particle
+cannot: its lowest energy, the **zero-point energy**, is $E_1$. Setting $E=0$
+inside the box leaves $\psi''=0$, so $\psi$ is a straight line, and a straight
+line that vanishes at both walls is zero everywhere.
+
+The <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term>
+rules out zero energy too. Between the walls $\Delta x\le L/2$, so
+$\Delta p\ge\hbar/L$, and the kinetic energy cannot be zero.
+
 ## Nodes, curvature and energy
 
 $n$ counts the number of "humps" in $\psi_n$ (equivalently, $n-1$
@@ -200,8 +211,9 @@ largely fixed at the growth stage.
   <LazyWavefunctionExplorer initialPresetId="infinite-well-ground" />
 </InteractiveSection>
 
-The same simulator can mix two levels of the well. Raise Share of level $m$
-and watch the probability slosh from side to side.
+The same simulator can mix two levels of the well. Set Level $n$ back to 1,
+raise Share of level $m$, press Play and watch the probability slosh from side
+to side.
 
 ## Worked example: E₁ and E₃ for L = 10
 
@@ -222,6 +234,13 @@ $$
 
 confirming the $E_n\propto n^2$ scaling, and matching the simulator's
 Energy readout at Level $n=1$ and $n=3$.
+
+## What are the energies of an electron in a 1 nm box?
+
+With $h=2\pi\hbar$ the level formula reads $E_n=n^2h^2/(8mL^2)$. For an electron
+($m=9.11\times10^{-31}$ kg) and $L=1$ nm, this gives $E_1=6.02\times10^{-20}$ J,
+which is $0.376$ eV. The next two levels are $E_2=4E_1=1.50$ eV and
+$E_3=9E_1=3.38$ eV.
 
 ## Worked example: ⟨x²⟩ and Δx for a particle in a box
 
@@ -296,6 +315,21 @@ The value of $\langle x^2\rangle$ depends on where $x=0$ is, and $\Delta x$ does
 not. With the well centered on $x=0$, as in the simulator, $\langle x\rangle=0$
 and $\langle x^2\rangle=(\Delta x)^2=L^2\left(\tfrac1{12}-\tfrac1{2n^2\pi^2}\right)$.
 
+## What is the probability of finding the particle in the left quarter of the box?
+
+Integrate the [probability density](/lessons/quantum-mechanics/wave-mechanics/probability-density-and-normalization)
+$|\psi_n|^2$ from $0$ to $L/4$:
+
+$$
+\begin{aligned}
+P &= \frac2L\int_0^{L/4}\sin^2\!\left(\frac{n\pi x}{L}\right)dx \\
+&= \frac14-\frac{\sin(n\pi/2)}{2n\pi}
+\end{aligned}
+$$
+
+In the ground state this is $\tfrac14-\tfrac1{2\pi}\approx0.091$, because the
+density is small near the wall. As $n$ grows it approaches $\tfrac14$, the share
+of its time that a classical particle bouncing at constant speed spends there.
 
 ## Common mistakes
 
@@ -308,10 +342,9 @@ valid state, since the zero function cannot be normalized).
 
 <Callout type="mistake">
 **Putting a literal infinite wall into a time-stepping simulation.** A
-literal infinity can't be represented on a computer or evolved with the
-periodic-boundary split-operator method, which needs a finite but very tall
-wall, a standard, well-controlled approximation (see Numerically Evolving
-Quantum States). The Wavefunction simulator avoids the issue for its well. It
+literal infinity can't be evolved with the periodic-boundary split-operator
+method, which needs a finite but very tall wall, a standard, well-controlled
+approximation (see Numerically Evolving Quantum States). The Wavefunction simulator avoids the issue for its well. It
 writes the state in terms of the exact $\psi_n$ and only turns each one's
 phase.
 </Callout>

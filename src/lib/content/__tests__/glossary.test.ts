@@ -17,8 +17,8 @@ const KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * How deep into the curriculum a course sits: the longest prerequisite chain
- * a reader has to finish before they can start it. Both zero-prerequisite
- * courses ("Mathematical Foundations" and "Qubits & Quantum States") are 0.
+ * a reader has to finish before they can start it. Courses with no
+ * prerequisites ("Mathematical Foundations", "Qubits & Quantum States") are 0.
  *
  * Depth rather than the pillar's own position is what "earliest" means for a
  * glossary link, and the difference is not academic. `physical-qubit` is
@@ -436,6 +436,26 @@ describe("glossary integrity", () => {
       expect(getGlossaryTerm(id), `beginner glossary entry "${id}" went missing`).toBeDefined();
     }
   });
+  it("links these terms only to lessons that use them", () => {
+    // Each of these once linked a lesson that never mentions the term, so the
+    // reader who followed the link found nothing about it.
+    const uses: Record<string, RegExp> = {
+      "blackbody-radiation": /black-?\s?body|planck/i,
+      "circuit-depth": /depth/i,
+      "completeness-relation": /completeness\s+relation/i,
+      "exchange-interaction": /exchange\s+(interaction|coupling)/i,
+      "hilbert-space": /hilbert\s+space/i,
+      "kronecker-delta": /kronecker\s+delta/i,
+      "wkb-approximation": /wkb/i,
+    };
+    const silent = Object.entries(uses).flatMap(([id, word]) =>
+      getGlossaryTerm(id)!
+        .lessonSlugs.filter((slug) => !word.test(readFileSync(path.join(LESSONS_DIR, `${slug}.mdx`), "utf8")))
+        .map((slug) => `${id} -> ${slug}`)
+    );
+    expect(silent).toEqual([]);
+  });
+
   it("no definition carries markdown emphasis that nothing renders", () => {
     // Paired *asterisks* or _underscores_ show as literal characters in the
     // glossary, the lesson popovers and the map panel. A lone `*` (the complex

@@ -19,14 +19,15 @@ export const crosstalkVsT1T2Distinction: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["one"],
     requiredConceptGroups: [
       {
-        phrases: ["single qubit", "one qubit and its", "one qubit phenomenon", "one qubit crosstalk", "one qubit losing", "one vs two", "just 1 qubit", "per qubit", "by itself", "lone qubit", "own environment"],
+        phrases: ["single qubit", "one qubit and its", "one qubit phenomenon", "one qubit crosstalk", "one qubit losing", "one vs two", "just 1 qubit", "per qubit", "by itself", "lone qubit", "own environment", "for one qubit alone", "properties of one qubit", "lonely qubit", "totally alone", "all alone", "on its own", "within one", "t1 with just one qubit", "one qubit vs", "one vs", "one qubit and environment", "one qubit with its environment", "decoherence doesnt", "qubit quantities", "t1/t2 1 qubit", "each qubit individually", "one qubit effect"],
         missingFeedback:
           "Start with $T_1$ and $T_2$. Say how many qubits you need in order to define and measure them at all.",
       },
       {
-        phrases: ["multi-qubit", "two qubits", "neighboring", "spectator", "second qubit", "another qubit", "at least two", "between qubits", "2 or more", "multiple qubits", "each other", "neighbour"],
+        phrases: ["multi-qubit", "two qubits", "neighboring", "spectator", "second qubit", "another qubit", "at least two", "between qubits", "2 or more", "multiple qubits", "each other", "neighbour", "two or more", "needs 2", "needs two", "takes two", "pair of qubits", "a pair", "to another", "two of them", "minimum two", "more qubits", "cant even have crosstalk", "cant have crosstalk", "cannot have crosstalk", "no crosstalk with one", "involves two", "between two"],
         missingFeedback:
           "Say what crosstalk needs, unlike $T_1$ and $T_2$, before it can even be defined, and name the second party involved.",
       },

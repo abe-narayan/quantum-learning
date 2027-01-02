@@ -27,6 +27,10 @@ export const whyGlobalPhaseToleranceCorrect: ConceptualProblem = {
           "cant be observed", "cant be detected", "cant tell", "isnt observable", "no effect",
           "no measurement can detect", "no experiment", "can not tell", "can never detect", "cancels",
           "cancel out", "identical measurement", "same measurement", "same probabilit",
+          "unmeasurable", "cannot observe", "can never tell", "never changes the chance",
+          "not change any odds", "phase disappears", "drops out", "invisible", "can not ever see",
+          "same results", "not depend on the global phase",
+          "never shows up", "can not be detected",
         ],
         missingFeedback:
           "Say why an overall phase makes no difference to anything measurable. That is the physics the tool is built on.",
@@ -35,7 +39,11 @@ export const whyGlobalPhaseToleranceCorrect: ConceptualProblem = {
         phrases: [
           "same physical gate", "identical physical gate", "physically identical", "physically the same",
           "physically one gate", "identical gate", "same gate", "same operation", "same thing",
-          "equivalent", "correct decomposition", "still correct",
+          "equivalent", "correct decomposition", "still correct", "one gate", "behave identically",
+          "exactly the same thing", "too strict", "refuses good", "unphysical", "reject correct circuits",
+          "reject correct answers", "right check", "wrong to say", "decomposition is correct",
+          "identical channels", "physical operation", "not really different",
+          "reject good", "would be wrong",
         ],
         missingFeedback:
           "Say what follows about two matrices that differ only by that factor, and therefore why the looser-looking check is actually the right one.",

@@ -20,19 +20,17 @@ export const whyStaircaseGivesASum: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    // "E is continuous" of the discrete case must not count for position.
+    asWritten: ["continuously"],
     requiredConceptGroups: [
       {
-        phrases: ["staircase", "jump", "constant except", "step function", "step", "isolated points", "flat in between"],
+        phrases: ["staircase", "jump", "constant except", "step function", "step", "isolated points", "flat in between", "changes at single points", "point masses", "constant between", "countable set", "pure point", "dirac", "stair", "zero between", "separate points", "on the eigenvalues"],
         missingFeedback:
           "Describe the shape of the spectral family $E(\\lambda)$ when the spectrum is discrete. That shape is doing all the work.",
       },
+      // No group for "so it is a sum": the prompt says it is and asks why.
       {
-        phrases: ["Riemann-Stieltjes", "sum over", "becomes a sum", "sum by definition", "reduces to a sum", "collapses into a sum", "turns into a sum", "get a sum", "gives a sum", "giving a sum", "picks up", "add them up", "term of the sum", "integral = sum", "integral becomes"],
-        missingFeedback:
-          "You have the shape. Now say what kind of integral you are computing against it, and what such an integral comes out to when the integrator only moves at isolated points.",
-      },
-      {
-        phrases: ["continuous", "continuously", "smoothly", "absolutely continuous", "no atoms", "no single point", "spread over", "continously", "stays an integral", "keep the integral", "still an integral", "never collapses", "nothing collapses"],
+        phrases: ["position continuous", "continuous spectrum", "continuous pvm", "continuously", "smoothly", "absolutely continuous", "no atoms", "no single point", "spread over", "continously", "stays an integral", "keep the integral", "still an integral", "never collapses", "nothing collapses", "position has no", "position never", "little by little everywhere", "position there are no", "smeared"],
         missingFeedback:
           "You have the discrete case. The question also asks about an operator whose PVM is not a staircase: say how its spectral family behaves instead, and why that blocks the same step.",
       },

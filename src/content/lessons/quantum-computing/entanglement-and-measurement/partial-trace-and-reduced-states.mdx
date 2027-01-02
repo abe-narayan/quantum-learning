@@ -46,9 +46,9 @@ export const partialTracePanelsFor = (state) => {
   };
 };
 
-export const psiThetaFrames = Array.from({ length: 17 }, (_, i) => {
-  const theta = (i / 16) * (Math.PI / 2);
-  const degrees = Math.round((theta * 180) / Math.PI);
+export const psiThetaFrames = Array.from({ length: 19 }, (_, i) => {
+  const degrees = 5 * i;
+  const theta = (degrees * Math.PI) / 180;
   return { paramLabel: `θ = ${degrees}°`, ...partialTracePanelsFor(psiThetaState(theta)) };
 });
 
@@ -149,6 +149,26 @@ $\cos\theta|00\rangle+\sin\theta|11\rangle$ family used below:
   <PartialTraceHighlight presets={partialTracePresets} ariaLabel="Interactive partial trace: click a reduced-matrix cell to highlight the joint density matrix entries summed into it" />
 </InteractiveSection>
 
+### By hand: split the matrix into blocks
+
+For two qubits there is a quick way to do the sum. Cut the $4\times4$ matrix
+$\rho_{AB}$ into four $2\times2$ blocks. Then $\text{Tr}_B$ replaces each
+block by its trace, and $\text{Tr}_A$ adds the two diagonal blocks. For
+$|\psi\rangle=\frac{1}{\sqrt3}(|00\rangle+|01\rangle+|11\rangle)$:
+
+$$
+\rho_{AB} = \frac13\begin{pmatrix}1&1&0&1\\1&1&0&1\\0&0&0&0\\1&1&0&1\end{pmatrix}
+$$
+
+$$
+\begin{aligned}
+\text{Tr}_B(\rho_{AB}) &= \frac13\begin{pmatrix}2&1\\1&1\end{pmatrix} = \rho_A \\
+\text{Tr}_A(\rho_{AB}) &= \frac13\begin{pmatrix}1&1\\1&2\end{pmatrix} = \rho_B
+\end{aligned}
+$$
+
+The first entry of $\rho_A$, $2/3$, is the trace of the top left block.
+
 ### Reduced states of a product state
 
 For a product state $\rho_{AB}=\rho_A\otimes\rho_B$, the partial trace has
@@ -173,7 +193,10 @@ too, so both sides agree for this state.
 
 Now take the partially entangled state
 $|\psi(\theta)\rangle=\cos\theta|00\rangle+\sin\theta|11\rangle$. Its
-reduced state on qubit 0 (worked out by the same index sum) is:
+$\rho_{AB}$ has $\cos^2\theta$ and $\sin^2\theta$ on the diagonal, and
+$\cos\theta\sin\theta$ in the two places that join $00$ with $11$. Those two
+have $j=0$ on one side and $j=1$ on the other, so the sum skips them. The
+reduced state of qubit 0 is:
 
 $$
 \rho_A(\theta) = \begin{pmatrix}\cos^2\theta & 0\\ 0 & \sin^2\theta\end{pmatrix}

@@ -146,7 +146,7 @@ export function DepolarizingRegimes({ hashingZero, caption }: { hashingZero: num
       <FigureCanvas
         label={`A line of the depolarizing strength p from 0 to 1. The classical capacity is positive for every p below 1. The quantum capacity is positive up to p = ${hashingZero.toFixed(4)}, where the hashing bound reaches zero. From there to 1/3 it is not known where it becomes zero. From p = 1/3 to 1 it is exactly zero by no-cloning, and from p = 2/3 the channel is also entanglement-breaking.`}
         draw={draw}
-        smallest={280}
+        shrink
       />
     </Figure>
   );

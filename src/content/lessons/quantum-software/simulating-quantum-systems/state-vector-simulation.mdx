@@ -71,7 +71,9 @@ and a random draw at the end.
 />
 
 The second step is where the cost comes from. It touches every one of
-those $2^n$ amplitudes, and $2^n$ doubles with each qubit you add.
+those $2^n$ amplitudes, and $2^n$ doubles with each qubit you add. At 16
+bytes per complex amplitude the list takes about 17 GB for 30 qubits and
+18 PB for 50.
 
 ### Applying a Hadamard to a 3-qubit state vector
 
@@ -113,11 +115,29 @@ advance which slots are zero. A gate on a single qubit is an operation
 over the whole $2^n$-entry array, which is why the scaling analysis in [Computational Cost & Scaling](/lessons/quantum-software/simulating-quantum-systems/computational-cost-and-scaling) comes out exponential
 in the qubit count.
 
+### A CNOT, and the Bell circuit by hand
+
+A CNOT needs no arithmetic. Wherever the control bit is 1, it exchanges
+the amplitudes of the two slots that differ only in the target bit. That
+is enough to run `h(0).cnot(0,1)` by hand, with the four slots in the
+order $00, 01, 10, 11$:
+
+$$
+\begin{aligned}
+\text{start:}&\quad(1,\ 0,\ 0,\ 0)\\
+H\text{ on qubit 0:}&\quad\left(\tfrac{1}{\sqrt2},\ 0,\ \tfrac{1}{\sqrt2},\ 0\right)\\
+\text{CNOT:}&\quad\left(\tfrac{1}{\sqrt2},\ 0,\ 0,\ \tfrac{1}{\sqrt2}\right)
+\end{aligned}
+$$
+
+The CNOT exchanged slots $10$ and $11$. Squaring each amplitude gives
+$0.5$ for $00$ and $0.5$ for $11$, the numbers at the top of this lesson.
+
 ### What it guarantees
 
 A state-vector simulator computes the *exact* quantum state (up to
 ordinary floating-point rounding, the same kind of error present in any
-numerical computation). Every circuit amplitude, probability and <Term id="expectation-value">expectation value</Term> computed in the Quantum Computing track came from this technique. That's different in kind from *sampling*, which is
+numerical computation). Every circuit amplitude, probability and <Term id="expectation-value">expectation value</Term> computed in the Quantum Computing track came from this technique (`runCircuit` in code). That's different in kind from *sampling*, which is
 what `sampleMeasurements` does in the lesson
 [Writing Your First Circuit](/lessons/quantum-software/programming-quantum-computers/writing-your-first-circuit).
 Sampling only estimates

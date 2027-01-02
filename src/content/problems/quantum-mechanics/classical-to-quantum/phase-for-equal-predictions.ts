@@ -35,7 +35,8 @@ export const phaseForEqualPredictions: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "The cross term $2\\psi_1\\psi_2\\cos\\theta$ vanishes exactly when $\\cos\\theta=0$." },
+      { description: "Expand the quantum prediction. It is the classical one plus a cross term.", latex: "|\\psi_1+\\psi_2|^2 = |\\psi_1|^2+|\\psi_2|^2+2(0.4)(0.4)\\cos\\theta" },
+      { description: "The two agree exactly when the cross term $0.32\\cos\\theta$ vanishes, that is when $\\cos\\theta=0$." },
       { description: "Within $(0,\\pi)$, that happens at $\\theta=\\pi/2$." },
     ],
     finalAnswer: "$\\theta = \\pi/2$ (i.e. $0.5\\pi$)",

@@ -47,7 +47,7 @@ export const quantumWalkDisplacementAt10000: NumericProblem = {
         value: T * T,
         tolerance: 0.001,
         feedback:
-          "That is $T^2$, the quantum $\\langle x^2\\rangle$ with the coefficient dropped. The constant $1-1/\\sqrt{2} \\approx 0.2929$ is not a tidy-up factor here: it is most of the difference between this answer and yours.",
+          "That is $T^2$, the quantum $\\langle x^2\\rangle$ with the coefficient dropped. The constant $1-1/\\sqrt{2} \\approx 0.2929$ is not a tidy-up factor here: it is the whole difference between that number and the right answer.",
       },
     ],
   },

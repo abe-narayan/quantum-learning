@@ -121,9 +121,16 @@ export function WavefunctionExplorer({
   const halfWidth = kind === "tunneling" ? params.barrierHalfWidth : 0;
   const psi = useMemo(() => run.psi(frame), [run, frame]);
   const stats = useMemo(() => measure(psi, halfWidth), [psi, halfWidth]);
-  const spectrum = useMemo(() => momentumSpectrum(psi, view === "momentum"), [psi, view]);
-  // For the oscillator this is a transform, so it is taken once and passed down.
-  const energy = useMemo(() => run.energy(psi), [run, psi]);
+  // Energy is conserved, so the average at t = 0 is the average throughout. Taken
+  // at every frame, the oscillator's time steps would move its last digit.
+  const energy = useMemo(() => run.energy(run.psi(0)), [run]);
+  const spectrum = useMemo(() => {
+    const found = momentumSpectrum(psi, view === "momentum");
+    // All the energy in the well is kinetic, which gives Δp without the long tail the grid cuts off.
+    const spread = kind === "infinite-well" ? Math.sqrt(2 * energy - found.mean ** 2) : found.spread;
+    // Without the noise of the transform, which could tip the last digit printed from frame to frame.
+    return { ...found, spread: Number(spread.toPrecision(9)) };
+  }, [psi, view, kind, energy]);
   // Only the momentum view reads it, and the well and the oscillator pay a long transform for it.
   const momentumPeak = useMemo(
     () => (view === "momentum" ? momentumSpectrum(run.psi(0), true).points.reduce((a, p) => Math.max(a, p[1]), 0) : 0),

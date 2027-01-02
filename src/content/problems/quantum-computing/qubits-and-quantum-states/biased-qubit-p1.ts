@@ -27,11 +27,11 @@ export const biasedQubitP1: NumericProblem = {
     type: "numeric",
     value: probabilityOfOne,
     tolerance: 0.01,
-    incorrectFeedback: "The imaginary unit on the $|1\\rangle$ amplitude does not change the probability calculation: $|0.96i|^2$ is $0.96^2$.",
+    incorrectFeedback: "The Born rule gives the probability of 1 as the squared modulus of the coefficient of $|1\\rangle$, and the factor $i$ does not change that modulus.",
     nearMisses: [
       { value: 0.0784, feedback: "0.0784 is $P(0)$, from the amplitude on $|0\\rangle$. The question asks for the $|1\\rangle$ outcome." },
       { value: 0.96, feedback: "0.96 is $|\\beta|$, the amplitude's magnitude. The Born rule squares it." },
-      { value: -0.9216, feedback: "A probability cannot be negative. Squaring a complex amplitude means multiplying by its conjugate, so $(0.96i)(0.96i)^* = +0.9216$." },
+      { value: -0.9216, feedback: "A probability cannot be negative. This is $(0.96i)^2$, the amplitude times itself. The Born rule multiplies the amplitude by its complex conjugate instead." },
     ],
   },
   hints: [

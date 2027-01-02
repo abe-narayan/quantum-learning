@@ -106,7 +106,7 @@ the particle's energy, crossed only by the exponentially suppressed
 <Term id="quantum-tunneling">tunneling mechanism</Term>. Raise the energy past the top of the barrier, to
 $E>V_0$, and the barrier still reflects part of the beam at most
 energies. At a predictable sequence of energies the reflection vanishes
-completely and $T=1$. Why should a solid obstruction turn perfectly
+completely and the transmission probability $T$ equals $1$. Why should a solid obstruction turn perfectly
 transparent at some energies and stay partly reflective at all the others?
 
 <ExternalFigure
@@ -128,8 +128,8 @@ transparent at some energies and stay partly reflective at all the others?
 A barrier with $E>V_0$ is the step-potential problem with a *second*
 boundary, which makes three regions: the incident side, the barrier, and
 the transmitted side. The difference from tunneling is that inside the
-barrier the <Term id="wavefunction">wavefunction</Term> still **oscillates**, since $E>V_0$ makes $k$
-real there, instead of decaying exponentially. Two boundaries also mean
+barrier the <Term id="wavefunction">wavefunction</Term> still **oscillates**, since $E>V_0$ makes the
+wavenumber real there, instead of decaying exponentially. Two boundaries also mean
 two reflected waves, one from entering the barrier and one from leaving
 it, and those two can interfere. Where they cancel, nothing reflects, and
 that cancellation is the resonance.
@@ -139,7 +139,8 @@ that cancellation is the resonance.
 ### The three-region setup
 
 Barrier of height $V_0$, full width $L$, spanning $0$ to $L$; particle
-energy $E>V_0$. Inside the barrier, $k_2=\sqrt{2(E-V_0)}$ (real,
+energy $E>V_0$. In natural units ($\hbar=m=1$) the wavenumber inside the
+barrier is $k_2=\sqrt{2(E-V_0)}$ (real,
 oscillatory, the key difference from tunneling's $\kappa=\sqrt{2(V_0-E)}$).
 
 <PredictBeforeReveal
@@ -228,6 +229,18 @@ At these special widths, the barrier is **perfectly transparent**.
 Every incident particle transmits and none reflects, even with the
 barrier in the way.
 
+For a barrier of fixed width, the same condition gives the resonant energies.
+With units restored, $k_2=\sqrt{2m(E-V_0)}/\hbar$ and
+
+$$
+E_n = V_0 + \frac{n^2\pi^2\hbar^2}{2mL^2}
+$$
+
+These are the levels of an infinite well of width $L$, counted up from the
+top of the barrier. For an electron and a barrier $2\ \text{eV}$ high and
+$1\ \text{nm}$ wide, the first three are about $2.38$, $3.50$ and
+$5.38\ \text{eV}$.
+
 Sweep the width $L$ at fixed $E=5,V_0=2$ and you can watch $T$ oscillate,
 with every peak at exactly $T=1$:
 
@@ -237,7 +250,7 @@ with every peak at exactly $T=1$:
   ]}
   xAxisLabel="barrier width L, natural units"
   yAxisLabel="transmission probability T"
-  ariaLabel="Transmission probability T against barrier width L from 0.05 to 4, at E=5 and V0=2. The curve is a regular wave confined to a narrow band near the top of the axis: it touches exactly 1 at L = 1.283, 2.565 and 3.848, and dips to 0.9375 at L = 0.641, 1.924 and 3.207, never going lower and never going higher than 1. Every peak has the same height and every trough the same depth; the pattern does not decay as L grows."
+  ariaLabel="Transmission probability T against barrier width L from 0.05 to 4, at E=5 and V0=2. The curve is a regular wave confined to a narrow band near the top of the axis: it touches exactly 1 at L = 1.283, 2.565 and 3.848, and dips to 0.9375 at L = 0.641, 1.924 and 3.206, never going lower and never going higher than 1. Every peak has the same height and every trough the same depth; the pattern does not decay as L grows."
   caption="Transmission against barrier width at E = 5 and V₀ = 2. The vertical axis is magnified: it starts above 0.9, not at 0."
 />
 
@@ -260,7 +273,7 @@ survives:
   frames={barrierWaveFrames}
   sliderLabel="Barrier width"
   heightLabel={`V₀ = ${resonanceBarrierHeight}`}
-  caption={<>The probability density |<i>ψ</i>(<i>x</i>)|² above the barrier and the energy <i>E</i> below it. The incident wave has amplitude 1. Both faces of the barrier are perfectly sharp.</>}
+  caption={<>Above, the probability density |<i>ψ</i>(<i>x</i>)|²; below, the barrier and the energy <i>E</i>. The incident wave has amplitude 1. Both faces of the barrier are perfectly sharp.</>}
   ariaLabel="Probability density |ψ(x)|² in a panel above a rectangular barrier of height V0=2 at energy E=5, as the barrier width L is scanned. Past x = L the density is always flat, since only the transmitted wave survives there. Inside the barrier it always oscillates. To the left of x = 0 the density oscillates at non-resonant widths, between about 0.56 and 1.56 at the widest, but at the two resonant widths L = 1.283 and L = 2.565 it is flat at exactly 1 across the whole region, because the reflection has canceled completely"
 />
 

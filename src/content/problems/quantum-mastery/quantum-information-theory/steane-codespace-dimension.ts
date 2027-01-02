@@ -15,7 +15,7 @@ export const steaneCodespaceDimension: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "The Steane code has $n = 7$ physical qubits and 6 independent stabilizer generators. Using the general rule that each independent generator halves the codespace dimension starting from $2^n$, what is the codespace dimension $2^k$?",
+      "The Steane code has $n = 7$ physical qubits and 6 independent stabilizer generators. Using the general rule that each independent generator halves the codespace dimension starting from $2^n$, what is the codespace dimension $2^k$, where $k$ is the number of logical qubits?",
     inputHint: "an integer",
   },
   answer: {
@@ -35,13 +35,13 @@ export const steaneCodespaceDimension: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "$k = n - (n-k) = 7 - 6 = 1$" },
+      { description: "Each of the 6 independent generators takes away one qubit's worth of freedom from the $n = 7$, so $k = 7 - 6 = 1$." },
       { description: "Codespace dimension $= 2^k = 2^1 = 2$." },
     ],
     finalAnswer: "The codespace dimension is 2, that is, exactly 1 logical qubit, matching the [[7,1,3]] label.",
   },
   explanation: {
     correctIdea: "Each independent stabilizer generator constraint halves the dimension of the ambient $2^n$-dimensional Hilbert space.",
-    whyCorrect: "The classical CSS bookkeeping gives the same answer by a different route, $k_1-k_2 = 4-3 = 1$, so the two independent ways of counting logical qubits agree.",
+    whyCorrect: "The CSS construction gives the same count by another route. The Steane code is built from a classical code of dimension $k_1 = 4$ and a subcode of it of dimension $k_2 = 3$, so $k = k_1-k_2 = 1$.",
   },
 };

@@ -42,7 +42,8 @@ export function Amplitudes({ state }: { state: StateVector }) {
     const chanceY = values.some((lines) => lines.length > 1) ? 62 : 44;
 
     return {
-      height: Math.ceil(terms.length / perRow) * row,
+      // On a phone, room for the eight dials of three qubits, so that nothing under them moves.
+      height: Math.ceil((narrow ? 8 : terms.length) / perRow) * row,
       content: terms.map((t, i) => {
         // The first dial's edge is on the drawing's edge; 2 spare px for a wide amplitude.
         const x = r + 2 + cell * (i % perRow);

@@ -39,7 +39,7 @@ export function OrbitalShapePlot({ ariaLabel }: { ariaLabel: string }) {
             <i>m</i>
           </sup>
           |<sup>2</sup> on a plane through the <i>z</i> axis, which points up. The distance from the middle to the curve is
-          the density in that direction, and each shape is drawn at its own size. Spin a shape about <i>z</i> to get the
+          the density in that direction. Every shape is scaled to the same longest reach, so compare shapes, not sizes. Spin a shape about <i>z</i> to get the
           whole surface.
         </>
       }

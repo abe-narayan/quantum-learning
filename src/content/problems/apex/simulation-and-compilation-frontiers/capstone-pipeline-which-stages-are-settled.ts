@@ -21,9 +21,11 @@ export const capstonePipelineWhichStagesAreSettled: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    // "Uncertain" is in the prompt, so it must not read as "unsure".
+    asWritten: ["unsure"],
     requiredConceptGroups: [
       {
-        phrases: ["classical simulability", "simulability check", "classical check", "t-count", "t counting", "t gate", "synthesis", "routing", "compilation", "swap overhead", "engineering practice", "solved", "routine", "toolchain", "transpiler", "first three", "first 3", "stages 1", "up to the resource estimate"],
+        phrases: ["classical simulability", "simulability check", "classical check", "t-count", "t counting", "t gate", "synthesis", "routing", "compilation", "swap overhead", "engineering practice", "solved", "routine", "toolchain", "transpiler", "first three", "first 3", "stages 1", "up to the resource estimate", "before that is", "only the last", "only stage 4", "the rest is", "other stages", "standard tooling", "standard compiler", "standard engineering", "done by software", "done by tools", "computers already do", "everyday work", "gate count", "counting the costly gates", "mature", "settled", "one to three"],
         missingFeedback:
           "Name the stages that already have automated tool support today. The answer has to separate them from the one that does not.",
       },
@@ -34,7 +36,7 @@ export const capstonePipelineWhichStagesAreSettled: ConceptualProblem = {
           "numbers it is fed",
           "numbers fed into",
           "values it is given",
-          "not the method",
+          "is not the method",
           "not the four step",
           "not the 4 step",
           "not the steps",
@@ -54,7 +56,7 @@ export const capstonePipelineWhichStagesAreSettled: ConceptualProblem = {
           "assumption",
           "guesses about",
           "unknown values",
-          "hardware parameters",
+          "hardware parameters", "numbers we put in", "numbers going in", "numbers you plug", "numbers we insert", "numbers that go in", "are guesses", "still guesses", "hardware assumptions", "parametric", "speculative inputs", "unsure", "how good the hardware", "parameters still", "depend on future", "achievable error", "hardware numbers", "numbers are uncertain", "guesses about future",
         ],
         missingFeedback:
           "Naming the settled stages is half the answer. The soft spot is in Stage 4: say whether what moves there is the recipe or the values it is handed.",

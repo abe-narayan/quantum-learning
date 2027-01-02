@@ -165,7 +165,8 @@ function bars(box: Box, { cuts, shown }: Props) {
     width: box.width,
     height: box.height - 30 - 18 * (name.length - 1),
     x: { name: name.join(" ") },
-    y: { name: "chance of each cut", format: percentTick, domain: [0, 1], ticks: [0, 0.5, 1] },
+    // The room above 100% keeps the figure over a tall bar clear of the axis name.
+    y: { name: "chance of each cut", format: percentTick, domain: [0, 1.15], ticks: [0, 0.5, 1] },
   });
   const pitch = (plot.right - plot.left) / cuts.length;
   const centre = (i: number) => plot.left + pitch * (i + 0.5);

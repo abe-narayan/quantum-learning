@@ -31,6 +31,9 @@ somewhere farther along. A state with one exact momentum, $e^{ipx/\hbar}$, is
 spread evenly along the whole line, so it can't describe that electron.
 </LessonHook>
 
+In quantum mechanics a **wave packet** is a wavefunction concentrated in one
+region, made by adding plane waves with a range of momenta.
+
 ## Why a plane wave cannot be normalized
 
 The plane wave $e^{ipx/\hbar}$ from [The Position and Momentum Operators](/lessons/quantum-mechanics/wave-mechanics/the-position-and-momentum-operators) is the momentum
@@ -123,18 +126,18 @@ check it numerically in the simulator below.
 A wave packet is the quantum object closest to "a particle with a
 definite position and momentum." It has *some* spread in both (bounded
 below by $\Delta x\Delta p\ge\hbar/2$, from Momentum Space and the Fourier Transform),
-but for a macroscopic object the spread is far below anything measurable.
+but for an everyday object that bound is far too small to notice.
 Take a $1$ g bead localized to $\Delta x = 1\ \mu\mathrm{m}$.
 The bound gives $\Delta p \ge \hbar/(2\Delta x) \approx
 5.3\times10^{-29}\ \mathrm{kg\,m/s}$, so
 $\Delta v \gtrsim 5\times10^{-26}\ \mathrm{m/s}$. Left alone for the entire
-age of the universe, that velocity spread would blur the bead's position
-by about $20$ nm, a fiftieth of the micron you started with.
+age of the universe, a bead moving at that speed would shift by only
+about $20$ nm, a fiftieth of the micron you started with.
 <Term id="ehrenfest-theorem">Ehrenfest's theorem</Term> says a wave packet's average position obeys
 Newton's laws exactly when the potential is at most quadratic, and
 approximately when the packet is narrow compared with the scale on which
-the potential varies. For a bead the average is all anyone can
-measure.
+the potential varies. For a bead the spreading is far too slow to see, so
+the motion anyone sees is that of the average.
 
 <InteractiveSection title="Time the packet" description="Press Play on the Free packet setup, or drag the time slider, and compare how fast the Mean position $\langle x\rangle$ changes with the Mean momentum $\langle p\rangle$. In these units $m = 1$, so $v = p_0/m$ says the two should be equal, and the rate should hold steady.">
   <LazyWavefunctionExplorer />
@@ -150,9 +153,19 @@ $$
 \langle x(t)\rangle = x_0 + v_g\,t = -15 + (2)(3) = -9
 $$
 
+an advance of $6$.
+
 You can check this in the simulator above. Its Free packet setup opens with
 momentum 2 and start position $-15$, and at $t=3$ the Mean position readout
 shows $-9.0$.
+
+## Does a wave packet spread out?
+
+Yes, if it is free. Its momentum components move at different speeds, so its
+width $\sigma(t)$ grows from the starting value $\sigma_0$. For an electron with
+$\sigma_0=0.1$ nm, about the size of an atom, the width doubles in
+$3\times10^{-16}$ s. The formula is derived in the lesson on
+[wave packet spreading](/lessons/quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion).
 
 ## Common mistakes
 
@@ -168,6 +181,12 @@ physical states.
 differ by a factor of 2 ($v_{\rm phase}=\hbar k/(2m)=v_g/2$ for a free
 particle). It's the *group* velocity, the envelope's speed, that matches
 the classical particle velocity.
+</Callout>
+
+<Callout type="mistake">
+**Reading the packet as a crowd of particles, one for each plane wave.** It is
+the state of a single particle. A momentum measurement gives one value
+$p=\hbar k$, and $|\phi(k)|^2$ is the probability density for $k$.
 </Callout>
 
 ## Practice questions
@@ -193,9 +212,9 @@ the classical particle velocity.
 
    In words, the mechanism is interference. The
    packet is localized because the plane waves in the superposition
-   reinforce near one point and cancel elsewhere. Canceling over a wide
-   region requires many components spread across a wide range of $k$, so
-   they can get out of step quickly as you move away from the center. A
+   reinforce near one point and cancel elsewhere. Canceling close to that
+   point requires components spread across a wide range of $k$, so that
+   they get out of step quickly as you move away from the center. A
    narrow band of $k$ contains waves that stay nearly in step over a long
    distance, so they cannot cancel until far away, and the envelope is
    correspondingly broad.
@@ -270,7 +289,7 @@ the classical particle velocity.
    average position. These agree for every packet only when $V'$ is linear in $x$, which
    means $V$ at most quadratic: free, uniform force, harmonic. For any
    other potential the classical trajectory and the quantum mean
-   part company once the packet is wide enough to sample different forces,
+   generally part company once the packet is wide enough to sample different forces,
    and the lesson [Wave Packet Dynamics and Dispersion](/lessons/quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion) derives where that shows up.
 
    Second, even where the means do follow classical equations exactly, the

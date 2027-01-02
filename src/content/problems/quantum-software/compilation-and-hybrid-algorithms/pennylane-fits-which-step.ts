@@ -26,12 +26,20 @@ export const pennylaneFitsWhichStep: ConceptualProblem = {
           "choosing the next parameters", "computing the cost", "the optimizer step", "optimizer step",
           "optimization step", "optimisation step", "update the parameters", "updating the parameters",
           "parameter update", "update theta", "move the parameters", "which way to move",
+          "next settings", "next angles", "what to try next",
+          "the optimization", "the optimisation",
+          "choose new settings", "choosing the new settings", "choosing new settings",
         ],
         missingFeedback:
           "The hybrid loop has four steps. Name the one this library's design is aimed at, and say what happens in it.",
       },
       {
-        phrases: ["gradient", "gradiant", "derivative", "differentiat"],
+        phrases: [
+          "gradient", "gradiant", "derivative", "differentiat", "autodiff", "parameter shift", "slope",
+          "dcost", "which way to change", "which way to nudge", "which way each", "which way to go",
+          "which direction", "knows the direction", "how much the cost changes", "differentiable circuit",
+          "circuits differentiable", "become differentiable",
+        ],
         missingFeedback:
           "Say what the library provides that makes that step easier, and why that particular capability is what the step needs.",
       },

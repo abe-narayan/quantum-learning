@@ -12,7 +12,7 @@ const ABOUT = [
   "summary: counts and dates worked out from your progress, which our emails are written from.",
   "emailChoices: what is switched on or off, when, and the words you were shown. emailChoiceHistory: every change to them.",
   "emailsSent: the emails we sent or began to send in the last 90 days.",
-  "Not in this file: your password, if you set one, which is stored only in a scrambled form; bug reports, which are not linked to accounts; and the logs our providers keep.",
+  "Not in this file: your password, if you set one, which is stored only in a scrambled form; the IP address that each signed-in browser last signed in or renewed its sign-in from, which stays until you sign out there, choose a new password elsewhere or delete your account; bug reports, which are not linked to accounts; and the logs our providers keep.",
 ];
 
 /** Everything stored about the reader, as a file to keep. */

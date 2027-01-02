@@ -4,7 +4,7 @@ export type ProgressEntries = Record<string, unknown>;
 export type EmailPrefs = {
   progress: boolean; // weekly summary
   reviews: boolean; // problems due for review
-  lessons: boolean; // new lessons and changes
+  lessons: boolean; // new lessons
 };
 
 export type Summary = {

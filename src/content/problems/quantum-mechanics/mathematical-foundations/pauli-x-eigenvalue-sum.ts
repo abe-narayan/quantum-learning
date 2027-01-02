@@ -30,8 +30,8 @@ export const pauliXEigenvalueSum: NumericProblem = {
   },
   hints: [
     { text: "You don't need to find the eigenvalues individually. There's a shortcut." },
-    { text: "The sum of the eigenvalues of any matrix equals its trace." },
-    { text: "Read the trace off X's diagonal. Both diagonal entries vanish, so the sum follows immediately." },
+    { text: "The sum of the eigenvalues of any square matrix equals its trace." },
+    { text: "The trace adds only the entries on the diagonal, from top left to bottom right. Pick those out of X and add them." },
   ],
   solution: {
     steps: [
@@ -43,6 +43,6 @@ export const pauliXEigenvalueSum: NumericProblem = {
   explanation: {
     correctIdea: "The eigenvalues of a matrix add up to its trace, so their sum needs no characteristic equation.",
     whyCorrect: "X's diagonal entries are both 0, so its trace, and hence the eigenvalue sum, is 0.",
-    whyWrong: ["Solving the full characteristic equation (eigenvalues ±1) and adding them gives the same answer, just with more work."],
+    whyWrong: ["Adding the magnitudes of the eigenvalues, $1+1=2$, drops the sign of $-1$; the trace is 0."],
   },
 };

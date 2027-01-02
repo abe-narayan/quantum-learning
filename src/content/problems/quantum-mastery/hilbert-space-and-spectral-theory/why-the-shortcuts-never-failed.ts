@@ -22,17 +22,14 @@ export const whyTheShortcutsNeverFailed: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["boundary term", "vanish", "boundary contribution", "surface term", "edge term", "boundry term"],
+        // The verb comes first and no bare noun counts: "the boundary term does not vanish" passed on "boundary term".
+        phrases: ["vanish", "vanishing boundary term", "vanishing boundary contribution", "vanishing surface term", "vanishing edge term", "vanishing boundry term", "kill the boundary", "get rid of the boundary", "edge bit equal zero", "leftover term zero", "annihilate the boundary"],
         missingFeedback:
           "Both kinds of condition are doing the same algebraic job. Name the object in Lagrange's identity that each of them exists to kill.",
       },
+      // No group for naming the half-line operator: the prompt names it.
       {
-        phrases: ["half-line", "no self-adjoint extension", "deficiency", "momentum on"],
-        missingFeedback:
-          "You have the coincidence. The question also asks you to face the exception: name the operator that is symmetric and yet cannot be made self-adjoint at all.",
-      },
-      {
-        phrases: ["never needed", "never asked", "sidestep", "did not require", "never came up", "never arose", "did not arise", "does not arise", "no earlier problem", "never encountered", "ever asked for it", "never uses that operator", "never used", "never relied", "we relied", "never an observable", "never asked about", "no intro problem", "none of the earlier", "were about the hamiltonian", "earlier answers used"],
+        phrases: ["never needed", "never asked", "sidestep", "did not require", "never came up", "never arose", "did not arise", "does not arise", "no earlier problem", "never encountered", "ever asked for it", "never uses that operator", "never used", "never relied", "we relied", "never an observable", "never asked about", "no intro problem", "none of the earlier", "were about the hamiltonian", "earlier answers used", "never use", "never solved", "never appeared", "never considered", "never among", "never bare p", "only needed", "only used energy", "only uses h", "only use p squared", "no introductory problem", "no earlier result", "falls outside", "problems were hamiltonians", "never meet", "did not need", "never in any", "only solves Hamiltonians"],
         missingFeedback:
           "You have the exception. Now say why it does not sink the argument: what is true of every problem a first course in quantum mechanics poses?",
       },

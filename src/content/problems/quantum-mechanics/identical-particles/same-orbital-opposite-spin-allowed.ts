@@ -37,12 +37,12 @@ export const sameOrbitalOppositeSpinAllowed: MultipleChoiceProblem = {
     { text: "For each option, write each electron as a pair (orbital, spin). In which option are the two pairs forced to be the same?" },
   ],
   solution: {
-    steps: [{ description: "Only the both-in-1s, both-spin-up configuration puts two electrons in the identical complete single-particle state (same orbital, same spin). That is the $a = b$ case, where the antisymmetric combination is the zero vector." }],
+    steps: [{ description: "Only the both-in-1s, both-spin-up configuration puts two electrons in the identical complete single-particle state (same orbital, same spin). For single-particle states $a$ and $b$, the antisymmetric two-electron state is proportional to $|a\\rangle|b\\rangle - |b\\rangle|a\\rangle$, which is the zero vector when $a = b$." }],
     finalAnswer: "Both electrons in 1s, both spin-up",
   },
   explanation: {
     correctIdea: "A complete single-particle state includes spin, so two electrons in one orbital with opposite spins are in different states.",
-    whyCorrect: "This is the $a = b$ case, with a being the (1s, spin-up) single-particle state for both electrons, where the antisymmetric combination vanishes.",
+    whyCorrect: "Both electrons are in the same single-particle state, (1s, spin-up), and the antisymmetric combination of a state with itself is zero.",
     whyWrong: [
       { optionId: "b", text: "Same spatial orbital, but opposite spins make these two different complete single-particle states, so this is allowed." },
       { optionId: "c", text: "Different spatial orbitals (1s versus 2s) already make these different single-particle states, whatever the spins." },

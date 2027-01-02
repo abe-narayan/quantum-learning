@@ -426,3 +426,16 @@ describe("LessonFooterNav never offers a course the reader cannot start", () => 
     });
   });
 });
+
+describe("the introduction that no course builds on", () => {
+  const INTRO = "how-quantum-physics-began";
+  const after = (slug: string) => nextCoursesAfter(getCourse(slug)!, LESSONS).map((row) => row.course.slug);
+
+  it("leads on to the two other courses that need nothing first", () => {
+    expect(after(INTRO)).toEqual(["mathematical-foundations", "qubits-and-quantum-states"]);
+  });
+
+  it("is not offered after another course", () => {
+    for (const course of COURSES) expect(after(course.slug), course.slug).not.toContain(INTRO);
+  });
+});

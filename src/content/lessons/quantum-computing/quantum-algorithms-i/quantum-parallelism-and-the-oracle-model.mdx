@@ -85,6 +85,10 @@ This is reversible for *any* $f$, including non-invertible ones: applying
 $U_f$ twice returns the original state exactly, since $y\oplus f(x)\oplus
 f(x) = y$ (XOR-ing the same value twice cancels).
 
+For $f=\text{AND}$ on two bits, $U_f$ exchanges $|11\rangle|0\rangle$ and
+$|11\rangle|1\rangle$ and leaves the other six basis states alone. This is
+the Toffoli gate.
+
 <PredictBeforeReveal
   question="Apply $U_f$ once to a superposition of every input, and the state holds a term $|x\rangle|f(x)\rangle$ for every possible $x$, all at once. If you measure it right now, what do you get?"
   options={[
@@ -148,8 +152,13 @@ constructive and destructive, after the superposition has been built.
 ## Is a superposition the same as 2ⁿ computers in parallel?
 
 No. A superposition over $2^n$ branches doesn't give you $2^n$ independent
-computations to read out. It's one probabilistic system, and measuring it
+computations to read out. It's one quantum system, and measuring it
 yields one measurement's worth of information, like any other.
+
+Running the circuit again does not help. Each run costs one query and returns
+the value at a random $x$, often one you have already seen. For $n=10$, seeing
+all $1024$ values takes about $7700$ runs on average, against $1024$ classical
+queries.
 
 ## Worked example: one query on four inputs
 
@@ -298,7 +307,8 @@ what these algorithms bound, not the cost of constructing $U_f$ itself.
    classical query on a random input would tell you.
 
    You could also cite Holevo's bound, which says that $n$ qubits can deliver
-   at most $n$ classical bits of information.
+   at most $n$ classical bits of information. Here that is $n+1$ bits, while
+   the truth table of $f$ holds $2^n$.
 
    </details>
 

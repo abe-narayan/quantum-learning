@@ -9,6 +9,7 @@ import { ALSO_KNOWN_AS } from "./alsoKnownAs";
 import { containsToken, foldForSearch } from "./match";
 import { FOOTER_REFERENCE_ITEMS, navDescription } from "../nav";
 import { SIMULATORS } from "../simulators";
+import { wordsOf } from "./words";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -98,14 +99,19 @@ function titleCase(value: string): string {
  */
 type IndexedLesson = LessonMetaWithSlug & { keywords?: string };
 
-/** A term the title or description already holds is found there first, so
- *  storing it again only costs bytes. */
+/** A term the title or description already holds is found there first, and a
+ *  word of a longer term ("body" of "black-body") is found in that one, so
+ *  storing either again only costs bytes. */
 function notIn(text: string, keywords: string): string {
   const covered = foldForSearch(text);
-  return keywords
-    .split(" ")
-    .filter((term) => !containsToken(covered, foldForSearch(term)))
-    .join(" ");
+  const kept = keywords.split(" ").filter((term) => !containsToken(covered, foldForSearch(term)));
+  const inside = new Set(
+    kept
+      .map((term) => wordsOf(foldForSearch(term)))
+      .filter((words) => words.length > 1)
+      .flat()
+  );
+  return kept.filter((term) => !inside.has(foldForSearch(term))).join(" ");
 }
 
 /**

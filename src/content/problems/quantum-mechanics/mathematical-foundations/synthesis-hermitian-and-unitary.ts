@@ -30,16 +30,16 @@ export const synthesisHermitianAndUnitary: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "Pauli-X is real, symmetric, and satisfies $X^{2} = I$, but $X$ is not the identity matrix, so it is a direct counterexample.",
-      c: "Pauli-X has eigenvalue -1 (with eigenvector $|-\\rangle$), so this is false.",
-      d: "Pauli-X is real, symmetric, satisfies $X^{2} = I$, and is not diagonal, so it is another direct counterexample.",
+      b: "The matrix $X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ is real, symmetric, and satisfies $X^{2} = I$, but it is not the identity matrix, so it is a direct counterexample.",
+      c: "The matrix $X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ meets every condition and sends the vector $(1,-1)$ to its negative, so it has eigenvalue $-1$.",
+      d: "The matrix $X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ is real, symmetric, satisfies $X^{2} = I$, and is not diagonal, so it is another direct counterexample.",
     },
-    defaultIncorrectFeedback: "Real + symmetric gives Hermitian directly; combine that with $M^{2} = I$ to check the unitarity condition $M^{\\dagger} M = I$.",
+    defaultIncorrectFeedback: "Work out the adjoint $M^{\\dagger}$ of a real symmetric matrix, then use $M^{2} = I$ on the product $M^{\\dagger} M$.",
   },
   hints: [
-    { text: "Real and symmetric means $M^{\\dagger} = M^{T} = M$, so $M$ is Hermitian." },
-    { text: "Since $M$ is Hermitian, $M^{\\dagger} M = M\\cdot M = M^{2}$." },
-    { text: "You're told $M^{2} = I$. What does that make $M^{\\dagger} M$?" },
+    { text: "The adjoint $M^{\\dagger}$ is the complex conjugate of the transpose. Work out what it is for a real symmetric matrix, and compare it with $M$." },
+    { text: "Unitary means $M^{\\dagger} M = I$. Rewrite the product $M^{\\dagger} M$ using what you found for $M^{\\dagger}$." },
+    { text: "Now use the condition on $M^{2}$ from the prompt, and name every property of $M$ that these steps have shown." },
   ],
   solution: {
     steps: [
@@ -50,10 +50,10 @@ export const synthesisHermitianAndUnitary: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "A real symmetric matrix is Hermitian, and $M^{2} = I$ then makes it unitary as well.",
-    whyCorrect: "$M^{\\dagger} = M^{T} = M$ gives Hermitian, and then $M^{\\dagger} M = M^{2} = I$ gives unitary. Pauli-X is the standard concrete example satisfying all the given conditions.",
+    whyCorrect: "$M^{\\dagger} = M^{T} = M$ gives Hermitian, and then $M^{\\dagger} M = M^{2} = I$ gives unitary. The Pauli matrix $X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ is the standard concrete example satisfying all the given conditions.",
     whyWrong: [
       { optionId: "b", text: "Pauli-X is real, symmetric and squares to I without being the identity." },
-      { optionId: "c", text: "Pauli-X has eigenvalue −1, with eigenvector $|-\\rangle$. Squaring to I permits eigenvalues ±1, not just +1." },
+      { optionId: "c", text: "Pauli-X has eigenvalue −1, with eigenvector $(1,-1)$. Squaring to I permits eigenvalues ±1, not just +1." },
       { optionId: "d", text: "Pauli-X satisfies all three hypotheses and is not diagonal." },
     ],
   },

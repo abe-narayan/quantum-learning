@@ -24,7 +24,7 @@ import { Label, labelWidth, type Point } from "@/components/figure/marks";
 import { Axes, Curve, Dots, plotFrame } from "@/components/figure/plot";
 import { COLOR, STROKE } from "@/components/figure/spec";
 import { PICTURE_WIDTHS, usePictureHeight } from "../shared/SimulatorFrame";
-import { MAX_STEPS, purityOf } from "./model";
+import { MAX_STEPS, purityOf, purityText } from "./model";
 
 /** The start state, in degrees: θ from |0⟩ and φ around z. */
 export type Start = { theta: number; phi: number };
@@ -276,7 +276,7 @@ export function NoisePicture({
     <FigureCanvas
       role="group"
       widths={PICTURE_WIDTHS}
-      label={`${name}: the state's path in the Bloch ball over ${step} step${step === 1 ? "" : "s"}, and its purity, now ${purity[step].toFixed(2)}.`}
+      label={`${name}: the state's path in the Bloch ball over ${step} step${step === 1 ? "" : "s"}, and its purity, now ${purityText(purity[step])}.`}
       draw={draw}
     />
   );

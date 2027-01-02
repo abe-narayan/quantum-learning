@@ -43,16 +43,16 @@ export const capstoneToolboxHonestUnificationMc: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "The capstone's own comparison shows otherwise. Grover-via-QSVT reproduces $\\Theta(\\sqrt{N})$, which was already optimal, while QSVT-based Hamiltonian simulation beats first-order Trotter in asymptotic scaling. The construction is shared; the costs are not.",
-      c: "This has the two halves the wrong way round. Once you hold a feasible polynomial, QSVT realises it as a circuit; producing that polynomial for a new target function is approximation-theory work nothing here automates.",
+      c: "Building a block encoding is indeed hard, but the polynomial does not come for free either. QSVT realises a feasible polynomial as a circuit; producing that polynomial for a new target function is approximation-theory work nothing here automates.",
       d: "Too modest in one direction. QSVT-based Hamiltonian simulation improves on first-order Trotter's scaling, so the framework does more than restate what it absorbs, even though it does not improve everything it touches.",
     },
     defaultIncorrectFeedback:
       "The calibrated claim sits between two overclaims: that the framework flattens these algorithms into one cost, and that it makes designing a new algorithm automatic. Say what it does deliver, and what it leaves open.",
   },
   hints: [
-    { text: "The capstone warns against overclaiming in two directions at once: that the framework flattens the algorithms into a single cost, and that it makes designing a new one automatic." },
-    { text: "Two things QSVT does not hand you for free are named directly in the lesson: a good block encoding, and a good polynomial approximation." },
-    { text: "Check the query-complexity comparison: does every unified algorithm end up with the same cost, or does the framework unify the construction while costs still differ?" },
+    { text: "Test each statement against the three algorithms one at a time: what did each cost before it was written as QSVT, and what does it cost after?" },
+    { text: "Use two cases for that test. Grover search was already optimal at order $\\sqrt{N}$ queries. Hamiltonian simulation is compared in the capstone with an earlier method, first-order Trotter." },
+    { text: "Now imagine applying QSVT to a new problem. List what you must have in hand before the theorem gives you a circuit, and ask whether the theorem supplies each item." },
   ],
   solution: {
     steps: [
@@ -63,7 +63,7 @@ export const capstoneToolboxHonestUnificationMc: MultipleChoiceProblem = {
     finalAnswer: "QSVT unifies the constructions and sometimes improves their scaling, while finding block encodings and good polynomials stays open research work.",
   },
   explanation: {
-    correctIdea: "QSVT is a powerful organizing and design framework: it explains and sometimes improves on older constructions, without making block-encoding or polynomial-approximation research obsolete.",
+    correctIdea: "All three algorithms apply a polynomial to the singular values of a block-encoded matrix, but each cost depends on the degree its polynomial needs and on the price of the block encoding, and the theorem supplies neither.",
     whyCorrect: "This mirrors the capstone's 'what is still open' section and its worked query-complexity comparison.",
     whyWrong: [
       { optionId: "b", text: "Flattens the costs. Grover-via-QSVT reproduces $\\Theta(\\sqrt{N})$ while QSVT-based Hamiltonian simulation beats first-order Trotter: the construction unifies, the query complexities do not." },

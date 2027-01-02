@@ -22,7 +22,7 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["orthonormal", "orthogonal", "zero overlap", "perpendicular", "no overlap", "overlap of zero", "inner product of zero", "inner product is zero", "dont overlap", "do not overlap"],
+        phrases: ["orthonormal", "orthogonal", "zero overlap", "perpendicular", "no overlap", "overlap of zero", "inner product of zero", "inner product is zero", "dont overlap", "do not overlap", "right angles", "<i|j> is zero", "delta_ij", "separate directions"],
         missingFeedback:
           "You have identified which terms drop out. Now name the property of the basis that makes their overlaps come out to zero.",
       },
@@ -31,7 +31,7 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
       // every answer to this question. Naming both brackets together keeps the
       // symbolic route open without making the group free.
       {
-        phrases: ["cross term", "cross-term", "mixed term", "off-diagonal term", "⟨0|1⟩ and ⟨1|0⟩", "0|1⟩ and ⟨1|0", "two middle terms", "different basis states", "mismatched basis", "mismatched terms", "terms with different", "unlike basis", "<0|1> and <1|0>", "0|1> and <1|0", "⟨0|1⟩=⟨1|0⟩=0", "<0|1> = 0", "<1|0> and <0|1>", "0 with 1", "two different"],
+        phrases: ["cross term", "cross-term", "mixed term", "off-diagonal term", "⟨0|1⟩ and ⟨1|0⟩", "0|1⟩ and ⟨1|0", "two middle terms", "different basis states", "mismatched basis", "mismatched terms", "terms with different", "unlike basis", "<0|1> and <1|0>", "0|1> and <1|0", "⟨0|1⟩=⟨1|0⟩=0", "<0|1> = 0", "<1|0> and <0|1>", "0 with 1", "two different", "cross ones", "cross brackets", "two mixed", "mixed terms", "mixed ones", "mix 0 with 1", "brackets which mix", "off diagonal", "one of each", "0 meets 1", "0 bra hits a 1", "0 with a 1", "zero and one", "matching labels", "matching ones", "unless i=j", "different basis kets", "terms that combine", "other combos"],
         missingFeedback:
           "You have named the property of the basis. Now say which of the four terms it actually kills, so it is clear where the zeros land.",
       },

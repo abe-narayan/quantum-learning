@@ -46,24 +46,27 @@ export const circuitVqeMatchesExact: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "Think about the range of $\\langle Z\\rangle$: it runs between the two eigenvalues of $Z$, and the Ry ansatz sweeps that full range. If your value sits above the bottom of the range, either the search resolution or a sign convention slipped.",
+    incorrectFeedback: "$\\langle Z\\rangle = P(0) - P(1)$, so it always lies between the two eigenvalues of $Z$. Find both probabilities after the rotation, and look for the $\\theta$ that puts as much probability as possible on $|1\\rangle$.",
     nearMisses: [
       { value: 1, feedback: "+1 is the maximum of $\\langle Z\\rangle$, reached at $\\theta = 0$. The search minimizes, so it runs the other way." },
-      { value: 0, feedback: "0 is $\\langle Z\\rangle$ at $\\theta = \\pi/2$, on the equator. The Ry ansatz can go all the way to the south pole, where $\\langle Z\\rangle$ reaches its lowest eigenvalue." },
+      { value: 0, feedback: "0 is $\\langle Z\\rangle$ at $\\theta = \\pi/2$, on the equator. The $y$ rotation can go all the way to the south pole of the Bloch sphere, where $\\langle Z\\rangle$ takes the value of the lowest eigenvalue of $Z$." },
     ],
   },
   hints: [
-    { text: "A variational search can at best match the true minimum. So first ask what the exact ground-state energy of $H = Z$ is, and which basis state achieves it." },
+    { text: "$\\langle Z\\rangle$ can never go below the smallest eigenvalue of $Z$. So first ask which basis state belongs to that eigenvalue, and whether this rotation can reach it." },
     { text: "Write $\\langle Z\\rangle = P(0) - P(1)$ for $R_y(\\theta)|0\\rangle$, whose amplitudes are $\\cos(\\theta/2)$ and $\\sin(\\theta/2)$." },
     { text: "The grid includes $\\theta = \\pi$. Find the smallest value your expression takes over the whole range." },
   ],
   solution: {
-    steps: [{ description: "The grid search finds $\\theta = \\pi$, giving $\\langle Z\\rangle = -1$ exactly, matching the lowest eigenvalue of $Z$, −1." }],
+    steps: [
+      { description: "$R_y(\\theta)|0\\rangle = \\cos(\\theta/2)|0\\rangle + \\sin(\\theta/2)|1\\rangle$, so $\\langle Z\\rangle = \\cos^2(\\theta/2) - \\sin^2(\\theta/2) = \\cos\\theta$." },
+      { description: "Over $[0, 2\\pi]$, $\\cos\\theta$ is smallest at $\\theta = \\pi$, where $\\langle Z\\rangle = -1$. This is the lowest eigenvalue of $Z$." },
+    ],
     finalAnswer: "-1",
   },
   explanation: {
-    correctIdea: "A circuit-based variational search reproduces the matrix-based ground energy of Z exactly, not approximately, because the ansatz can reach the ground state.",
-    whyCorrect: "$R_{y}(\\theta)$ sweeps the state around the Y axis, so $\\langle Z\\rangle$ traces $\\cos \\theta$ and bottoms out at −1 when $\\theta = \\pi$. A grid search over the rotation angle and the lowest eigenvalue of the matrix arrive at the same −1 by unrelated routes.",
-    whyWrong: ["Any value other than exactly -1 would mean the grid missed $\\theta = \\pi$ or a sign convention slipped. The grid contains $\\theta = \\pi$, so neither happens."],
+    correctIdea: "The rotation can carry $|0\\rangle$ all the way to $|1\\rangle$, the eigenstate of $Z$ with the lowest eigenvalue, so the minimum over $\\theta$ is the exact ground-state energy of $Z$.",
+    whyCorrect: "$R_{y}(\\theta)$ turns the state about the $y$ axis, so $\\langle Z\\rangle = \\cos\\theta$ and it bottoms out at −1 when $\\theta = \\pi$.",
+    whyWrong: ["Stopping at $\\theta = \\pi/2$, where $\\langle Z\\rangle = 0$, goes only halfway from $|0\\rangle$ to $|1\\rangle$. The minimum is at $\\theta = \\pi$."],
   },
 };

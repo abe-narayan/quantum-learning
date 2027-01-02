@@ -140,9 +140,17 @@ describe("what orders and widens the index", () => {
 
 describe("the stored form of the index", () => {
   it("gives back every entry it was handed", () => {
-    const lessons = [{ ...LESSONS[0], keywords: "born-rule superposition" }];
+    const lessons = [
+      { ...LESSONS[0], keywords: "born-rule superposition" },
+      { ...LESSONS[0], slug: "quantum-computing/qubits-and-quantum-states/not-its-title" },
+    ];
     const index = buildSearchIndex(lessons, PROBLEMS, COURSES, TERMS);
-    expect(unpackIndex(JSON.parse(JSON.stringify(packIndex(index))) as PackedIndex)).toEqual(
+    const stored = JSON.parse(JSON.stringify(packIndex(index))) as PackedIndex;
+    expect(stored.entries.lesson?.map((row) => row.h)).toEqual([
+      undefined, // the title spells it
+      "quantum-computing/qubits-and-quantum-states/not-its-title",
+    ]);
+    expect(unpackIndex(stored)).toEqual(
       // A link count of zero is left out.
       index.map((entry) => {
         const stored = { ...entry };
@@ -156,6 +164,12 @@ describe("the stored form of the index", () => {
     const lessons = [{ ...LESSONS[0], keywords: "born-rule lesson qubit" }];
     const [lesson] = buildSearchIndex(lessons, [], COURSES, []).filter((entry) => entry.type === "lesson");
     expect(lesson.keywords).toBe("born-rule");
+  });
+
+  it("stores a word once when a longer keyword of the lesson holds it", () => {
+    const lessons = [{ ...LESSONS[0], keywords: "bloch bloch-sphere spheres" }];
+    const [lesson] = buildSearchIndex(lessons, [], COURSES, []).filter((entry) => entry.type === "lesson");
+    expect(lesson.keywords).toBe("bloch-sphere spheres");
   });
 });
 

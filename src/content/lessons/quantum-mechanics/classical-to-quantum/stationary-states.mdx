@@ -37,9 +37,10 @@ A two-level system prepared in $|+\rangle$ under $H=\tfrac{\hbar\omega}{2}Z$ kee
 
 The [Time Evolution and the Schrödinger Equation](/lessons/quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation) worked example found that
 swinging superposition. The other result holds for every energy
-eigenstate: start in one, and the measurement statistics stay identical
-forever. Both come out of the same formula, $U(t)=e^{-iHt/\hbar}$, and
-comparing them shows that the motion is driven by energy *differences*.
+eigenstate, a state with $H|n\rangle=E_n|n\rangle$: start in one, and the
+measurement statistics stay identical forever, so it is called a **stationary
+state**. Both come out of the same formula, $U(t)=e^{-iHt/\hbar}$, and comparing
+them shows that the motion is driven by energy *differences*.
 
 ## Eigenstates and superpositions: a sound analogy
 
@@ -114,8 +115,8 @@ single overall phase factor.
 By Postulate 1, an overall phase factor doesn't change the physical
 state at all: $|n\rangle$ and $e^{-iE_nt/\hbar}|n\rangle$ represent the
 identical physical situation for every value of $t$. Concretely, for
-*any* <Term id="observable">observable</Term> $B$ with eigenbasis $\{|e_i\rangle\}$, the Born-rule
-probability is
+*any* <Term id="observable">observable</Term> $B$ with eigenbasis $\{|e_i\rangle\}$ and eigenvalues
+$\lambda_i$, the Born-rule probability is
 
 $$
 \begin{aligned}
@@ -149,6 +150,16 @@ phase and precessing:
   description="Start at $|0\rangle$, set “Turn about” to z, and press “Apply $R_z(90^\circ)$” a few times while watching the point. Then choose $|+\rangle$ and press the same button as many times. Both runs apply exactly the same gate, so if the two look different, the explanation has to come from the states: $|+\rangle$ is a superposition of two different Z-eigenstates, and $|0\rangle$ is not.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
+
+### Stationary states as wave functions
+
+For a particle on a line the same result reads
+$\Psi(x,t)=\psi_n(x)\,e^{-iE_nt/\hbar}$, so the probability density
+$|\Psi(x,t)|^2=|\psi_n(x)|^2$ does not change in time. The shape $\psi_n(x)$
+solves $H\psi_n=E_n\psi_n$, the time-independent Schrödinger equation, which the
+lesson on the
+[Schrödinger equation in position space](/lessons/quantum-mechanics/wave-mechanics/the-schrodinger-equation-in-position-space)
+writes out for a particle in a potential.
 
 ### What a superposition does instead
 
@@ -302,7 +313,7 @@ frozen system.
    with $\omega_{21}=(E_2-E_1)/\hbar$. That runs from $1$ down to $0$ and
    back, so the state is not stationary. The concrete instance is the
    Time Evolution worked example: $|+\rangle$ under
-   $H=\tfrac{\hbar\omega}{2}Z$ is a 50/50 mix of the two $H$-eigenstates
+   $H=\tfrac{\hbar\omega}{2}Z$ is a 50/50 superposition of the two $H$-eigenstates
    $|0\rangle$ and $|1\rangle$, and $P(+)=\cos^2(\omega t/2)$ visibly
    oscillates.
 
@@ -412,8 +423,8 @@ frozen system.
    $X$-basis probabilities swing between $0$ and $1$, and stationarity has
    nothing to say about it. Yet $\langle H\rangle =
    \tfrac{\hbar\omega}{2}\langle Z\rangle = 0$ at every instant, because
-   the state stays an equal mix of $+\tfrac{\hbar\omega}{2}$ and
-   $-\tfrac{\hbar\omega}{2}$ forever. Energy is conserved in a system that
+   the two energies $+\tfrac{\hbar\omega}{2}$ and $-\tfrac{\hbar\omega}{2}$
+   stay equally likely forever. Energy is conserved in a system that
    isn't standing still.
 
    Neither statement contains the other. Stationarity freezes *every*

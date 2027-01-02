@@ -162,8 +162,9 @@ $g_1,\ldots,g_{n-k}$. The **codespace** is the simultaneous $+1$
 eigenspace of every generator, dimension $2^k$ (each independent
 generator halves the dimension of the ambient $2^n$-dimensional space,
 exactly as one binary constraint halves a classical bit string count),
-holding $k$ **logical qubits**. The **distance** $d$ is the minimum
-weight of any Pauli operator in the **normalizer** $N(S)$ (operators
+holding $k$ **logical qubits**. The **weight** of a Pauli operator is
+the number of qubits on which it is not $I$. The **distance** $d$ is the
+minimum weight of any Pauli operator in the **normalizer** $N(S)$ (operators
 commuting with every stabilizer) that is *not itself in* $S$: an
 undetectable logical error. This is the direct generalization of
 Stabilizer Formalism Basics' syndrome-flip mechanism. An error *is*
@@ -173,6 +174,12 @@ undetected, and among those, only ones outside $S$ change the
 encoded logical state.
 
 ### The CSS construction
+
+Write $\mathbb F_2^n$ for the $n$-bit strings, added bit by bit mod $2$. A
+classical linear code $C$ is a set of strings closed under that addition,
+spanned by the rows of its generator matrix. Its **dual code** $C^\perp$ is
+every string $h$ with $h\cdot c=0\pmod 2$ for all $c$ in $C$, spanned by the
+rows of a parity-check matrix of $C$.
 
 Given two classical linear codes $C_2\subseteq C_1\subseteq\mathbb F_2^n$
 (dimensions $k_2\leq k_1$), the **CSS** construction $\text{CSS}(C_1,C_2)$,
@@ -206,7 +213,8 @@ $C_2\subseteq C_1$. $\blacksquare$
 
 ### Building the Steane code from the Hamming$[7,4,3]$ code
 
-Take $C_1=$ Hamming$[7,4,3]$, the classical code with generator matrix
+Take $C_1=$ Hamming$[7,4,3]$, the classical code that stores $4$ bits in
+$7$, with any two codewords at least $3$ bits apart. It has generator matrix
 $G$ (4 rows) and parity-check matrix $H$ (3 rows, columns = the seven
 nonzero 3-bit strings):
 
@@ -276,6 +284,22 @@ generators (so neither disturbs the codespace, a necessary condition for
 being a *logical*, not physical, operator) and **anticommute with each
 other** ($\bar X\bar Z=-\bar Z\bar X$), the symplectic structure of a single
 encoded qubit's $X$ and $Z$.
+
+The encoded $|\bar0\rangle$ is the equal superposition of the eight words
+of $C_2$, the strings you get by adding rows of $H$:
+
+$$
+\begin{gathered}
+|\bar0\rangle=\tfrac{1}{\sqrt8}\big(|0000000\rangle+|1010101\rangle+|0110011\rangle \\
++|1100110\rangle+|0001111\rangle+|1011010\rangle \\
++|0111100\rangle+|1101001\rangle\big)
+\end{gathered}
+$$
+
+Each $X$ check only reorders these eight terms, and each $Z$ check gives
+$+1$ on every one of them. The other logical state,
+$|\bar1\rangle=\bar X|\bar0\rangle$, has the first three bits of every term
+flipped.
 
 ## Why the Steane code is not a bigger bit-flip code
 
@@ -381,6 +405,15 @@ cannot see an $X$ error. The three bits an $X_q$ error does light up are
 exactly column $q$ of $H$, and the Hamming code's columns are the seven
 distinct nonzero three-bit strings. So the quantum code gets its
 correctability straight from the classical code's distinct columns.
+
+Column $q$ of $H$, read from top to bottom, is the number $q$ in binary, so
+the decoder needs no table. The bits $g_4g_5g_6$ name the qubit that needs an
+$X$, and $g_1g_2g_3$ the qubit that needs a $Z$. The syndrome
+$(0,1,0,1,1,0)$, for example, says $010=2$ and $110=6$: apply $Z_2$ and $X_6$.
+
+Two errors of the same type defeat it. $X_1X_2$ gives $g_4g_5g_6=011$, so the
+decoder applies $X_3$. Error and repair together are $X_1X_2X_3=\bar X$: every
+check reads $0$, and the stored qubit has been flipped.
 
 ## Common mistakes
 

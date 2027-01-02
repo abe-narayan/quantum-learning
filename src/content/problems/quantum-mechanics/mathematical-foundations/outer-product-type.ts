@@ -50,7 +50,7 @@ export const outerProductType: MultipleChoiceProblem = {
     whyWrong: [
       { optionId: "a", text: "Reads the product in the other order. $\\langle 0|1\\rangle$, a row times a column, is the number; this is a column times a row." },
       { optionId: "b", text: "Keeps only the ket half. $|0\\rangle$ alone is the column; the bra on its right changes the shape of the result." },
-      { optionId: "d", text: "Keeps only the bra half, and a row times nothing is still a row." },
+      { optionId: "d", text: "Keeps only the bra half. $\\langle 1|$ alone is the row; the ket on its left changes the shape of the result." },
     ],
   },
 };

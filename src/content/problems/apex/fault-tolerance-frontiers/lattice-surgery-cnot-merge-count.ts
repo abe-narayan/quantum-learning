@@ -42,7 +42,7 @@ export const latticeSurgeryCnotMergeCount: NumericProblem = {
   },
   hints: [
     { text: "Go through the protocol's steps in order and ask of each one: does it join two patches along a shared boundary and then separate them again? Only those steps count." },
-    { text: "The joint parity measurements are the merges: a $ZZ$-type measurement between C and A, and an $XX$-type measurement between A and T." },
+    { text: "A merge is a joint parity measurement on two patches. List which pairs of the three patches the protocol measures jointly." },
     { text: "The final step measures A on its own, in the Z basis. It involves no second patch, so it is not a merge. Count the operations that remain." },
   ],
   solution: {

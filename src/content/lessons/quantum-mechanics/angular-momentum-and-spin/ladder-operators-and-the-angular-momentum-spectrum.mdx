@@ -63,9 +63,19 @@ export const lessonMeta = {
 In From Classical to Quantum, the whole energy spectrum of the <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> came from two ladder operators $a,a^\dagger$ and the single relation $[a,a^\dagger]=1$, with no wavefunctions. The same method works for angular momentum, with ladder operators built from $J_x$ and $J_y$, and it allows values such as $j=\tfrac12$.
 </LessonHook>
 
+The **angular momentum ladder operators** are $J_+=J_x+iJ_y$ and
+$J_-=J_x-iJ_y$. Write $|j,m\rangle$ for the state with
+$\vec J^{\,2}=j(j+1)\hbar^2$ and $J_z=m\hbar$. Then $J_+$ raises $m$ by
+one, $J_-$ lowers it by one, and neither changes $j$. This lesson derives the
+formula:
+
+$$
+J_\pm|j,m\rangle=\hbar\sqrt{j(j+1)-m(m\pm1)}\,|j,m\pm1\rangle
+$$
+
 ## Ladder operators again
 
-The oscillator's ladder had a floor and no ceiling, so its spectrum ran
+The [harmonic oscillator's ladder](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator) had a floor and no ceiling, so its spectrum ran
 $0,1,2,\dots$ upward forever. Angular momentum's ladder is bounded at
 *both* ends, and being trapped between two walls while stepping in fixed
 units is a much stronger constraint. It is what produces the
@@ -178,10 +188,29 @@ point straight up:
 
 <VectorCones />
 
+### Where does the coefficient $\sqrt{j(j+1)-m(m\pm1)}$ come from?
+
+For any rung below the top, write $J_+|j,m\rangle=c\,|j,m+1\rangle$, with
+both states normalized. Then $|c|^2$ is the squared length of
+$J_+|j,m\rangle$. The adjoint of $J_+$ is $J_-$, so the identity for
+$J_-J_+$ above gives it:
+
+$$
+\begin{aligned}
+|c|^2 &= \langle j,m|J_-J_+|j,m\rangle \\
+&= \langle j,m|\left(\vec J^{\,2}-J_z^2-\hbar J_z\right)|j,m\rangle \\
+&= \hbar^2\left[j(j+1)-m(m+1)\right]
+\end{aligned}
+$$
+
+The phase of $c$ is free, and the usual convention takes $c$ real and
+positive. The same steps with $J_+J_-$ give $\hbar\sqrt{j(j+1)-m(m-1)}$ for
+$J_-$.
+
 ### The norm of $J_+$ on each rung
 
-The standard matrix elements of $J_+$ are
-$\hbar\sqrt{j(j+1)-m(m+1)}$. On the top state, $m=j$, this is zero, so the
+On the top state, $m=j$, the coefficient
+$\hbar\sqrt{j(j+1)-m(m+1)}$ is zero, so the
 matrix for $J_+$ sends that state to the zero vector for every $j$, and the
 matrix for $J_-$ does the same at the bottom. The formula comes from the
 same $J_-J_+$ identity used above, so this checks that the matrices and the
@@ -238,15 +267,28 @@ moves you up a rung and $J_-$ down a rung, until each runs out of rungs:
   ariaLabel="The three m rungs for j=1, evenly spaced by ħ"
 />
 
+### What is the matrix of $J_+$ for $j=1$?
+
+The coefficient formula gives $J_+|1,0\rangle=\sqrt2\,\hbar\,|1,1\rangle$,
+$J_+|1,-1\rangle=\sqrt2\,\hbar\,|1,0\rangle$ and $J_+|1,1\rangle=0$. In the
+basis ordered $m=1,0,-1$:
+
+$$
+J_+=\sqrt2\,\hbar\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix}
+$$
+
+$J_-$ is its conjugate transpose, and the two give $J_x=(J_++J_-)/2$.
+
 ## Which values of $j$ occur in nature
 
 The $(j,m)$ labels are in daily use, for instance on the single aluminum
 ion in NIST's quantum-logic optical clock. In both levels of the clock
 transition the electrons' angular momentum is zero ($J=0$), and the
 aluminum-27 nucleus has spin $\tfrac52$, so the total, written $F$, is
-$\tfrac52$, with six states $m_F=-\tfrac52,\dots,\tfrac52$. The shifts
-between neighboring $m_F$ states in a stray magnetic field are among the
-systematic errors a clock at that accuracy has to measure and subtract.
+$\tfrac52$, with six states $m_F=-\tfrac52,\dots,\tfrac52$. A
+magnetic field shifts them differently in the two levels, and the resulting
+change in the clock frequency is among the systematic errors a clock at that
+accuracy has to measure and subtract.
 
 <Callout type="mistake">
 **Assuming $j$ can be any half-integer independently of the specific

@@ -34,14 +34,14 @@ export const recommendPlatformForNetworking: MultipleChoiceProblem = {
   },
   hints: [
     { text: "The task is transmission between two machines, not computation inside one." },
-    { text: "Three of these platforms encode the qubit in something bolted to a chip or a trap." },
+    { text: "For each platform, ask what physically holds the qubit, and whether that thing can leave the machine it sits in." },
   ],
   solution: {
     steps: [{ description: "Photons are the fit here: light already travels, so a photonic qubit is the natural carrier for connecting physically separate quantum devices." }],
     finalAnswer: "Photonic, since light is the one qubit carrier here that can leave the device and travel to the other machine.",
   },
   explanation: {
-    correctIdea: "Matching a platform to an application means matching the application's binding requirement, here mobility, rather than picking the platform with the best headline number.",
+    correctIdea: "Light travels: a photon can carry its qubit down an optical fiber from one machine to the other.",
     whyCorrect: "The task is transport, and only one of these carriers moves on its own. A photon can be launched down a fiber to a second machine. The other three hold their qubits in place, so linking two of them takes photons as a go-between, as trapped-ion network experiments do. Photons are not a free lunch: fiber loss cuts the arrival probability with distance, so a real link relies on heralded, repeat-until-success attempts.",
     whyWrong: [
       { optionId: "b", text: "Cites a real trapped-ion strength that applies to a stationary qubit. Coherence does not transport a state." },

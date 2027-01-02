@@ -169,7 +169,7 @@ export function PathPhasorSum() {
             draw={drawings.paths}
           />
           <FigureCanvas
-            label={`The hands added tip to tail at h-bar ${hbar.toFixed(2)}. A nearly straight middle stretch, made by ${counted}, carries the sum, and each end curls up.`}
+            label={`The hands added tip to tail at h-bar ${hbar.toFixed(2)}. The line is straightest at a = 0. The stretch within half a turn, made by ${counted}, carries the sum${edge < A_MAX ? ", and beyond it each end curls up" : ""}.`}
             widths={[280, 420]}
             draw={drawings.sum}
           />

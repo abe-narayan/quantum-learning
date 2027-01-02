@@ -36,8 +36,8 @@ export const zeroPlusInnerProduct: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$\\langle 0| = (1, 0)$, acting on $|+\\rangle$'s column vector, is ordinary row-times-column matrix multiplication." },
-    { text: "$|+\\rangle = (1/\\sqrt{2}, 1/\\sqrt{2})$, so $\\langle 0|+\\rangle$ picks out just the first entry." },
+    { text: "Write $\\langle 0|$ as the row $(1, 0)$. Applying it to the column vector of $|+\\rangle$ is ordinary row-times-column multiplication." },
+    { text: "Write $|+\\rangle$ as a column too, from its definition in the question. Which of its two entries does the row $(1, 0)$ keep?" },
     { text: "Read off that first entry. Note that the result is an amplitude, not yet a probability." },
   ],
   solution: {

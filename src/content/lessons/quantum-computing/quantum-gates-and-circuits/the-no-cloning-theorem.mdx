@@ -171,6 +171,38 @@ $\tfrac12$ on each. A $U$ that correctly clones $|0\rangle$ and $|1\rangle$
 is *forced by linearity* to fail at cloning $|+\rangle$, which contradicts
 the assumption that it works for every state. No such $U$ exists.
 
+### A second proof, from inner products
+
+Suppose $U$ copies two states, $|\psi\rangle$ and $|\phi\rangle$. Before $U$
+acts, the inner product of the two inputs is
+$\langle\psi|\phi\rangle\langle 0|0\rangle=\langle\psi|\phi\rangle$. Afterwards
+each of the two qubits gives a factor $\langle\psi|\phi\rangle$. Unitaries keep
+inner products unchanged, so
+
+$$
+\langle\psi|\phi\rangle = \langle\psi|\phi\rangle^2
+$$
+
+A number that equals its own square is 0 or 1. So one device can copy both
+states only if they are orthogonal or are the same state. For $|0\rangle$ and
+$|+\rangle$ the two sides are $1/\sqrt2$ and $1/2$.
+
+<details className="answer-reveal">
+<summary>Do extra qubits or measurements help?</summary>
+
+No. A measurement inside the device can be rewritten as a unitary on more
+qubits, so it is enough to give $U$ a work register. Let it start in
+$|M\rangle$, and end in $|M_0\rangle$ when $|0\rangle$ is copied and in
+$|M_1\rangle$ when $|1\rangle$ is. By linearity,
+
+$$
+U(|+\rangle|0\rangle|M\rangle) = \frac{1}{\sqrt2}\big(|00\rangle|M_0\rangle+|11\rangle|M_1\rangle\big)
+$$
+
+Two copies of $|+\rangle$ would contain a $|01\rangle$ term. This sum has none.
+
+</details>
+
 ## What would cloning allow?
 
 With a cloning machine you could make unlimited copies of one unknown qubit,
@@ -192,7 +224,7 @@ fair coin, and all $N$ agree with probability $2^{1-N}$.
 
 <CloneStatisticsPlot />
 
-Better hardware cannot build such a machine either. The proof used only
+Better hardware cannot build such a machine either. The first proof used only
 linearity, which holds for *every* quantum gate, and as long as quantum
 mechanics stays linear no engineering gets around it.
 
@@ -209,7 +241,7 @@ Alice and Bob detect the attack.
 ## Worked example: a device that claims three states
 
 **Someone claims their device correctly clones $|0\rangle$, $|1\rangle$,
-*and* $|+\rangle$. Show this is impossible using the same method.**
+*and* $|+\rangle$. Show that linearity makes this impossible.**
 
 The first two claims are the ones the proof above started from, so
 linearity has already fixed what the device does to $|+\rangle$:
@@ -245,6 +277,14 @@ If you know $|\psi\rangle$ in advance, you can prepare as many copies as
 you like using ordinary gates. The theorem only forbids a single fixed
 device correctly copying an *arbitrary, unknown* input.
 </Callout>
+
+## Can you copy a qubit approximately?
+
+Yes, if errors are allowed. Score a copy by its fidelity, the probability that
+it passes a test for being $|\psi\rangle$. A machine designed by
+[Bužek and Hillery](https://arxiv.org/abs/quant-ph/9607018) in 1996 gives two
+copies with fidelity $5/6\approx0.833$ each, for every $|\psi\rangle$.
+[No machine that treats all inputs alike can do better](https://arxiv.org/abs/quant-ph/9705046).
 
 ## Practice questions
 
@@ -283,7 +323,7 @@ device correctly copying an *arbitrary, unknown* input.
    Nonlinear versions of quantum mechanics have been studied, and they break
    what you would expect: proposed nonlinear modifications generically allow
    cloning, and therefore superluminal signaling, which is a large part of why
-   linearity is not up for negotiation. The proof also never uses unitarity,
+   linearity is not up for negotiation. The first proof also never uses unitarity,
    so it rules out more than gates: no linear map on state vectors, unitary or
    not, clones an unknown state.
 
@@ -354,7 +394,7 @@ device correctly copying an *arbitrary, unknown* input.
    You might hope that a clever $U$ could handle the overlap between
    $|0\rangle$ and $|-\rangle$. None exists, and the algebra above shows why:
    once $U|00\rangle$ is pinned down, the $|-\rangle$ claim leaves no freedom
-   in $U|10\rangle$, and the one vector it allows has the wrong length. The general theorem behind this is that a
+   in $U|10\rangle$, and the one vector it allows has the wrong length. The general theorem behind this, shown above with inner products, is that a
    single device can clone a set of states only if they are mutually orthogonal or identical, and $\langle 0|-\rangle = \tfrac{1}{\sqrt2} \neq 0$.
 
    </details>

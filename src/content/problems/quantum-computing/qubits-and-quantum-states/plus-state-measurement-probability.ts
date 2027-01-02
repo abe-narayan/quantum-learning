@@ -30,7 +30,7 @@ export const plusStateMeasurementProbability: NumericProblem = {
     incorrectFeedback: "Remember that probabilities come from $|\\text{amplitude}|^2$, not the amplitude itself.",
     nearMisses: [
       { value: Math.SQRT1_2, tolerance: 0.01, feedback: "0.707 is the amplitude $1/\\sqrt2$ itself. The Born rule squares it, and squaring $1/\\sqrt2$ gives $1/2$." },
-      { value: 1, feedback: "Certainty would mean the state is $|1\\rangle$. Here half the amplitude sits on $|0\\rangle$, so the outcome is uncertain." },
+      { value: 1, feedback: "Certainty would mean the state is $|1\\rangle$. Here half the probability sits on $|0\\rangle$, so the outcome is uncertain." },
     ],
   },
   hints: [

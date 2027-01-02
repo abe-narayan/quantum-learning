@@ -182,6 +182,9 @@ reverse, so the swaps are only bookkeeping. Every rotation is a single
 controlled phase gate between two qubits; no multi-controlled gate is needed
 anywhere in the circuit.
 
+The count is $n$ Hadamards, $n(n-1)/2$ controlled phases and
+$\lfloor n/2\rfloor$ swaps: $7$ gates for three qubits, and $220$ for twenty.
+
 Drawn out for $n=3$, with rotation angles
 $2\pi/2^k$ for $k=2,3$, i.e. $\pi/2$ and $\pi/4$:
 
@@ -250,6 +253,25 @@ their phase steps by $90°$ from one basis state to the next, which is
 $e^{2\pi i(1)k/4}$ for $k=0,1,2,3$.
 
 The amplitudes at $k=0,2$ are real and those at $k=1,3$ are imaginary.
+
+<details className="answer-reveal">
+<summary>The same state from the circuit, gate by gate</summary>
+
+For $n=2$ the circuit is $H$ on the first qubit, a controlled phase of $\pi/2$
+from the second onto the first, $H$ on the second, and a swap. On
+$|01\rangle$, the first $H$ gives $(|0\rangle+|1\rangle)/\sqrt2$. The second
+qubit is $1$, so the controlled phase turns that into
+$(|0\rangle+i|1\rangle)/\sqrt2$. The other $H$ turns the second qubit into
+$(|0\rangle-|1\rangle)/\sqrt2$. After the swap the state is
+
+$$
+\begin{aligned}
+&\frac{|0\rangle-|1\rangle}{\sqrt2}\otimes\frac{|0\rangle+i|1\rangle}{\sqrt2} \\
+&\quad =\frac12\left(|00\rangle+i|01\rangle-|10\rangle-i|11\rangle\right)
+\end{aligned}
+$$
+
+</details>
 
 ### All four inputs
 

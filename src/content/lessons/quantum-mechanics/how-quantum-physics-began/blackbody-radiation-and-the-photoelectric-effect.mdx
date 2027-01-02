@@ -1,0 +1,650 @@
+import { PracticeLinks } from "@/components/problems/PracticeLinks";
+import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { BlackbodySpectra } from "@/components/visualizations/BlackbodySpectra";
+import { StoppingVoltage } from "@/components/visualizations/lazy";
+import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+
+export const practiceProblems = getProblemMetaForLesson(
+  "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"
+);
+
+export const lessonMeta = {
+  title: "Blackbody Radiation and the Photoelectric Effect",
+  searchTitle: "Photoelectric Effect and Blackbody Radiation",
+  description:
+    "How quantum physics began: why hot bodies led Planck to $E = hf$ in 1900, and how Einstein's 1905 equation explains electrons freed by light.",
+  course: "how-quantum-physics-began",
+  module: "blackbody-radiation-and-the-photoelectric-effect",
+  order: 1,
+  difficulty: "foundational",
+  estimatedMinutes: 55,
+  prerequisites: [],
+  objectives: [
+    "Describe the light of a hot body, and say where the classical prediction for it fails",
+    "Use $E = hf$ to find the energy of one quantum of light from its frequency or wavelength",
+    "Use $K_{\\max} = hf - W$ to find electron energies, stopping voltages and threshold frequencies",
+    "Find Planck's constant from measured stopping voltages, and say what the photoelectric effect does and does not show about photons",
+  ],
+  related: [
+    {
+      slug: "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
+      note: "The same $E = hf$ turns the gaps between the energy levels of an atom into the colors of its light.",
+    },
+    {
+      slug: "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
+      note: "Why an oscillator of frequency $f$ has energies that are a step $hf$ apart, as Planck's formula needs.",
+    },
+    {
+      slug: "quantum-hardware/control-and-readout/cryogenic-systems",
+      note: "Heat radiation at microwave frequencies disturbs superconducting qubits, and Planck's formula says how cold they must be.",
+    },
+    {
+      slug: "quantum-hardware/physical-qubit-platforms/photonic-qubits",
+      note: "Single photons used as qubits.",
+    },
+  ],
+};
+
+<LessonHook>
+Switch on an electric heater in a dark room. First you feel its warmth and see nothing. Then the wire glows dull red, and as it gets hotter, orange. At the start of 1900 nobody could say, from the known laws of physics, how much light of each color such a wire gives off.
+</LessonHook>
+
+Two puzzles about light began quantum physics. The first is the light of hot
+bodies, **blackbody radiation**. The second is the **photoelectric effect**, in
+which light knocks electrons out of a metal. Both were explained with one new
+rule: light of frequency $f$ hands over its energy in amounts of size $hf$,
+where $h$ is a constant of nature. School algebra is enough for this lesson. The
+one part that uses calculus is folded away, and nothing later depends on it.
+
+Looking for the photoelectric effect? You can
+[go straight to that part](#what-is-the-photoelectric-effect). From the parts
+before, it needs only $E = hf$, the energy of one amount of light, and
+$c = f\lambda$, which turns a wavelength into a frequency.
+
+## What does the light of a hot body look like?
+
+Light travels as a wave, and its **frequency** $f$ is the number of vibrations per
+second, measured in hertz (Hz). Its **wavelength** $\lambda$ is the length of
+one wave. In one second $f$ waves go past, each of length $\lambda$, so the light
+travels $f\lambda$ in that second. That is the speed of light,
+$c = f\lambda$, about $3\times10^8$ m/s. A high frequency means a short
+wavelength. Visible light runs from red, at about
+$4\times10^{14}$ Hz, to violet, at about $7.5\times10^{14}$ Hz. Infrared lies
+below it and ultraviolet above it.
+
+Every warm body gives off light, mostly infrared at everyday temperatures. The
+mixture of frequencies depends in general on the material as well as the
+temperature. For one ideal kind of body the material drops out. A **black body**
+absorbs all the light that falls on it, and the light it gives off depends only
+on its temperature. A small hole in the wall of a closed oven comes very close:
+light that enters is absorbed inside before it finds the way out, so what comes
+out of the hole is the glow of the oven itself. Temperatures here are in kelvin
+(K), which is degrees Celsius plus 273.
+
+<PredictBeforeReveal
+  question="A piece of iron glows red at first and yellow-white when it is much hotter. Compared with when it glowed red, how much red light does it give off now?"
+  options={[
+    { label: "Less, because the energy has moved to other colors", value: "less" },
+    { label: "The same amount, with other colors added", value: "same" },
+    { label: "More, and the other colors have grown even more", value: "more" },
+  ]}
+  correctValue="more"
+  explanation="More. A hotter body gives off more light at every frequency, red included. It stops looking red because green and blue grow faster than red does, and the mixture comes closer to white. In the graph below, the curve for a hotter body lies above the curve for a cooler one at every frequency."
+/>
+
+<BlackbodySpectra />
+
+Power is energy per second, measured in watts (W), and 1 nW is a billionth of a
+watt. "Per hertz" means that the area under a stretch of a curve is the power
+each square meter sends out in that range of frequencies.
+
+Read the curves for the three temperatures from the left. Each rises, reaches a
+peak and falls back to nearly nothing. At 3000 K, roughly the temperature of the
+filament in an old light bulb, the peak is in the infrared, and only 11% of the
+power is visible light. At 6000 K, a little hotter than the surface of the Sun,
+it is 42%.
+
+<Callout type="note">
+School books often draw these curves against wavelength. The peak is then at
+$\lambda_{\max} = (2.898\times10^{-3}\text{ m K})/T$, **Wien's law**, which gives
+$483$ nm at $6000$ K (1 nm, a nanometer, is $10^{-9}$ m). The peak above is at
+$3.5\times10^{14}$ Hz, which corresponds to $850$ nm. Both are right. One graph
+shows the power in equal steps of frequency and the other in equal steps of
+wavelength, and equal steps of one are not equal steps of the other. Since
+$f = c/\lambda$, the 100 nm from 400 to 500 nm span $1.5\times10^{14}$ Hz, but the
+100 nm from 800 to 900 nm span only $0.4\times10^{14}$ Hz.
+</Callout>
+
+## Why does classical physics give too much?
+
+**Classical physics** means the physics known before quanta: Newton's laws of
+motion and the 19th century laws of heat, electricity and light. The walls of
+the oven contain charged particles that can vibrate, and vibrating charges
+give off and absorb light of their own frequency. The power at frequency $f$,
+counted per square meter and per hertz as in the figure, is a product of two
+factors:
+
+$$
+\begin{aligned}
+&\text{power at } f = \frac{2\pi f^2}{c^2} \\
+&\quad\times (\text{average energy of one vibration})
+\end{aligned}
+$$
+
+The first factor comes from counting the different light waves near that
+frequency that fit inside the oven, much as a guitar string holds only certain
+waves. We take the count as given. It grows as $f^2$. The second is where the
+trouble lies. Classical physics says that at temperature $T$ every vibration
+has the same average energy, $kT$, whether it is slow or fast. Here
+$k = 1.380649\times10^{-23}$ J/K is **Boltzmann's constant**. Together they give the
+**Rayleigh-Jeans law**:
+
+$$
+\text{classical power at } f = \frac{2\pi f^2}{c^2}\,kT
+$$
+
+This is the green curve in the figure. At low frequency it is right. But $f^2$
+never stops growing, so the formula says that any warm body gives off more and
+more light toward the ultraviolet and beyond, without limit. Measured curves
+turn over and fall. For $6000$ K the classical value is already $13$ times too
+large at $5\times10^{14}$ Hz, and $370$ times too large at $10\times10^{14}$ Hz.
+
+## Planck's constant and E = hf
+
+Max Planck found a formula in October 1900 that fits the measurements at every
+frequency. In December he derived it by counting the energy of the vibrations in
+equal portions. Read as physics is taught today, his formula means that a
+vibration of frequency $f$ cannot have just any energy. It can only have a whole
+number of equal steps, $0$, $hf$, $2hf$, $3hf$ and so on. The size of one step is
+
+$$
+E = hf
+$$
+
+and $h$ is **Planck's constant**. Since 2019 its value is fixed exactly, as part
+of the definition of the kilogram:
+
+$$
+h = 6.62607015\times10^{-34}\text{ J s}
+$$
+
+In 1900 nothing known explained why there should be steps. The reason to accept
+them was that the formula fits. An explanation came later, from quantum
+mechanics.
+
+Here is why steps help. At temperature $T$ the energy handed around in the
+walls comes in amounts of about $kT$. If the step $hf$ is much smaller than $kT$, the steps
+are too fine to matter, and the vibration has its classical average $kT$. If the
+step is much larger than $kT$, the walls can rarely supply even one whole step,
+so the vibration nearly always has energy zero. Fast vibrations are therefore
+switched off. In place of $kT$, Planck's average energy is
+
+$$
+\frac{hf}{e^{hf/kT}-1}
+$$
+
+where $e \approx 2.718$ is a fixed number, like $\pi$, called the base of natural
+logarithms. Energies this small
+are usually given in **electronvolts** (eV). One electronvolt,
+$1.602176634\times10^{-19}$ J, is the energy an electron gains when it crosses a
+voltage of 1 volt. At $6000$ K, $kT = 0.517$ eV, and the averages are:
+
+| Frequency | One step $hf$ | Classical average | Planck's average |
+| --- | --- | --- | --- |
+| $1\times10^{14}$ Hz | $0.41$ eV | $0.517$ eV | $0.338$ eV |
+| $5\times10^{14}$ Hz | $2.07$ eV | $0.517$ eV | $0.039$ eV |
+| $10\times10^{14}$ Hz | $4.14$ eV | $0.517$ eV | $0.0014$ eV |
+
+In the middle row, $hf/kT = 2.07/0.517 = 4.00$ and $e^{4} = 54.6$, so Planck's
+average is $2.07/(54.6 - 1) = 0.039$ eV. The curves for the three temperatures
+in the figure are Planck's average times $2\pi f^2/c^2$.
+
+<details className="answer-reveal">
+<summary>Where Planck's average comes from (uses calculus)</summary>
+
+In a body at temperature $T$, a state of energy $E$ occurs with a weight
+proportional to $e^{-E/kT}$. With the energies $nhf$ for $n = 0, 1, 2, \ldots$ and
+the short form $\beta = 1/kT$, the sum of the weights is a geometric series:
+
+$$
+Z = \sum_{n=0}^{\infty} e^{-n\beta hf} = \frac{1}{1-e^{-\beta hf}}
+$$
+
+The average energy is the sum of each energy times its weight, divided by $Z$.
+Differentiating $Z$ with respect to $\beta$ brings down a factor $-nhf$ in every
+term, so
+
+$$
+\begin{aligned}
+\langle E\rangle &= \frac{1}{Z}\sum_{n=0}^{\infty} nhf\,e^{-n\beta hf} \\
+&= -\frac{1}{Z}\frac{dZ}{d\beta} = \frac{hf}{e^{\beta hf}-1}
+\end{aligned}
+$$
+
+For small steps, $e^{hf/kT} \approx 1 + hf/kT$, and the average becomes $kT$, the
+classical value. If the energy could vary continuously, the sums would be
+integrals and the average would be $kT$ at every frequency:
+
+$$
+\frac{\int_0^\infty E\,e^{-E/kT}\,dE}{\int_0^\infty e^{-E/kT}\,dE} = kT
+$$
+
+The total power per square meter is the area under a curve. The classical area
+$\int_0^\infty f^2\,df$ is infinite. With Planck's average and the substitution
+$x = hf/kT$ it is finite:
+
+$$
+\begin{aligned}
+&\frac{2\pi h}{c^2}\int_0^\infty \frac{f^3\,df}{e^{hf/kT}-1} \\
+&\quad= \frac{2\pi k^4T^4}{h^3c^2}\int_0^\infty\frac{x^3\,dx}{e^x-1}
+= \frac{2\pi^5k^4}{15h^3c^2}\,T^4
+\end{aligned}
+$$
+
+The last integral is $\pi^4/15$. This is the **Stefan-Boltzmann law**: the total
+grows as the fourth power of the temperature. At $6000$ K it is
+$7.3\times10^7$ W from every square meter.
+
+</details>
+
+<HistoricalMoment date="1900 to 1911">
+  Planck presented his formula on 19 October 1900 in Berlin and its derivation on
+  14 December. Books often say that he was rescuing physics from the unlimited
+  classical result, but the dates do not fit. Lord Rayleigh's short paper
+  of June 1900 drew little notice, and the law named after him and James Jeans
+  was published in 1905. Planck was looking for a formula to replace Wilhelm
+  Wien's older one for the whole curve (not the peak rule above), which new
+  measurements had shown to fail at low frequency.
+  Historians still disagree on whether he meant the steps as real or as a way of
+  counting. In 1905 Einstein argued that classical physics cannot give the
+  measured curve. Paul Ehrenfest gave the unlimited result its name, the
+  ultraviolet catastrophe, in 1911.
+</HistoricalMoment>
+
+## What is the photoelectric effect?
+
+Shine light on a clean metal plate in a vacuum, and electrons can come out of
+it. The first sign was seen in 1887, when Heinrich Hertz noticed that
+ultraviolet light helped sparks to jump between pieces of metal.
+
+To measure the energy of the electrons, place a second plate opposite the first
+and connect a voltage that pushes the electrons back. Raise it until even the
+fastest electron fails to cross. That voltage is the **stopping voltage**
+$V_{\text{stop}}$. The size of an electron's charge is called $e$, and it is
+$1.602\times10^{-19}$ coulombs (C). An electron that is only just stopped has
+spent all of its kinetic energy, its energy of motion, against the voltage, so
+the largest kinetic energy is
+
+$$
+K_{\max} = eV_{\text{stop}}
+$$
+
+One electronvolt (eV) is the energy an electron gains when it crosses a voltage
+of $1$ volt. So in electronvolts the two numbers are the same: a stopping voltage of $0.64$ V
+means that the fastest electrons had $0.64$ eV. (The charge $e$ here has nothing
+to do with the number $2.718$ above. Both letters are customary.)
+
+<PredictBeforeReveal
+  question="Red light shines on a sodium plate, and no electrons come out. You make the red lamp a thousand times brighter. What do you expect to see?"
+  options={[
+    { label: "Electrons come out, slower than with violet light", value: "slow" },
+    { label: "Electrons come out after a wait, once enough energy has collected", value: "wait" },
+    { label: "Still no electrons", value: "none" },
+  ]}
+  correctValue="none"
+  explanation="Still none. The first two answers are what a classical wave suggests, since a brighter wave carries more energy to the plate. Experiments with ordinary lamps show that below a certain frequency brightness does not help at all. Faint violet light, on the same plate, frees electrons at once."
+/>
+
+| What you do | What a classical wave suggests | What is seen |
+| --- | --- | --- |
+| Make the light brighter | Faster electrons | More electrons, with the same $K_{\max}$ |
+| Use light below a certain frequency, the **threshold** | Electrons, if the light is bright enough | No electrons |
+| Use very faint light above the threshold | A wait while energy collects | Electrons almost at once |
+| Raise the frequency | No clear effect on the energy | $K_{\max}$ rises in a straight line |
+
+How long would the wait be? Take light that brings $1$ milliwatt to each square
+meter, and suppose an atom collects what falls on a disc of radius
+$10^{-10}$ m, about its own size. The disc has an area of $3.1\times10^{-20}$ m²,
+so it receives $3.1\times10^{-23}$ J each second. An electron needs about
+$4\times10^{-19}$ J to leave sodium. On this classical picture the first electron
+would appear after $4\times10^{-19}/3.1\times10^{-23} \approx 13\,000$ seconds,
+about three and a half hours.
+
+## Einstein's photoelectric equation
+
+In 1905 Albert Einstein proposed that light itself carries its energy in
+amounts of size $hf$. One such amount is a quantum of light, now called a
+<Term id="photon">photon</Term> (the plural of quantum is quanta). In the
+photoelectric effect one electron takes in one whole quantum.
+
+Getting out of the metal costs the electron some energy. The smallest cost is
+called the **work function** $W$, and it differs from metal to metal. An
+electron that pays only this smallest cost keeps the rest as kinetic energy:
+
+<LabeledEquation labels={[
+  { term: "t-pe-k", symbol: "K", text: "energy of the fastest electrons", narrow: "fastest electrons", side: "below" },
+  { term: "t-pe-hf", symbol: "hf", text: "energy of one quantum", narrow: "one quantum", side: "above" },
+  { term: "t-pe-w", symbol: "W", text: "work function of the metal", narrow: "work function", side: "below" },
+]}>
+
+$$
+\term{t-pe-k}{K_{\max}} = \term{t-pe-hf}{hf} - \term{t-pe-w}{W}
+$$
+
+</LabeledEquation>
+
+Electrons from deeper in the metal lose more on the way, so they come out
+slower. That is why the equation gives the largest energy and not the energy of
+every electron. Each row of the table now has a reason:
+
+- **Brightness.** Brighter light of the same color has more quanta per second,
+  each of the same size. More electrons come out, and none of them gets more
+  than $hf$.
+- **Threshold.** If $hf$ is smaller than $W$, one quantum cannot pay for the
+  exit. The threshold frequency is where the two are equal, $f_0 = W/h$.
+- **No wait.** A whole quantum arrives in one piece, so nothing has to collect.
+  Even the 1 milliwatt per square meter above, in violet light, brings about
+  $2\times10^{11}$ quanta to each square centimeter every second.
+- **Straight line.** $K_{\max}$ against $f$ is a line with slope $h$ for every
+  metal.
+
+What is seen, as listed in the table, is for ordinary lamps. In the concentrated
+beam of a strong laser, one electron can take in two or more quanta together,
+and then electrons do appear below the threshold.
+
+<InsightBlock>
+The frequency decides how much energy each electron can get. The brightness
+decides how many electrons get it.
+</InsightBlock>
+
+## Stopping voltage against frequency
+
+Put $K_{\max} = eV_{\text{stop}}$ into Einstein's equation and divide by $e$:
+
+$$
+V_{\text{stop}} = \frac{h}{e}\,f - \frac{W}{e}
+$$
+
+Every metal gives a straight line with the same slope, $h/e$. Only the point
+where the line reaches zero volts, the threshold, moves.
+
+<StoppingVoltage />
+
+## Worked example: violet light on sodium
+
+**Light of wavelength $400$ nm falls on sodium, with work function
+$W = 2.46$ eV. Find the largest kinetic energy of the electrons, the stopping
+voltage, and the longest wavelength that frees any electrons.**
+
+First the frequency:
+
+$$
+\begin{aligned}
+f &= \frac{c}{\lambda} = \frac{2.998\times10^{8}\text{ m/s}}{400\times10^{-9}\text{ m}} \\
+&= 7.49\times10^{14}\text{ Hz}
+\end{aligned}
+$$
+
+Then the energy of one quantum, in joules and in electronvolts:
+
+$$
+\begin{aligned}
+hf &= (6.626\times10^{-34}\text{ J s})(7.49\times10^{14}\text{ Hz}) \\
+&= 4.97\times10^{-19}\text{ J} = 3.10\text{ eV}
+\end{aligned}
+$$
+
+Subtract the work function:
+
+$$
+K_{\max} = 3.10\text{ eV} - 2.46\text{ eV} = 0.64\text{ eV}
+$$
+
+The stopping voltage is $0.64$ V. At the threshold $hf_0 = W$, so
+
+$$
+\begin{aligned}
+f_0 &= \frac{W}{h} = \frac{2.46\times1.602\times10^{-19}\text{ J}}{6.626\times10^{-34}\text{ J s}} \\
+&= 5.95\times10^{14}\text{ Hz}
+\end{aligned}
+$$
+
+and the longest wavelength is $c/f_0 = 504$ nm, which is green. Yellow, orange
+and red light free no electrons from sodium.
+
+A shortcut saves the joules. Since $hc = 1240$ eV nm, one quantum has the energy
+$1240/400 = 3.10$ eV.
+
+The work functions in this lesson, $2.46$ eV for sodium, $4.08$ eV for aluminum
+and $4.31$ eV for zinc, are from Table 6.1 of OpenStax, *University Physics*,
+volume 3. Other tables differ by some tenths of an electronvolt, because the
+value depends on how the surface was prepared.
+
+## Worked example: Planck's constant from two stopping voltages
+
+**A sodium plate is lit first with light of frequency $7.41\times10^{14}$ Hz and
+then $9.59\times10^{14}$ Hz. Suppose the stopping voltages are $0.60$ V and
+$1.51$ V. What are $h$ and $W$?**
+
+The slope of the line through the two points is $h/e$:
+
+$$
+\begin{aligned}
+\frac{h}{e} &= \frac{1.51\text{ V}-0.60\text{ V}}{(9.59-7.41)\times10^{14}\text{ Hz}} \\
+&= \frac{0.91\text{ V}}{2.18\times10^{14}\text{ Hz}} = 4.174\times10^{-15}\text{ V s}
+\end{aligned}
+$$
+
+Multiply by the charge of the electron:
+
+$$
+\begin{aligned}
+h &= (4.174\times10^{-15}\text{ V s})(1.602\times10^{-19}\text{ C}) \\
+&= 6.69\times10^{-34}\text{ J s}
+\end{aligned}
+$$
+
+This is $1\%$ above the exact value, which is what readings rounded to a
+hundredth of a volt allow. For the work function, put the first point into the
+equation. With the slope just found, one quantum at $7.41\times10^{14}$ Hz has
+the energy $4.174\times10^{-15}\times7.41\times10^{14} = 3.09$ eV:
+
+$$
+\begin{aligned}
+W &= hf - eV_{\text{stop}} \\
+&= 3.09\text{ eV} - 0.60\text{ eV} = 2.49\text{ eV}
+\end{aligned}
+$$
+
+Two points are the least that will do. A real measurement uses several
+frequencies and checks that the points lie on one line.
+
+<Callout type="warning">
+The plate that collects the electrons is a metal too, and two different metals
+joined by a wire have a small voltage between them, the contact voltage. It
+shifts every reading by the same amount. The slope is still $h/e$, but $W$ can be
+read from the line only after this shift has been measured and removed. The
+figure and the examples here leave it out.
+</Callout>
+
+<HistoricalMoment date="March 1916" place="Chicago">
+  Robert Millikan published measurements on sodium and lithium whose surfaces he
+  had shaved clean inside the vacuum. For sodium the slope was 4.128×10⁻¹⁵ V s,
+  and with his own value for the charge of the electron he found
+  h = 6.57×10⁻³⁴ J s. With today’s value of the charge the same slope gives
+  6.61×10⁻³⁴ J s, within 0.2% of the exact value. In the same paper he called
+  Einstein’s idea of light in separate packets a “bold, not to say the reckless,
+  hypothesis”. He had confirmed the equation, and he did not accept the picture
+  behind it. Einstein’s Nobel Prize, for 1921, named the law of the
+  photoelectric effect.
+</HistoricalMoment>
+
+## Does the photoelectric effect prove that photons exist?
+
+It does not prove it. The effect shows that light of frequency $f$ gives energy to
+electrons in amounts of $hf$. A classical light wave acting on a metal whose
+electrons follow quantum mechanics, the theory that grew out of these puzzles,
+also gives a threshold, the same equation for
+$K_{\max}$, and electrons that start to appear at once, so the effect alone
+cannot tell whether the light itself comes in quanta. In that account the wave
+gives each electron, from the first moment, a small chance of taking in $hf$ and
+leaving.
+
+A test that can tell sends light at a half-silvered mirror, which reflects half
+of the light and lets the other half through. A detector, a device that clicks
+when it absorbs light, waits on each side. A classical wave divides at the
+mirror and reaches both, so the two should click together at least as often as
+two detectors with nothing to do with each other would by coincidence. If one
+photon arrives at a time, one detector responds or the other, and never both
+for the same photon. A faint lamp is not enough for this test, because its
+photons arrive at random and sometimes two come together. It takes a source
+that gives off one photon at a time.
+
+<ResearchConnection
+  title="One photon at a half-silvered mirror"
+  source="Grangier, Roger and Aspect, Europhysics Letters 1, 173 (1986)"
+  url="https://doi.org/10.1209/0295-5075/1/4/004"
+  more={[
+    { source: "Kimble, Dagenais and Mandel, Physical Review Letters 39, 691 (1977)", url: "https://doi.org/10.1103/PhysRevLett.39.691" },
+  ]}
+>
+  Calcium atoms gave off photons in pairs, and the first photon of a pair
+  signaled that the second was on its way. The two detectors behind the mirror
+  responded together five times less often than any classical wave allows. The
+  authors also note that the photoelectric effect does not settle the question,
+  because quantum mechanics in the detector is enough to explain it. Nine years
+  earlier, the photons from sodium atoms in a laser beam had been seen to avoid
+  arriving together, which also needs a quantum description of light.
+</ResearchConnection>
+
+## Common mistakes
+
+<Callout type="mistake">
+**Brighter light gives faster electrons.** Brightness changes how many electrons
+leave per second. Their largest energy depends on the frequency and the metal.
+</Callout>
+
+<Callout type="mistake">
+**Doubling the frequency doubles $K_{\max}$.** It doubles $hf$, but $W$ stays the
+same. For sodium, going from $7.5\times10^{14}$ Hz to $15\times10^{14}$ Hz
+raises $K_{\max}$ from $0.64$ eV to $3.74$ eV, almost six times.
+</Callout>
+
+<Callout type="mistake">
+**Mixing joules and electronvolts.** If $W$ is in electronvolts, $hf$ has to be
+in electronvolts as well. Divide joules by $1.602\times10^{-19}$ to convert.
+</Callout>
+
+## Practice questions
+
+1. Ultraviolet light of wavelength $200$ nm falls on zinc, $W = 4.31$ eV. What is
+   the stopping voltage?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   $1.89$ V.
+
+   One quantum has the energy $1240/200 = 6.20$ eV. Subtract the work function:
+
+   $$
+   K_{\max} = 6.20\text{ eV} - 4.31\text{ eV} = 1.89\text{ eV}
+   $$
+
+   An electron with $1.89$ eV is stopped by $1.89$ V. Giving $6.20$ V forgets
+   that the electron has to pay to leave the metal.
+
+   </details>
+
+2. A red lamp at $700$ nm and a violet lamp at $400$ nm each send out $1$ watt of
+   light. Which one sends out more quanta per second, and which one frees
+   electrons from sodium?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The red lamp sends out more, and only the violet lamp frees electrons.
+
+   A red quantum has $1240/700 = 1.77$ eV and a violet one $1240/400 = 3.10$ eV.
+   For the same power, the lamp with the smaller quanta must send out more of them,
+   here $3.10/1.77 = 1.75$ times as many.
+
+   Sodium needs $2.46$ eV. Every red quantum falls short, and having more of them
+   does not help, because an electron takes in one at a time. A violet quantum is
+   enough, with $0.64$ eV to spare.
+
+   </details>
+
+3. Why does a hot body give off so little light at very high frequency?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   Because the smallest step of energy, $hf$, is then much larger than the
+   amounts of about $kT$ in which heat passes energy around.
+
+   A vibration of frequency $f$ can have the energy $0$ or at least one whole
+   step $hf$. At $6000$ K and $10\times10^{14}$ Hz the step is $4.14$ eV, while
+   $kT$ is $0.517$ eV, so the step is eight times larger. The vibration hardly
+   ever receives that much, and its average energy is $0.0014$ eV.
+
+   In classical physics there is no smallest step. Every vibration gets its
+   share $kT$, however fast it is, and there are more ways to vibrate at high
+   frequency. That is how the classical law comes to grow without limit.
+
+   </details>
+
+4. A friend says: "Electrons come out one by one, so light must be made of
+   particles." What is missing from this argument?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The electrons come out one by one because electrons are separate things. That
+   alone says nothing about the light.
+
+   The equation $K_{\max} = hf - W$ is a stronger hint, since it contains the
+   amount $hf$. But that equation also follows from a classical wave acting on
+   electrons that obey quantum mechanics. Evidence about the light itself comes from
+   experiments such as the half-silvered mirror, where a single photon is never
+   detected on both sides, while a wave would sometimes set off both detectors.
+
+   </details>
+
+<PracticeLinks problems={practiceProblems} />
+
+## Summary
+
+- A black body gives off light that depends only on its temperature. A hotter
+  one gives off more at every frequency, and its peak moves to higher frequency.
+- Classical physics gives every vibration the average energy $kT$, and so
+  predicts light without limit at high frequency.
+- Planck's formula of 1900 follows if a vibration of frequency $f$ gains and
+  loses energy in steps of $E = hf$, with $h = 6.62607015\times10^{-34}$ J s.
+- In the photoelectric effect, $K_{\max} = hf - W$ and $K_{\max} = eV_{\text{stop}}$.
+  Below $f_0 = W/h$ ordinary light frees no electrons.
+- Stopping voltage against frequency is a straight line of slope $h/e$ for every
+  metal.
+- The effect shows energy passing in amounts of $hf$. That light itself comes in
+  photons was tested later, with single photons at a half-silvered mirror.
+
+## Where the story goes next
+
+The next lesson, [Photons and Compton Scattering](/lessons/quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering),
+asks whether a photon also carries momentum. After it,
+[Atomic Spectra and the Bohr Model](/lessons/quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model)
+uses $E = hf$ the other way round: an atom that gives off only certain colors
+can have only certain energies. Both need school algebra and no calculus.
+
+Much later, [The Quantum Harmonic Oscillator](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator)
+derives the equal steps $hf$ from the laws of quantum mechanics. It uses
+mathematics that the course [Mathematical Foundations](/courses/mathematical-foundations)
+builds from school algebra.
+
+## Sources
+
+- OpenStax, University Physics, volume 3, [section 6.2, Photoelectric Effect](https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect), for the work functions.
+- R. A. Millikan, [A Direct Photoelectric Determination of Planck's "h"](https://doi.org/10.1103/PhysRev.7.355), Physical Review 7, 355 (1916).
+- O. Passon and J. Grebe-Ellis, [Planck's radiation law, the light quantum, and the prehistory of indistinguishability](https://arxiv.org/abs/1703.05635) (2017), for the history of Planck's formula.
+- N.-E. Bomark and R. Renstrøm, [The Ultraviolet myth](https://arxiv.org/abs/2402.03405) (2024), for Rayleigh's paper and the ultraviolet catastrophe.

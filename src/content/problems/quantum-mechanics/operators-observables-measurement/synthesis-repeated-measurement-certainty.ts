@@ -24,7 +24,7 @@ export const synthesisRepeatedMeasurementCertainty: NumericProblem = {
     incorrectFeedback: "The post-measurement state already lies entirely within the eigenvalue-1 eigenspace. Its projector $P_1$ obeys $P_1^2=P_1$; use that to see what a second measurement must give.",
     nearMisses: [
       { value: 2 / 3, tolerance: 0.005, feedback: "2/3 is the chance of outcome 1 on the state you started with. After the first result the state is $(|0\\rangle+|1\\rangle)/\\sqrt2$, which lies entirely in the eigenvalue-1 subspace." },
-      { value: 0.5, feedback: "A half would describe a measurement of an incompatible observable. Repeating the same measurement projects a state that is already inside the eigenspace, so nothing changes." },
+      { value: 0.5, feedback: "A half is the chance of finding one particular vector, $|0\\rangle$ or $|1\\rangle$, in the post-measurement state. Outcome 1 covers both of them, so add the two chances." },
     ],
   },
   hints: [
@@ -33,7 +33,7 @@ export const synthesisRepeatedMeasurementCertainty: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "The post-measurement state $|\\psi'\\rangle$ satisfies $P_1|\\psi'\\rangle=|\\psi'\\rangle$, where $P_1$ projects onto the eigenvalue-1 eigenspace." },
+      { description: "Outcome 1 keeps the $|0\\rangle$ and $|1\\rangle$ components, which after normalizing gives $|\\psi'\\rangle=(|0\\rangle+|1\\rangle)/\\sqrt2$. This state satisfies $P_1|\\psi'\\rangle=|\\psi'\\rangle$, where $P_1$ projects onto the eigenvalue-1 eigenspace." },
       { description: "$P(1\\text{ again}) = \\langle\\psi'|P_1|\\psi'\\rangle = \\langle\\psi'|\\psi'\\rangle = 1$." },
     ],
     finalAnswer: "$1$ (certainty)",

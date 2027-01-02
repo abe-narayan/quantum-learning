@@ -84,8 +84,9 @@ export const lessonMeta = {
 
 ## What does "it is all QSVT" mean?
 
-Part of the slogan is literally true: one circuit template serves all four
-tasks, and the polynomial changes. Part of the difficulty has not gone
+Part of the slogan is literally true: one circuit template, the quantum
+singular value transformation (QSVT), serves all four tasks, and the
+polynomial changes. Part of the difficulty has not gone
 anywhere, because someone still has to block-encode the matrix and find the
 polynomial.
 
@@ -94,9 +95,9 @@ polynomial.
 ### From block encodings to QSVT
 
 A block encoding turns "I have a matrix" into "I have a circuit with
-that matrix sitting in a submatrix of its unitary action". QSP, QSVT and
-amplitude estimation all depend on that step, because they only know what a
-circuit is. QSP then answers a narrower, purely single-qubit question
+that matrix sitting in a submatrix of its unitary action". Quantum signal
+processing (QSP), QSVT and amplitude estimation all depend on that step,
+because they only know what a circuit is. QSP then answers a narrower, purely single-qubit question
 completely: given a fixed single-qubit rotation
 carrying a number $x$ (the "signal", which the algorithm does not get to
 choose), how much freedom do you have to sculpt an arbitrary target
@@ -251,6 +252,15 @@ iteration count and watch the first swing move.
 This is the same {toolboxGroverQuantum}-iteration circuit restated in the
 language of QSVT, so here the unification is literal.
 
+The smallest case can be checked by hand. With $N=4$ the signal is
+$x=\tfrac12$, and one iteration realizes $T_3(x)=4x^3-3x$, so
+$T_3(\tfrac12)=\tfrac12-\tfrac32=-1$: one iteration finds one item among four
+with certainty.
+
+Search also has a lower bound, proved by Bennett, Bernstein, Brassard and
+Vazirani (BBBV): finding the marked item with high probability takes at least
+of order $\sqrt N$ oracle calls.
+
 <PredictBeforeReveal
   question="QSVT's query count to the block encoding is the degree of P, and Grover at $N = 1024$ realizes degree 51. BBBV independently proved $\Omega(\sqrt{N})$ queries are necessary for unstructured search. Taken together, what does that force?"
   options={[
@@ -273,19 +283,21 @@ $\Theta(\sqrt N)$ optimal for unstructured search.
 Hamiltonian simulation is different. Take the $2$-qubit Ising Hamiltonian
 $H=Z\otimes Z+X\otimes I+I\otimes X$ and a target error $\epsilon=0.001$. The
 first-order Trotter count comes from the error bound derived in
-[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization).
-The QSVT count uses the asymptotic form
+[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization):
+$t^2\lVert[A,B]\rVert/(2\epsilon)$ steps, with $A=Z\otimes Z$
+and $B=X\otimes I+I\otimes X$. The QSVT count uses the asymptotic form
 $O(t\lVert H\rVert+\log(1/\epsilon))$ (the best case, a block encoding
 normalized by $\alpha=\lVert H\rVert$) as an **illustrative
-order-of-magnitude proxy** with implied constant $1$, and is no circuit-level
-gate count from a compiled implementation.
+order-of-magnitude proxy** with implied constant $1$ and the logarithm taken
+to base 2, and is no circuit-level gate count from a compiled implementation.
 
 Both formulas want a spectral norm, $\lVert H\rVert$ and $\lVert[A,B]\rVert$,
 and both are evaluated here with the Frobenius norm, which is simple to
 compute for a matrix. The Frobenius norm is never smaller than the spectral
 norm, so the Trotter step counts are upper bounds on the tight ones. For this
-$H$ the gap is a factor of $\sqrt2$ in the commutator term, which shifts the
-counts but not the $t^2$ versus $t$ contrast.
+$H$ the gap is a factor of $\sqrt2$ in the commutator term and about $1.55$ in
+$\lVert H\rVert$, which shifts the counts but not the $t^2$ versus $t$
+contrast.
 
 <SimulationStepsPlot commutatorNorm={toolboxCommNorm} hNorm={toolboxHNorm} epsilon={toolboxEpsilon} />
 

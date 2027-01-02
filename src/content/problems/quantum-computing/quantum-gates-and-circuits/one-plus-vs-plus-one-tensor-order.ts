@@ -39,7 +39,7 @@ export const onePlusVsPlusOneTensorOrder: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "That's $|+\\rangle\\otimes|1\\rangle$ with the factor order reversed. Qubit 0 is whichever ket comes first.",
-      c: "This has no superposition at all, but $|+\\rangle$ is a superposition state, so qubit 1 can't collapse to a single definite value.",
+      c: "This has no superposition at all, but $|+\\rangle$ is a superposition state, so qubit 1 has no single definite value here.",
       d: "That's $|0\\rangle\\otimes|+\\rangle$, but the first factor should be $|1\\rangle$, not $|0\\rangle$.",
     },
     defaultIncorrectFeedback: "Tensor $|1\\rangle$ (as qubit 0) with $|+\\rangle$ (as qubit 1): expand $|+\\rangle$'s two terms and prepend the qubit-0 label to each.",

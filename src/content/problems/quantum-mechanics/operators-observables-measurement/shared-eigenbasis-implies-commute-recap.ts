@@ -24,12 +24,12 @@ export const sharedEigenbasisImpliesCommuteRecap: ConceptualProblem = {
       {
         // No "eigenvalues commute": it is also found in "the eigenvalues do
         // not commute".
-        phrases: ["rescale", "scales", "multiply by the eigenvalues", "multiplies by the eigenvalue", "multiply by numbers", "scalars commute", "numbers commute", "scalar multiplication", "are just numbers", "eigenvalues are numbers", "eigenvalues are scalars", "product of the two eigenvalues", "product of the eigenvalues", "can be swapped", "a_i b_i", "b_ia_i", "=b_i a_i"],
+        phrases: ["rescale", "scales", "multiply by the eigenvalues", "multiplies by the eigenvalue", "multiply by numbers", "scalars commute", "numbers commute", "scalar multiplication", "are just numbers", "eigenvalues are numbers", "eigenvalues are scalars", "product of the two eigenvalues", "product of the eigenvalues", "can be swapped", "a_i b_i", "b_ia_i", "=b_i a_i", "stretches the", "simultaneously diagonal", "ab e = ba e", "by a number", "times a number", "by numbers", "just numbers", "c-numbers commute", "same number times", "diagonal in that basis", "diagonal things commute"],
         missingFeedback:
           "Apply both operators to one shared eigenvector and say what each of them does to it. The reason the order stops mattering is a fact about the objects that come out.",
       },
       {
-        phrases: ["linearity", "linear", "any vector is a combination of basis vectors", "extends to the whole space", "span", "every vector is a sum", "sum of basis vectors", "written in the basis", "fixed by its action on a basis"],
+        phrases: ["linearity", "linear", "any vector is a combination of basis vectors", "extends to the whole space", "span", "every vector is a sum", "sum of basis vectors", "written in the basis", "fixed by its action on a basis", "made of those", "made of the basis", "mix of", "built from those", "combination of", "any vector", "every vector is", "built from the basis", "from the basis", "make up every", "completeness of the basis", "sum of e", "agreeing on a basis"],
         missingFeedback:
           "The answer also needs the step from agreeing on each basis vector to agreeing on every vector. Say what licenses it.",
       },

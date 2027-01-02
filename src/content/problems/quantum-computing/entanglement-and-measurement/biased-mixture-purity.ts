@@ -21,7 +21,7 @@ export const biasedMixturePurity: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "A qubit is $|0\\rangle$ with probability 0.8 and $|1\\rangle$ with probability 0.2. Find $\\operatorname{Tr}(\\rho^2)$.",
+    prompt: "A qubit is $|0\\rangle$ with probability 0.8 and $|1\\rangle$ with probability 0.2. Find the purity $\\operatorname{Tr}(\\rho^2)$ of its density matrix $\\rho$.",
     inputHint: "as a decimal between 0.5 and 1",
   },
   answer: {

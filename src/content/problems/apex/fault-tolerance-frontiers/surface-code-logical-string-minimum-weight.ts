@@ -50,7 +50,7 @@ export const surfaceCodeLogicalStringMinimumWeight: NumericProblem = {
   },
   hints: [
     { text: "A support commutes with a Z-stabilizer exactly when the two overlap in an even number of qubits, so a string may not stop halfway: it has to leave every vertex it enters." },
-    { text: "The rough boundaries sit at $x = 0$ and $x = 4$, and the coordinate grid runs 0 to 4 in steps of 2. Count the qubits any path from one to the other has to touch." },
+    { text: "The rough boundaries sit at $x = 0$ and $x = 4$. Count the qubits any path from one to the other has to touch." },
     { text: "Once you have a candidate, check the other half: is it a product of X-stabilizers? If it is, it acts as the identity on the encoded qubit and does not count." },
   ],
   solution: {
@@ -78,10 +78,10 @@ export const surfaceCodeLogicalStringMinimumWeight: NumericProblem = {
     correctIdea:
       "Code distance is not a separate parameter attached to the code; it is the length of the shortest undetectable operator, and on the surface code those operators are exactly the strings joining opposite boundaries.",
     whyCorrect:
-      "Anything shorter than a full crossing either terminates inside the patch, where its loose end flags a stabilizer and gets caught, or closes into a loop, which is a stabilizer product and does nothing. Only a string that runs boundary to boundary escapes both, and on a five-coordinate-wide grid the shortest such string touches three qubits.",
+      "Anything shorter than a full crossing either terminates inside the patch, where its loose end flags a stabilizer and gets caught, or closes into a loop or returns to the boundary it started from, which makes it a stabilizer product that does nothing. Only a string that runs boundary to boundary escapes both, and on a five-coordinate-wide grid the shortest such string touches three qubits.",
     whyWrong: [
       "Reading the distance off the qubit count rather than off the operator length. n and d grow together but they answer different questions: n counts what the patch costs, d counts how much damage it takes to go undetected.",
-      "Forgetting the second condition. A weight-6 closed loop commutes with everything, but it is a stabilizer product and acts as the identity, so it is not a logical operator at all.",
+      "Forgetting the second condition. The top and bottom rows together, weight 6, flag nothing, but they are a stabilizer product and acts as the identity, so it is not a logical operator at all.",
     ],
   },
 };

@@ -49,7 +49,7 @@ export const qsvtThreePolynomialsThreeSpecialCasesMc: MultipleChoiceProblem = {
   hints: [
     { text: "Write the theorem's output down before matching anything: it says which objects P is evaluated on and which objects come through the construction unchanged." },
     { text: "For each target, ask what the corresponding algorithm wants done to a number in $[0,1]$. One wants it turned into a phase, one wants it turned into its reciprocal, one wants a small value made large." },
-    { text: "Two of the four readings agree on the pairing and disagree on the mechanism. Settle that half against the boxed formula for $P(A)$, and ask which factor in $\\sum_i P(\\sigma_i)|u_i\\rangle\\langle v_i|$ (the odd-$P$ form; even $P$ has $|v_i\\rangle$ on both sides) the phase sequence is able to change." },
+    { text: "Test each option's reason against $\\sum_i P(\\sigma_i)|u_i\\rangle\\langle v_i|$ (the odd-$P$ form; even $P$ has $|v_i\\rangle$ on both sides): which factor in it is the phase sequence able to change?" },
   ],
   solution: {
     steps: [
@@ -75,7 +75,7 @@ export const qsvtThreePolynomialsThreeSpecialCasesMc: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea:
-      "The three algorithms differ only in what they want done to a number between 0 and 1, and QSVT is the machine that does an arbitrary bounded polynomial to every such number in a matrix's spectrum at once.",
+      "The three algorithms differ only in what they want done to a number between 0 and 1, and QSVT is the machine that applies a chosen bounded polynomial of definite parity to every such number in a matrix's spectrum at once.",
     whyCorrect:
       "Each singular value has its own pair of two-dimensional subspaces, input and output, between which the block encoding acts as a $2\\times2$ reflection built from $\\sigma_i$, so one globally chosen set of phases evaluates the same P at every $\\sigma_i$ in parallel. Turning $\\sigma$ into a phase gives time evolution, into its reciprocal gives an inverse, into something near 1 gives amplification, and the singular vectors come out unaltered because the phases never address the register they live in: they only mark whether the ancilla is zero.",
     whyWrong: [

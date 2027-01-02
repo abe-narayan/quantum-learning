@@ -1,0 +1,489 @@
+import { PracticeLinks } from "@/components/problems/PracticeLinks";
+import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { GaussianSpreads } from "@/components/visualizations/lazy";
+import { WavesIntoPulse } from "@/components/visualizations/WavesIntoPulse";
+import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+
+export const practiceProblems = getProblemMetaForLesson(
+  "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle"
+);
+
+export const lessonMeta = {
+  title: "The Uncertainty Principle",
+  searchTitle: "Heisenberg Uncertainty Principle in Plain Words",
+  description:
+    "No particle has both a sharp position and a sharp momentum: $\\Delta x\\,\\Delta p \\ge \\hbar/2$. Why waves require it, with worked numbers.",
+  course: "how-quantum-physics-began",
+  module: "the-uncertainty-principle",
+  order: 1,
+  difficulty: "foundational",
+  estimatedMinutes: 40,
+  prerequisites: ["quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength"],
+  objectives: [
+    "Say what $\\Delta x$ and $\\Delta p$ mean in terms of repeated measurements",
+    "Explain from waves why a short pulse needs a wide range of momenta",
+    "Use $\\Delta x\\,\\Delta p \\ge \\hbar/2$ to find the smallest spread in momentum and velocity",
+    "Tell the uncertainty principle apart from the observer effect",
+  ],
+  related: [
+    {
+      slug: "quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty",
+      note: "The proof, for any pair of measurable quantities. It uses vectors and operators.",
+    },
+    {
+      slug: "quantum-mechanics/classical-to-quantum/position-and-momentum",
+      note: "The same limit from the algebra of position and momentum.",
+    },
+    {
+      slug: "quantum-mechanics/operators-observables-measurement/the-energy-time-uncertainty-relation",
+      note: "The relation between energy and time, which looks alike and means something different.",
+    },
+  ],
+};
+
+<LessonHook>
+Three physicists in Vienna sent a beam of hot molecules through a slit. They made the slit about twenty times narrower, and the beam that arrived behind it was two and a half times wider.
+</LessonHook>
+
+The <Term id="heisenberg-uncertainty-principle">uncertainty principle</Term> says
+that a particle cannot have both a sharply defined position and a sharply defined
+momentum. The smaller the spread of one, the larger the spread of the other must
+be. Momentum $p$ is mass times velocity at everyday speeds.
+
+Is the limit caused by clumsy measuring, or is it there before anyone measures?
+To answer that, you first need to know what "spread" means here.
+
+## What do Δx and Δp mean?
+
+In school physics, $\Delta x$ usually means a change in position. Here it means
+something else: how widely the position results are spread. Some books write
+$\sigma_x$ and $\sigma_p$ for $\Delta x$ and $\Delta p$.
+
+Prepare many electrons in exactly the same way. In the language of quantum
+mechanics, they are all in the same **state**. Measure the position of the first
+one and write it down. Then take a fresh electron and do the same again. The
+results differ from one electron to the next.
+
+Suppose five results are $2$, $4$, $5$, $6$ and $8$ nm. The average is $5$ nm.
+To get one number for the spread, take the distances from the average, square
+them, average the squares and take the square root:
+
+$$
+\begin{aligned}
+\Delta x &= \sqrt{\frac{3^2+1^2+0^2+1^2+3^2}{5}}\text{ nm} \\
+&= \sqrt{4}\text{ nm} = 2\text{ nm}
+\end{aligned}
+$$
+
+This is called the **standard deviation**. In practice you would use thousands of
+results, not five.
+
+For $\Delta p$, take new electrons prepared in the same way and measure the
+momentum of each. That gives a second list, and $\Delta p$ is its standard
+deviation. No electron appears in both lists. Each one is measured once.
+
+<PredictBeforeReveal
+  question="Imagine a perfect detector. It makes no reading errors and does not disturb the electrons at all. You make the two lists with it. What can you achieve by preparing the electrons with more and more care?"
+  options={[
+    { label: "Both spreads become zero, because nothing is wrong with the detector", value: "zero" },
+    { label: "Their product cannot go below a certain number above zero", value: "floor" },
+    { label: "Each spread, and their product, can be made as small as you like", value: "care" },
+  ]}
+  correctValue="floor"
+  explanation="The product has a smallest value. A perfect detector adds no errors, so what you see is the spread of the state itself. You can make either spread small, but then the other one is large. The next two sections show why."
+/>
+
+## Why does a wave lead to a limit?
+
+An electron behaves as a wave with wavelength $\lambda = h/p$, as the lesson on
+[matter waves](/lessons/quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength)
+shows. Here $h = 6.626\times10^{-34}$ J s is Planck's constant. So one exact
+momentum means one exact wavelength. The larger the wave is at a place, the more
+likely you are to find the electron there.
+
+A wave with one exact wavelength repeats forever, and every crest is like every
+other. It has no place where the electron is more likely to be found. To get a
+wave that is large in one region and nearly zero elsewhere, called a **pulse**,
+you have to add waves of different wavelengths. They agree in the middle, where
+their crests line up. Farther out they fall out of step and cancel.
+
+<WavesIntoPulse />
+
+Each wavelength stands for a momentum $h/\lambda$, so a pulse made of many
+wavelengths has many momenta in it. To cancel close to the middle, the waves must
+fall out of step quickly, and for that their wavelengths must differ a lot. A
+short pulse therefore needs a wide range of momenta.
+
+You can estimate how wide by counting waves. A pulse of length $L$ with $N$ waves in it has
+the wavelength $L/N$, and so the momentum
+
+$$
+p = \frac{h}{\lambda} = \frac{Nh}{L}
+$$
+
+But the pulse fades out at both ends, so the count $N$ is only clear to within
+about one wave. That leaves $p$ unclear by about $h/L$. Length times spread in
+momentum is then about $h$, whatever the length is. This is only an estimate. The
+exact smallest value for standard deviations comes next, and it is smaller than
+$h$, partly because a standard deviation is much less than the whole length $L$.
+
+The picture has its limits. An electron's wave is not a ripple in some material. The
+figure also shows only one of the two parts that the full wave has. Where the drawn
+part crosses zero, the other part is at its largest. That is why the full wave
+with one wavelength has the same size everywhere.
+
+## The formula for the uncertainty principle
+
+For every possible state, the two standard deviations obey
+
+<LabeledEquation labels={[
+  { term: "t-up-dx", symbol: "Δx", text: "spread in position", narrow: "position", side: "above" },
+  { term: "t-up-dp", symbol: "Δp", text: "spread in momentum", narrow: "momentum", side: "below" },
+  { term: "t-up-h", symbol: "h/4π", text: "the same number for every particle", narrow: "same for all", side: "above" },
+]}>
+
+$$
+\term{t-up-dx}{\Delta x}\,\term{t-up-dp}{\Delta p} \ge \term{t-up-h}{\frac{h}{4\pi}} = \frac{\hbar}{2}
+$$
+
+</LabeledEquation>
+
+The symbol $\hbar$ ("h-bar") is short for $h/2\pi = 1.0546\times10^{-34}$ J s. So
+the right side is $\hbar/2 = 5.27\times10^{-35}$ J s.
+
+Here $x$ and $p$ are along the same direction. The position along one direction
+and the momentum at right angles to it can both be sharp.
+
+The sign is "greater than or equal to". The smallest value is reached only by a
+pulse with the outline of a bell curve, like the pulses drawn above. Other states
+have a larger product. Nothing in the formula describes a detector: it is a limit
+on states.
+
+Move the slider to make the electron's position sharper or less sharp. One
+curve shows how the position results are distributed, and the other shows the
+momentum results. A curve is high where results are common. The curves are
+labeled with their usual names, $|\psi(x)|^2$ and $|\varphi(p)|^2$. "Gaussian"
+means shaped like a bell curve. The units are chosen so that $\hbar = 1$, which
+makes the smallest product $0.5$. Try $\Delta x = 0.5$, then $2$, and multiply
+the two spreads each time.
+
+<GaussianSpreads />
+
+## Worked examples: does it apply to large objects?
+
+It applies to everything. To find the smallest spread in momentum, divide by
+$\Delta x$. For the velocity, divide by the mass $m$ as well:
+
+$$
+\Delta p \ge \frac{\hbar}{2\,\Delta x}, \qquad \Delta v = \frac{\Delta p}{m} \ge \frac{\hbar}{2m\,\Delta x}
+$$
+
+**A ball.** A ball of $0.145$ kg has a position spread of $1$ mm.
+
+$$
+\begin{aligned}
+\Delta p &\ge \frac{5.27\times10^{-35}\text{ J s}}{1\times10^{-3}\text{ m}} \\
+&= 5.3\times10^{-32}\text{ kg m/s} \\[4pt]
+\Delta v &\ge \frac{5.27\times10^{-32}\text{ kg m/s}}{0.145\text{ kg}} \\
+&= 3.6\times10^{-31}\text{ m/s}
+\end{aligned}
+$$
+
+At that speed the ball would move $1.6\times10^{-13}$ m in $13.8$ billion years, the
+[age of the universe](https://science.nasa.gov/exoplanets/what-is-the-universe/).
+That is much less than the width of an atom.
+
+**A free electron.** An electron, of mass $9.11\times10^{-31}$ kg, has a position
+spread of $1$ micrometer (µm).
+
+$$
+\begin{aligned}
+\Delta p &\ge \frac{5.27\times10^{-35}\text{ J s}}{1\times10^{-6}\text{ m}} \\
+&= 5.3\times10^{-29}\text{ kg m/s} \\[4pt]
+\Delta v &\ge \frac{5.27\times10^{-29}\text{ kg m/s}}{9.11\times10^{-31}\text{ kg}} = 58\text{ m/s}
+\end{aligned}
+$$
+
+This can be noticed. If the electron starts with the smallest spread and flies
+freely for one microsecond, the spread in position grows to about
+$58\text{ m/s}\times10^{-6}\text{ s} = 58$ micrometers.
+
+| Object | $\Delta x$ | Smallest $\Delta p$ | Smallest $\Delta v$ |
+| --- | --- | --- | --- |
+| Ball, $0.145$ kg | $1$ mm | $5.3\times10^{-32}$ kg m/s | $3.6\times10^{-31}$ m/s |
+| Free electron | $1$ µm | $5.3\times10^{-29}$ kg m/s | $58$ m/s |
+| Electron in an atom | $0.0529$ nm | $1.0\times10^{-24}$ kg m/s | $1.1\times10^{6}$ m/s |
+| Electron in a nucleus | $10^{-15}$ m | $5.3\times10^{-20}$ kg m/s | see below |
+
+The last two rows have consequences for atoms.
+
+## Why an electron in an atom cannot sit still
+
+An electron at rest would have a momentum of exactly zero, with no spread. But an
+electron in an atom is held in a small region, so $\Delta p$ cannot be zero.
+Take $\Delta x = 0.0529$ nm, the radius of the first orbit in the
+[Bohr model](/lessons/quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model):
+
+$$
+\begin{aligned}
+\Delta p &\ge \frac{5.27\times10^{-35}\text{ J s}}{5.29\times10^{-11}\text{ m}} \\
+&= 9.96\times10^{-25}\text{ kg m/s} \\[4pt]
+\Delta v &\ge \frac{9.96\times10^{-25}\text{ kg m/s}}{9.11\times10^{-31}\text{ kg}} \\
+&= 1.1\times10^{6}\text{ m/s}
+\end{aligned}
+$$
+
+What does a spread in velocity say about one electron? An electron that stays
+with its atom has an average velocity of zero. So $\Delta v$ tells you how fast it
+typically moves, in one direction or the other.
+
+Bohr's first orbit has a speed of $2.2\times10^6$ m/s. That agrees with the
+estimate only in order of magnitude, and no more can be expected, because
+$\Delta x$ was a rough choice.
+
+This also explains why the atom does not shrink. A smaller atom would need a
+larger spread in momentum, and so more energy of motion. Below a certain size
+that costs more than the electric attraction gives back.
+
+## Can an electron live in the nucleus?
+
+Now squeeze the electron into $10^{-15}$ m, about the size of a proton:
+
+$$
+\begin{aligned}
+\Delta p &\ge \frac{5.27\times10^{-35}\text{ J s}}{1\times10^{-15}\text{ m}} \\
+&= 5.3\times10^{-20}\text{ kg m/s}
+\end{aligned}
+$$
+
+Dividing by the mass would give a speed far above the speed of light, so
+$\Delta p = m\,\Delta v$ no longer works. Neither does $mv^2/2$. For a particle this fast, relativity
+gives the energy as $E \approx pc$, where $c$ is the speed of light. Take the
+momentum $p$ to be about the size of its spread:
+
+$$
+\begin{aligned}
+E &\approx 5.27\times10^{-20}\text{ kg m/s} \\
+&\quad\times 3.00\times10^{8}\text{ m/s} \\
+&= 1.58\times10^{-11}\text{ J} \approx 99\text{ MeV}
+\end{aligned}
+$$
+
+One MeV is a million electronvolts, or $1.602\times10^{-13}$ J. To pull an
+electron away from a proton at this distance takes only about $1.4$ MeV, far too
+little to hold such an electron.
+
+A larger nucleus attracts more strongly. One with $32$ protons (germanium) has a
+radius of about $5\times10^{-15}$ m. At its edge, pulling an electron away takes
+about $9$ MeV. With $\Delta x$ equal to that radius, the estimate for the
+electron is still $20$ MeV. For the heaviest nuclei this rough comparison no
+longer settles the question.
+
+Some nuclei do send out electrons, in beta decay. Those electrons have only
+[a few MeV](https://openstax.org/books/university-physics-volume-3/pages/10-4-nuclear-reactions).
+They were not waiting in the nucleus. They are created in the decay.
+
+## An experiment with hot molecules
+
+In 2002 Olaf Nairz, Markus Arndt and Anton Zeilinger published a test with
+C₇₀, a molecule of $70$ carbon atoms. It came from an oven at $900$ K and flew
+through a slit whose width could be changed. The slit limits the sideways
+position. A narrower slit means a smaller $\Delta x$, so the spread in sideways
+momentum must be larger, and the molecules should fan out more. The detector,
+$1.33$ m farther on, shows how far they have spread.
+
+| Slit width | Measured beam width at the detector |
+| --- | --- |
+| $1.4$ micrometers | $17$ micrometers |
+| $0.07\pm0.03$ micrometers | $43$ micrometers |
+
+With a slit twenty times narrower, the beam became two and a half times wider.
+Molecules flying in straight lines would not have given a wider beam.
+
+The authors compared their data with $\Delta x\,\Delta p = h$. This looks
+different from $\hbar/2$ because they used other measures of spread. Their
+$\Delta x$ is the full width of the slit. A wave that passes one slit makes a
+bright middle with dark places on each side. Their $\Delta p$ is the sideways
+momentum that leads to the first dark place. The dark places were
+blurred, because the molecules had many speeds, so the authors worked this out from
+the width of the beam. With these measures a slit gives $h$. The formula with $\hbar/2$ is for standard deviations.
+
+<ResearchConnection
+  title="The uncertainty principle with C₇₀ molecules"
+  source="Nairz, Arndt and Zeilinger, Physical Review A 65, 032109 (2002)"
+  url="https://doi.org/10.1103/PhysRevA.65.032109"
+  more={[
+    { source: "Free version on arXiv, quant-ph/0105061", url: "https://arxiv.org/abs/quant-ph/0105061" },
+  ]}
+>
+  The slit could be set from 20 micrometers down to about 0.07. Above about 4
+  micrometers the beam behaved as straight-line flight predicts. Below that it
+  fanned out as the matter wave predicts.
+</ResearchConnection>
+
+## Is the uncertainty principle the observer effect?
+
+No, although its history makes the two easy to confuse. In 1927 Werner
+Heisenberg imagined looking at an electron through a microscope. To see it
+sharply you need light of short wavelength $\lambda$, and this locates the
+electron to within about $\lambda$. But light of short wavelength has photons of
+large momentum, $h/\lambda$. A photon that bounces off gives the electron a kick
+of roughly that size, and you do not know exactly how large. The product of the two is
+roughly $\lambda\times h/\lambda = h$.
+
+This argument gives the right order of magnitude. It is about what one
+measurement does to one electron, which is called the observer effect. The formula
+$\Delta x\,\Delta p\ge\hbar/2$ says something else. Earle Kennard proved it later
+in 1927, for the standard deviations of any state. The two lists behind $\Delta x$
+and $\Delta p$ can come from different electrons, each measured once. So a kick
+from a position measurement cannot explain the spread in the momentum list.
+
+How much a measurement must disturb a particle is a separate question with its
+own formulas, studied by Ozawa in 2003 and by Busch, Lahti and Werner in 2013,
+among others.
+
+<InsightBlock>
+The limit is there before anyone measures. A state with a sharp position is made
+of many momenta, as a short pulse is made of many wavelengths.
+</InsightBlock>
+
+## What the principle does not say
+
+- It does not say that nothing can be measured precisely. Position alone can be
+  as sharp as you like, and so can momentum alone. The limit is on the product.
+- It does not say that everything is uncertain. The charge and the mass of an
+  electron are not affected by it.
+- It is not the relation between energy and time, $\Delta E\,\Delta t$. Time is not a
+  property that you measure on the particle, so that one
+  [means something different](/lessons/quantum-mechanics/operators-observables-measurement/the-energy-time-uncertainty-relation).
+
+## Common mistakes
+
+<Callout type="mistake">
+**The uncertainty is measurement error.** Errors of the detector come on top and can
+be reduced. The spread of the state remains with a perfect detector.
+</Callout>
+
+<Callout type="mistake">
+**The electron has an exact position and momentum, and we just do not know
+them.** No state in quantum mechanics has both. A short pulse does not have one
+wavelength that you have yet to find out. It is made of many.
+</Callout>
+
+<Callout type="mistake">
+**It applies only to small things.** It applies to a ball too. The smallest
+$\Delta v$ has the mass in the denominator, so for a ball it is too small to
+notice.
+</Callout>
+
+<Callout type="mistake">
+**$\Delta x\,\Delta p$ always equals $\hbar/2$.** That is the smallest possible
+value. For most states the product is larger, and for everyday objects it is
+enormously larger.
+</Callout>
+
+## Practice questions
+
+1. An electron is held in a region with $\Delta x = 0.50$ nm. What is the smallest
+   possible $\Delta v$?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   About $1.2\times10^5$ m/s.
+
+   First the momentum:
+
+   $$
+   \begin{aligned}
+   \Delta p &\ge \frac{5.27\times10^{-35}\text{ J s}}{5.0\times10^{-10}\text{ m}} \\
+   &= 1.05\times10^{-25}\text{ kg m/s}
+   \end{aligned}
+   $$
+
+   Then divide by the mass of the electron:
+
+   $$
+   \begin{aligned}
+   \Delta v &\ge \frac{1.05\times10^{-25}\text{ kg m/s}}{9.11\times10^{-31}\text{ kg}} \\
+   &= 1.2\times10^{5}\text{ m/s}
+   \end{aligned}
+   $$
+
+   </details>
+
+2. An electron and a proton have the same $\Delta x$. Which one has the larger
+   smallest possible $\Delta p$, and which one has the larger smallest possible $\Delta v$?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   The smallest $\Delta p$ is the same for both, because $\hbar/(2\,\Delta x)$
+   does not contain the mass.
+
+   The smallest $\Delta v$ is larger for the electron. You divide the same
+   $\Delta p$ by the mass, and the electron's mass is about $1836$ times smaller.
+
+   </details>
+
+3. In some state, $\Delta x = 2.0$ nm and $\Delta p = 1.0\times10^{-26}$ kg m/s.
+   Is this state possible?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   No. The product is
+
+   $$
+   \begin{aligned}
+   \Delta x\,\Delta p &= 2.0\times10^{-9}\text{ m} \\
+   &\quad\times 1.0\times10^{-26}\text{ kg m/s} \\
+   &= 2.0\times10^{-35}\text{ J s}
+   \end{aligned}
+   $$
+
+   This is smaller than $\hbar/2 = 5.27\times10^{-35}$ J s. With $\Delta x = 2.0$
+   nm, $\Delta p$ must be at least $2.6\times10^{-26}$ kg m/s.
+
+   </details>
+
+4. Could you prepare an electron with $\Delta p$ exactly zero?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   No. Its wave would have one exact wavelength and would have to go on forever at
+   the same height. No real preparation makes such a wave. You can make $\Delta p$ as
+   small as you like, if you accept a very long pulse.
+
+   </details>
+
+<PracticeLinks problems={practiceProblems} />
+
+## Summary
+
+- $\Delta x$ and $\Delta p$ are the spreads, as standard deviations, of results from
+  many particles prepared in the same way.
+- One exact wavelength has no place. A short pulse needs many wavelengths, and
+  with $p = h/\lambda$ that means many momenta.
+- Every state obeys $\Delta x\,\Delta p \ge h/4\pi = \hbar/2$.
+- The limit holds for all objects. Large masses make the spread in velocity too
+  small to notice.
+- It is not the observer effect, and a better detector does not remove it.
+
+## Sources
+
+- Jan Hilgevoord and Jos Uffink,
+  [The Uncertainty Principle](https://plato.stanford.edu/entries/qt-uncertainty/),
+  Stanford Encyclopedia of Philosophy. It covers Heisenberg's microscope, Kennard's proof and the
+  later work on disturbance.
+- Caltech Science Exchange,
+  [What Is the Uncertainty Principle and Why Is It Important?](https://scienceexchange.caltech.edu/topics/quantum-science-explained/uncertainty-principle)
+- OpenStax, University Physics Volume 3,
+  [Nuclear Reactions](https://openstax.org/books/university-physics-volume-3/pages/10-4-nuclear-reactions).
+  Beta decay, and why the electron is made in the decay.
+
+Next: [Schrödinger's Cat and Measurement](/lessons/quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement).
+For the proof of the principle, which needs vectors and operators, see
+[Expectation Values and Uncertainty](/lessons/quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty).

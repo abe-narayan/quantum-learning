@@ -17,13 +17,14 @@ export const thresholdDifferingValuesNotContradiction: ConceptualProblem = {
     prompt:
       "Rigorous threshold theorems for concatenated codes are often quoted with proven threshold values far below 1%, while surface-code threshold estimates are often quoted at roughly percent-level physical error rates. Explain why these very different numbers are not a contradiction. What is different between the two figures?",
     placeholder:
-      "Think about what kind of claim each number represents: a worst-case proof versus a numerical simulation, and under what noise model and decoder each was obtained.",
+      "Think about what kind of claim each number represents, and what was assumed and done to obtain it.",
   },
   answer: {
     type: "conceptual",
+    asWritten: ["proof"],
     requiredConceptGroups: [
       {
-        phrases: ["rigorous proof", "rigorous bound", "rigorus bound", "math proof", "mathematical proof", "proofs have to", "adversarial", "local stochastic", "worst-case", "worst case", "lower bound", "every error pattern", "any errors", "any bad errors", "has to hold", "must hold", "pessimistic", "conservative", "small number is proven", "smaller number is proven", "low number is proven", "one is proven", "one is proved", "one is a proof", "one is a theorem", "one is a strict", "one is guaranteed", "one is a guaranteed", "other is a theorem", "concatenated one is a theorem", "concatenated is proven", "concatenated number is proven", "concatenated proof", "proven guarantee", "proven bound", "proven vs", "proof vs"],
+        phrases: ["rigorous proof", "rigorous bound", "rigorus bound", "math proof", "mathematical proof", "proofs have to", "adversarial", "local stochastic", "worst-case", "worst case", "lower bound", "every error pattern", "any errors", "any bad errors", "has to hold", "must hold", "pessimistic", "conservative", "small number is proven", "smaller number is proven", "low number is proven", "one is proven", "one is proved", "one is a proof", "one is a theorem", "one is a strict", "one is guaranteed", "one is a guaranteed", "other is a theorem", "concatenated one is a theorem", "concatenated is proven", "concatenated number is proven", "concatenated proof", "proven guarantee", "proven bound", "proven vs", "proof vs", "could prove", "can promise", "math promise", "guarantee", "strict theorem", "proved mathematically", "proven mathematically", "lower limit", "from proof", "has to cover", "a proof has to","have to cover", "can certify", "proof technique"],
         missingFeedback:
           "The measured side is described. The other number is a bound, and the point is what a bound has to survive: every error pattern its assumptions permit, including ones no real device ever produces. Say why that requirement forces the constant down.",
       },
@@ -39,7 +40,7 @@ export const thresholdDifferingValuesNotContradiction: ConceptualProblem = {
           "particular noise model",
           "heuristic",
           "empirical",
-          "crossover",
+          "crossover", "computer experiment", "computer pretend", "computer tests", "on a computer", "on the computer", "only estimated", "versus a measured", "vs a measured",
         ],
         missingFeedback:
           "The bound side is described. The other number is not a bound at all. Say where it comes from: running one concrete error model through one concrete matching algorithm and watching where the logical error rate crosses over. That is a measurement, and a measurement of a favorable case lands higher.",
@@ -56,7 +57,7 @@ export const thresholdDifferingValuesNotContradiction: ConceptualProblem = {
   },
   hints: [
     { text: "Ask what each number is a number about. Are the two answering the same question?" },
-    { text: "One of them has to hold against every error pattern its assumptions allow, including patterns chosen to be maximally awkward. The other only has to describe one concrete, realistic error model run through one concrete matching algorithm." },
+    { text: "Ask of each number: was it proved or measured? Then ask what a proof has to cover that a measurement does not." },
     { text: "Neither number is wrong. Part of the gap is the code and its circuits, and part is the noise model and the kind of evidence behind each number." },
   ],
   solution: {

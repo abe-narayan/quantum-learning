@@ -28,14 +28,14 @@ export const oxygen2pElectronCount: NumericProblem = {
     tolerance: 0,
     incorrectFeedback: "8 total, minus 2 (1s) minus 2 (2s), leaves the 2p count.",
     nearMisses: [
-      { value: 6, feedback: "6 is the 2p subshell's full capacity, not oxygen's occupancy of it. Only 4 electrons are left once 1s and 2s are filled." },
-      { value: 2, feedback: "2 is the capacity of 1s, and also of 2s, taken alone. Both are full, so 2p receives what is left after removing both: 8 − 2 − 2." },
+      { value: 6, feedback: "6 is what remains after removing only one of the two filled subshells, and it is also the full capacity of 2p. Both 1s and 2s have to be removed before counting what 2p gets." },
+      { value: 2, feedback: "2 is the capacity of 1s, and also of 2s, taken alone. Both are full, so 2p receives what is left of the eight after removing both." },
     ],
   },
   hints: [
-    { text: "1s holds 2 electrons (full)." },
-    { text: "2s holds 2 more (full), which together with 1s uses half of oxygen's electrons." },
-    { text: "Subtract the already-placed electrons from the total of eight. Whatever remains goes into 2p." },
+    { text: "Electrons go into the lowest subshells first, so work out how many are already used by the time 2p starts to fill." },
+    { text: "Add the capacities of the two subshells that fill before 2p. The prompt gives both." },
+    { text: "Subtract that sum from oxygen's total number of electrons. Whatever remains goes into 2p." },
   ],
   solution: {
     steps: [

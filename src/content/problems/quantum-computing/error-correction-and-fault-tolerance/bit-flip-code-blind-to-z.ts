@@ -14,7 +14,7 @@ export const bitFlipCodeBlindToZ: NumericProblem = {
     title: "The Bit-Flip Code's Syndrome for a Z Error",
     course: "error-correction-and-fault-tolerance",
     lesson: "quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 6,
     problemType: "numeric",
     tags: ["quantum-error-correction", "bit-flip-code"],
@@ -30,14 +30,14 @@ export const bitFlipCodeBlindToZ: NumericProblem = {
     value,
     tolerance: 0,
     nearMisses: [
-      { value: 1, feedback: "1 would mean exactly one parity check fired. A $Z$ error commutes with both $ZZ$ checks, so neither of them registers anything at all." },
+      { value: 1, feedback: "1 would mean exactly one parity check fired, which is what an $X$ error on an end qubit produces. Ask whether a $Z$ error changes any bit for a check to compare." },
       { value: 2, feedback: "2 would mean both checks fired, which is the syndrome for an error on the middle qubit. That is what an X error on qubit 1 produces; a Z error is a different matter entirely." },
     ],
     incorrectFeedback: "Z changes only the relative phase, never which computational-basis term carries amplitude. Ask whether a parity check on basis values can register a pure phase change at all; the syndrome bits you sum should reflect that.",
   },
   hints: [
     { text: "Start by asking what a Z error does to a computational-basis ket: it can flip the sign in front, but it never changes which basis state the qubit occupies." },
-    { text: "The bit-flip code's syndrome bits are parity checks on basis values. Parity checks see only which basis state each qubit is in, never the phase." },
+    { text: "The bit-flip code's syndrome bits are parity checks on basis values. Each check asks only whether two bits in a term agree; it never looks at the sign in front of the term." },
     { text: "So decide whether this error changes anything the parity checks can see. Your answer is the sum of the two syndrome bits that follow." },
   ],
   solution: {

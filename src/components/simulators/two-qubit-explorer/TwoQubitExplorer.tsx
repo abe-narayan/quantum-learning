@@ -11,7 +11,7 @@ import {
   SETUPS,
   canSetPhase,
   chanceOfOne,
-  concurrence,
+  concurrenceText,
   formatState,
   isEntangled,
   parseState,
@@ -87,14 +87,13 @@ export function TwoQubitExplorer({
 
   const [one0, one1] = [chanceOfOne(psi, 0), chanceOfOne(psi, 1)];
   const entangled = isEntangled(psi);
-  const c = concurrence(psi);
   const [sure0, sure1] = [one0, one1].map((p) => p < 1e-9 || p > 1 - 1e-9);
   const phase = canSetPhase(psi) ? Math.round((phaseOf(psi, 3)! * 180) / Math.PI) % 360 : null;
   const empty11 = psi.amplitudes[3].magnitude() <= 1e-6;
   const p = psi.probabilities();
 
   const tryThis = pair.measured
-    ? "Choose a starting state again, measure a few times and keep a count of what you get."
+    ? "Choose a starting state again before each run, and keep a count of what you get."
     : sure0 && sure1
       ? "Press H on qubit 0, then CNOT, and compare the three bars."
       : sure1
@@ -110,7 +109,8 @@ export function TwoQubitExplorer({
       min={0}
       max={100}
       step={1}
-      format={(v) => `${v}%`}
+      // The chance itself: the slider's whole number would print "0%" for 0.4%.
+      format={() => percent(value)}
       endLabels={["never", "always"]}
       onChange={(v) => drag(qubit, v / 100)}
     />
@@ -155,7 +155,7 @@ export function TwoQubitExplorer({
         <Readouts
           items={[
             { label: "State", value: entangled ? "Entangled" : "Product" },
-            { label: "Concurrence", value: !entangled ? "0.00" : c < 0.005 ? "<0.01" : c.toFixed(2) },
+            { label: "Concurrence", value: concurrenceText(psi) },
             { label: "Both read alike", value: percent(p[0] + p[3]) },
           ]}
         />

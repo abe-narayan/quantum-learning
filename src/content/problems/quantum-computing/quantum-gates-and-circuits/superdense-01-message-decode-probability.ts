@@ -22,7 +22,7 @@ export const superdense01MessageDecodeProbability: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Alice wants to send message $01$: she applies $X$ to her half of the shared Bell pair $|\\Phi^+\\rangle$, sends it to Bob, and Bob runs his decode circuit ($\\text{CNOT}(0,1)$ then $H$ on qubit 0). What is Bob's probability of measuring the joint outcome $|01\\rangle$?",
+      "Alice wants to send message $01$: she applies $X$ to her half (qubit 0, the left digit) of the shared Bell pair $|\\Phi^+\\rangle=\\frac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)$, sends it to Bob, and Bob runs his decode circuit ($\\text{CNOT}(0,1)$ then $H$ on qubit 0). What is Bob's probability of measuring the joint outcome $|01\\rangle$?",
     inputHint: "as a decimal between 0 and 1",
   },
   answer: {
@@ -37,13 +37,13 @@ export const superdense01MessageDecodeProbability: NumericProblem = {
         feedback:
           "A half means the decode stopped early: after the CNOT alone the state is $(|01\\rangle+|11\\rangle)/\\sqrt2$. Apply $H$ to qubit 0 to finish.",
       },
-      { value: 0.25, feedback: "0.25 spreads weight over all four outcomes, which is what running $H$ before the CNOT gives. Bob's circuit is the exact inverse of the preparation circuit, so its gates come in the reverse order: CNOT first, then $H$. A correct run leaves nothing on the other three outcomes." },
+      { value: 0.25, feedback: "0.25 spreads weight over all four outcomes, which is what running $H$ before the CNOT gives. Bob's circuit is the exact inverse of the preparation circuit, so its gates come in the reverse order: CNOT first, then $H$." },
     ],
   },
   hints: [
     { text: "Trace the state through Alice's step first. Applying $X$ to one half of a Bell pair turns it into a different Bell state; write out which one before Bob does anything." },
     { text: "Bob's decode circuit, CNOT then $H$ on the first qubit, is the exact inverse of the circuit that built the Bell pair. It therefore maps each of the four Bell states to a distinct computational basis state." },
-    { text: "Work out which basis state $|\\Psi^+\\rangle$ decodes to, and ask whether any amplitude is left over on the other outcomes. The probability follows." },
+    { text: "After Alice's step the pair is in $|\\Psi^+\\rangle=\\frac{1}{\\sqrt2}(|01\\rangle+|10\\rangle)$. Apply Bob's CNOT and then $H$ to it, and see how much amplitude ends on $|01\\rangle$." },
   ],
   solution: {
     steps: [

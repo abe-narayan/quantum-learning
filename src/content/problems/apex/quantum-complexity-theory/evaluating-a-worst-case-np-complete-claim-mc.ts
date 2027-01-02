@@ -48,8 +48,8 @@ export const evaluatingAWorstCaseNpCompleteClaimMc: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Ask which of the three open questions among P, NP and BQP a polynomial-time, worst-case quantum algorithm for an NP-complete problem would bear on." },
-    { text: "Neither 'Shor's algorithm already proved this' nor 'a known theorem already forbids this' is accurate. Check what Shor's algorithm and BBBV establish." },
-    { text: "The correct answer should treat the claim as extraordinary but not impossible, and prescribe scrutiny rather than automatic acceptance or automatic dismissal." },
+    { text: "What exactly do Shor's algorithm and BBBV each establish?" },
+    { text: "Take the containment the claim would prove if true. Is it currently proven, refuted or open? Then ask what that means for a claimed proof of it." },
   ],
   solution: {
     steps: [

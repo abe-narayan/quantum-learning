@@ -24,7 +24,7 @@ export const sameAxisPerfectCorrelation: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "For $|\\Phi^+\\rangle$, using $E(a,b)=\\cos(\\theta_a-\\theta_b)$, find $E(a,a)$ when both parties measure at the same angle $\\theta=0.9$ radians.",
+      "Two parties share $|\\Phi^+\\rangle=(|00\\rangle+|11\\rangle)/\\sqrt2$ and measure along axes at angles $\\theta_a$ and $\\theta_b$ in the $x$-$z$ plane, each getting $\\pm1$. Using $E(a,b)=\\cos(\\theta_a-\\theta_b)$ for the average product of their outcomes, find $E(a,a)$ when both parties measure at the same angle $\\theta=0.9$ radians.",
     inputHint: "as a decimal",
   },
   answer: {

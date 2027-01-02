@@ -44,12 +44,12 @@ export const amplitudeEstimationQpeFreeScalingMc: MultipleChoiceProblem = {
       d: "The circuit itself differs. Each round needs only state prep plus $m_k$ (uncontrolled) Grover iterates before an immediate measurement, with no ancilla register, no controlled iterate and no QFT. The deepest round is still $O(1/\\epsilon)$ iterates, so the saving is in structure and in how long the state must stay coherent between measurements, not in asymptotic depth.",
     },
     defaultIncorrectFeedback:
-      "Recall the lesson's distinction. What changes between the two algorithms is circuit structure (ancilla width, coherence requirements), not the asymptotic $O(1/\\epsilon)$ scaling itself.",
+      "Compare the two algorithms separately on circuit structure (ancilla width, coherence requirements) and on how the query count scales with $\\epsilon$.",
   },
   hints: [
-    { text: "Both algorithms are measured against the same classical baseline: Monte Carlo's $O(1/\\epsilon^2)$ sample scaling." },
-    { text: "The QPE-free version's defining feature is what it removes: the controlled-iterate superposition and the QFT, not the asymptotic exponent." },
-    { text: "Suzuki et al. (2020) and Grinko et al. (2021) both keep the quadratic speedup. The finest print is a doubly logarithmic factor in Grinko et al.'s proven bound, not a worse scaling law." },
+    { text: "Compare the two methods on two separate points: which circuit each one runs, and how the number of Grover-iterate queries grows as the target error $\\epsilon$ shrinks." },
+    { text: "Picture one round without phase estimation: prepare the state, apply the Grover iterate a number of times that a classical program chose in advance, then measure. Ask which parts of the phase-estimation circuit never appear in such a round." },
+    { text: "For the scaling: repeating the shallowest circuit alone is plain sampling. A circuit with more Grover iterates can turn the same small change in the amplitude into a larger change in the measured probability. Consider what that does to the number of queries needed." },
   ],
   solution: {
     steps: [
@@ -61,7 +61,7 @@ export const amplitudeEstimationQpeFreeScalingMc: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea:
-      "QPE-free amplitude estimation is not a consolation prize: it keeps the asymptotic query scaling and buys a simpler circuit structure.",
+      "Applying the Grover iterate $m$ times multiplies the rotation angle by $2m+1$, so deep circuits measured directly pin down the amplitude with $O(1/\\epsilon)$ queries, and no ancilla register, controlled iterate or QFT is needed.",
     whyCorrect:
       "This is the distinction the lesson draws. QPE-free does not mean worse scaling; it means the same $O(1/\\epsilon)$ scaling with no ancilla register, no controlled iterate and no QFT.",
     whyWrong: [

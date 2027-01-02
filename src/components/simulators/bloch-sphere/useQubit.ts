@@ -3,6 +3,7 @@ import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMo
 import type { Vec3 } from "@/components/figure/blochGeometry";
 import type { Gate } from "./gateDefinitions";
 import {
+  atPole,
   pressGate,
   prepare,
   sameVector,
@@ -49,8 +50,7 @@ export function useQubit(initial: () => Qubit) {
     place: (v: Vec3) => {
       if (sameVector(v, vectorOf(stateAt(qubit, qubit.target)))) return;
       // At a pole φ keeps the value it last had.
-      const onPole = Math.hypot(v[0], v[1]) < 0.02;
-      update(prepare(stateFromVector(v), { setup: -1, phi: onPole ? qubit.phi : undefined }));
+      update(prepare(stateFromVector(v), { setup: -1, phi: atPole(v) ? qubit.phi : undefined }));
     },
   };
 }

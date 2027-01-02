@@ -112,7 +112,10 @@ export default async function CoursePage({ params }: CoursePageProps) {
   const dependents = dependentsOf(course.slug);
   const alsoOpen = dependents.some((dependent) => dependent.alsoNeeds.length === 0)
     ? []
-    : nowOpenAfter(course.slug).filter((open) => open.prerequisites.length > 0);
+    : nowOpenAfter(course.slug).filter(
+        // A course that needs nothing first follows only another such course.
+        (open) => open.prerequisites.length > 0 || course.prerequisites.length === 0,
+      );
   // The second list was open before this course too, so it claims no more than "next".
   const onward = [
     { heading: "Courses that build on this one", courses: dependents.map((d) => d.course) },

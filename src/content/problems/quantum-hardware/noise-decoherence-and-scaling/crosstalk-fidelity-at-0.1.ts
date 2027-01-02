@@ -27,7 +27,7 @@ export const crosstalkFidelityAt01: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Every gate on the active qubit leaks a spectator rotation of $\\epsilon = 0.1$ radians about the X axis onto its neighbor, which starts in $|0\\rangle$, so one leak costs that neighbor a fidelity factor of $\\cos^{2}(\\epsilon/2)$. Model each leak as an error that no later gate undoes, so these factors multiply. What is the largest number of gates that can run before the spectator's fidelity falls below 0.5?",
+      "Every gate on the active qubit leaks a spectator rotation of $\\epsilon = 0.1$ radians about the X axis onto its neighbor, which starts in $|0\\rangle$, so one leak costs that neighbor a fidelity factor of $\\cos^{2}(\\epsilon/2)$. Use the simplified model in which these factors multiply. What is the largest number of gates that can run before the spectator's fidelity falls below 0.5?",
     inputHint: "a whole number of gates",
   },
   answer: {
@@ -61,13 +61,13 @@ export const crosstalkFidelityAt01: NumericProblem = {
       {
         value: 1,
         feedback:
-          "A single gate costs only about 0.25% of the spectator's fidelity. The question is how far that small per-gate cost can be repeated before it adds up to half the state.",
+          "A single gate costs only about 0.25% of the spectator's fidelity. The question is how far that small per-gate cost can be repeated before the fidelity falls to one half.",
       },
     ],
   },
   hints: [
     {
-      text: "Every gate costs the same fraction, and no later gate gives any of it back. Ask what a chain of such fidelity factors does to the running total: do they add, or something else?",
+      text: "In this model every gate keeps the same fraction of what is left. Write the spectator's fidelity after one gate, then after two and after three, and look for the pattern.",
     },
     {
       text: "Write the fidelity after N gates as the per-gate factor raised to the Nth power, and set that expression equal to one half. A logarithm turns the exponent into an ordinary multiplier and makes N solvable.",
@@ -83,12 +83,12 @@ export const crosstalkFidelityAt01: NumericProblem = {
         latex: "\\begin{aligned} F_{\\text{gate}} &= \\cos^2(\\epsilon/2) \\\\ &= \\cos^2(0.05) \\approx 0.997502 \\end{aligned}",
       },
       {
-        description: "Errors that are never undone multiply their factors, so the requirement becomes an exponential inequality solved with logarithms.",
+        description: "In this model the per-gate factors multiply, so the requirement becomes an exponential inequality solved with logarithms.",
         latex: "\\begin{aligned} &F_{\\text{gate}}^{\\,N} \\ge \\tfrac12 \\\\ &\\Longleftrightarrow\\; N \\le \\frac{\\ln 0.5}{\\ln F_{\\text{gate}}} \\approx 277.1 \\end{aligned}",
       },
       {
         description:
-          "N must be a whole number of gates and the inequality points downward, so the answer is 277. A single gate costs a quarter of one percent, which sounds negligible; two hundred and seventy-seven of them cost half the state.",
+          "N must be a whole number of gates and the inequality points downward, so the answer is 277. A single gate costs a quarter of one percent, which sounds negligible; two hundred and seventy-seven of them cost half the fidelity.",
       },
     ],
     finalAnswer: "277 gates",
@@ -97,7 +97,7 @@ export const crosstalkFidelityAt01: NumericProblem = {
     correctIdea:
       "Crosstalk is a per-gate cost that looks trivial in isolation and sets a hard depth limit once compounded.",
     whyCorrect:
-      "The half-angle gives $F \\approx 0.9975$ per gate, and the factors multiply, so the depth is $\\ln(0.5)/\\ln(F) \\approx 277.1$. Rounding down, because the requirement is a floor rather than a ceiling, gives 277: an idle neighbor is half-destroyed inside a circuit far shorter than any useful algorithm. The answer depends on the model. If every leak rotated the spectator the same way, the rotations would add coherently, the fidelity after $N$ gates would be $\\cos^{2}(N\\epsilon/2)$, and the answer would be 15. If each leak had a random sign, the average fidelity would be $(1 +\\cos^{N}\\epsilon)/2$, which never falls below one half.",
+      "The half-angle gives $F \\approx 0.9975$ per gate, and the factors multiply, so the depth is $\\ln(0.5)/\\ln(F) \\approx 277.1$. Rounding down, because $N$ may not exceed that value, gives 277: an idle neighbor loses half its fidelity within a few hundred gates, far fewer than large algorithms need. The answer depends on the model. If every leak rotated the spectator the same way, the rotations would add coherently, the fidelity after $N$ gates would be $\\cos^{2}(N\\epsilon/2)$, and the answer would be 15. If each leak had a random sign, the average fidelity would be $(1 +\\cos^{N}\\epsilon)/2$, which never falls below one half.",
     whyWrong: [
       "Using $\\cos^{2}(\\epsilon)$ rather than $\\cos^{2}(\\epsilon/2)$ quadruples the apparent per-gate damage and cuts the depth to about a quarter of the truth.",
       "Adding per-gate losses instead of multiplying fidelities understates the surviving depth, because a product of factors just under one decays more slowly than the same losses accumulated linearly.",

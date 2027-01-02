@@ -94,8 +94,8 @@ point in random directions, as any classical account requires, that
 component takes every value between $-|\mu|$ and $+|\mu|$, and the beam
 should arrive as one continuous vertical band. For directions spread
 evenly over the sphere, every value of that component is equally likely.
-Instead the middle was empty, and the deflection took only two values.
-(Their beam was shaped by a narrow slit, so the two deposits on the
+Instead the middle was empty: the beam came out in two parts, one on each
+side. (Their beam was shaped by a narrow slit, so the two deposits on the
 plate are curved lines that join at the ends; "two spots" is the usual
 idealization.)
 
@@ -104,8 +104,8 @@ to test the old quantum theory's "space quantization", the claim that an
 atom's orbital moment can take only certain orientations in a field, and
 for silver Bohr's version predicted two beams. They saw two and read it as
 confirmation. Electron spin wasn't proposed for another three years, and
-orbital angular momentum was the only quantized angular momentum anyone
-knew about in 1922. The now-standard
+the theory they were testing gave the atom only orbital angular momentum.
+The now-standard
 reading came only in hindsight, once spin entered the theory: silver's
 outer electron carries zero orbital angular momentum, so the splitting
 they photographed could only be spin. In today's terms, those two spots
@@ -124,6 +124,22 @@ beside what the silver atoms left.
 
 <SternGerlachScreen />
 
+## Why a non-uniform magnetic field?
+
+Picture the atom as a tiny bar magnet. In a uniform field its two poles are
+pushed equally hard in opposite directions, so the field can turn it (a
+spinning one precesses) but cannot shift it as a whole. A net force needs a
+field that is stronger at one pole than at the other. Along $z$ it is
+$F_z\approx\mu_z\,\partial B_z/\partial z$.
+
+The effect is small. With a gradient of $1000$ T/m over $3.5$ cm, silver atoms
+at $550$ m/s leave the magnet in two beams about $0.2$ mm apart.
+
+It also matters that silver atoms are neutral. A free electron is charged, so a
+magnet also bends its path, whatever its spin is doing. At the same speed in a
+$1$ T field that force is nearly ten thousand times the gradient force, and it
+would blur the two spots together.
+
 ## Measuring spin once and in sequence
 
 ### What the apparatus measures
@@ -141,7 +157,9 @@ Turning the apparatus changes which two states count as "up" and "down".
 Rotate the analyzer axis $\hat n$ and its own
 eigenstates $|{\pm}\hat n\rangle$ rotate with it, so a fixed input state's
 overlap with each, and therefore its measured probability, varies
-continuously with the angle. There are still two *outcomes*; only their
+continuously with the angle. An atom that is up along $z$ reads "up" on an
+axis tilted by $\theta$ with probability $\cos^2(\theta/2)$, which is
+$\tfrac34$ at $60°$. There are still two *outcomes*; only their
 probabilities move.
 
 <SpinAxisMeasurement inputTheta={Math.PI / 3} ariaLabel="A fixed spin state measured along a Stern-Gerlach analyzer axis that can be turned." />
@@ -233,8 +251,8 @@ since the second measurement erased the correlation with the first). Net
 joint probability: $\tfrac12\times\tfrac12\times\tfrac12=\tfrac18$.
 
 The three factors look like independent
-coin flips because each measurement along a new axis wipes out the
-correlation with the result before it. Replace the middle apparatus with a
+coin flips, but only because the beam starts unpolarized and each axis is
+perpendicular to the one before it. Replace the middle apparatus with a
 second $z$-apparatus and the probability of "$\uparrow$" three times becomes
 $\tfrac12\times1\times1$, because repeating a compatible measurement adds no
 randomness.
@@ -376,7 +394,7 @@ the stored $z$-value still fit these data.
    <summary>Answer</summary>
 
    Because the classical model predicts a continuous *range* of
-   deflections, and the experiment found two values.
+   deflections, and the experiment found two separate groups.
 
    The classical argument is short and hard to escape. An atom leaving an
    oven has its moment $\vec\mu$ pointing in some direction with no reason

@@ -9,7 +9,7 @@ export const swapOverhead14: NumericProblem = {
     title: "SWAP Overhead for Control=1, Target=4",
     course: "compilation-and-hybrid-algorithms",
     lesson: "quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation",
-    difficulty: "intermediate",
+    difficulty: "beginner",
     estimatedMinutes: 4,
     problemType: "numeric",
     tags: ["transpilation"],
@@ -24,7 +24,7 @@ export const swapOverhead14: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0,
-    incorrectFeedback: "$d = |1-4| = 3$, so overhead = 2(3-1).",
+    incorrectFeedback: "Check the distance $d$ between positions 1 and 4 first, then evaluate $2(d-1)$.",
     nearMisses: [
       { value: 6, feedback: "6 is 2d. Adjacent qubits need no swaps at all, so the formula uses $d-1$." },
       { value: 2, feedback: "2 is $d-1$, the number of hops one way. The factor of 2 covers walking the qubit back afterwards." },
@@ -37,7 +37,7 @@ export const swapOverhead14: NumericProblem = {
     { text: "Substitute your $d$ into $2(d-1)$ and evaluate. Adjacent qubits would need no swaps at all; each extra step of distance adds two." },
   ],
   solution: {
-    steps: [{ description: "$d = 3$, overhead=$2(3-1) = 4$ SWAP gates." }],
+    steps: [{ description: "The distance is $d = |1-4| = 3$, so the overhead is $2(3-1) = 4$ SWAP gates." }],
     finalAnswer: "4",
   },
   explanation: {

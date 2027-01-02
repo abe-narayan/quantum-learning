@@ -27,14 +27,14 @@ export const phaseFlipCodeStabilizers: ConceptualProblem = {
       // one-generator answer scores partial and only a two-generator answer is
       // correct.
       {
-        phrases: ["x0x1", "x_0x_1", "x_0 x_1", "x0 x1", "x⊗x⊗i", "xxi", "x on qubits 0 and 1", "x on 0 and 1"],
+        phrases: ["x0x1", "x_0x_1", "x_0 x_1", "x0 x1", "x⊗x⊗i", "xxi", "x on qubits 0 and 1", "x on 0 and 1", "first and second qubits with x", "first and second with x"],
         missingFeedback:
           "Conjugate the generators one at a time. Write out the first one after the H's have been applied to every qubit.",
       },
       // A bare "x1 x2" is not listed: it is found across "X0X1 and X0X2", which
       // borrows the 1 from the first generator.
       {
-        phrases: ["x1x2", "x_1x_2", "second is x1 x2", "x1 x2 and", "i⊗x⊗x", "ixx", "x on qubits 1 and 2", "x on 1 and 2"],
+        phrases: ["x1x2", "x_1x_2", "second is x1 x2", "x1 x2 and", "i⊗x⊗x", "ixx", "x on qubits 1 and 2", "x on 1 and 2", "second and third with x", "second and third qubits with x"],
         missingFeedback:
           "You have the first generator. Do the same to the other one and write it out, on the same three qubits.",
       },
@@ -42,6 +42,7 @@ export const phaseFlipCodeStabilizers: ConceptualProblem = {
     // The two generators joined as a person writes them are the whole answer,
     // with no sentence needed.
     symbolicProofs: [
+      ["x0x1 & x1x2"],
       ["x0x1 and x1x2"],
       ["x0x1, x1x2"],
       ["x1x2 and x0x1"],
@@ -51,6 +52,14 @@ export const phaseFlipCodeStabilizers: ConceptualProblem = {
       ["xxi and ixx"],
       ["xxi, ixx"],
       ["ixx and xxi"],
+      // A closing "$" becomes a space, hence the space before some commas.
+      ["x0x1 , x1x2"],
+      ["x1x2, x0x1"],
+      ["x1x2 , x0x1"],
+      ["x0x1; x1x2"],
+      ["xxi , ixx"],
+      ["ixx, xxi"],
+      ["x⊗x⊗i, i⊗x⊗x"],
     ],
     incorrectFeedback: "Conjugating $Z_0Z_1$ by $H$ on every qubit replaces each $Z$ with $HZH$. What does $HZH$ equal?",
     partialFeedback: "One generator down. Give the second one as well, and write both in the same notation so it is clear which qubits each acts on.",

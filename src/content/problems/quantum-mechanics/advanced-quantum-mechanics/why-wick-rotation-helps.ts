@@ -21,12 +21,12 @@ export const whyWickRotationHelps: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["pure phase", "phase factor", "only a phase", "just a phase", "unit modulus", "modulus 1", "magnitude 1", "oscillat", "does not decay", "never decays", "never decay", "just spins", "spins around", "rotates the phase", "phases cancel", "cancel delicately", "equal size", "equal weight", "counts equally", "same size"],
+        phrases: ["pure phase", "phase factor", "only a phase", "just a phase", "unit modulus", "modulus 1", "magnitude 1", "oscillat", "does not decay", "never decays", "never decay", "just spins", "spins around", "rotates the phase", "phases cancel", "cancel delicately", "equal size", "equal weight", "counts equally", "same size", "size 1", "size one", "absolute value 1", "absolute value one", "never shrinks", "only rotates", "needs cancellation", "need cancellation", "on cancellation", "equally loud", "changes sign", "go round in circles", "never die off", "truncation error does not", "|weight| = 1", "unimodular", "equally", "spins with", "same length", "same magnitude", "modulus one", "modulus is 1", "cancels by phases", "oscillation"],
         missingFeedback:
           "Start with the real-time weight. Say what its size is at each point, and how it behaves as the action grows.",
       },
       {
-        phrases: ["real and positive", "positive real", "real positive", "decays exponentially", "exponential decay", "exponential suppression", "exponentially damped", "damped", "damping", "suppress", "falls off", "shrinks with the action", "Gaussian", "euclidean decays", "euclidean one decays", "very small", "gets small", "are tiny", "negligible", "is damped"],
+        phrases: ["real and positive", "positive real", "real positive", "decays exponentially", "exponential decay", "exponential suppression", "exponentially damped", "damped", "damping", "suppress", "falls off", "shrinks with the action", "Gaussian", "euclidean decays", "euclidean one decays", "very small", "gets small", "are tiny", "negligible", "is damped", "gets tiny", "get tiny", "shrinks exponentially", "shrink away", "kills the paths", "goes to zero", "paths die off", "second decay", "peaked near", "e^(-S) decays", "become small", "becomes small", "decrease exponentially", "decaying positive", "exponentially concentrated", "gets smaller", "suppressed", "concentrated", "basically zero", "are zero"],
         missingFeedback:
           "The rotation also changes the weight: say what it turns it into, and what that new weight does to paths with large action.",
       },

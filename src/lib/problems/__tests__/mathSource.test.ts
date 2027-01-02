@@ -55,6 +55,7 @@ const FIELDS: Record<string, "math" | "plain" | "tex" | "hidden"> = {
   "answer.requiredConceptGroups[].phrases[]": "hidden",
   "answer.requiredConceptGroups[].anchors.*": "hidden",
   "answer.symbolicProofs[][]": "hidden",
+  "answer.asWritten[]": "hidden",
   "explanation.whyWrong[].optionId": "hidden",
 };
 

@@ -26,7 +26,7 @@ export const nonInvertibleMatrix: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "b",
     optionFeedback: {
-      a: "One sign apart from the singular one, and that sign is the whole difference. Its rows (1,1) and (1,-1) are not multiples of each other, and applying it to (1,-1) gives (0,2), not (0,0). This is the unnormalized Hadamard; its inverse is itself over 2.",
+      a: "Its rows (1,1) and (1,-1) are not multiples of each other, so no nonzero vector is sent to zero: (1,-1), for instance, goes to (0,2). Its inverse is the matrix itself divided by 2.",
       c: "This is invertible: its inverse is diag(1/2, 1/2).",
       d: "This is invertible: it is its own inverse, since applying it twice gives back the identity.",
     },

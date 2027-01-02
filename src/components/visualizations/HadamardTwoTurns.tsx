@@ -57,7 +57,7 @@ export function HadamardTwoTurns() {
     <Figure
       panel
       className="not-prose"
-      caption="The state arrow under the two native rotations that stand in for H. H itself is one half turn about the axis halfway between x and z, which neither rotation reaches. The sphere cannot show the overall phase of −i."
+      caption="The state arrow under the two native rotations that stand in for H. H itself is one half turn about the axis halfway between x and z, an axis that neither rotation uses. The sphere cannot show the overall phase of −i."
     >
       <div className="flex flex-wrap items-end gap-x-10 gap-y-4 font-sans">
         <Segmented

@@ -28,7 +28,7 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
           "The question asks for two named contrasting demonstrations. Name the one that was designed to be difficult rather than to answer anything.",
       },
       {
-        phrases: ["no direct use", "no practical use", "no established use", "no established practical use", "not useful on its own", "no economic", "no use", "no application", "no real use", "useless", "not useful", "nobody wants", "no one wants", "no one needs", "engineered to be hard", "chosen for hardness", "chosen because it is hard", "not for its usefulness", "pointless", "nobody needs", "doesnt solve", "does not solve", "hard not useful", "built to be hard"],
+        phrases: ["no direct use", "no practical use", "no established use", "no established practical use", "not useful on its own", "no economic", "no use", "no application", "no real use", "useless", "not useful", "nobody wants", "no one wants", "no one needs", "engineered to be hard", "chosen for hardness", "chosen because it is hard", "not for its usefulness", "pointless", "nobody needs", "doesnt solve", "does not solve", "hard not useful", "built to be hard", "not helpful", "helps nobody", "not good for anything", "nobody needs the result", "zero usefulness", "without application", "totally useless", "dont help anyone", "hardness without application", "not application", "hardness only", "former without", "no one needs the", "help nobody"],
         missingFeedback:
           "You have named the hardness-designed demonstration but not said where it lands on the other axis. Say what its output is actually good for.",
       },
@@ -65,14 +65,14 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
           "might be easy",
           "may be easy",
           "can be easy",
-          "sometimes easy",
+          "sometimes easy", "useful and still easy", "valuable and still easy", "useful even if", "useful even when", "even when a classical computer", "independent of difficulty", "maybe not hard", "whether or not its hard", "whether its hard", "hardness or not", "either way", "irrespective", "invariant under", "who wants the answer", "does someone care", "does anyone care", "classically easy", "classically tractable", "even when classical computer", "even when a classical", "matters because", "scientists need", "needed by chemists", "helpful one", "useful however", "retains its value", "matter regardless",
         ],
         missingFeedback:
           "Both tasks and both axes are on the page. The contrast is unfinished until you say why the second example lands differently: its worth is settled by what the number is for, and a faster way to compute it would leave that worth exactly where it was. Say why.",
       },
     ],
     incorrectFeedback:
-      "The claim collapses two questions into one. 'Hard for a classical computer' and 'worth doing' answer unrelated things, and a task can score high on either while scoring low on the other. The lesson's two examples were chosen to sit in opposite corners of that grid, so an answer naming only one of them, or naming both but treating hardness as the reason the second matters, has missed the point. Name each task, say where each lands on both axes, and say what the second example would be worth even if it turned out to be easy to simulate.",
+      "The claim collapses two questions into one. 'Hard for a classical computer' and 'worth doing' answer unrelated things, and a task can score high on either while scoring low on the other. The lesson's two examples sit at opposite ends of the usefulness axis, so an answer naming only one of them, or naming both but treating hardness as the reason the second matters, has missed the point. Name each task, say where each lands on both axes, and say what the second example would be worth even if it turned out to be easy to simulate.",
     partialFeedback:
       "You have part of it. Four things have to appear: both example tasks by name, where each one lands on hardness, where each one lands on worth, and the reason the second example's worth would survive a discovery that it is easy to simulate.",
     modelAnswers: [

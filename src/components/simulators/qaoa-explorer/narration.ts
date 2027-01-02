@@ -9,9 +9,12 @@ export function percent(chance: number) {
   return `${Math.round(value)}%`;
 }
 
-/** `value` cut off after `digits` decimals, so that a near miss never prints as the best. */
-export const floorTo = (value: number, digits: number) =>
-  (Math.floor(value * 10 ** digits + 1e-6) / 10 ** digits).toFixed(digits);
+/** `value` cut off after `digits` decimals, so that a near miss never prints as the best, nor a small value as 0. */
+export function floorTo(value: number, digits: number) {
+  const steps = Math.floor(value * 10 ** digits + 1e-6);
+  if (steps === 0 && value > 1e-9) return `<${(1 / 10 ** digits).toFixed(digits)}`;
+  return (steps / 10 ** digits).toFixed(digits);
+}
 
 export function cutPhrase(size: number, edges: number) {
   if (edges === 1) return size === 1 ? "cuts the edge" : "leaves the edge uncut";

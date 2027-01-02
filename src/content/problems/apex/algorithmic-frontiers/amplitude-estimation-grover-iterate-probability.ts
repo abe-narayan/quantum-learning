@@ -45,8 +45,8 @@ export const amplitudeEstimationGroverIterateProbability: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$\\theta = \\pi/12 = 15^{\\circ}$, so $(2m+1)\\theta$ at $m = 2$ is $5\\theta = 75^{\\circ}$." },
-    { text: "$P(1|m = 2) = \\sin^2(75^{\\circ})$." },
+    { text: "Work out the angle inside the sine first: write $\\theta = \\pi/12$ in degrees, and put $m = 2$ into $2m+1$." },
+    { text: "$\\theta = 15^{\\circ}$ and $2m+1 = 5$, so the angle is $75^{\\circ}$." },
     { text: "Sanity-check the size before you compute it: 75° is close to the 90° where the closed form would return exactly 1, so the answer should sit well above the starting $a = \\sin^2(15^{\\circ}) \\approx 0.067$." },
   ],
   solution: {
@@ -61,9 +61,9 @@ export const amplitudeEstimationGroverIterateProbability: NumericProblem = {
     correctIdea:
       "The amplitude-estimation Grover iterate obeys the same closed-form rotation formula as ordinary Grover amplitude amplification, $\\sin^2((2k+1)\\theta)$, with $\\theta$ defined by $\\sin^2\\theta = a$ instead of $\\sin^2\\theta = 1/N$.",
     whyCorrect:
-      "Two applications of the iterate rotate the state to angle $5\\theta = 75^{\\circ}$ from its starting axis, already close to the $\\theta = 90^{\\circ}$ point of certainty. That shows how quickly amplitude amplification concentrates probability even from a fairly small starting amplitude $a = \\sin^2(15^{\\circ}) \\approx 0.067$.",
+      "Two applications of the iterate rotate the state to angle $5\\theta = 75^{\\circ}$ measured from the axis of the unmarked component, already close to the $90^{\\circ}$ at which the outcome would be certain. That shows how quickly amplitude amplification concentrates probability even from a fairly small starting amplitude $a = \\sin^2(15^{\\circ}) \\approx 0.067$.",
     whyWrong: [
-      "Using $\\theta$ itself (15°) as the exponent's angle, forgetting the (2m+1) factor, gives $\\sin^2(15^{\\circ}) \\approx 0.067$. That is the bare starting amplitude, not the post-iteration probability.",
+      "Using $\\theta$ itself (15°) as the sine's angle, forgetting the (2m+1) factor, gives $\\sin^2(15^{\\circ}) \\approx 0.067$. That is the bare starting amplitude, not the post-iteration probability.",
     ],
   },
 };

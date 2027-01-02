@@ -34,7 +34,7 @@ export const hxhIdentity: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "That would mean $HXH$ acts as the identity on $|1\\rangle$. Retrace the middle step: check what $X$ does to $|-\\rangle$ before the second $H$ is applied.",
-      c: "H alone sends $|1\\rangle$ to $|-\\rangle$, not to $|0\\rangle$. Check that the X and the second H are both being applied.",
+      c: "$|0\\rangle$ is what $X$ alone does to $|1\\rangle$. The two $H$ gates around it do not cancel each other, so apply all three gates in order.",
       d: "The sign is right, but the basis state is not. Recheck the last step: apply H to whatever $X|-\\rangle$ came out to be, and read off which basis state that lands on.",
     },
     defaultIncorrectFeedback: "Track the state through each gate individually: $|1\\rangle \\to (H)\\to (X)\\to (H)$, the same method the lesson uses for $HZH = X$.",
@@ -57,7 +57,7 @@ export const hxhIdentity: MultipleChoiceProblem = {
     whyCorrect: "This is an identity, checkable the same step-by-step way the lesson verifies $HZH = X$, just with the roles of $X$ and $Z$ swapped.",
     whyWrong: [
       { optionId: "b", text: "Drops the sign $X$ produces when it acts on $|-\\rangle$. That −1 is the only difference between this and the right answer: the two are the same physical state, but not the vector $HXH$ returns." },
-      { optionId: "c", text: "Stops after the first H, or confuses where the sequence lands. H alone sends $|1\\rangle$ to $|-\\rangle$, not to $|0\\rangle$." },
+      { optionId: "c", text: "This is $X|1\\rangle$: it treats the two $H$ gates as cancelling around $X$. They do not, since $HXH = Z$, not $X$." },
       { optionId: "d", text: "Carries the sign through but attaches it to the wrong basis state. $HXH$ sends $|1\\rangle$ back to $|1\\rangle$, negated." },
     ],
   },

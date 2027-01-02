@@ -20,29 +20,26 @@ export const superpositionVsClassicalUncertainty: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["before"],
     requiredConceptGroups: [
-      // Three ideas, not two. The earlier pair was one sentence cut in half
-      // ("no definite value" / "until measured"), so the five-word fragment
-      // "no definite value until measured" satisfied both and graded correct
-      // while a student who actually argued the contrast graded partial. The
-      // third group is the thing the question is really asking for: why the
-      // qubit's indefiniteness is not the classical bit's kind of ignorance.
+      // The prompt asks two things: what the coin has that the qubit does not,
+      // and when the qubit gets it. Saying it of the coin or of the qubit is
+      // one idea, so it is one group. Each phrase says which of the two has
+      // it, because "already has a value" alone accepts the swapped answer.
       {
-        phrases: ["no definite value", "no fixed value", "no definite state", "not determined", "undetermined", "no predetermined value", "no pre-existing value", "does not have a value", "does not have a definite", "no value until", "there is no fact", "not any particular value", "nothing to reveal", "nothing hidden", "no hidden", "nothing inside", "nothing decides", "nothing determines", "not secretly anything", "not secretly 0", "in both states at once", "both states at once", "both values at once", "in both states", "both at the same time", "superposition of both", "both possibilities at once", "qubit gets it when", "qubit gets one when", "qubit only gets it", "qubit only gets one", "qubit gets a value when", "qubit only gets a value", "qubit gets its value when", "qubit doesnt", "qubit does not", "nothing is fixed", "qubit gets decided", "qubit gets it at"],
+        phrases: ["no definite value", "no fixed value", "no definite state", "not determined", "undetermined", "no predetermined value", "no pre-existing value", "does not have a value", "does not have a definite", "there is no fact", "not any particular value", "nothing to reveal", "nothing hidden", "no hidden", "nothing inside", "nothing decides", "nothing determines", "not secretly anything", "not secretly 0", "nothing is fixed", "both states at once", "genuinely in both states", "qubit doesnt", "qubit does not", "qubit isnt either", "qubit is neither", "qubit hasnt picked", "qubit is still undecided", "qubit still undecided", "coin has a", "coin has one now", "coin have a result", "already chosen", "coin is already", "coin is decided", "coin is secretly", "coin is really", "coin is in a definite", "coin is definitely", "coin possesses", "the coin has heads", "the coin has tails", "the coin has a side", "under the cup theres an answer", "under the cup there is", "classical bit has", "a bit has", "value coin has it", "our ignorance", "actual face", "real result", "already heads", "already tails", "value the qubit only"],
         missingFeedback:
-          "The qubit's condition before the outcome shows up is not described yet. Say what is, or is not, sitting inside it while nobody is looking.",
+          "The difference between the two is not stated yet. Say what is, or is not, settled for the coin and for the qubit while nobody is looking.",
       },
       {
-        phrases: ["until measured", "until it is measured", "until measurement", "until you measure", "when measured", "when you measure", "when you look", "at the moment you measure", "at measurement", "upon measurement", "prior to measurement", "before measurement", "measurement creates", "measurement forces", "measurement produces", "measurement makes", "measurement is what", "created when", "produced when", "comes into being when", "acquires one when", "becomes 0 or 1 when", "becomes one or the other", "picks one", "pick one", "forced to choose", "forces it to choose", "until someone looks", "until the measurement", "decided when", "at the moment of measurement"],
+        phrases: ["until measured", "until it is measured", "until measurement", "until you measure", "when measured", "when its measured", "when you measure", "when you look", "until you look", "when you check", "when someone measures", "until someone measures", "once you measure", "at the moment you measure", "at measurement", "upon measurement", "on measurement", "prior to measurement", "before measurement", "before we measure", "till measurement", "moment of measurement", "in the moment of", "measurement creates", "measurement forces", "measurement produces", "measurement makes", "measurement is what", "created when", "produced when", "born when", "comes into being when", "acquires one when", "becomes 0 or 1 when", "becomes one or the other", "picks one", "pick one", "picks when", "chooses when", "forced to choose", "forces it to choose", "until someone looks", "until the measurement", "until it is observed", "decided when", "at the moment of measurement"],
         missingFeedback:
           "You have described the qubit's condition but not the event that ends it. Name what has to happen, and say what that event does that nothing before it did.",
       },
-      {
-        phrases: ["genuinely", "really is", "actually is", "truly", "ignoran", "just do not know", "we do not know which", "we simply do not know", "only our knowledge", "about our knowledge", "missing information", "lack of information", "already is", "is already", "already fixed", "already has", "already 0", "already a 0", "was already", "ahead of time", "in advance", "beforehand", "physical fact", "fact about the qubit", "not just that we", "epistemic", "the coin has heads", "the coin has tails", "the coin has a side", "has a value", "has an answer", "already heads", "already tails", "classical bit has", "a bit has", "unlike the", "whereas", "while the qubit", "but the qubit", "in contrast", "not hiding", "not hidden", "is not hiding", "not a matter of", "not ignorance", "rather than ignorance", "not about what we know", "not about our", "coin has a real", "coin has a definite", "other already"],
-        missingFeedback:
-          "Both halves of what you wrote are about the qubit alone, so nothing yet separates it from the coin under the cup. The question is a comparison: say what is true of the classical bit while you are not looking, and why the qubit is not that.",
-      },
     ],
+    // Every word of this full answer is in a phrase, so the checker reads it
+    // as a list of key words.
+    symbolicProofs: [["coin is already heads", "qubit is neither"]],
     incorrectFeedback:
       "Randomness in both cases is where they look alike rather than where they differ. Ask a sharper question of each: does the object have a value sitting there waiting to be read, and if so when did it acquire it?",
     partialFeedback:

@@ -33,13 +33,13 @@ export const pPlusForKnownAmplitudes: NumericProblem = {
     nearMisses: [
       { value: 0.25, feedback: "0.25 is $P(0)$, the computational-basis probability $|\\alpha|^2$. The X-basis question asks for the overlap with $|+\\rangle$ instead." },
       { value: (0.5 + Math.sqrt(3) / 2) / Math.SQRT2, tolerance: 0.005, feedback: "That is $\\langle +|\\psi\\rangle$, the overlap itself. The Born rule squares it to give a probability." },
-      { value: 1 - ((0.5 + Math.sqrt(3) / 2) / Math.SQRT2) ** 2, tolerance: 0.005, feedback: "That is $P(-)$. The two X-basis outcomes sum to 1, so check which one uses $\\alpha  +\\beta$ rather than $\\alpha  -\\beta$." },
+      { value: 1 - ((0.5 + Math.sqrt(3) / 2) / Math.SQRT2) ** 2, tolerance: 0.005, feedback: "That is $P(-)$, which comes from the difference of the two amplitudes. The $+$ outcome uses their sum." },
     ],
   },
   hints: [
     { text: "Measuring in the X-basis gives the same outcome probabilities as applying H first, then measuring in the computational basis." },
-    { text: "Apply $H$ to $|\\psi\\rangle$: $H|\\psi\\rangle = \\frac{1}{\\sqrt2}(\\alpha+\\beta)|0\\rangle + \\frac{1}{\\sqrt2}(\\alpha-\\beta)|1\\rangle$." },
-    { text: "$P(+)$ is the resulting probability of the $|0\\rangle$ term after applying H." },
+    { text: "Apply $H$ to $|\\psi\\rangle=\\alpha|0\\rangle+\\beta|1\\rangle$: $H|\\psi\\rangle = \\frac{1}{\\sqrt2}(\\alpha+\\beta)|0\\rangle + \\frac{1}{\\sqrt2}(\\alpha-\\beta)|1\\rangle$." },
+    { text: "$P(+)$ is the probability of reading $|0\\rangle$ after H: the squared magnitude of the coefficient of $|0\\rangle$. Put in the two amplitudes from the question." },
   ],
   solution: {
     steps: [

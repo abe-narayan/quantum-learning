@@ -97,6 +97,22 @@ export const lessonMeta = {
   integral. The reason lies in how angular momenta add.
 </LessonHook>
 
+## What does the Wigner-Eckart theorem say?
+
+Take an operator with components $T^k_q$ that change under rotations the way
+the angular momentum states $|k,q\rangle$ do. Each of its matrix elements
+between states of definite angular momentum is a product of two numbers:
+
+$$
+\langle j'm'|T^k_q|jm\rangle=\langle jm;kq|j'm'\rangle\,\langle j'\|T^k\|j\rangle
+$$
+
+The first is a Clebsch-Gordan coefficient, which holds all the dependence on
+the orientations $m$, $q$ and $m'$. The second, the reduced matrix element, is
+one number for each choice of $j$, $j'$ and operator. So one computed element
+with a nonzero coefficient fixes all the others, and wherever the coefficient
+vanishes the matrix element is zero.
+
 ## Coupling any two angular momenta
 
 The lesson [Addition of Angular Momentum](/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum) combined two spin-$\tfrac12$ particles by
@@ -116,7 +132,7 @@ which shows from symmetry alone when a transition cannot happen.
   Giulio Racah's irreducible tensor operators of the 1940s gave it the
   general form used here: matrix elements between angular-momentum
   eigenstates factor into a Clebsch-Gordan coefficient carrying all the
-  angular dependence, times a single reduced matrix element carrying all
+  dependence on orientation, times a single reduced matrix element carrying all
   the operator-specific physics.
 </HistoricalMoment>
 
@@ -127,8 +143,8 @@ which shows from symmetry alone when a transition cannot happen.
 Let $|j,m\rangle=\sum_{m_1,m_2}C^{j,m}_{j_1m_1;j_2m_2}|j_1,m_1\rangle|j_2,m_2\rangle$
 (sum restricted to $m_1+m_2=m$, since $J_z=J_{1z}+J_{2z}$ forces this).
 Apply the total lowering operator $J_-=J_{1-}+J_{2-}$ to both sides. The
-left side uses the ordinary single-$j$ ladder formula (Ladder Operators
-and the Angular Momentum Spectrum); the right side distributes over the
+left side uses the ordinary single-$j$ formula for the
+[angular momentum ladder operators](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum); the right side distributes over the
 product states, each factor lowering independently. Matching the
 coefficient of $|j_1,m_1\rangle|j_2,m_2\rangle$ on the two sides gives
 
@@ -175,7 +191,7 @@ on every row where the number of states goes up.
 ### The table for $l=1$ and $s=1/2$
 
 Apply this by hand to $j_1=1,j_2=\tfrac12$ (an orbital electron's $l=1$
-coupled to its spin, six total states).
+coupled to its spin, six total states). From here on $\hbar=1$.
 
 <DerivationSteps>
   <DerivationStep annotation="The top state is unique: only one product state has $m=j_1+j_2$, so no recursion is needed to identify it.">
@@ -229,8 +245,9 @@ Momentum) shows that each one is an eigenvector:
 
 The two values of $\vec J^{\,2}$, $3.75=\tfrac32\cdot\tfrac52$ and
 $0.75=\tfrac12\cdot\tfrac32$, are $j(j+1)$ for $j=\tfrac32$ and
-$j=\tfrac12$. These are the coefficients that Degenerate Perturbation
-Theory used to build its coupled basis $U$.
+$j=\tfrac12$. These are the coefficients that the lesson on
+[spin-orbit fine structure](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure)
+used to build its coupled basis $U$.
 
 <PredictBeforeReveal
   question="Consider the stretched state $|3/2,+3/2\rangle$ versus an interior state like $|3/2,+1/2\rangle$. $m_1+m_2$ must equal $m_j$ for any contributing product state. How many of the six uncoupled $|m_l,m_{s}\rangle$ states can contribute to each?"
@@ -256,6 +273,17 @@ Theory used to build its coupled basis $U$.
     maxValue={1}
   />
 </InteractiveSection>
+
+As a table, with each product state written $|m_l,m_s\rangle$:
+
+| $\lvert j,m_j\rangle$ | Expansion in product states |
+|---|---|
+| $\lvert 3/2,3/2\rangle$ | $\lvert 1,\tfrac12\rangle$ |
+| $\lvert 3/2,1/2\rangle$ | $\sqrt{2/3}\,\lvert 0,\tfrac12\rangle+\sqrt{1/3}\,\lvert 1,-\tfrac12\rangle$ |
+| $\lvert 3/2,-1/2\rangle$ | $\sqrt{1/3}\,\lvert -1,\tfrac12\rangle+\sqrt{2/3}\,\lvert 0,-\tfrac12\rangle$ |
+| $\lvert 3/2,-3/2\rangle$ | $\lvert -1,-\tfrac12\rangle$ |
+| $\lvert 1/2,1/2\rangle$ | $\sqrt{2/3}\,\lvert 1,-\tfrac12\rangle-\sqrt{1/3}\,\lvert 0,\tfrac12\rangle$ |
+| $\lvert 1/2,-1/2\rangle$ | $\sqrt{1/3}\,\lvert 0,-\tfrac12\rangle-\sqrt{2/3}\,\lvert -1,\tfrac12\rangle$ |
 
 ### The Wigner-Eckart theorem
 
@@ -341,8 +369,28 @@ $$
 
 $\langle j'\|T^k\|j\rangle$, the **reduced matrix element**, carries all
 the operator-specific physics (radial integrals, coupling strengths); the
-Clebsch-Gordan coefficient carries *all* of the angular dependence, for
+Clebsch-Gordan coefficient carries *all* of the dependence on orientation, for
 every $m,m',q$ at once.
+
+### How is the theorem used? A worked example
+
+Angular momentum is itself a rank-1 tensor, with $T^1_0=J_z$ and
+$T^1_{\pm1}=\mp J_\pm/\sqrt2$. Take $j=j'=1$.
+
+1. Compute the easiest element: $\langle 1,1|J_z|1,1\rangle=1$.
+2. Find its coefficient. In $1\otimes1$, lowering the top state gives the
+   total-2 state with $m=1$,
+   $\big(|1,1\rangle|1,0\rangle+|1,0\rangle|1,1\rangle\big)/\sqrt2$. The
+   total-1 state is orthogonal to it, with the largest-$m_1$ term positive:
+   $\big(|1,1\rangle|1,0\rangle-|1,0\rangle|1,1\rangle\big)/\sqrt2$. So
+   $\langle 11;10|11\rangle=1/\sqrt2$.
+3. Divide: $\langle 1\|J\|1\rangle=\sqrt2$.
+4. Predict another element. The same state gives
+   $\langle 10;11|11\rangle=-1/\sqrt2$, so
+   $\langle 1,1|T^1_1|1,0\rangle=(-1/\sqrt2)(\sqrt2)=-1$.
+
+A direct check agrees: $T^1_1=-J_+/\sqrt2$ and
+$J_+|1,0\rangle=\sqrt2\,|1,1\rangle$ give $-1$.
 
 ### Selection rules
 

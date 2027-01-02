@@ -39,7 +39,7 @@ export const classicalSimulationCliffordVsNonCliffordAdvantageCandidateMc: Multi
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "The verdict is right and the reason is not. Clifford circuits reach volume-law entanglement quite happily, so Circuit P is nowhere near a product state. What keeps it out of contention is the tableau algorithm, not any shortage of entanglement.",
+      b: "The reason given is false. Clifford circuits reach volume-law entanglement quite happily, so Circuit P is nowhere near a product state. In both circuits the two-qubit gates create entanglement, so compare the two on something other than a shortage of it.",
       c: "Entanglement on its own does not decide simulability. Circuit P can be pushed to maximal entanglement and still be simulated in polynomial time, because Gottesman-Knill's guarantee depends on the gate set and never on how entangled the state becomes.",
       d: "This applies one criterion and skips the other. Circuit P never leaves the stabilizer formalism, so its entanglement growth costs a simulator nothing, while Circuit Q has no such escape hatch.",
     },
@@ -61,7 +61,7 @@ export const classicalSimulationCliffordVsNonCliffordAdvantageCandidateMc: Multi
   },
   explanation: {
     correctIdea:
-      "A real quantum-advantage candidate must defeat every known efficient classical-simulation method simultaneously, not just look complicated. Circuit P's entanglement is a red herring: Gottesman-Knill's guarantee never checked how entangled a stabilizer circuit's output is.",
+      "Clifford gates map Pauli operators to Pauli operators, so Circuit P's state is tracked by a short list of stabilizers however entangled it is, while that shortcut does not apply to Circuit Q, which is also too entangled to compress.",
     whyCorrect:
       "Applying both criteria independently to each circuit shows Circuit P failing to escape Gottesman-Knill no matter how entangled it becomes, while Circuit Q escapes both of the lesson's methods at once. That is why real quantum-advantage experiments use random, non-Clifford, fast-entangling circuits rather than merely 'entangled' ones.",
     whyWrong: [

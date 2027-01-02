@@ -302,6 +302,17 @@ $13-12=1$: exactly one logical qubit, for any $d$, the same $n-(n-k)=k$
 counting that Stabilizer Formalism Basics and CSS Codes and the General
 Stabilizer Formalism both used, now on a 2D lattice.
 
+### How a check is measured
+
+Each odd-sum site holds one more qubit, an **ancilla**, which reads the
+check there. For $z_C$, start the ancilla in $|0\rangle$, apply a CNOT from
+each of $q_4,q_6,q_7,q_9$ onto it, and measure it in the $Z$ basis: each data
+qubit in $|1\rangle$ flips it once, so the result is their parity. For $x_B$,
+start it in $|+\rangle$, apply a CNOT from the ancilla onto each of
+$q_2,q_4,q_5,q_7$, and measure it in the $X$ basis. The distance-3 patch is
+therefore $13+12=25$ physical qubits, one on every site of the grid, or
+$(2d-1)^2$ in general, against $2d^2-1$ for the rotated layout.
+
 ## Why locality matters
 
 The conceptual introduction said that local stabilizers matter because
@@ -361,9 +372,9 @@ are $(0,0)=q_1$, $(2,0)=q_2$, $(1,-1)$, and $(1,1)=q_4$. The site
 $(1,-1)$ has $y=-1$, outside the $[0,4]$ range the $d=3$ patch occupies:
 there is no qubit there. So $z_A=Z_1Z_2Z_4$, weight 3, the
 "one fewer than 4" pattern the conceptual introduction's own picture
-allowed for ("4, or fewer at boundaries"). Extending the lattice one
-more row upward (a $d=4$-ish patch in that direction) would add a data
-qubit at $(1,-1)$ and promote $z_A$ to weight 4. So a boundary
+allowed for ("4, or fewer at boundaries"). Extending the patch upward
+would add a data qubit at $(1,-1)$ and promote $z_A$ to weight 4. (It takes
+two new rows, $y=-1$ and $y=-2$, to keep the top edge smooth.) So a boundary
 stabilizer is an ordinary weight-4 vertex stabilizer with one neighbor
 absent because the patch ends there.
 
@@ -542,8 +553,8 @@ whatever it calls the edges.
    So $n-k=40$ independent generators encode $k=41-40=1$ logical qubit,
    the same single logical qubit the $d=3$ patch carries. The extra
    distance adds protection and no capacity. Going from $d=3$ to
-   $d=5$ costs $41-13=28$ extra physical qubits for the same one logical
-   qubit, and every fault-tolerance resource estimate in this course has
+   $d=5$ costs $41-13=28$ extra data qubits ($81-25=56$ physical qubits
+   with the ancillas) for the same one logical qubit, and every fault-tolerance resource estimate in this course has
    that shape.
 
    **Are all 40 generators independent?** They are, and the reason is the

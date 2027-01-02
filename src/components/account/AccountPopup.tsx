@@ -45,8 +45,10 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PAUSE; email
   // weekly goal, no account is offered, answered or not.
   const otherQuestion = page === "lesson" && snapshot !== null && asksAboutGoal(snapshot.prefs, lessons);
   const askedGoal = useRef(false);
+  const arrived = useRef<number | null>(null);
 
   useEffect(() => {
+    arrived.current ??= Date.now();
     if (!ready) return;
     const before = seen.current;
     seen.current = { lessons, problems };
@@ -62,7 +64,7 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PAUSE; email
         if (!mayInvite() || document.visibilityState !== "visible") return;
         const stored = window.localStorage.getItem(OFFER_KEY);
         const now = Date.now();
-        if (!mayAsk(stored, work, now)) return;
+        if (!mayAsk(stored, work, now, arrived.current ?? now)) return;
         setDeclined(false);
         setShown({ work, record: asked(stored, work, now) });
       },

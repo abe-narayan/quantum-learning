@@ -66,6 +66,12 @@ two-dimensional Hilbert space, and every rule a quantum computing course
 states about a single qubit turns out to be one of the four postulates with
 $n=2$ substituted in.
 
+[The four postulates](/lessons/quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics)
+in short: (1) a state is a unit vector, up to an overall phase; (2) a measurable
+quantity is a Hermitian operator; (3) a measurement gives each result with the
+Born-rule probability and leaves the system in the matching eigenstate; (4) an
+isolated system evolves by a unitary operator.
+
 Postulate 4 says a gate has to be unitary, which for the Hadamard means
 $H^\dagger H = I$. You can compare the matrix against the product:
 
@@ -102,6 +108,9 @@ States and Quantum Gates & Circuits courses apply these rules to qubits, and
 the Wave Mechanics course goes the other way, to a continuous position.
 
 ## Questions that combine several lessons
+
+Below, $|\pm\rangle=(|0\rangle\pm|1\rangle)/\sqrt2$, and a phase gate of angle
+$\varphi$ leaves $|0\rangle$ alone and multiplies $|1\rangle$ by $e^{i\varphi}$.
 
 <PredictBeforeReveal
   question="Starting from $|+\rangle$, a phase gate with angle $\varphi$ is applied. If you then measure in the {$|0\rangle$,$|1\rangle$} basis, how do $P(0)$ and $P(1)$ respond as $\varphi$ sweeps from 0° to 360°?"
@@ -176,6 +185,23 @@ $\langle u\otimes v,u\otimes v\rangle = \langle u,u\rangle\langle
 v,v\rangle = 1\cdot1=1$, from the multiplicative rule for inner products
 on simple tensors. No renormalization step is needed, which is a useful check when
 building multi-qubit states by hand.
+
+## Worked example: one circuit, all four postulates
+
+Start in $|0\rangle$, apply $H$, then the $T$ gate (a phase gate of $45^\circ$),
+then $H$ again, and measure.
+
+The input $|0\rangle$ is a unit vector (Postulate 1). Each gate is unitary
+(Postulate 4): $H$ gives $(|0\rangle+|1\rangle)/\sqrt2$, $T$ gives
+$(|0\rangle+e^{i\pi/4}|1\rangle)/\sqrt2$, and the second $H$ gives
+
+$$
+\tfrac12\left(1+e^{i\pi/4}\right)|0\rangle+\tfrac12\left(1-e^{i\pi/4}\right)|1\rangle
+$$
+
+Measuring in the $\{|0\rangle,|1\rangle\}$ basis (Postulates 2 and 3) gives
+$P(0)=\tfrac14|1+e^{i\pi/4}|^2\approx0.854$ and $P(1)\approx0.146$, and leaves
+the qubit in whichever of $|0\rangle$ or $|1\rangle$ was read.
 
 ## Do qubits need postulates of their own?
 

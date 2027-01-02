@@ -28,7 +28,7 @@ export const singletMatchesBellState: MultipleChoiceProblem = {
     optionFeedback: {
       b: "$|\\Psi^{+}\\rangle$ matches the triplet's $m = 0$ state (the + sign), not the singlet (the − sign).",
       c: "$|\\Phi^{+}\\rangle$ involves $|00\\rangle$ and $|11\\rangle$, but the singlet involves $|01\\rangle$ and $|10\\rangle$ (that is, ↑↓ and ↓↑). The basis terms are different.",
-      d: "Same issue as $|\\Phi^{+}\\rangle$: the basis terms are wrong for the singlet.",
+      d: "$|\\Phi^{-}\\rangle$ does have a minus sign, but it is built from $|00\\rangle$ and $|11\\rangle$. The singlet involves $|01\\rangle$ and $|10\\rangle$.",
     },
     defaultIncorrectFeedback: "Match the singlet's exact amplitude pattern (which basis terms, and which relative sign) against each Bell state directly.",
   },
@@ -43,7 +43,7 @@ export const singletMatchesBellState: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "With spin up written as 0 and spin down as 1, the singlet is Ψ⁻: total spin zero, and the two spins come out opposite when both are measured along the same axis, whichever axis that is.",
-    whyCorrect: "Relabel the spin arrows as computational basis states and the singlet's coefficients are already the Bell state's: an equal superposition of the two anti-aligned terms with a relative minus sign. The minus sign is what picks out this Bell state rather than any of the other three.",
+    whyCorrect: "Relabel the spin arrows as computational basis states and the singlet's coefficients are already the Bell state's: an equal superposition of the two anti-aligned terms with a relative minus sign. The anti-aligned terms rule out $|\\Phi^{+}\\rangle$ and $|\\Phi^{-}\\rangle$, and the minus sign rules out $|\\Psi^{+}\\rangle$.",
     whyWrong: [
       { optionId: "b", text: "$|\\Psi^{+}\\rangle$ carries the plus sign, matching the triplet's $m = 0$ state rather than the singlet." },
       { optionId: "c", text: "$|\\Phi^{+}\\rangle$ is built from $|00\\rangle$ and $|11\\rangle$, but the singlet uses $|01\\rangle$ and $|10\\rangle$." },

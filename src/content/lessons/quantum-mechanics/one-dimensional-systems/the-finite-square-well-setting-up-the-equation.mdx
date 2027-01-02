@@ -148,7 +148,7 @@ $$
 ### Matching at the boundary
 
 Continuity of $\psi$ and $\psi'$ at $x=a$ (required for the Schrödinger
-equation's second derivative to stay well-defined, the same requirement
+equation's second derivative to stay finite, the same requirement
 used in the Tunneling lesson) gives two equations, the first from $\psi$
 and the second from $\psi'$:
 
@@ -191,6 +191,24 @@ solvable in closed form ($kL=n\pi$) *because* the outside region was
 forbidden outright, which removed the $\kappa$ side of the equation
 altogether.
 
+<details className="answer-reveal">
+<summary>Normalizing the state, and the 1% outside the well</summary>
+
+The first matching equation gives $B=A\cos(ka)\,e^{\kappa a}$. In
+$\int|\psi|^2dx$ the inside of the well contributes
+$A^2\left(a+\sin(2ka)/2k\right)$ and the two tails together
+$A^2\cos^2(ka)/\kappa$. Using $k\tan(ka)=\kappa$, the sum collapses to
+
+$$
+A^2\left(a+\frac{1}{\kappa}\right)=1
+$$
+
+Since $k^2+\kappa^2=2V_0$, also $\cos^2(ka)=k^2/2V_0$, so the tails hold a
+probability $(k^2/2V_0)/(1+\kappa a)$. For the ground state above,
+$k\approx0.666$ and $\kappa\approx2.749$, which gives $0.0085$.
+
+</details>
+
 ## How depth and width change the bound states
 
 In the transcendental equation, a deeper or wider well (larger $V_0$ or
@@ -198,6 +216,12 @@ $a$) pushes $k\tan(ka)$ and $\kappa$ into agreement at a lower (more
 negative) $E$. That is a more tightly bound state, as you would expect. A
 **finite well also supports only finitely many bound states** (possibly
 just one), unlike the infinite well's infinite ladder.
+
+Depth and width enter through one number, $z_0=a\sqrt{2mV_0}/\hbar$, and the
+well holds $\lceil 2z_0/\pi\rceil$ bound states, counting both parities. The
+well drawn earlier has $z_0\approx5.66$, so it holds four, and the two states
+shown are the lowest. The next lesson derives the count and finds
+[finite well energy levels with a graph and bisection](/lessons/quantum-mechanics/one-dimensional-systems/solving-the-finite-well-numerically).
 
 <PredictBeforeReveal
   question="Hold the half-width $a$ fixed and let the well get deeper and deeper ($V_0 \to \infty$). What happens to the ground-state wavenumber $k$?"
@@ -258,8 +282,8 @@ odd-parity one has a cotangent instead, with a different sign.
 ## Practice questions
 
 1. Derive the odd-parity matching conditions explicitly (using
-   $\psi=A\sin(kx)$ inside, $\psi=\pm Be^{\mp\kappa x}$ outside for
-   $x\gtrless a$) and confirm the resulting equation is
+   $\psi=A\sin(kx)$ inside, $\psi=Be^{-\kappa x}$ for $x>a$ and
+   $\psi=-Be^{\kappa x}$ for $x<-a$) and confirm the resulting equation is
    $-k\cot(ka)=\kappa$.
 
    <details className="answer-reveal">

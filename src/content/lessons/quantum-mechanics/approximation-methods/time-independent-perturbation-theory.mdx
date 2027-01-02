@@ -135,8 +135,8 @@ $$
 This is just the diagonal entry of $H'$ in the $H_0$ eigenbasis, with no
 sum to evaluate and no other state to look at. The formula follows
 from expanding $(H_0+H')|\psi_n\rangle=E_n|\psi_n\rangle$ in powers of
-$H'$ and collecting the first-order terms, but using it needs none of
-that.
+$H'$ and collecting the first-order terms (done below), but using it needs
+none of that.
 
 To first order, then, the energy
 shift of a state is the average of the perturbation over the state you
@@ -213,6 +213,41 @@ perturbed ground state is still overwhelmingly the unperturbed one.
 
 Only $|c_2|\approx0.0106$ and $|c_4|\approx0.0031$ survive, a ratio of
 $2\sqrt3$.
+
+<details className="answer-reveal">
+<summary>Where the three formulas come from</summary>
+
+Write $H=H_0+\lambda H'$, where $\lambda$ only counts orders and is set to $1$
+at the end, and expand the unknown energy and state in powers of it:
+
+$$
+\begin{aligned}
+E_n &= E_n^{(0)}+\lambda E_n^{(1)}+\lambda^2E_n^{(2)}+\cdots \\
+|\psi_n\rangle &= |n^{(0)}\rangle+\lambda|n^{(1)}\rangle+\lambda^2|n^{(2)}\rangle+\cdots
+\end{aligned}
+$$
+
+Substitute both into $H|\psi_n\rangle=E_n|\psi_n\rangle$, match the powers of $\lambda$,
+and choose every correction to be orthogonal to $|n^{(0)}\rangle$. The first
+power gives
+
+$$
+(H_0-E_n^{(0)})|n^{(1)}\rangle = (E_n^{(1)}-H')|n^{(0)}\rangle
+$$
+
+Take the overlap with $\langle n^{(0)}|$: the left side vanishes, so
+$E_n^{(1)}=H'_{nn}$. Take the overlap with $\langle m^{(0)}|$, $m\neq n$:
+
+$$
+(E_m^{(0)}-E_n^{(0)})\,\langle m^{(0)}|n^{(1)}\rangle=-H'_{mn}
+$$
+
+which gives the coefficient in the state correction. The second power,
+overlapped with $\langle n^{(0)}|$, leaves $E_n^{(2)}=\langle n^{(0)}|H'|n^{(1)}\rangle$.
+Insert the state correction and use $H'_{nm}=H'^{*}_{mn}$ to get the sum of
+$|H'_{mn}|^2$ over the gaps.
+
+</details>
 
 ## When can perturbation theory be trusted?
 
@@ -307,6 +342,15 @@ to order, the series is still useful. Once it stops shrinking, the next
 order would be no better and the method has run out. The formulas give no
 warning of this, so you have to check by hand.
 
+For this oscillator it does run out. At $\lambda=0.01$ the second-, third- and
+fourth-order terms are about $-0.00026$, $+0.000021$ and $-0.0000024$, each
+roughly a tenth of the one before. At $\lambda=0.1$ the second- to fifth-order
+terms are $-0.026$, $+0.021$, $-0.024$ and $+0.036$, growing from the fourth on.
+Bender and Wu showed in 1969 that the series diverges for every nonzero
+$\lambda$: however small $\lambda$ is, the terms eventually grow. At small
+coupling the first few are still very accurate. Such a series is called
+asymptotic.
+
 ## The basis these formulas require
 
 <Callout type="mistake">
@@ -322,6 +366,15 @@ The $E_n^{(0)}-E_m^{(0)}$ denominator is exactly zero for a truly
 degenerate pair, and the formula breaks (code has to reject that case
 instead of returning $\pm\infty$ or NaN).
 </Callout>
+
+For a degenerate level, diagonalize $H'$ on those states first. Suppose exactly two
+states $|a\rangle$ and $|b\rangle$ share the energy $E$, and the only nonzero
+elements of $H'$ between them are $\langle a|H'|b\rangle=\langle b|H'|a\rangle=V$.
+That $2\times2$ matrix has eigenvalues $\pm V$ with eigenvectors
+$(|a\rangle\pm|b\rangle)/\sqrt2$, so the level splits into $E\pm V$ already at
+first order. The lesson on
+[degenerate perturbation theory](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure)
+does this for hydrogen.
 
 ## Practice questions
 

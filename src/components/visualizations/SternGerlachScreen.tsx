@@ -140,14 +140,15 @@ function draw({ width, narrow, id }: Frame) {
       ))}
       {narrow ? (
         <>
-          {lines(0, y - 84, ["slits,", "0.03 mm"])}
-          <Leader points={[[slits[0], y - 57], [slits[0], y - 8 - slitLength]]} />
+          {lines(0, y - 84, ["slit,", "0.03 mm"])}
+          <Leader points={[[slits[0], y - 57], [slits[1], y - 8 - slitLength]]} />
         </>
       ) : (
         <>
           <Label x={(slits[0] + slits[1]) / 2 + 8} y={y + 72} anchor="middle">
-            slits, 0.03 mm
+            slit, 0.03 mm
           </Label>
+          <Leader points={[[slits[1], y + 56], [slits[1], y + 8 + slitLength]]} />
           {/* Where the section below is cut. */}
           <path d={`M${mid} ${y - gap - pole - 22}v16`} stroke={COLOR.ink} strokeWidth={3} />
           <Label x={mid + 9} y={y - gap - pole - 9}>
@@ -240,7 +241,7 @@ export function SternGerlachScreen() {
   return (
     <Figure
       panel
-      caption="The 1922 apparatus, with the screen as expected and as found. Not to scale: the beam heights are exaggerated, and the two curved traces, only 0.2 mm apart, are drawn here as two spots."
+      caption="The 1922 apparatus, with the screen as expected and as found. The beam passes a nearly round hole and then the slit. Not to scale: the beam heights are exaggerated, and the two curved traces, only 0.2 mm apart, are drawn here as two spots."
       credit={
         <>
           Dimensions from B. Friedrich and D. Herschbach,{" "}
@@ -252,7 +253,7 @@ export function SternGerlachScreen() {
       }
     >
       <FigureCanvas
-        label="Side view of the Stern-Gerlach apparatus. Silver atoms leave an oven, pass two slits 0.03 mm wide and a magnet 3.5 cm long, and reach a screen where the beam has split into an upper and a lower trace 0.2 mm apart. A section through the magnet shows a knife-edged north pole above a grooved south pole, with the field stronger at the top. Classical physics predicted one continuous band on the screen. The atoms made two separate spots."
+        label="Side view of the Stern-Gerlach apparatus. Silver atoms leave an oven, pass a nearly round hole, then a slit 0.03 mm wide and a magnet 3.5 cm long, and reach a screen where the beam has split into an upper and a lower trace 0.2 mm apart. A section through the magnet shows a knife-edged north pole above a grooved south pole, with the field stronger at the top. Classical physics predicted one continuous band on the screen. The atoms made two separate spots."
         draw={draw}
       />
     </Figure>

@@ -21,7 +21,7 @@ export const ancillaUnchangedByKickback: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["eigenstate", "eigenvalue", "-1 eigenstate", "eigenvector", "eigen state", "eigen-state", "flips the sign", "flips its sign", "times -1", "times minus 1", "by -1", "by minus one", "factor of -1", "plus or minus sign", "-|->"],
+        phrases: ["eigenstate", "eigenvalue", "-1 eigenstate", "eigenvector", "eigen state", "eigen-state", "flips the sign", "flips its sign", "times -1", "times minus 1", "by -1", "by minus one", "factor of -1", "plus or minus sign", "-|->", "minus sign", "factor -1", "invariant ray"],
         anchors: {
           "-|->": "Minus the ket, as a student types X acting on the minus state. It is all punctuation, so it is matched raw.",
         },
@@ -29,10 +29,14 @@ export const ancillaUnchangedByKickback: ConceptualProblem = {
           "Now say why the ancilla comes through unaltered: name the relationship between $|-\\rangle$ and the operation that gets conditionally applied to it.",
       },
       {
-        phrases: ["unchanged", "same state", "only phase", "only a phase", "just a phase", "up to a phase", "phase factor", "not the ancilla", "leaves it", "leaves the ancilla", "left alone", "never changes", "doesn't change", "does not change", "remains", "still |-", "stays in", "multiplied by", "scalar multiple", "doesnt change", "stays the same", "same thing", "nothing happens to it", "global sign", "overall sign", "goes to x", "belongs to", "except a factor"],
+        phrases: ["unchanged", "same state", "only phase", "only a phase", "just a phase", "up to a phase", "phase factor", "not the ancilla", "leaves it", "leaves the ancilla", "left alone", "never changes", "doesn't change", "does not change", "remains", "still |-", "stays in", "multiplied by", "scalar multiple", "doesnt change", "stays the same", "same thing", "nothing happens to it", "global sign", "overall sign", "goes to x", "belongs to", "except a factor", "only a factor", "ray is preserved", "only rescale", "not really different", "except a phase", "except for a phase", "count as a new state", "all that happens is a phase", "factors out"],
         missingFeedback:
           "Now say what that relationship lets the operation do to the ancilla and, crucially, what it does not let it do.",
       },
+    ],
+    // The two lines of algebra that show it, with no words needed.
+    symbolicProofs: [
+      ["x|->=-|->", "(-1)^f(x)|x>|->"],
     ],
     incorrectFeedback: "Take one value of $x$ at a time. $U_f$ then either does nothing to the second qubit or applies $X$ to it. Work out $X|-\\rangle$ and ask whether that is a different state.",
     partialFeedback: "The special relationship between $|-\\rangle$ and X is the first half. Now say what applying an operator to a state in that relationship can and cannot do to it.",

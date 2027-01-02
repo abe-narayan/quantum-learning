@@ -699,14 +699,18 @@ function momentum(size: Frame & { height: number }, props: Props) {
   const to = within(x(spectrum.mean + spectrum.spread), left, right);
   const p = state.params.momentum;
   const spec = state.kind === "tunneling" ? SPECS.tunneling.momentum : SPECS["free-gaussian"].momentum;
+  // The label sits right of the width mark, and left of it near the right edge.
+  const spreadText = `Δp = ${spectrum.spread.toFixed(2)}`;
+  const gap = to - from >= 26 ? 8 : 26;
+  const fits = to + gap + labelWidth(spreadText) <= right;
   return (
     <>
       <Axes plot={plot} />
       <Area plot={plot} data={spectrum.points} />
       <Curve plot={plot} data={spectrum.points} />
       <Width from={from} to={to} y={plot.top + 26} />
-      <Label x={to + (to - from >= 26 ? 8 : 26)} y={plot.top + 31} halo="panel">
-        {`Δp = ${spectrum.spread.toFixed(2)}`}
+      <Label x={fits ? to + gap : from - gap} y={plot.top + 31} anchor={fits ? "start" : "end"} halo="panel">
+        {spreadText}
       </Label>
       {start && (state.kind === "tunneling" || state.kind === "free-gaussian") && (
         <Handle

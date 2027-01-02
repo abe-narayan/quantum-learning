@@ -29,7 +29,7 @@ export const phaseOf1PlusI: NumericProblem = {
     nearMisses: [
       { value: 45, tolerance: 0.5, feedback: "45 is the angle in degrees. The question asks for radians, so multiply by $\\pi/180$." },
       { value: Math.SQRT2, tolerance: 0.02, feedback: "$\\sqrt{2}$ is the modulus, the other half of the polar form. The phase is the angle, not the length." },
-      { value: 1, feedback: "1 is the ratio $b/a$. The phase is the arctangent of that ratio, not the ratio itself." },
+      { value: 1, feedback: "1 is the ratio of the imaginary part to the real part. The phase is the angle whose tangent is that ratio, not the ratio itself." },
     ],
   },
   hints: [

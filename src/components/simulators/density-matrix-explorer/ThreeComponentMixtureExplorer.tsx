@@ -6,7 +6,7 @@ import { blochStateFromAngles, densityMatrixToBlochVector } from "@/lib/quantum/
 import { convexCombination, eigenvaluesHermitian2x2, pureStateDensityMatrix } from "@/lib/quantum/densityMatrix";
 import { SimulatorFrame } from "../shared/SimulatorFrame";
 import { MixturePicture, readoutsOf } from "./MixturePicture";
-import { anglesFromDegrees, fixed, rim, triangleWeights, weightText, type Point } from "./model";
+import { anglesFromDegrees, fixed, radiusText, rim, triangleWeights, weightText, type Point } from "./model";
 
 /* The ensemble of the lesson's worked example: |0⟩, |1⟩ and |+⟩. */
 const [RHO_0, RHO_1, RHO_PLUS] = [0, 180, 90].map((degrees) =>
@@ -50,7 +50,7 @@ export function ThreeComponentMixtureExplorer() {
   ) : (
     <>
       <i>ρ</i> is the balance point of |0⟩ with weight {w0}, |1⟩ with weight {w1} and |+⟩ with weight {wPlus}. It lies{" "}
-      {radius.toFixed(2)} of the way from the center to the rim.
+      {radiusText(radius)} of the way from the center to the rim.
     </>
   );
 

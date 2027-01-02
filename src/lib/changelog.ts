@@ -4,8 +4,8 @@
  *
  * Add an entry at the top when you add a lesson or a simulator, or correct a
  * statement a reader may have learned. "addition" is anything else added to what
- * is there; the "new lessons" email leaves it and the corrections out. Dates are
- * the day of the commit.
+ * is there. The "new lessons" email takes only the entries of kind "new lesson".
+ * Dates are the day of the commit.
  * Server only: it is too big for the client bundle.
  */
 export type ChangeKind = "new lesson" | "new simulator" | "addition" | "correction";
@@ -23,6 +23,14 @@ export type Change = {
 };
 
 export const CHANGELOG: readonly Change[] = [
+  {
+    date: "2027-01-02",
+    kind: "new lesson",
+    title: "New course: How Quantum Physics Began",
+    url: "/courses/how-quantum-physics-began",
+    summary:
+      "Six lessons with school algebra: blackbody radiation and the photoelectric effect, Compton scattering, the Bohr model, matter waves, the uncertainty principle and Schrödinger’s cat.",
+  },
   {
     date: "2027-01-02",
     kind: "correction",

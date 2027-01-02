@@ -131,6 +131,20 @@ those qualifications limits which problems the state is useful for. Today the
 algorithm is derived most cleanly as one instance of
 [The Quantum Singular Value Transformation](/lessons/apex/algorithmic-frontiers/the-quantum-singular-value-transformation).
 
+**The 2009 steps.** Take $A$ Hermitian and write
+$|b\rangle=\sum_j\beta_j|u_j\rangle$ in its eigenbasis, with
+$A|u_j\rangle=\lambda_j|u_j\rangle$.
+
+1. Phase estimation on $e^{iAt}$ writes each eigenvalue into a second
+   register: $\sum_j\beta_j|u_j\rangle|\lambda_j\rangle$.
+2. A rotation controlled by that register gives an extra qubit the amplitude
+   $C/\lambda_j$ on $|1\rangle$, with $C$ no larger than the smallest
+   $|\lambda_j|$.
+3. Phase estimation run backwards empties the eigenvalue register.
+4. Measure the extra qubit and keep the run only if it reads $1$. What is
+   left is proportional to
+   $\sum_j(\beta_j/\lambda_j)|u_j\rangle=A^{-1}|b\rangle$.
+
 ## Inverting A with a polynomial
 
 ### The quantum linear systems problem
@@ -230,6 +244,14 @@ $\kappa$ and $1/\epsilon$ differ between HHL's original 2009 bound and
 later constructions, so citing one specific exponent as "the" cost of the
 algorithm is wrong unless you say which algorithm. The statement that
 holds across them is the polynomial one.
+
+**Keeping the right outcome costs queries too.** The block encoding's ancilla
+reads $0$ with probability $\Vert P(A)|b\rangle\Vert^2$, which can be as small
+as about $c^2$, and $c$ is at most about $1/\kappa$, because
+$P(1/\kappa)\approx c\kappa$ must not exceed $1$. In the worst case amplitude
+amplification then takes about $\kappa$ rounds, and this plain construction
+uses of order $\kappa^2\log(\kappa/\epsilon)$ queries in total. Better methods,
+cited below, bring the power of $\kappa$ down to one.
 
 Compare this to the **classical** cost of solving a general
 $N$-dimensional linear system: $O(N^3)$ for dense Gaussian elimination,
@@ -434,6 +456,11 @@ only $1/4$. For $b=(1,0)^\top$ the state turns from $(1,0)$ to about
 $(0.9487,-0.3162)$. The arrow $|x\rangle$ carries the direction of the
 classical solution and nothing more.
 
+The 2009 steps give the same state. For $A/4$, with eigenvalues $1$ and $1/2$,
+and $C=1/2$, the rotation turns the input $(|+\rangle+|-\rangle)/\sqrt2$ into
+$(\tfrac12|+\rangle+|-\rangle)/\sqrt2=(3|0\rangle-|1\rangle)/4$ on the branch
+that is kept, and the chance of keeping it is $(9+1)/16=0.625$.
+
 ## Common mistakes: readout cost and condition number
 
 <Callout type="mistake">
@@ -508,7 +535,7 @@ $\kappa$ grows with the problem, as well as how $N$ does.
 
    Three trillion queries to the block encoding on the simplified estimate, for a problem whose $\log_2N$ is $20$. Here $\kappa$ is far larger than $1/\epsilon$, so the dropped $\ln\kappa$ is no longer negligible: restoring it gives $\kappa\ln(\kappa/\epsilon)\approx1.5\times10^{13}$, about five times more.
 
-   **The $\mathrm{polylog}(N)$ headline fails here.** The query count depends on $\kappa$ and $\epsilon$, and the $\log N$ sits in the gate cost of each query. Here $\kappa$ scales as $N^2$, so the query count scales as $N^2\log(N/\epsilon)$: *polynomial* in $N$, not polylogarithmic. The per-query $\log N$ factor is still there, but it is irrelevant next to a factor growing as $N^2$. Meanwhile the same tridiagonal system is solvable classically in $O(N)$ time by the Thomas algorithm, so on this problem the quantum method is asymptotically *worse* than the obvious classical one, by roughly a factor of $N$.
+   **The $\mathrm{polylog}(N)$ headline fails here.** The query count depends on $\kappa$ and $\epsilon$, and the $\log N$ sits in the gate cost of each query. Here $\kappa$ scales as $N^2$, so the query count of even a single run scales as $N^2\log(N/\epsilon)$: *polynomial* in $N$, not polylogarithmic. The per-query $\log N$ factor is still there, but it is irrelevant next to a factor growing as $N^2$. Meanwhile the same tridiagonal system is solvable classically in $O(N)$ time by the Thomas algorithm, so on this problem the quantum method is asymptotically *worse* than the obvious classical one, by at least a factor of $N$.
 
    Two mistakes are easy to make here.
 

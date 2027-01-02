@@ -82,6 +82,15 @@ The three-wire circuit below has one of each kind of symbol.
   gate*. Nothing happens to that qubit, and an $I$ goes into the tensor
   product with whatever the other wires are doing.
 
+### Other symbols you will meet
+
+| Symbol | Meaning |
+|---|---|
+| Two $\times$ marks joined by a line | SWAP: the two wires exchange their states |
+| Two filled dots joined to a $\oplus$ | [Toffoli gate](/lessons/quantum-computing/quantum-gates-and-circuits/universal-quantum-computation): the target flips only when both controls are $1$ |
+| A hollow circle in place of a filled dot | A control that acts when its qubit is $0$ |
+| A double line | A classical bit, such as a measurement result; a gate it controls acts only when the bit is $1$ |
+
 ### From diagram to operator expression
 
 A circuit is read left to right, but the corresponding operator product,
@@ -267,7 +276,8 @@ product, needed to keep the dimensions consistent.
    each basis state produces the columns of its matrix directly. For two
    qubits that is four runs per circuit.
 
-   The one allowance to make is global phase. If $U_2 = e^{i\gamma}U_3$ the
+   The one allowance to make is global phase. Call the two matrices $U_2$ and
+   $U_3$, after their column counts. If $U_2 = e^{i\gamma}U_3$ the
    circuits are physically identical, since every measurement probability
    is unchanged, so the test is whether $U_2^\dagger U_3$ is a
    multiple of the identity rather than exactly the identity. Concretely,

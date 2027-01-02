@@ -75,6 +75,7 @@ export function TransmonLadders() {
       caption="Energy levels of a plain LC circuit and of a transmon. Each upright arrow is as long as one photon of a drive tuned to the 0→1 gap. On the left it fits every rung; on the right it fits only the bottom one and overshoots the others. The frequencies are illustrative, and the shortfall of the upper transmon gaps is drawn four times larger than scale."
     >
       <FigureCanvas
+        shrink
         label="Two energy ladders with levels 0 to 3. The LC circuit's three gaps are all 5.00 GHz, so a 5.00 GHz drive photon fits each one. The transmon's gaps are 5.00, 4.75 and 4.50 GHz, so the same photon fits only the 0 to 1 gap."
         draw={draw}
         widths={[350, 560]}

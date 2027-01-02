@@ -41,7 +41,7 @@ and crosstalk has no single-qubit version.
   src="/images/photos/a-quantum-simulator-based-on-11-superconducting-qubits.webp"
   width={1280}
   height={874}
-  alt="An electron micrograph of a real superconducting chip with 11 transmon qubits connected in a chain by coplanar microwave resonators"
+  alt="Gray electron micrograph, seen at a slant, of a superconducting chip covered in blocks of long folded lines, part of a chain of 11 transmon qubits joined by coplanar microwave resonators"
   caption="An 11-qubit superconducting chip. The qubits sit close enough, sharing resonators and drive lines, that a pulse aimed at one is never perfectly isolated from its neighbors. This physical proximity is where crosstalk comes from."
   title="A quantum simulator based on 11 superconducting qubits"
   credit="FMN Laboratory, Bauman Moscow State Technical University"
@@ -73,7 +73,9 @@ rather than a device-wide one.
 This lesson follows the leak from a pulse. There is also crosstalk that needs
 no pulse at all: two coupled superconducting qubits can shift each other's
 frequency all the time, by an amount that depends on the other's state. It is
-called ZZ crosstalk, and tunable couplers are one way to suppress it.
+called ZZ crosstalk, and tunable couplers are one way to suppress it. It grows
+with waiting time: an unwanted shift of 50 kHz costs a qubit in an equal
+superposition about 2.4% of its fidelity in 1 μs.
 
 <PredictBeforeReveal
   question="A neighbor picks up a leaked rotation through a small angle $\epsilon$. If $\epsilon$ doubles from 0.05 to 0.1 radians, what happens to the fidelity lost, 1 − F?"
@@ -106,6 +108,11 @@ $$
 $$
 
 </LabeledEquation>
+
+The gate on qubit 0 is taken to be perfect, so the cosine comes from the
+neighbor alone. It should stay in $|0\rangle$ but ends in
+$\cos(\epsilon/2)|0\rangle-i\sin(\epsilon/2)|1\rangle$, whose overlap with
+$|0\rangle$ is $\cos(\epsilon/2)$.
 
 <LeakSweep />
 
@@ -161,6 +168,11 @@ that the per-gate fidelities multiply. The figure takes a larger leak,
 $\epsilon=0.1$ rad, to make the difference visible:
 
 <ErrorAccumulation mode="fidelity" />
+
+The same-sign case is also a way to measure a leak. At $\epsilon=0.05$, a
+neighbor that starts in $|0\rangle$ reads 1 with probability 0.06% after one
+gate, which is lost under readout error, but with probability
+$\sin^2(N\epsilon/2)\approx71\%$ after $N=40$.
 
 ## Common mistakes
 
@@ -387,7 +399,7 @@ per-operation errors is what error correction is for.
 
    It is tempting to expect the tradeoff to net out, on the reasoning
    that shorter distances also mean faster gates, so fewer nanoseconds of
-   exposure per operation. Exposure time is not what sets this error.
+   exposure per operation. Exposure time is not what sets a pulse's leak.
    The leak angle $\epsilon$ is accumulated over the gate, and a stronger
    coupling driven for a shorter time delivers a comparable rotation,
    which means faster gates don't win anything back.

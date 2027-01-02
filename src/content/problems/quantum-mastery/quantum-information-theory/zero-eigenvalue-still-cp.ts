@@ -22,12 +22,12 @@ export const zeroEigenvalueStillCp: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["psd", "positive semi-definite", "semi-definite", "semidefinite", "non-negative", "nonnegative", "not strictly positive", "greater than or equal", "at or above zero", "zero is allowed", "zeros are allowed", "zero eigenvalues are allowed", "allows zero", "permits zero", "allowed to be zero", "no negative", "not negative", "0 is fine", "zero is fine", "can be zero"],
+        phrases: ["psd", "positive semi-definite", "semi-definite", "semidefinite", "non-negative", "nonnegative", "not strictly positive", "greater than or equal", "at or above zero", "zero is allowed", "zeros are allowed", "zero eigenvalues are allowed", "allows zero", "permits zero", "allowed to be zero", "no negative", "not negative", "0 is fine", "zero is fine", "can be zero", "J >= 0", "eigenvalues >= 0", "zero or bigger"],
         missingFeedback:
           "Restate the exact condition the lesson proved for complete positivity, in terms of what the Choi matrix's eigenvalues have to satisfy. Be careful about which inequality it is.",
       },
       {
-        phrases: ["rank", "minimal kraus", "two kraus", "2 kraus", "operators is two", "operators is 2", "fewer kraus operators", "not all eigenvectors needed", "fewer than", "contributes nothing", "no contribution", "drops out", "only 2", "only two", "zero kraus", "drop them", "have two"],
+        phrases: ["rank", "minimal kraus", "two kraus", "2 kraus", "operators is two", "operators is 2", "fewer kraus operators", "not all eigenvectors needed", "fewer than", "contributes nothing", "no contribution", "drops out", "only 2", "only two", "drop them", "have two", "fewer kraus", "operator is zero", "operator is just zero", "of them vanish", "no Kraus operator", "two are enough"],
         missingFeedback:
           "The condition is stated correctly. What is still missing is the consequence for the channel. Rebuild the Kraus operators from the eigendecomposition and ask what the one attached to a vanishing eigenvalue gets multiplied by, and therefore how many operators the channel truly needs.",
       },

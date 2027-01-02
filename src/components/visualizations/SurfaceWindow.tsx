@@ -100,6 +100,7 @@ export function SurfaceWindow() {
       caption="A window into the middle of a larger lattice, so no boundary is shown. Dots are data qubits. The tile with level lines is the Z check on the center vertex, the tile with crossed lines is the X check on the upper left face, and the two ringed qubits belong to both."
     >
       <FigureCanvas
+        shrink
         label="Three by three vertices of a surface-code lattice with a data qubit on each of the twelve edges. The Z check on the center vertex covers the four qubits on the edges that meet it. The X check on the upper left face covers the four qubits around that face. Two qubits are in both checks."
         draw={draw}
         widths={[350, 620]}

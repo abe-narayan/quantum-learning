@@ -36,18 +36,21 @@ export const weight2ErrorLogicalFlip: NumericProblem = {
       {
         value: 0.6,
         feedback:
-          "0.6 is the original $\\alpha$, which is what you would get if recovery had worked. A weight-2 error is outside the code's distance, and the decoder's best guess completes a logical X rather than undoing the error.",
+          "0.6 is the original $\\alpha$, which is what you would get if recovery had worked. Two bit flips are more than this code can correct, and the decoder's best guess completes a logical X rather than undoing the error.",
       },
-      { value: 0, feedback: "The state is still normalized after recovery: no amplitude is destroyed, it is only moved. Ask which basis state the net $X_0X_1X_2$ carries $|111\\rangle$ onto." },
+      { value: 0, feedback: "0 is what you get by stopping right after the error: $X_0X_1$ leaves the state on $|110\\rangle$ and $|001\\rangle$, with nothing on $|000\\rangle$. Recovery still has to act: read the syndrome and apply the correction it calls for." },
     ],
   },
   hints: [
-    { text: "The syndrome for $X_0X_1$ is (0,1), which the decode table reads as 'qubit 2'." },
-    { text: "Applying $X_2$ to the already-corrupted state combines with $X_0X_1$ to give a net $X_0X_1X_2$." },
-    { text: "$X_0X_1X_2$ swaps $|000\\rangle$↔$|111\\rangle$. So the recovered $|000\\rangle$ amplitude is whichever original amplitude sat on $|111\\rangle$; check whether that was $\\alpha$ or $\\beta$." },
+    { text: "Work out which of the two parity checks, $Z_0Z_1$ and $Z_1Z_2$, notices the two flips. The decoder sees only that syndrome." },
+    { text: "The syndrome for $X_0X_1$ is (0,1), which the decode table reads as 'qubit 2', so the decoder applies $X_2$ on top of the error." },
+    { text: "The error and the correction together are $X_0X_1X_2$, which flips all three qubits. Apply it to $\\alpha|000\\rangle +\\beta|111\\rangle$ and read what now sits on $|000\\rangle$." },
   ],
   solution: {
-    steps: [{ description: "The net applied error becomes $X_0X_1X_2$, swapping the roles of $\\alpha$ and $\\beta$: the $|000\\rangle$ amplitude becomes 0.8 (originally $\\beta$)." }],
+    steps: [
+      { description: "$X_0X_1$ leaves the parity checked by $Z_0Z_1$ unchanged and flips the one checked by $Z_1Z_2$. The syndrome is (0,1), which the decoder reads as a flip of qubit 2, so it applies $X_2$." },
+      { description: "The net applied operator is $X_0X_1X_2$, swapping the roles of $\\alpha$ and $\\beta$: the $|000\\rangle$ amplitude becomes 0.8 (originally $\\beta$)." },
+    ],
     finalAnswer: "0.8",
   },
   explanation: {

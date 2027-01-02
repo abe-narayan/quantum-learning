@@ -22,14 +22,14 @@ export const whyRxNeedsFullTurnOnOne: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["not on the x-axis", "off the x-axis", "off axis", "off-axis", "perpendicular", "not on the rotation axis", "not the rotation axis", "z-axis", "z axis", "different axis", "away from the axis", "at right angles", "orthogonal to the x", "not along the x", "not aligned", "does not lie on", "doesn t lie on", "not lying on", "not on the axis", "off the rotation axis", "1 is not on it", "pole is off", "great circle", "90 degrees from", "along z"],
+        phrases: ["not on the x-axis", "off the x-axis", "off axis", "off-axis", "perpendicular", "not on the rotation axis", "not the rotation axis", "z-axis", "z axis", "different axis", "away from the axis", "at right angles", "orthogonal to the x", "not along the x", "not aligned", "does not lie on", "doesn t lie on", "not lying on", "not on the axis", "off the rotation axis", "1 is not on it", "pole is off", "great circle", "90 degrees from", "90 degrees away", "along z", "isnt on the axis", "isnt on the x axis", "only points on the x axis", "only points on the axis", "bottom", "goes sideways", "spinning stick", "not an eigenstate", "orthogonal", "not lie on", "is vertical", "on the rim", "goes down to up", "through the north pole", "on |0>", "south pole goes", "arrow really swings", "every angle short of"],
         missingFeedback:
           "Say where $|1\\rangle$ sits relative to the axis Rx turns about. That position is why it moves at all.",
       },
       // Bare "2π" strips to the token "2", which matched any answer containing
       // the digit 2. Each phrase below pairs the angle with a word.
       {
-        phrases: ["full circle", "2pi", "2π rotation", "2π about", "complete revolution", "complete circle", "full turn", "full rotation", "360", "traces a whole circle", "closes only after a whole turn", "whole circle", "entire circle", "full revolution", "whole revolution", "360 degrees", "all the way around", "all the way round", "whole loop", "complete rotation", "2 pi"],
+        phrases: ["full circle", "2pi", "2π rotation", "2π about", "complete revolution", "complete circle", "full turn", "full rotation", "360", "traces a whole circle", "closes only after a whole turn", "whole circle", "entire circle", "full revolution", "whole revolution", "360 degrees", "all the way around", "all the way round", "whole loop", "complete rotation", "2 pi", "all the way", "big loop", "big circle", "whole lap", "whole round", "one whole", "full spin", "period 2 pi", "only at 2 pi", "other half too", "goes round", "go round", "have to go 360", "has to go 360"],
         missingFeedback:
           "You have said where the point sits. Now describe the path it follows under Rx, and say how much of that path has to be covered before it lands back where it began.",
       },
@@ -58,7 +58,7 @@ export const whyRxNeedsFullTurnOnOne: ConceptualProblem = {
     correctIdea: "Only points sitting exactly on a rotation's own axis are fixed by that rotation; every other point traces a circle and needs a full $2\\pi$ to return.",
     whyCorrect: "This is the same reasoning Rz's effect on $\\theta$ used, applied to a different axis: $|1\\rangle$ is fixed by Rz (it's on the $z$-axis) but not by Rx (it isn't on the $x$-axis).",
     whyWrong: [
-      "Assuming any rotation returns a point to itself after $\\pi$, by analogy with X, Y, Z each squaring to the identity. That is a fact about those particular $\\pi$-rotations, not about sweep angles in general.",
+      "Assuming any rotation returns a point to itself after $\\pi$, because X, Y and Z each square to the identity. Each of those gates is already a $\\pi$ turn, so squaring one makes two of them: that is $2\\pi$, not $\\pi$.",
       "Confusing 'fixed by the rotation' with 'moved, then eventually returning'. Under Rx, $|1\\rangle$ is the second case.",
     ],
   },

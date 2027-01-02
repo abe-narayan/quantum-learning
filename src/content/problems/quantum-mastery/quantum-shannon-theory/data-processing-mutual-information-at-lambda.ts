@@ -31,9 +31,9 @@ export const dataProcessingMutualInformationAtLambda: NumericProblem = {
     ],
   },
   hints: [
-    { text: "At $\\lambda=0.6$, the outer block's eigenvalues are $1-\\lambda/2=0.7$ and $\\lambda/2=0.3$ (the two zero eigenvalues from the empty middle block contribute nothing)." },
-    { text: "$S(AB')$ is exactly the binary entropy $h(0.3) = -0.7\\log_2 0.7 - 0.3\\log_2 0.3$." },
-    { text: "Dephasing never touches populations, so both marginals stay maximally mixed ($S_A=S_B=1$ bit) for every $\\lambda$." },
+    { text: "Start inside $S(AB')$: work out $\\lambda/2$ and $1-\\lambda/2$ at $\\lambda = 0.6$. These are the two nonzero eigenvalues of the joint state." },
+    { text: "So $S(AB') = -0.7\\log_2 0.7 - 0.3\\log_2 0.3$. Evaluate both terms with base-2 logarithms." },
+    { text: "Subtract $S(AB')$ from 2. The 2 is the sum of the entropies of the two single qubits: dephasing never touches populations, so each keeps 1 bit." },
   ],
   solution: {
     steps: [
@@ -45,11 +45,11 @@ export const dataProcessingMutualInformationAtLambda: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "Once $S(AB')$ is known from the two nonzero eigenvalues of the outer block, mutual information is immediate: $I(A{:}B')=S_A+S_B-S(AB')$, and dephasing never touches either single-qubit marginal, so $S_A=S_B=1$ bit stays fixed at every $\\lambda$.",
+      "Dephasing one half of a Bell pair leaves each single qubit completely mixed, with 1 bit of entropy, but turns the pure joint state into a mixed one. The entropy the joint state gains is exactly the mutual information the pair loses.",
     whyCorrect:
       "This matches the lesson's fully worked closed form $I(A{:}B')=2-h(\\lambda/2)$, and the resulting value (~1.119 bits) sits strictly between the lesson's printed $\\lambda=0.4$ (1.278 bits) and $\\lambda=0.8$ (1.029 bits) table entries, confirming the monotonic decrease the data-processing inequality demands.",
     whyWrong: [
-      "Using the diagonal entries (0.5, 0.5) as if they were the joint state's eigenvalues instead of diagonalizing the outer block gives $S(AB') = 1$ for every $\\lambda$, which is only correct in the fully-dephased limit $\\lambda=1$, not at $\\lambda = 0.6$.",
+      "Using the diagonal entries (0.5, 0.5) as if they were the joint state's eigenvalues ignores the coherences between $|00\\rangle$ and $|11\\rangle$. It gives $S(AB') = 1$ for every $\\lambda$, which is only correct in the fully-dephased limit $\\lambda=1$, not at $\\lambda = 0.6$.",
     ],
   },
 };

@@ -34,7 +34,7 @@ export const ionGateBudgetComputation: NumericProblem = {
   hints: [
     { text: "The two times are quoted in different units, so convert before dividing. Microseconds work well here." },
     { text: "2 s = 2,000,000 μs; the gate time is already in microseconds." },
-    { text: "Divide the coherence time by the gate time. The answer should come out far larger than a superconducting device's budget, which is the platform contrast in play." },
+    { text: "Divide the coherence time by the gate time, with both in microseconds." },
   ],
   solution: {
     steps: [{ description: "2 s / 200 μs = 2×10⁶ μs / 200 μs = 10⁴ = 10,000 gates." }],
@@ -42,7 +42,7 @@ export const ionGateBudgetComputation: NumericProblem = {
   },
   explanation: {
     correctIdea: "Dividing coherence time by gate time gives the gate budget for any platform, not just one set of numbers.",
-    whyCorrect: "Coherence time over gate time counts how many gates fit before coherence is gone. Trapped ions' long coherence buys a large budget in spite of their slow gates, which is why platforms are compared on the ratio rather than on either duration.",
-    whyWrong: ["Forgetting to convert units consistently (mixing seconds and microseconds without conversion) would give an answer off by a large, incorrect factor."],
+    whyCorrect: "Coherence time over gate time counts how many gates fit within one coherence time. Trapped ions' long coherence buys a large budget in spite of their slow gates, which is why platforms are compared on the ratio rather than on either duration.",
+    whyWrong: ["Forgetting to convert units consistently (mixing seconds and microseconds without conversion) would give an answer off by a factor of a million."],
   },
 };

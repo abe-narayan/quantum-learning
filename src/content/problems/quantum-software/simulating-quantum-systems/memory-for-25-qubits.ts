@@ -31,9 +31,9 @@ export const memoryFor25Qubits: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$2^{25}$ = 33,554,432." },
-    { text: "Each complex amplitude takes 16 bytes (two doubles), so multiply the amplitude count by 16." },
-    { text: "Work the product out in full: the question asks for an exact byte count. Sanity check the scale against the lesson's ranges, which put 25 qubits at roughly half a gigabyte." },
+    { text: "Start with the number of amplitudes: it is $2^{n}$ with $n = 25$." },
+    { text: "$2^{25} = 2^{5} \\times 2^{10} \\times 2^{10}$, which is $32 \\times 1024 \\times 1024 = 33{,}554{,}432$ amplitudes." },
+    { text: "Each amplitude takes 16 bytes (two 8-byte numbers, real and imaginary). Work the product out in full: the question asks for an exact byte count." },
   ],
   solution: {
     steps: [{ description: "$16 \\times 2^{25}$ = 16 × 33,554,432 = 536,870,912 bytes = 512 MiB (≈537 MB)." }],

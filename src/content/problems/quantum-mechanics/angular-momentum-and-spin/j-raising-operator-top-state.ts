@@ -29,19 +29,22 @@ export const jRaisingOperatorTopState: NumericProblem = {
     value,
     tolerance: 0.01,
     nearMisses: [
-      { value: 1.7320508075688772, tolerance: 0.01, feedback: "$\\sqrt{3}$ is the raising coefficient one rung down, at $m = 1/2$. At the top rung the quantity under the root, $j(j+1) - m(m+1)$, is what has to be evaluated." },
+      { value: 1.7320508075688772, tolerance: 0.01, feedback: "$\\sqrt{3}$ is what comes out with $m(m-1)$ under the root, which belongs to the lowering operator, or from the raising coefficient one rung down, at $m = 1/2$. Here the quantity under the root is $j(j+1) - m(m+1)$, at the top rung." },
       { value: 1.9364916731037085, tolerance: 0.01, feedback: "That is $\\sqrt{j(j+1)}$, the length of the total angular momentum vector. It is not what the raising operator produces from the top rung." },
       { value: 1.5, tolerance: 0.01, feedback: "1.5 is m itself. The question asks for the length of the vector J+ returns, not the quantum number labeling the state it acted on." },
     ],
-    incorrectFeedback: "Think about what the boundedness derivation requires of the top rung: if J+ produced anything of nonzero length there, one more application would push m past its bound. Your numeric answer should reflect that requirement.",
+    incorrectFeedback: "At the top rung $m$ already equals $j$. Put that value of $m$ into the raising coefficient $\\hbar\\sqrt{j(j+1) - m(m+1)}$.",
   },
   hints: [
     { text: "$J_+$ raises $m$ by one unit. Ask what state it would have to hand back here, and whether the spectrum of $J_z$ contains such a state at all." },
-    { text: "The squared length of $J_+|j,m\\rangle$ is $j(j+1) - m(m+1)$, which cannot be negative, so $m(m+1) \\le j(j+1)$ and $m$ is capped at $j$. A state with $m = j+1$ would break that cap, so the algebra cannot let $J_+$ produce one." },
-    { text: "The raising coefficient is $\\sqrt{j(j+1) - m(m+1)}$. Evaluate it at $m = j = 3/2$ and report the magnitude that leaves." },
+    { text: "The squared length of $J_+|j,m\\rangle$ is $\\hbar^{2}[j(j+1) - m(m+1)]$, which cannot be negative, so $m(m+1) \\le j(j+1)$ and $m$ is capped at $j$. A state with $m = j+1$ would break that cap, so the algebra cannot let $J_+$ produce one." },
+    { text: "The raising coefficient is $\\hbar\\sqrt{j(j+1) - m(m+1)}$. Evaluate it at $m = j = 3/2$ and report the magnitude that leaves." },
   ],
   solution: {
-    steps: [{ description: "By the boundedness argument, J+ must annihilate the top rung exactly, so the resulting magnitude is 0." }],
+    steps: [
+      { description: "At the top rung $m = j = 3/2$, so the two terms under the root of the raising coefficient are equal.", latex: "\\hbar\\sqrt{\\tfrac32\\cdot\\tfrac52 - \\tfrac32\\cdot\\tfrac52} = 0" },
+      { description: "So $J_+|3/2, 3/2\\rangle$ is the zero vector, and its magnitude is 0." },
+    ],
     finalAnswer: "0",
   },
   explanation: {

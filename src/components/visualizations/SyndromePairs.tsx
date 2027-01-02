@@ -148,7 +148,8 @@ export function SyndromePairs() {
       caption="Each pair of check readings (Z₀Z₁, then Z₁Z₂) comes from two X error patterns that differ by X on all three qubits. The decoder undoes the one with fewer flips; if the other one happened, the correction completes a logical X. Squares mark flipped qubits, and the shaded row is the case above."
     >
       <FigureCanvas
-        label="The four syndromes of the bit-flip code. Checks 0 and 0: no error is restored, X on all three qubits becomes a logical X. Checks 1 and 0: decoder applies X0; X0 is restored, X1 X2 becomes logical X. Checks 1 and 1: decoder applies X1; X1 is restored, X0 X2 becomes logical X. Checks 0 and 1: decoder applies X2; X2 is restored, X0 X1 becomes logical X."
+        shrink
+        label="The four syndromes of the bit-flip code. Checks 0 and 0: decoder applies nothing; with no error the state is intact, X on all three qubits is a logical X. Checks 1 and 0: decoder applies X0; X0 is restored, X1 X2 becomes logical X. Checks 1 and 1: decoder applies X1; X1 is restored, X0 X2 becomes logical X. Checks 0 and 1: decoder applies X2; X2 is restored, X0 X1 becomes logical X."
         draw={draw}
         widths={[350, 900]}
       />

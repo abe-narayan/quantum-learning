@@ -34,6 +34,10 @@ Ask where the electron in a hydrogen atom is, and quantum mechanics answers with
 
 The function that answers that question is $\psi(x)$, the
 <Term id="wavefunction">wavefunction</Term>.
+It assigns one complex number to every position $x$, and
+$|\psi(x)|^2\,dx$ is the probability of finding the particle between $x$
+and $x+dx$.
+
 A finite list of amplitudes is enough to describe a
 qubit, or three qubits, or any number of qubits: $\mathbb{C}^2$,
 $\mathbb{C}^8$, always some finite dimension with one number per <Term id="basis">basis</Term>
@@ -109,9 +113,13 @@ $$
 $$
 
 This is a Riemann sum turning into an integral.
-The state itself, $|\psi\rangle = \sum_i c_i |x_i\rangle = \sum_i
-\psi(x_i)\sqrt{\Delta x}\,|x_i\rangle$, becomes (informally, dividing
-through the bookkeeping of the limit)
+The state itself is $|\psi\rangle = \sum_i c_i |x_i\rangle = \sum_i
+\psi(x_i)\sqrt{\Delta x}\,|x_i\rangle$. To write this as a Riemann sum,
+rescale each grid state to $|u_i\rangle = |x_i\rangle/\sqrt{\Delta x}$, so
+that $|\psi\rangle = \sum_i \psi(x_i)\,|u_i\rangle\,\Delta x$. The overlap
+$\langle u_i|u_j\rangle = \delta_{ij}/\Delta x$ grows without bound for
+$i=j$, while $\sum_j \langle u_i|u_j\rangle\,\Delta x$ stays equal to $1$.
+Writing $|x\rangle$ for the rescaled state at $x$, the limit is (informally)
 
 $$
 |\psi\rangle = \int \psi(x)\,|x\rangle\,dx
@@ -142,11 +150,11 @@ integral into a single one in every position-space calculation from here
 on.
 
 A computer works on this grid too. The Wavefunction simulator keeps
-$\Delta x$ finite, and the amplitudes it stores are
+$\Delta x$ finite, and the numbers it stores are
 $\psi(x_1),\ldots,\psi(x_N)$.
 
 You can watch the limit happen. Drag the slider to add cells, and the bars
-fuse into a smooth curve while their total area stays at 1.
+fuse into a smooth curve while their total area stays close to 1.
 
 <DiscretizationLimit ariaLabel="Bars for the cells of a grid under a bell-shaped probability density. As the number of cells grows, the bars become thinner and their tops follow the smooth curve" />
 
@@ -211,6 +219,18 @@ The same formula at three widths shows the density climbing past 1 as the
 region shrinks.
 
 <TopHatDensities />
+
+**What is the chance of finding the particle between $a$ and $b$?** Add the
+small pieces $|\psi(x)|^2\,dx$ over that stretch:
+
+$$
+P(a \le x \le b) = \int_a^b |\psi(x)|^2\,dx
+$$
+
+For example, $\psi(x) = \sqrt{3}\,x$ on $[0, 1]$ and $0$ elsewhere is
+normalized, because $\int_0^1 3x^2\,dx = 1$. The chance of finding the
+particle in the right half is
+$\int_{1/2}^1 3x^2\,dx = 1 - \tfrac18 = \tfrac78$.
 
 ## Two ways to misread $\psi(x)$
 

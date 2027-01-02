@@ -47,7 +47,7 @@ export const pvmOutcomeProbability: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "Identify which eigenvalues satisfy $\\lambda_i \\le 1.5$.", latex: "\\begin{gathered} \\lambda=1 \\text{ qualifies}, \\;\\lambda=2 \\text{ does not} \\\\ \\Rightarrow E(1.5)=P_1 \\end{gathered}" },
+      { description: "Identify which eigenvalues satisfy $\\lambda_i \\le 1.5$. Call $P_1$ and $P_2$ the projectors onto the eigenspaces of eigenvalue 1 and 2.", latex: "\\begin{gathered} \\lambda=1 \\text{ qualifies}, \\;\\lambda=2 \\text{ does not} \\\\ \\Rightarrow E(1.5)=P_1 \\end{gathered}" },
       {
         description: "Apply $P_1$ to $|\\psi\\rangle$ and take the squared norm.",
         latex: "\\begin{gathered} P_1|\\psi\\rangle = \\tfrac{1}{\\sqrt3}(|0\\rangle+|1\\rangle), \\\\ \\|P_1\\psi\\|^2 = \\tfrac13+\\tfrac13=\\tfrac23 \\end{gathered}",
@@ -57,7 +57,7 @@ export const pvmOutcomeProbability: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "$E(1.5)$ is the staircase PVM evaluated just past the first eigenvalue and before the second, so it equals $P_1$ exactly. The general $P(\\text{outcome}\\in\\Delta) = \\langle\\psi|E(\\Delta)|\\psi\\rangle$ formula then reduces to summing the squared amplitudes on the eigenspaces with eigenvalue ≤ 1.5.",
+      "$E(1.5)$ is the staircase PVM (projection-valued measure) evaluated past the first eigenvalue and before the second, so it equals the projector $P_1$ onto the eigenvalue-1 eigenspace exactly. The general $P(\\text{outcome}\\in\\Delta) = \\langle\\psi|E(\\Delta)|\\psi\\rangle$ formula then reduces to summing the squared amplitudes on the eigenspaces with eigenvalue ≤ 1.5.",
     whyCorrect: "Applying $P_1$ to the state vector and taking the squared norm gives the same value.",
     whyWrong: [
       "Including the $\\lambda = 2$ eigenspace would give $P(\\text{outcome} \\le 1.5) = 1$, which is wrong: $\\lambda = 2$ is strictly greater than 1.5, so $E(1.5)$ must exclude $P_2$.",

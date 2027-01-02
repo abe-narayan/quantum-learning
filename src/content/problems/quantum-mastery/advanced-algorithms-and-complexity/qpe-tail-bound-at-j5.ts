@@ -27,7 +27,7 @@ export const qpeTailBoundAtJ5: NumericProblem = {
     incorrectFeedback: "Check the half-step correction: the denominator uses $|j|-1/2$, not $|j|$. The order of operations matters too: square the bracketed quantity before multiplying by 4. If your bound came out larger than a few percent, one of those two steps went astray.",
     nearMisses: [
       { value: 0.01, tolerance: 0.0002, feedback: "$0.01 = 1/(4\\cdot 5^2)$ uses $|j|$ where the derivation uses $|j| - 1/2$. The half-step makes the bound slightly looser, not tighter." },
-      { value: 1 / (4 * 5.5 ** 2), tolerance: 0.0002, feedback: "The half-step is subtracted, not added: the denominator uses $|j| - 1/2 = 4.5$." },
+      { value: 1 / (4 * 5.5 ** 2), tolerance: 0.0004,feedback: "The half-step is subtracted, not added: the denominator uses $|j| - 1/2 = 4.5$." },
       { value: 0.05, tolerance: 0.002, feedback: "0.05 is $1/(4|j|)$, missing the square. The bound falls off quadratically with distance from the best estimate." },
     ],
   },

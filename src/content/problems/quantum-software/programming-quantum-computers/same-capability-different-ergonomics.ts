@@ -34,7 +34,7 @@ export const sameCapabilityDifferentErgonomics: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Separate two questions: what a framework can express, and how much work it takes you to express it." },
-    { text: "All three compile down to the same gate model and can emit and consume OpenQASM." },
+    { text: "All three compile down to the same gate model and can emit and consume OpenQASM, a text format for circuits." },
     { text: "A real difference in capability would mean some circuit one SDK can run and another cannot express at all." },
   ],
   solution: {

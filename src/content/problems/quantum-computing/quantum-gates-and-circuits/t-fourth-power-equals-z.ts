@@ -34,8 +34,8 @@ export const tFourthPowerEqualsZ: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "No phase tolerance is even needed here: $T=\\text{diag}(1,e^{i\\pi/4})$, so $T^4=\\text{diag}(1,e^{i\\pi})=\\text{diag}(1,-1)$, which is the Z matrix exactly, entry for entry.",
-      c: "$T^2=S$ is only two applications; $T^4=(T^2)^2=S^2=Z$ needs all four.",
+      b: "A leftover global phase is what the rotation $R_z(\\pi/4)=\\text{diag}(e^{-i\\pi/8},e^{i\\pi/8})$ would give: its fourth power is $-iZ$. The $T$ here is $\\text{diag}(1,e^{i\\pi/4})$, so raise its own two entries to the fourth power and compare them with $Z=\\text{diag}(1,-1)$.",
+      c: "$S=\\text{diag}(1,i)$ is what two applications of $T$ give, since $(e^{i\\pi/4})^2=i$. Four applications are two of those in a row.",
       d: "$T$ is diagonal with a rational-multiple-of-$\\pi$ phase ($\\pi/4$), so it has finite order: $T^8=I$ exactly (checked directly: $\\text{diag}(1,e^{i\\pi/4})^8=\\text{diag}(1,e^{i2\\pi})=\\text{diag}(1,1)=I$).",
     },
     defaultIncorrectFeedback:

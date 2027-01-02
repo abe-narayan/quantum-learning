@@ -36,6 +36,11 @@ export const lessonMeta = {
   produce that.
 </LessonHook>
 
+In classical probability, the chances of two exclusive routes to an outcome
+add: $P=P_1+P_2$. Quantum mechanics gives each route a complex number, its
+amplitude, and adds those before squaring: $P=|\psi_1+\psi_2|^2$. That can be
+smaller than either route alone would give, even zero.
+
 ## The double-slit experiment
 
 Richard Feynman once called the <Term id="double-slit-experiment">double-slit experiment</Term> "a phenomenon
@@ -53,7 +58,7 @@ are easy to see, because sunlight makes them.
   src="/images/photos/double-slit-interference.webp"
   width={1280}
   height={1375}
-  alt="A row of alternating bright and dark vertical bands cast by sunlight, brightest at the center of the row and fading toward both edges, with the dark gaps between bands as wide as the bright ones"
+  alt="A row of alternating bright and dark vertical bands cast by sunlight, a white one brightest at the center and colored ones fading toward both edges, with the dark gaps between bands as wide as the bright ones"
   caption="A real double-slit interference pattern, produced here by sunlight passing through two slits about 1 cm long and 0.5 mm apart. The dark bands cannot be explained if each particle of light takes one slit and is unaffected by the other: light reaches them through either slit alone, and stops when both are open."
   title="Double slit interference"
   credit="Aleksandr Berdnikov / Wikimedia Commons"
@@ -78,7 +83,9 @@ either one alone would have put particles there.
 
 Akira Tonomura's group watched this happen with electrons, using an electron
 biprism in place of two slits. Each electron leaves a single dot, and the
-fringes only appear once many dots have piled up.
+fringes only appear once many dots have piled up. To work out the wavelength of
+such an electron from its speed, see
+[Matter Waves and the de Broglie Wavelength](/lessons/quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength).
 
 <ExternalFigure
   src="/images/photos/double-slit-experiment-results-tonomura-four.webp"
@@ -108,8 +115,9 @@ $$
 
 where $P_1, P_2$ are the probabilities with only that one slit open. This
 is the classical addition rule <Sym name="classical" /> for two alternatives. It doesn't matter *what* hidden fact determines which slit a
-given particle used, or whether you know it. As long as some definite
-fact exists, probabilities of exclusive alternatives add.
+given particle used, or whether you know it. As long as some definite fact
+exists, and a particle going through one slit behaves the same whether the
+other is open or shut, the probabilities of the two alternatives add.
 
 ### The quantum rule: add amplitudes, then square
 
@@ -133,7 +141,8 @@ $$
 \end{aligned}
 $$
 
-The difference is all in the cross terms. The classical addition rule has
+Here $\psi^*$ is the complex conjugate of $\psi$. The difference is all in the
+cross terms. The classical addition rule has
 none, while $\lvert\psi_1+\psi_2\rvert^2$ always has them, and their size
 and sign are set by the <Term id="global-relative-phase">relative phase</Term> between the two
 amplitudes. Where the cross terms are positive, the pattern brightens
@@ -191,6 +200,16 @@ the first. Turn it and watch the three rows of the table go by.
 
 <PathPhasors />
 
+### Where on the screen are the bright bands?
+
+The cross terms add up to $2|\psi_1||\psi_2|\cos\theta$, and $\theta$ comes from
+distance. If the slits send out their waves in step and one path is longer by
+$\Delta$, then $\theta=2\pi\Delta/\lambda$, where $\lambda$ is the wavelength.
+Bright bands sit where $\Delta$ is a whole number of wavelengths. For slits $d$
+apart and a screen at a much larger distance $L$, a spot $x$ from the center has
+$\Delta\approx xd/L$, so neighboring bright bands are $\lambda L/d$ apart. Red
+laser light with $\lambda=633$ nm, $d=0.25$ mm and $L=2$ m gives $5.1$ mm.
+
 ### Why a path that ignores the other slit cannot explain this
 
 Suppose, to save the classical picture, that each particle does travel
@@ -221,8 +240,8 @@ pile up where the amplitude rule says they should. Molecules of nearly
 2000 atoms interfere too, in a multi-grating interferometer.
 
 Nothing in the argument above required you to stay ignorant of which slit
-the particle used; the classical rule assumed only
-that some definite fact existed, known or not. So put a detector at the
+the particle used; the classical rule assumed only a definite path, known or
+not, that takes no notice of the other slit. So put a detector at the
 slits and find out which one it was.
 
 <PredictBeforeReveal
@@ -361,9 +380,9 @@ the other slit.
    Every other angle breaks the right triangle and the two predictions
    separate again.
 
-   This is the $\theta=\pi/2$ row of the table, the row students most often
-   use to conclude that the quantum and classical rules "mostly agree and
-   differ only in edge cases." They agree at only two isolated angles in a
+   This is the $\theta=\pi/2$ row of the table. Taken alone, it can suggest
+   that the quantum and classical rules "mostly agree and differ only in edge
+   cases." They agree at only two isolated angles in a
    full turn, and everywhere else the two curves are apart, as the curves
    above show.
 

@@ -54,6 +54,6 @@ export const variationalEnergyNeverBelowExact: NumericProblem = {
   explanation: {
     correctIdea: "The sign (non-negative) is the theorem's actual content: the size of the gap depends on how good the trial family is, but the sign never flips.",
     whyCorrect: "The scanned minimum of the Gaussian trial energy sits 0.00002 above the exact 0.5, a gap set by the width grid (the true optimum $\\sigma = 0.7071$ falls between samples).",
-    whyWrong: ["A negative answer here would indicate either a bug in the variational search or a violation of the variational theorem itself, so treat it as an error rather than an unusual result."],
+    whyWrong: ["A negative answer means the subtraction was done the wrong way round: the theorem forbids a trial energy below $E_0$."],
   },
 };

@@ -35,7 +35,7 @@ export const whichPrecisionQubitControlsLargestPower: MultipleChoiceProblem = {
   hints: [
     { text: "The formula is power = $2^{t-1-q}$, with $t = 4$." },
     { text: "You want $2^{t-1-q} = 8 = 2^3$, so $t-1-q = 3$." },
-    { text: "Solve: $4-1-q = 3\\to  q = 0$." },
+    { text: "Solve that equation for $q$." },
   ],
   solution: {
     steps: [{ description: "$2^{4-1-q}=8=2^3$ requires $4-1-q = 3$, giving $q = 0$." }],

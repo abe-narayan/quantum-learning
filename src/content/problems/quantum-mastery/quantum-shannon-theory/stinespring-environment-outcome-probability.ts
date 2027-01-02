@@ -15,7 +15,7 @@ export const stinespringEnvironmentOutcomeProbability: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "In the amplitude-damping Stinespring dilation with $\\gamma=0.4$, the system starts in $\\rho=|+\\rangle\\langle +| = \\begin{pmatrix}0.5&0.5\\\\0.5&0.5\\end{pmatrix}$ and the environment starts in $|0\\rangle$. After the joint unitary U acts, what is the probability the environment is found in state $|1\\rangle$ (i.e. $\\mathrm{Tr}[K_1\\rho K_1^\\dagger]$)?",
+      "In the amplitude-damping Stinespring dilation with $\\gamma=0.4$, the system starts in $\\rho=|+\\rangle\\langle +| = \\begin{pmatrix}0.5&0.5\\\\0.5&0.5\\end{pmatrix}$ and the environment starts in $|0\\rangle$. After the joint unitary U acts, what is the probability the environment is found in state $|1\\rangle$ (i.e. $\\mathrm{Tr}[K_1\\rho K_1^\\dagger]$, with $K_1$ the Kraus operator for the decay from $|1\\rangle$ to $|0\\rangle$)?",
     inputHint: "as a decimal, to 3 decimal places",
   },
   answer: {
@@ -23,11 +23,11 @@ export const stinespringEnvironmentOutcomeProbability: NumericProblem = {
     value: 0.2,
     tolerance: 0.001,
     incorrectFeedback:
-      "$K_1 = \\begin{pmatrix}0&\\sqrt{\\gamma}\\\\0&0\\end{pmatrix}$, so $K_1\\rho K_1^\\dagger$ has a single nonzero entry, $\\gamma\\,\\rho_{11}$, in its (0,0) position. Its trace is therefore just $\\gamma\\,\\rho_{11} = 0.4 \\times 0.5$.",
+      "$K_1 = \\begin{pmatrix}0&\\sqrt{\\gamma}\\\\0&0\\end{pmatrix}$, so $K_1\\rho K_1^\\dagger$ has a single nonzero entry, $\\gamma\\,\\rho_{11}$, in its (0,0) position. Its trace is therefore just $\\gamma\\,\\rho_{11}$, where $\\rho_{11}$ is the population of $|1\\rangle$ in the matrix in the prompt.",
     nearMisses: [
-      { value: 0.4, feedback: "0.4 is $\\gamma$, the decay probability for a fully excited qubit. Here only half the population sits in $|1\\rangle$, so only half of that $\\gamma$ is at risk." },
+      { value: 0.4, feedback: "0.4 is $\\gamma$, the decay probability for a fully excited qubit. This state is only partly excited, so $\\gamma$ has to be weighted by the population of $|1\\rangle$." },
       { value: Math.sqrt(0.4) * 0.5, tolerance: 0.002, feedback: "$K_1$ carries $\\sqrt{\\gamma}$, but the probability is quadratic in the Kraus operator, so $\\gamma$ itself appears in the trace." },
-      { value: 0.8, feedback: "0.8 is the complement, 1 − 0.2: the probability the environment stays in $|0\\rangle$ and no decay is recorded. The question asks for the branch in which a decay did occur." },
+      { value: 0.8, feedback: "0.8 is the probability that the environment stays in $|0\\rangle$ and no decay is recorded. The question asks for the other branch, in which a decay did occur." },
     ],
   },
   hints: [

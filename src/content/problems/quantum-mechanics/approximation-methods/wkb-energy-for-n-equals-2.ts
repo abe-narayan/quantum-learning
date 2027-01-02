@@ -21,7 +21,7 @@ export const wkbEnergyForNEquals2: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Using the WKB quantization condition on the harmonic oscillator $(m = \\omega = 1)$, what energy does it predict for $n = 2$?",
+    prompt: "Using the WKB quantization condition on the harmonic oscillator $(m = \\omega = \\hbar = 1)$, what energy does it predict for $n = 2$?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -42,15 +42,18 @@ export const wkbEnergyForNEquals2: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "Exact reference: $E_{2} = (2 + 1/2)(1) = 2.5$." },
-      { description: "WKB's bisection search on the action integral converges to ≈2.5003 on this grid." },
-      { description: "The comparison: WKB agrees with the exact 2.5 to about one part in ten thousand, limited only by grid resolution. This is the same near-exact agreement as the lesson's other rows." },
+      { description: "The turning points of $V = x^2/2$ at energy $E$ are $x = \\pm\\sqrt{2E}$." },
+      {
+        description: "The action integral is the area of a half disc of radius $\\sqrt{2E}$.",
+        latex: "\\int_{-\\sqrt{2E}}^{\\sqrt{2E}}\\sqrt{2E-x^2}\\,dx = \\pi E",
+      },
+      { description: "Set it equal to $(2+\\tfrac12)\\pi$, with $\\hbar = 1$, to get $E = 2.5$, which is the exact level." },
     ],
     finalAnswer: "≈2.5",
   },
   explanation: {
     correctIdea: "The oscillator's action integral is $\\pi E/\\omega$, so the WKB condition gives $E_n = (n+\\tfrac12)\\hbar\\omega$, the exact level, here 2.5.",
-    whyCorrect: "Bisecting on the action integral for $n = 2$ on this potential and grid gives 2.5003, within grid error of the exact 2.5.",
-    whyWrong: ["A value far from 2.5 would suggest either a bracket [eMin,eMax] too narrow to contain the root, or a bug in the action-integral bisection."],
+    whyCorrect: "The action integral is linear in $E$, so the condition $\\pi E = \\tfrac52\\pi$ has the single solution $E = 2.5$.",
+    whyWrong: ["Using $n$ in place of $n+\\tfrac12$ gives 2, and using $n+1$ gives 3."],
   },
 };

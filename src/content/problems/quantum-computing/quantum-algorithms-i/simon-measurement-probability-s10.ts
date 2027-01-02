@@ -47,7 +47,7 @@ export const simonMeasurementProbabilityS10: NumericProblem = {
       {
         value: 0.25,
         feedback:
-          "0.25 spreads probability over all four strings. Two of them, 10 and 11, are not orthogonal to s and interfere away to exactly zero, so the surviving weight is shared between two strings, not four.",
+          "0.25 spreads the probability over all four strings. Some of them are not orthogonal to $s$ and interfere away to exactly zero. Find which strings survive, then share the probability among those.",
       },
       { value: 0, feedback: "Zero is the probability of a z that is not orthogonal to s. Check the dot product: 01 · 10 = 0, so this z survives." },
     ],
@@ -55,7 +55,7 @@ export const simonMeasurementProbabilityS10: NumericProblem = {
   hints: [
     { text: "$z\\cdot s \\bmod 2$ for $z=01$, $s=10$: the bitwise AND is $00$, so the dot product is $0$ and $z=01$ is orthogonal to $s$." },
     { text: "The orthogonal strings for $s=10$ are $\\{00, 01\\}$: two of the four possible $z$'s." },
-    { text: "Nonzero probability is spread uniformly over $2^{n-1}=2$ strings, so each gets probability $1/2$." },
+    { text: "The nonzero probability is shared equally among those strings, and all the probabilities add to 1. What does that leave for each one?" },
   ],
   solution: {
     steps: [
@@ -67,7 +67,7 @@ export const simonMeasurementProbabilityS10: NumericProblem = {
   },
   explanation: {
     correctIdea: "$z = 01$ is orthogonal to $s = 10$, so it's one of the two strings sharing all the nonzero probability, each getting exactly 1/2.",
-    whyCorrect: "Directly computed via the real circuit (H, applySimonOracle, H), not just the general orthogonality argument.",
+    whyCorrect: "Simulating the circuit (Hadamards, oracle, Hadamards) gives the same value.",
     whyWrong: ["Guessing a uniform 1/4 across all four z's ignores that two of them (10 and 11) are provably non-orthogonal to s and get exactly zero probability."],
   },
 };

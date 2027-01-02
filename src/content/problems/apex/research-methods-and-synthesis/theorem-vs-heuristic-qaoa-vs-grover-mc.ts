@@ -49,7 +49,7 @@ export const theoremVsHeuristicQaoaVsGroverMc: MultipleChoiceProblem = {
   hints: [
     { text: "Distinguishing Theorem from Heuristic warns against two opposite mistakes: reporting a heuristic as a theorem, and dismissing a heuristic as worthless because it is not one. Which mistake is the colleague making?" },
     { text: "Recall real classical examples of trusted heuristics with no general worst-case proof, such as simulated annealing and many practical SAT solvers, and ask where QAOA sits relative to them." },
-    { text: "The correct answer should name the specific result that would upgrade QAOA's status, without confusing a narrow proven case for the general claim." },
+    { text: "Ask what a tier records about a claim and what it leaves open. Then ask which claim the proven $p = 1$ bound is about." },
   ],
   solution: {
     steps: [
@@ -63,7 +63,7 @@ export const theoremVsHeuristicQaoaVsGroverMc: MultipleChoiceProblem = {
     correctIdea:
       "A claim's tier (theorem versus heuristic) says nothing by itself about whether the claim is trustworthy or worth pursuing. It says what kind of evidence supports it and what specific result would strengthen it further.",
     whyCorrect:
-      "Classifying QAOA's benchmarked performance as a heuristic, citing the general pattern (heuristics are a normal, valuable category, not a failure), and naming the specific missing result that would upgrade the tier is this lesson's checklist Question 4 in action.",
+      "Classifying QAOA's benchmarked performance as a heuristic, citing the general pattern (heuristics are a normal, valuable category, not a failure), and naming the specific missing result that would upgrade the tier follows the lesson's checklist, including the question it asks after tiering: what result would move the claim up.",
     whyWrong: [
       { optionId: "b", text: "Conflates 'unproven' with 'untrustworthy', discarding a real and well-evidenced result for failing a standard it never claimed to meet." },
       { optionId: "c", text: "Turns a tier into a prohibition. Classifying a claim as heuristic says what backs it, not that engineers should ignore it." },

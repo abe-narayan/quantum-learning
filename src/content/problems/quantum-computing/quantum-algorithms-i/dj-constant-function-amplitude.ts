@@ -42,21 +42,21 @@ export const djConstantFunctionAmplitude: NumericProblem = {
     incorrectFeedback: "For a constant function, every term in the final interference sum carries the same sign, so nothing cancels. If you answered a half, you may be picturing a single-qubit superposition rather than the fully constructive interference happening here.",
     nearMisses: [
       { value: 0, feedback: "Zero is the balanced-function answer: there the ±1 terms cancel in pairs. A constant function makes every term agree in sign, so they add rather than cancel." },
-      { value: 1 / 8, tolerance: 0.005, feedback: "1/8 is $2^{-n}$, the probability of $|000\\rangle$ in the uniform superposition before the oracle and the final Hadamards. The interference is what concentrates all of it on one string." },
+      { value: 1 / 8, tolerance: 0.005, feedback: "1/8 is $2^{-n}$, the probability of $|000\\rangle$ in the uniform superposition, before the final Hadamards. Those make the eight branches interfere, so carry the state through them before reading off a probability." },
     ],
   },
   hints: [
     { text: "Ask what the oracle does when f is constant: it applies one overall sign to the whole superposition, the same for every input x." },
     { text: "The amplitude on the all-zeros string is the normalized sum $2^{-n}\\sum_x (-1)^{f(x)}$. With $f$ constant, every term in that sum carries the same sign." },
-    { text: "All $2^n$ terms add coherently, so the amplitude reaches the largest magnitude it possibly can. Square it to get the probability." },
+    { text: "Count the terms for $n = 3$, add them, multiply by $2^{-n}$, and square the magnitude of what you get." },
   ],
   solution: {
-    steps: [{ description: "For constant $f$, the amplitude on $|000\\rangle$ is exactly ±1, so $P(|000\\rangle) = 1$." }],
+    steps: [{ description: "The amplitude on $|000\\rangle$ is $2^{-3}\\sum_x (-1)^{f(x)}$. Here $f(x) = 0$ for all eight inputs, so the sum is 8, the amplitude is 1, and $P(|000\\rangle) = 1^2 = 1$." }],
     finalAnswer: "$P = 1.0$",
   },
   explanation: {
     correctIdea: "Every constant function gives certainty of measuring the all-zero string, the defining signature Deutsch-Jozsa checks for.",
-    whyCorrect: "This holds for any $n$, and a direct simulation of the circuit agrees for $n = 3$.",
+    whyCorrect: "A constant $f$ gives every branch the same phase, so the final Hadamards undo the first ones and the input register returns to $|000\\rangle$.",
     whyWrong: ["Answering 0.5 would describe neither the constant nor balanced case correctly: both give a definite (0 or 1) probability, never something in between."],
   },
 };

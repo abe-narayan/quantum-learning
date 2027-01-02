@@ -45,7 +45,7 @@ export const shotNoiseStandardErrorP75N300: NumericProblem = {
   hints: [
     { text: "This is the formula from Reproducing and Designing Experiments: $\\mathrm{SE}(\\hat p) = \\sqrt{p(1-p)/N}$, the standard deviation of the sample-proportion estimator itself, not of a single trial." },
     { text: "Compute $p(1-p)$ first: 0.75 × 0.25 = 0.1875." },
-    { text: "Divide by $N = 300$, then take the square root: $\\sqrt{0.1875/300} = \\sqrt{0.000625}$." },
+    { text: "Divide that product by $N = 300$, then take the square root of the result." },
   ],
   solution: {
     steps: [
@@ -57,7 +57,7 @@ export const shotNoiseStandardErrorP75N300: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "The standard error of an estimated probability from $N$ shots is $\\sqrt{p(1-p)/N}$, the formula Reproducing and Designing Experiments derived from the binomial distribution's variance.",
+      "Each shot adds its own independent scatter, so the variance of the observed fraction is the single-shot variance $p(1-p)$ divided by $N$, and the standard error is its square root.",
     whyCorrect:
       "$k$ successes out of $N$ independent trials is binomially distributed with variance Np(1-p); dividing by the constant $N$ to form $\\hat{p} = k/N$ scales the variance by $1/N^2$, giving $\\operatorname{Var}(\\hat{p}) = p(1-p)/N$ and hence $\\mathrm{SE}(\\hat p) = \\sqrt{p(1-p)/N}$.",
     whyWrong: [

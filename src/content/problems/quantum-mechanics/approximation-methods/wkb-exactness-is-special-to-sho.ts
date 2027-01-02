@@ -21,12 +21,12 @@ export const wkbExactnessIsSpecialToSho: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["semiclassical", "correspondence principle", "slowly varying", "slowly-varying", "high quantum number", "large quantum number", "many wavelengths", "asymptotic regime", "large n", "high n", "other potential", "low n", "small n", "high energy", "short wavelength", "big n", "potential changes slowly"],
+        phrases: ["semiclassical", "correspondence principle", "slowly varying", "slowly-varying", "high quantum number", "large quantum number", "many wavelengths", "asymptotic regime", "large n", "high n", "other potential", "low n", "small n", "high energy", "short wavelength", "big n", "potential changes slowly", "other shapes", "for others", "for other", "arbitrary", "square well", "quartic", "low levels", "asymptot", "generically", "WKB is", "method", "in general", "general rule", "other shape", "approximat", "semi-classical", "typical", "usually"],
         missingFeedback:
           "Say when WKB is normally expected to be accurate. That expectation is the yardstick this result has to be measured against.",
       },
       {
-        phrases: ["special property", "special mathematical", "special case", "is special", "just special", "lucky", "coincidence", "accident of", "specific to", "specific quadratic", "particular potential", "peculiar to this potential", "particular to", "unique to", "happens to be exact", "does not carry over", "will not carry over", "won't carry over", "not a general feature", "one example", "only one potential", "only tested", "shouldnt expect that"],
+        phrases: ["special property", "special mathematical", "special case", "is special", "just special", "lucky", "coincidence", "accident of", "specific to", "specific quadratic", "particular potential", "peculiar to this potential", "particular to", "unique to", "happens to be exact", "does not carry over", "will not carry over", "won't carry over", "not a general feature", "one example", "only one potential", "only tested", "shouldnt expect that", "exception", "cannot establish", "not proof", "not a proof", "single example", "exactly solvable example", "non-generic", "very particular", "come out wrong", "errors cancel", "nice symmetry", "famously friendly", "only the harmonic oscillator was", "peculiar", "exceptional", "atypical", "fluke", "nice special", "quadratic shape", "property of the quadratic", "property of this potential"],
         missingFeedback:
           "You have the normal regime of validity. Now explain the anomaly: say what is unusual about this one potential's shape, and whether that would hold elsewhere.",
       },
@@ -41,7 +41,7 @@ export const wkbExactnessIsSpecialToSho: ConceptualProblem = {
   hints: [
     { text: "Recall the regime in which this approximation is derived, and what has to be true of the potential and of n for the derivation to hold." },
     { text: "The tested potential meets the exactness bar even at the very bottom of its ladder, which the derivation never promised. That is a clue about the potential, and no clue at all about the method." },
-    { text: "Ask how many potentials the course actually tested, and what you would need to see before extending the claim to a potential with a sharp feature in it." },
+    { text: "The lesson also solves $V=|x|$. Compare the error there at $n = 0$ with the oscillator's, and ask what that does to a claim built on the oscillator alone." },
   ],
   solution: {
     steps: [

@@ -61,6 +61,13 @@ export const lessonMeta = {
 Two classical billiard balls of the same mass and color are identical in every measurable property, yet you could in principle paint a tiny dot on one and track it. Two electrons cannot be told apart even in principle: there is no dot to paint, no trajectory to follow between measurements.
 </LessonHook>
 
+## What are indistinguishable particles?
+
+Two particles are **indistinguishable**, or identical, when they match in mass,
+charge, spin and every other fixed property, so that nothing you could measure
+says which one is which. Any two electrons are an example, and so are any two
+photons or two atoms of the same isotope.
+
 ## Classical and quantum indistinguishability
 
 When two classical objects are called indistinguishable, that only means
@@ -68,9 +75,6 @@ nobody bothered to collect the information that would tell them apart. Each
 one still follows its own trajectory. A quantum particle has no trajectory
 between measurements, so "which particle went where" is not information
 that exists and is hidden. It was never defined.
-
-Any two electrons also match in mass, charge and every other fixed property, so nothing can tell them apart: they are **indistinguishable particles**.
-
 
 A head-on collision shows the difference. Two classical balls
 <Sym name="classicalBall" /> can be numbered before they meet, and the numbers
@@ -174,7 +178,7 @@ never occupies the rest of it.
     { label: "All 4 for bosons and 2 for fermions", value: "four-two" },
   ]}
   correctValue="three-one"
-  explanation="Write out the four basis products. $|0\rangle\otimes|0\rangle$ and $|1\rangle\otimes|1\rangle$ are already symmetric, and the remaining pair combines into one symmetric state $(|0\rangle\otimes|1\rangle  +|1\rangle\otimes|0\rangle)/\sqrt{2}$ and one antisymmetric state $(|0\rangle\otimes|1\rangle  -|1\rangle\otimes|0\rangle)/\sqrt{2}$. That is 3 symmetric against 1 antisymmetric, and the split is never even. With two orbitals available, two identical fermions have exactly one state to be in, the one that uses both orbitals, and neither can double up. The Pauli exclusion principle is already visible in the dimension count, before the next lesson names it."
+  explanation="Write out the four basis products. $|0\rangle\otimes|0\rangle$ and $|1\rangle\otimes|1\rangle$ are already symmetric, and the remaining pair combines into one symmetric state $(|0\rangle\otimes|1\rangle  +|1\rangle\otimes|0\rangle)/\sqrt{2}$ and one antisymmetric state $(|0\rangle\otimes|1\rangle  -|1\rangle\otimes|0\rangle)/\sqrt{2}$. That is 3 symmetric against 1 antisymmetric, and the split is never even. With two single-particle states available, two identical fermions have exactly one joint state to be in, the one that uses both, and they cannot double up. The Pauli exclusion principle is already visible in the dimension count, before the next lesson names it."
 />
 
 ## Why a product of two different states is not allowed
@@ -216,6 +220,22 @@ record.
     ariaLabel="Two 3-by-3 coefficient grids side by side, before and after the exchange operator, with rows and columns labeled 0, 1, 2. In the a ≠ b preset the single entry of 1 starts at row 0, column 1, and afterwards sits at row 1, column 0: a different cell, so the state is not an eigenstate. In the a = b preset the single 1 starts at row 0, column 0, on the diagonal, and the after grid is identical to the before grid, so that state is an eigenstate with eigenvalue +1. Every other cell in both grids is zero."
   />
 </InteractiveSection>
+
+## Can you tell apart two electrons that are far apart?
+
+You can name each one by where it is, but you still cannot number them. Let
+$a(x)$ be a wave packet in your lab and $b(x)$ one on the Moon. Two electrons in
+these packets with the same spin have the state
+
+$$
+\psi(x_1,x_2) = \frac{a(x_1)\,b(x_2) - b(x_1)\,a(x_2)}{\sqrt2}
+$$
+
+Both terms put one electron in the lab and one on the Moon, so "the electron in
+my lab" is a good name. They have equal weight, so "electron number 1" still
+names nothing. While the packets do not overlap, the cross term in $|\psi|^2$ is
+zero and the minus sign has no measurable effect. Once they overlap, as in the
+collision above, it returns.
 
 ## Common mistakes about identical particles
 
@@ -357,7 +377,7 @@ exchange symmetry is a special property that must be built in explicitly, as
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The only state that would say it, the product
+   A state that says it of particle 1 and not of particle 2, the product
    $|a\rangle\otimes|b\rangle$ with $b$ different from $a$, is not an
    eigenstate of $P_{12}$, so it is not an allowed state, while the allowed
    combinations

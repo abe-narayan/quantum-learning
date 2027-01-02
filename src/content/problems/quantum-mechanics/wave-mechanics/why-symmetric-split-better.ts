@@ -24,7 +24,7 @@ export const whySymmetricSplitBetter: ConceptualProblem = {
       {
         phrases: [
           "cancel", "symmetric", "symmetry", "half-step", "half step", "half steps", "strang",
-          "palindromic", "mirror", "sandwich", "instead of dt squared", "drops out", "removes", "eliminates"],
+          "palindromic", "mirror", "sandwich", "instead of dt squared", "drops out", "removes", "eliminates", "balanced", "backwards", "both ends", "each side", "time reversible", "lopsided"],
         missingFeedback:
           "Say what it is about the arrangement of the steps that does the work: what happens between the two half-steps?",
       },
@@ -33,6 +33,8 @@ export const whySymmetricSplitBetter: ConceptualProblem = {
           "second order", "third order", "higher order", "higher order accuracy", "leading error",
           "first order error", "biggest error", "commutator error", "error per step",
           "smaller error than", "more accurate", "dt cubed", "dt^2", "dt^3",
+          "biggest mistake", "error is smaller", "more precise", "closer to the true",
+          "one order of accuracy", "gain one order", "smaller order", "mistake",
         ],
         missingFeedback:
           "Say what the symmetric arrangement buys you numerically. Compare the size of the error left behind with what the plainer ordering leaves.",

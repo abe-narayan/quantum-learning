@@ -33,7 +33,7 @@ export const physicalQubitsFor10Logical: NumericProblem = {
   },
   hints: [
     { text: "The overhead is quoted per logical qubit, so it multiplies the logical count rather than being shared across it." },
-    { text: "Multiply the two figures. Sanity check: 50 logical qubits at the same ratio would need 50,000 physical qubits, so yours should come out five times smaller." },
+    { text: "Multiply the two figures. Sanity check: the result must be far larger than the 1000 needed for one logical qubit." },
   ],
   solution: {
     steps: [{ description: "1000 × 10 = 10,000 physical qubits." }],

@@ -188,6 +188,21 @@ and extended linearly to the rest of the space. This is what "apply a gate
 to qubit 0 only, leaving qubit 1 alone" means, if you've seen quantum
 circuits: $A\otimes I$ acting on the whole two-qubit space.
 
+Two operators can also act at once, one on each side: $A\otimes B$ sends
+$|u\rangle\otimes|v\rangle$ to $(A|u\rangle)\otimes(B|v\rangle)$. Its matrix
+is $A$ with each entry $a_{ij}$ replaced by the block $a_{ij}B$. With
+$Z=\mathrm{diag}(1,-1)$ and $X$, which swaps $|0\rangle$ and $|1\rangle$:
+
+$$
+\begin{aligned}
+Z\otimes X &= \begin{pmatrix}X&0\\0&-X\end{pmatrix} \\
+&= \begin{pmatrix}0&1&0&0\\1&0&0&0\\0&0&0&-1\\0&0&-1&0\end{pmatrix}
+\end{aligned}
+$$
+
+Rows and columns run $00, 01, 10, 11$, where $|10\rangle$ is short for
+$|1\rangle\otimes|0\rangle$.
+
 <InteractiveSection title="Which qubit does the gate act on?" description="Toggle which qubit Pauli-X targets. $X\otimes  I$ and $I\otimes  X$ are both real 4×4 matrices built from the same two 2×2 pieces, but their nonzero entries land in different positions. The ordering of the tensor product is what encodes which subsystem a gate acts on.">
   <MatrixGridExplorer
     presets={subsystemPresets}
@@ -208,8 +223,8 @@ against $n+m-1=5$. So **the simple tensors form only a small slice of
 the whole space**, and a generic vector in $V\otimes W$ *cannot* be
 written as $|u\rangle\otimes|v\rangle$ for any single choice of $u,v$.
 That failure to factor is what **entanglement** is, so mathematically the
-entangled states are the generic ones and product states are a special,
-measure-zero case.
+entangled states are the generic ones. Product states have measure zero: a
+vector picked at random misses them.
 
 <InsightBlock>
   This counting is also why storing a general quantum state on a
@@ -282,7 +297,8 @@ If the state factors as $u\otimes v$, then $c_{ij}=u_iv_j$, so the two rows
 of the array are $u_0$ and $u_1$ times the same pair $(v_0,v_1)$. The rows
 are proportional and the determinant $c_{00}c_{11}-c_{01}c_{10}$ vanishes.
 The left array passes that test, $(0.71)(0)-(0.71)(0)=0$, and indeed
-$|0\rangle\otimes|+\rangle$ factors by construction. The right array gives
+$|0\rangle\otimes|+\rangle$, with $|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$,
+factors by construction. The right array gives
 $(0.71)(0.71)-0=0.5\ne0$, so no $u,v$ can reproduce it. That is the
 elimination above in a single number.
 

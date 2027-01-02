@@ -43,14 +43,15 @@ driven quantum state tracked its instantaneous eigenstate and picked up a
 geometric phase along the way. Neither is about *symmetry* in the way
 Clebsch-Gordan and Wigner-Eckart obviously are. What links them is the
 phase. In both, part of it grows without bound, and that part is nothing
-more than oscillations piling up faster and faster.
+more than oscillations piling up without limit.
 
 ## Dynamical and geometric phases
 
 ### Which phase grows with the loop duration?
 
 WKB's quantization condition, $\int_{x_1}^{x_2}p(x)\,dx=(n+\tfrac12)\pi\hbar$,
-says the classical action integral (in units of $\hbar$) is quantized. As
+with $p(x)=\sqrt{2m(E-V(x))}$ and $x_1,x_2$ the turning points where it falls
+to zero, says the classical action integral (in units of $\hbar$) is quantized. As
 $\hbar\to0$ at fixed classical action, $n\to\infty$: the *same* classical
 trajectory corresponds to an enormous, and enormously precise, quantum
 number. The WKB phase $\frac1\hbar\int p\,dx$ diverges in this limit,
@@ -83,9 +84,22 @@ $n+\tfrac12$) does not depend on $\hbar$ at all. Each setting has an
 unbounded piece that counts how much classical action or time has passed,
 and a bounded piece that does not.
 
-For the spin in a field turning round a cone, the two phases look like this
-(with $\omega_0=\hbar=1$). The dynamical phase grows linearly as the loop is
-traversed more slowly, the same divergence as WKB's action phase when
+Side by side, for one closed loop of duration $T$:
+
+| Property | Dynamical phase | Geometric (Berry) phase |
+|---|---|---|
+| Formula | $-\frac1\hbar\int_0^T E_n\,dt$ | $i\oint\langle n\vert\nabla_R n\rangle\cdot d\vec R$ |
+| Same loop, twice as slowly | doubles | unchanged |
+| Same loop, run backwards | unchanged | changes sign |
+
+For the spin on the $60°$ cone,
+$H(t)=-\tfrac{\hbar\omega_0}{2}\,\hat n(t)\cdot\vec\sigma$, and $\hat n$ goes
+round once in the time $T$, at the rate $\omega=2\pi/T$. The state along the
+field always has energy $-\hbar\omega_0/2$, so
+$\theta_{\rm dyn}=\omega_0T/2$.
+
+The two phases look like this (with $\omega_0=\hbar=1$). The dynamical phase
+grows linearly as the loop is traversed more slowly, the same divergence as WKB's action phase when
 $\hbar\to0$. The Berry phase settles at a magnitude of $\pi/2$ that depends
 only on the loop's shape. The dashed level is the strict adiabatic magnitude
 $\pi(1-\cos\theta)$; at finite $T$ the true phase carries corrections of
@@ -112,7 +126,7 @@ $(n+\tfrac12)\,2\pi\hbar$. Change the frequency slowly and each ellipse keeps
 its area while its shape changes, which is what adiabatic invariance of $I$
 says.
 
-<ActionEllipses ariaLabel="Four nested ellipses in the position and momentum plane, the orbits of the oscillator levels n equals 0 to 3, with the n equals 2 orbit shaded. A slider changes the frequency, which narrows the ellipses and makes them taller without changing their areas." />
+<ActionEllipses ariaLabel="Four nested ellipses in the position and momentum plane, the orbits of the oscillator levels n equals 0 to 3, with the n equals 2 orbit shaded. They are circles at frequency 1. Raising the frequency with the slider narrows them and makes them taller, and lowering it does the opposite, without changing their areas." />
 
 Berry phase has a classical counterpart too: **Hannay's angle**, a geometric
 shift picked up by the *angle* variable conjugate to $I$ when the same slow,
@@ -152,6 +166,12 @@ $\omega=\omega_0/2$, which is not slow, and the geometric phase the cyclic
 state picks up there has a magnitude of only about $0.77$ rad. At $T=40$,
 the right edge of the plot, the ratio of the formulas is
 $20/(\pi/2)\approx12.7$.
+
+The $0.77$ comes from the exact solution. In the frame turning with the field,
+the cyclic state points along the constant vector
+$\omega_0\hat n+\omega\hat z$, at an angle $\alpha$ from $z$, and its geometric
+phase has magnitude $\pi(1-\cos\alpha)$. For $\omega=\omega_0/2$ and
+$\theta=60°$, $\cos\alpha=1/\sqrt{1.75}\approx0.756$.
 
 ## Common mistakes
 
@@ -200,13 +220,11 @@ The plot above shows this for the adiabatic case.
    about $12.7$. The ratio grows linearly and without limit.
 
    Physically, $e^{i10\pi}=1$, so the dynamical phase has come back to
-   where it started, having wound five full times. A single measurement at
-   that instant cannot tell $10\pi$ from $0$. This is why the
-   dynamical phase carries no geometric information and why real
-   geometric-phase experiments go to the trouble of canceling it rather
-   than measuring it: its value is enormous, it depends on details of
-   timing no experiment controls to that precision, and modulo $2\pi$ it is
-   effectively a random number.
+   where it started, having wound five full times. An interference
+   measurement at that instant cannot tell $10\pi$ from $0$.
+   Geometric-phase experiments usually cancel the dynamical phase, because
+   when it is large, a small fractional error in the field strength or the
+   duration shifts it by a large angle.
 
    </details>
 
@@ -274,7 +292,7 @@ The plot above shows this for the adiabatic case.
    semiclassical density of states comes from.
 
    **The half-integer offset.** The $\tfrac12$
-   in $\int p\,dx=(n+\tfrac12)\pi\hbar$ has no counterpart in $I$. It is
+   in $\int p\,dx=(n+\tfrac12)\pi\hbar$ has no classical counterpart. It is
    the Maslov index: the WKB connection formulas cost the wave a phase of
    $\pi/2$ at each of the two classical turning points, where the naive
    semiclassical form breaks down and has to be matched through an Airy

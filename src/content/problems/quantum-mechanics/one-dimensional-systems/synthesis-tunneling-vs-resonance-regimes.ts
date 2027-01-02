@@ -22,14 +22,14 @@ export const synthesisTunnelingVsResonanceRegimes: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["exponentially small", "exponentially suppressed", "falls off exponentially", "decays exponentially", "small and exponential", "decaying inside", "evanescent", "decays with width", "falls exponentially", "exponential in the width", "exponential in width", "exponential in l", "drops exponentially", "decays exponentialy", "exponential decay", "wave decays", "dies off", "from exponential", "tunneling evanescent"],
+        phrases: ["exponentially small", "exponentially suppressed", "falls off exponentially", "decays exponentially", "small and exponential", "decaying inside", "evanescent", "decays with width", "falls exponentially", "exponential in the width", "exponential in width", "exponential in l", "drops exponentially", "decays exponentialy", "exponential decay", "wave decays", "dies off", "from exponential", "tunneling evanescent", "shrinks inside", "thicker walls let much less", "thicker barrier much smaller", "reduces fast with the width", "real exponential", "wave dies", "wave fades", "wave shrinks", "less and less", "wave is decaying", "sinh", "wave dies away"],
         missingFeedback:
           "Take the sub-barrier side first. Say what the wavefunction does inside the barrier there, and how the transmission depends on the barrier's width.",
       },
       {
         // "Perfect" and "oscillates" alone are tied to above the barrier, so
         // that the two sides swapped do not count.
-        phrases: ["sin^2", "sin squared", "transmission resonances", "resonances where", "at resonance", "resonant widths", "resonant energies", "oscillates with barrier width", "oscillates with width", "oscillates with l", "oscillates as the width", "periodic in width", "t=1", "above oscillat", "over oscillat", "above resonances", "above exactly 1", "above reaches 1", "above hits 1", "above perfect", "above full transmission", "above total transmission", "above t goes up and down"],
+        phrases: ["sin^2", "sin squared", "transmission resonances", "resonances where", "at resonance", "resonant widths", "resonant energies", "above periodic", "above rises and falls", "above hitting 1", "above t=1", "e>v0 oscillat", "exceeds oscillat", "past oscillat", "crossing v0 it oscillat","above oscillat", "over oscillat", "above resonances", "above exactly 1", "above reaches 1", "above hits 1", "above perfect", "above full transmission", "above total transmission", "above t goes up and down", "everything goes through", "everything gets through", "over up and down", "top up and down", "periodic in l", "unit maxima", "resonan", "periodic", "full transmission", "transmission is 1", "t equals 1", "nothing is reflected", "special widths", "certain widths", "everything through"],
         missingFeedback:
           "You have the tunneling side. Now say what changes once E passes the top: what does transmission do as the width varies, and what is the largest value it reaches?",
       },

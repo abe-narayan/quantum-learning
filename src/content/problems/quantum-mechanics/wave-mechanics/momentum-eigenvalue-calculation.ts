@@ -23,7 +23,7 @@ export const momentumEigenvalueCalculation: NumericProblem = {
     tolerance: 0.001,
     nearMisses: [
       { value: -4, feedback: "The sign is inverted. The derivative supplies one factor of i and the operator supplies a factor of -i; their product is +1, not -1." },
-      { value: 16, feedback: "16 is what $\\hat{p}$ squared returns on this state, which is twice the energy in these units. The prompt asks for the momentum itself." },
+      { value: 16, feedback: "16 is what $\\hat{p}$ squared returns on this state, which is twice the kinetic energy when $m = 1$. The prompt asks for the momentum itself." },
     ],
     incorrectFeedback: "Differentiating the exponential brings down i times the exponent's coefficient, and the -i prefactor then turns that into a real number. If your answer came out imaginary or negative, the two factors of i were not combined.",
   },

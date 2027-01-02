@@ -60,7 +60,7 @@ export function BoundAndFree() {
     energy > 0
       ? "ψ keeps oscillating on both sides. This is a scattering state, and every E above 0 has one."
       : bound
-        ? `ψ dies away on both sides. This is a bound state, ${bound.even ? "even" : "odd"} about the center.`
+        ? `ψ dies away on both sides${bound.energy > -0.01 ? ", here so slowly that most of each tail lies beyond this plot" : ""}. This is a bound state, ${bound.even ? "even" : "odd"} about the center.`
         : "ψ grows without limit on the right. No state has this energy.";
 
   const draw = ({ width }: Frame) => {
@@ -145,7 +145,7 @@ export function BoundAndFree() {
     >
       <FigureCanvas
         role="group"
-        label="Above, the wavefunction at the chosen energy; below, a finite well of half-width 1 and depth 5 with dashed levels at −4.30, −2.31 and −0.002 and a shaded continuum above zero. At a dashed level the wavefunction dies away on both sides. Between levels it runs off the top or bottom of the plot on the right. Above zero it oscillates across the whole width."
+        label="Above, the wavefunction at the chosen energy; below, a finite well of half-width 1 and depth 5 with dashed levels at −4.30, −2.31 and −0.002 and a shaded continuum above zero. At a dashed level the wavefunction dies away on both sides, at the highest one so slowly that it has fallen only a little at the edges of the plot. Between levels it runs off the top or bottom of the plot on the right. Above zero it oscillates across the whole width."
         draw={draw}
       />
       <p className="mt-3 min-h-12 font-sans text-t2">{verdict}</p>

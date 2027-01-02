@@ -55,7 +55,7 @@ export function PartialWaves() {
       ]}
       xAxisLabel="ka"
       yAxisLabel="cross section / 4πa²"
-      ariaLabel="Hard sphere cross section in units of 4 pi a squared against ka. The s-wave curve starts at 1 and matches the total near ka equals zero. By ka equals 1 the l equals 1 wave adds visibly, and the s-wave falls to zero at ka equals pi while the total stays above 0.5."
+      ariaLabel="Hard sphere cross section in units of 4 pi a squared against ka. The s-wave curve starts at 1 and matches the total near ka equals zero. By ka equals 1 the l equals 1 wave adds visibly, and the s-wave falls to zero at ka equals pi while the total stays above 0.5, carried mostly by the l equals 1 and l equals 2 waves."
     />
   );
 }

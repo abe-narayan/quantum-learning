@@ -37,8 +37,7 @@ export const whyStabilizerOverlapsAreAlwaysEven: ConceptualProblem = {
           "passes through",
           "no loose end",
           "cannot end at",
-          "a loop",
-          "loops",
+          "a loop cant", "a loop cannot", "a loop goes", "make a loop", "makes a loop", "form a loop","goes in and out", "go in and out", "sides that meet", "coming in", "edges of the face meet", "of the plaquette","edges touching the vertex", "one to leave", "one going out", "degree 2", "degree two", "dangling",
           "is a cycle",
           "a cycle passing",
           "boundary of a face",
@@ -48,13 +47,13 @@ export const whyStabilizerOverlapsAreAlwaysEven: ConceptualProblem = {
           "goes into a vertex",
           "in and out",
           "one edge in",
-          "has to come out",
+          "has to come out", "closed walk", "in a ring", "one before and one after", "one in one out",
         ],
         missingFeedback:
           "The parity conclusion is there, but not what forces it. The tempting answer is 'the four edges just happen to pair up.' They do not happen to: a face's edges form a single circuit with no free ends, and that is a fact about the drawing, not a coincidence. Say what a circuit with no free ends must do at any vertex it reaches.",
       },
       {
-        phrases: ["even", "0 or 2", "2 or 0", "zero or two", "even number", "two edges", "two qubits", "2 edges", "2 qubits", "two sides", "2 sides", "two of its", "come in pairs"],
+        phrases: ["even", "0 or 2", "2 or 0", "zero or two", "even number", "two edges", "two qubits", "2 edges", "2 qubits", "two sides", "2 sides", "two of its", "come in pairs", "never 1 or 3", "so 2","one or three is impossible", "one edge to arrive", "no odd", "never odd", "0 or 2"],
         missingFeedback:
           "The geometry only sets up the argument. The conclusion is arithmetic: state what it forces about how many qubits the two checks can share, and why that parity is what makes them commute.",
       },

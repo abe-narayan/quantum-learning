@@ -103,6 +103,29 @@ neither has a definite total spin on its own. That $2\times2$ block
 $\begin{pmatrix}1&1\\1&1\end{pmatrix}$ has eigenvalues $2$ and $0$, and
 its eigenvectors are the sum and the difference.
 
+<details className="answer-reveal">
+<summary>The matrix entries by hand</summary>
+
+Expanding the square,
+
+$$
+\begin{aligned}
+\vec J^{\,2}={}&\vec S_1^{\,2}+\vec S_2^{\,2}+2S_z^{(1)}S_z^{(2)} \\
+&+S_+^{(1)}S_-^{(2)}+S_-^{(1)}S_+^{(2)}
+\end{aligned}
+$$
+
+where $S_\pm=S_x\pm iS_y$ raise or lower one spin:
+$S_+|{\downarrow}\rangle=|{\uparrow}\rangle$ and
+$S_-|{\uparrow}\rangle=|{\downarrow}\rangle$, and each gives zero on the other
+state. Each $\vec S^{\,2}$ is $s(s+1)=\tfrac34$. On
+$|{\uparrow}{\downarrow}\rangle$ the first line gives $\tfrac32-\tfrac12=1$,
+and one term of the second returns $|{\downarrow}{\uparrow}\rangle$. On
+$|{\uparrow}{\uparrow}\rangle$ the first line gives $\tfrac32+\tfrac12=2$ and
+the second gives zero.
+
+</details>
+
 ### The four combined states
 
 Using the <Term id="computational-basis">computational basis</Term> $|{\uparrow}{\uparrow}\rangle,
@@ -144,6 +167,13 @@ momenta. Quantum Mastery's
 [Clebsch-Gordan Coefficients and the Wigner-Eckart Theorem](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/clebsch-gordan-coefficients-and-the-wigner-eckart-theorem)
 derives the coupling coefficients for arbitrary $j_1\otimes j_2$, then
 uses them to read off atomic selection rules from symmetry alone.
+
+In general, $j_1$ and $j_2$ combine to each total $j$ from $|j_1-j_2|$ to
+$j_1+j_2$ in integer steps, once each. An electron with $l=1$ and spin
+$\tfrac12$ has $j=\tfrac32$ (4 states) or $j=\tfrac12$ (2 states), which
+matches $3\times2=6$. These are the two levels into which
+[fine structure](/lessons/quantum-mechanics/the-hydrogen-atom/fine-structure-introduction)
+splits hydrogen's $2p$.
 
 ### The classical vector-model picture
 

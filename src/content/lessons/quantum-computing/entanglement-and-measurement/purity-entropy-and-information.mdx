@@ -44,10 +44,10 @@ what?
 
 ## From purity to entropy
 
-Purity has been useful since Partial Trace and Reduced States. It detects
+Purity has been useful since Pure States and Mixed States. It detects
 mixedness, and we have tied it to entanglement only for 2-qubit pure
-states. Its scale, from 1 down to 1/d, is not measured in any unit of
-information. The measure physicists reach for first is
+states. Its scale, from 1 down to $1/d$ for a system with $d$ levels, is not
+measured in any unit of information. The measure physicists reach for first is
 **<Term id="von-neumann-entropy-purity">von Neumann entropy</Term>**, which is measured in bits and means what
 bits usually mean.
 
@@ -102,6 +102,9 @@ computed from its eigenvalues, a standard fact for Hermitian matrices, and in
 the $2\times2$ case you have those explicitly.) By convention
 $0\log_20\equiv0$ (the limit of $x\log_2x$ as $x\to0^+$), so a zero
 eigenvalue contributes nothing rather than producing an undefined term.
+
+Some books write $\ln$ in place of $\log_2$. The entropy is then in nats, and
+1 bit is $\ln2\approx0.693$ nats.
 
 ### Relation to Shannon entropy
 
@@ -181,7 +184,7 @@ diagonal entries and a different off-diagonal term.
     { label: "Exactly 0: $\\rho_2$ is a pure state with $\\rho_1$'s diagonal", value: "zero" },
   ]}
   correctValue="zero"
-  explanation="Feed $a = 0.9$, $d = 0.1$, $z = 0.3$ into the quadratic formula above: the discriminant is $\sqrt{0.4^2 + 0.3^2} = 0.5$, and the mean is 0.5, so the eigenvalues are exactly 1 and 0. Adding the coherence removed all the uncertainty. The diagonals are identical, yet one state has entropy and the other has none, with nothing on the diagonal to warn you."
+  explanation="Feed $a = 0.9$, $d = 0.1$, $z = 0.3$ into the quadratic formula above: the square-root term is $\sqrt{0.4^2 + 0.3^2} = 0.5$, and the mean is 0.5, so the eigenvalues are exactly 1 and 0. Adding the coherence removed all the uncertainty. The diagonals are identical, yet one state has entropy and the other has none, with nothing on the diagonal to warn you."
 />
 
 Reading entropy off the diagonal would have given the wrong answer for
@@ -227,6 +230,13 @@ $\log_2(0.75)\approx-0.415$ and $\log_2(0.25)=-2$:
 $S\approx-0.75(-0.415)-0.25(-2)=0.311+0.5=0.811$ bits, noticeably less
 than the maximally mixed qubit's 1 bit (since $0.75/0.25$ is less
 "balanced" than $0.5/0.5$), but well above the pure-state minimum of 0.
+
+**With off-diagonal entries there is one step more.** Take
+$\rho=\begin{pmatrix}0.7&0.2\\0.2&0.3\end{pmatrix}$. The formula above gives
+its eigenvalues, $\lambda_\pm=0.5\pm\sqrt{0.2^2+0.2^2}$, which is $0.783$ and
+$0.217$. So $S=-0.783\log_2 0.783-0.217\log_2 0.217\approx0.755$ bits. The
+diagonal entries $0.7$ and $0.3$ would have given $0.881$ bits, which is too
+high.
 
 ## Common mistakes
 

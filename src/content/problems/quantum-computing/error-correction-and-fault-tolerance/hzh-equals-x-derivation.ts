@@ -25,7 +25,7 @@ export const hzhEqualsXDerivation: ConceptualProblem = {
       // used to clear this group; the operation has to be stated on both
       // sides for it to count.
       {
-        phrases: ["multiply both sides", "multiply each side", "multiply on the left", "left multiply", "left-multiply", "right multiply", "right-multiply", "multiply by h", "multiplying by h", "hit both sides", "apply h to both sides", "apply h on the left", "h on the left and h on the right", "h on both sides", "both sides by h", "sandwich both sides", "sandwich it between", "sandwich hxh", "conjugate both sides", "conjugate by h", "conjugating by h", "h(hxh)h", "h on each side", "h on the left and right", "replace z", "substitute z", "z with hxh", "h (hxh) h", "hhxhh"],
+        phrases: ["multiply both sides", "multiply each side", "multiply on the left", "left multiply", "left-multiply", "right multiply", "right-multiply", "multiply by h", "multiplying by h", "hit both sides", "apply h to both sides", "apply h on the left", "h on the left and h on the right", "h on both sides", "both sides by h", "sandwich both sides", "sandwich it between", "sandwich hxh", "conjugate both sides", "conjugate by h", "conjugating by h", "h(hxh)h", "h on each side", "h on the left and right", "replace z", "substitute z", "z with hxh", "h (hxh) h", "hhxhh", "left multiplication", "right multiplication", "in front and behind", "h on two sides", "h on two side", "hxh in place of z", "hxh in the place of z"],
         missingFeedback:
           "You know what the outer gates do once they are there, but not how they got there. Say what you did to the equation you were handed, and say that you did it at both ends.",
       },
@@ -36,10 +36,16 @@ export const hzhEqualsXDerivation: ConceptualProblem = {
       // collapses and X is what is left. "ixi" is a whole token a student only
       // writes after doing the substitution.
       {
-        phrases: ["ixi", "i x i", "(hh)x(hh)", "collapse", "cancel", "drop out", "drops out", "dropped out", "disappear", "vanish", "leaves x", "leaving x", "left with x", "left side is x", "left hand side is x", "lhs is x", "gives x", "you get x", "get x back", "becomes x", "reduces to x", "just x", "outer h", "outer hadamard", "two adjacent h", "adjacent h", "the pair of h", "hh=i"],
+        phrases: ["ixi", "i x i", "(hh)x(hh)", "collapse", "cancel", "drop out", "drops out", "dropped out", "disappear", "vanish", "leaves x", "leaving x", "left with x", "left side is x", "left hand side is x", "lhs is x", "gives x", "you get x", "get x back", "becomes x", "reduces to x", "just x", "outer h", "outer hadamard", "two adjacent h", "adjacent h", "the pair of h", "hh=i", "involutivity", "hzh is x", "only x stay", "(h^2)x(h^2)", "recovers x"],
         missingFeedback:
           "You set the equation up correctly but stopped before reading it. Say what happens to the two $H$’s that now sit next to each other at each end, and what single matrix is left standing on that side.",
       },
+    ],
+    // A chain of equalities that ends on X is the whole derivation.
+    symbolicProofs: [
+      ["hzh=hhxhh=x"],
+      ["hhxhh=x"],
+      ["h(hxh)h=x"],
     ],
     incorrectFeedback: "Multiplying out the matrices would settle it, but the question asks for a route that does not. Treat $HXH=Z$ as an equation you are allowed to operate on from both sides, and pick the operation that moves $Z$ into the middle.",
     partialFeedback: "You made the right first move. Now clear the outer gates using what $H$ composed with itself gives, and read the result off.",

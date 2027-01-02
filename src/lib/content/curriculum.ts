@@ -24,7 +24,7 @@ export const PILLARS: PillarInfo[] = [
     slug: "quantum-mechanics",
     title: "Quantum Mechanics",
     description:
-      "Linear algebra from the beginning, then the postulates, the Schrödinger equation, spin and the hydrogen atom, with the derivations written out.",
+      "The experiments that began quantum physics, linear algebra from the beginning, then the postulates, the Schrödinger equation, spin and the hydrogen atom, with the derivations written out.",
   },
   {
     slug: "quantum-computing",
@@ -80,7 +80,7 @@ export const PILLARS: PillarInfo[] = [
  * every number on the site.
  *
  * Keeping the rule mechanical is the point: `curriculumCoverage.test.ts`
- * re-derives all 32 values from `LESSON_METAS` and fails if any drifts, so
+ * re-derives every value from `LESSON_METAS` and fails if any drifts, so
  * adding a lesson without updating its course's hours is caught at test time
  * rather than by a reader with a stopwatch.
  *
@@ -94,15 +94,35 @@ export const COURSES: Course[] = [
   // Quantum Mechanics
   // ---------------------------------------------------------------------
   {
+    slug: "how-quantum-physics-began",
+    pillar: "quantum-mechanics",
+    title: "How Quantum Physics Began",
+    description:
+      "The history of quantum physics from 1900 to 1935, with the calculations: light in packets, energy levels in atoms, electrons as waves, the uncertainty principle and Schrödinger's cat. School algebra and trigonometry are enough.",
+    // No later course requires this one: it is for readers who want the
+    // experiments first, and the other two roots stand without it.
+    difficulty: "foundational",
+    estimatedHours: 4.5,
+    prerequisites: [],
+    modules: [
+      { slug: "blackbody-radiation-and-the-photoelectric-effect", title: "Blackbody Radiation and the Photoelectric Effect" },
+      { slug: "photons-and-compton-scattering", title: "Photons and Compton Scattering" },
+      { slug: "atomic-spectra-and-the-bohr-model", title: "Atomic Spectra and the Bohr Model" },
+      { slug: "matter-waves-and-the-de-broglie-wavelength", title: "Matter Waves and the de Broglie Wavelength" },
+      { slug: "the-uncertainty-principle", title: "The Uncertainty Principle" },
+      { slug: "schrodingers-cat-and-measurement", title: "Schrödinger's Cat and Measurement" },
+    ],
+  },
+  {
     slug: "mathematical-foundations",
     pillar: "quantum-mechanics",
     title: "Mathematical Foundations for Quantum Mechanics",
     description:
-      "The linear algebra, complex numbers and probability you need before the physics makes sense. It starts from school algebra and trigonometry and uses no calculus, but it is a mathematics course from the first page, so expect derivations and proofs, not analogies. Calculus (derivatives, integrals, first-order Taylor expansion) is assumed from the next course on.",
-    // Stays "foundational" deliberately. This is one of the curriculum's two
-    // zero-prerequisite courses (the other is "Qubits & Quantum States", the
-    // intuition-first way in; see the note on its own `prerequisites`), and
-    // it is the rigorous one. Promoting it to "intermediate" would make
+      "The math of quantum mechanics: the linear algebra, complex numbers and probability you need before the physics makes sense. It starts from school algebra and trigonometry and uses no calculus, but it is a mathematics course from the first page, so expect derivations and proofs, not analogies. Calculus (derivatives, integrals, first-order Taylor expansion) is assumed from the next course on.",
+    // Stays "foundational" deliberately. This is one of the curriculum's three
+    // zero-prerequisite courses (the others are "How Quantum Physics Began"
+    // and "Qubits & Quantum States", the intuition-first way in; see the note
+    // on its own `prerequisites`), and it is the rigorous one. Promoting it to "intermediate" would make
     // `DIFFICULTY_HINT.intermediate` ("Builds directly on earlier courses")
     // false for a course that builds on nothing. The real signal a reader
     // needs, that this is rigorous from page one unlike the intuition-first
@@ -129,7 +149,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "From Classical to Quantum",
     description:
-      "Uses the linear algebra from Mathematical Foundations to build quantum mechanics: states, observables, measurement, time evolution and the postulates that tie them together. Calculus (derivatives, integrals, first-order Taylor expansion) is assumed from this course on.",
+      "The postulates of quantum mechanics: states, observables, measurement and time evolution, built with the linear algebra of Mathematical Foundations. Calculus (derivatives, integrals, first-order Taylor expansion) is assumed from this course on.",
     difficulty: "intermediate",
     estimatedHours: 5,
     prerequisites: ["mathematical-foundations"],
@@ -152,7 +172,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "Wave Mechanics",
     description:
-      "Makes position continuous: the wavefunction, the Fourier transform linking position and momentum, the Schrödinger equation in position space, and the classic solvable systems (the infinite well, the harmonic oscillator again, tunneling). The Wavefunction simulator runs each one.",
+      "Wave mechanics: the wavefunction, the Schrödinger equation, the particle in a box (infinite well), the harmonic oscillator and quantum tunneling. Position is now continuous, so the equation is written in position space, and the Fourier transform links position to momentum. The oscillator returns from the previous course, and the Wavefunction simulator runs each of the classic solvable systems.",
     difficulty: "intermediate",
     estimatedHours: 5,
     prerequisites: ["classical-to-quantum"],
@@ -177,7 +197,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "Operators, Observables & Measurement",
     description:
-      "The general theory behind the observables built so far: spectral decomposition and degeneracy, when two observables can be measured together, the measurement postulate for degenerate eigenspaces, and the energy-time uncertainty relation derived from Ehrenfest's theorem.",
+      "Observables and measurement in quantum mechanics: spectral decomposition, degeneracy and when two observables can be measured together. This is the general theory behind the observables built so far. The course also states the measurement postulate for degenerate eigenspaces and derives the energy-time uncertainty relation from Ehrenfest's theorem.",
     difficulty: "intermediate",
     estimatedHours: 3,
     // `quantum-gates-and-circuits` is not decoration here. The course's final
@@ -228,7 +248,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "One-Dimensional Quantum Systems",
     description:
-      "The solvable systems Wave Mechanics left out: the finite square well, whose quantization condition has no closed form and is solved numerically, then scattering off steps and barriers, including partial reflection above a step the particle could classically clear and resonant transmission at special energies.",
+      "One-dimensional quantum systems that Wave Mechanics left out: the finite square well and scattering off potential steps and barriers. The finite well's quantization condition has no closed form and is solved numerically. Scattering includes partial reflection above a step the particle could classically clear, and resonant transmission at special energies.",
     difficulty: "intermediate",
     estimatedHours: 2,
     // Was `operators-observables-measurement`, which was the order these two
@@ -261,7 +281,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "Angular Momentum & Spin",
     description:
-      "Builds the whole quantized angular-momentum spectrum from the commutation relations, $[J_x,J_y]=i\\hbar J_z$ and its two cyclic partners, then spherical harmonics and spin. You finish able to add two angular momenta and to check that the spin-0 singlet of two spin-1/2 particles is the Bell state $|\\Psi^-\\rangle$, which Quantum Gates & Circuits builds from the computing side.",
+      "Angular momentum and spin in quantum mechanics: the whole quantized spectrum built from $[J_x,J_y]=i\\hbar J_z$ and its two cyclic partners. The course builds it with ladder operators, then turns to spherical harmonics and spin. You finish able to add two angular momenta and to check that the spin-0 singlet of two spin-1/2 particles is the Bell state $|\\Psi^-\\rangle$, which Quantum Gates & Circuits builds from the computing side.",
     difficulty: "advanced",
     estimatedHours: 3,
     prerequisites: ["one-dimensional-systems"],
@@ -280,7 +300,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "The Hydrogen Atom",
     description:
-      "Takes angular momentum and spherical harmonics from the previous course into the first fully three-dimensional system in these courses. Separating the Coulomb problem into a radial and an angular equation produces n, ℓ and mₗ. By the end you can derive all three.",
+      "The hydrogen atom in quantum mechanics: the Schrödinger equation in a Coulomb potential, separated into radial and angular parts. It is the first fully three-dimensional system in these courses, and it uses angular momentum and spherical harmonics from the previous course. The separation produces n, ℓ and mₗ, and by the end you can derive all three.",
     difficulty: "advanced",
     estimatedHours: 2,
     prerequisites: ["angular-momentum-and-spin"],
@@ -297,7 +317,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "Approximation Methods",
     description:
-      "Most systems have no closed-form solution, so this course covers four standard approximations: perturbation theory for a Hamiltonian close to one you can solve, the variational method for a rigorous upper bound on a ground-state energy, WKB for slowly varying potentials, and time-dependent perturbation theory for transition rates. It assumes you can already solve the hydrogen atom.",
+      "Approximation methods in quantum mechanics, from perturbation theory to WKB: most systems have no closed-form solution. This course covers four standard methods: perturbation theory for a Hamiltonian close to one you can solve, the variational method for a rigorous upper bound on a ground-state energy, WKB for slowly varying potentials, and time-dependent perturbation theory for transition rates. It assumes you can already solve the hydrogen atom.",
     difficulty: "advanced",
     estimatedHours: 2,
     prerequisites: ["the-hydrogen-atom"],
@@ -313,9 +333,9 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "Identical Particles & Many-Body Systems",
     description:
-      "Indistinguishable particles put a constraint on the state itself. From that one requirement you derive the boson/fermion split, the Pauli exclusion principle and the shell structure of multi-electron atoms.",
+      "Identical particles in quantum mechanics: bosons and fermions, the Pauli exclusion principle and the shell structure of multi-electron atoms. Indistinguishable particles put a constraint on the state itself, and you derive all three from that one requirement.",
     difficulty: "advanced",
-    estimatedHours: 1.5,
+    estimatedHours: 2,
     prerequisites: ["approximation-methods"],
     modules: [
       { slug: "indistinguishability", title: "Indistinguishability" },
@@ -329,7 +349,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "Advanced Topics in Quantum Mechanics",
     description:
-      "Two further subjects. The first is open systems, which do not evolve unitarily: Kraus-operator decoherence channels, and why macroscopic superpositions do not survive contact with an environment. The second is Feynman's path integral, another formulation of quantum mechanics, built on a sum over paths instead of operators. The course uses the density matrices from Entanglement, Mixed States & Bell Tests.",
+      "Open quantum systems, decoherence and Feynman's path integral: two further subjects in quantum mechanics. Open systems do not evolve unitarily: you study Kraus-operator decoherence channels, and why macroscopic superpositions do not survive contact with an environment. The path integral is another formulation of quantum mechanics, built on a sum over paths instead of operators. The course uses the density matrices from Entanglement, Mixed States & Bell Tests.",
     difficulty: "advanced",
     estimatedHours: 2,
     // Two corrections in one line, both of which the course's own description
@@ -381,11 +401,10 @@ export const COURSES: Course[] = [
     pillar: "quantum-computing",
     title: "Qubits & Quantum States",
     description:
-      "The way in if you have never studied quantum physics. It starts from the classical bit and builds one qubit: complex numbers, Dirac notation, the Bloch sphere, measurement and the single-qubit gates. School algebra and trigonometry are enough.",
+      "Qubits and quantum states: complex numbers, Dirac notation, the Bloch sphere, measurement and single-qubit gates, starting from the classical bit. This is the way in if you have never studied quantum physics. School algebra and trigonometry are enough.",
     difficulty: "foundational",
     estimatedHours: 4.5,
-    // Deliberately empty, and this course is deliberately the curriculum's
-    // *second* root. Not one lesson here requires a Mathematical Foundations
+    // Deliberately empty: this course is one of the curriculum's three roots. Not one lesson here requires a Mathematical Foundations
     // lesson: the course re-teaches complex numbers and Dirac notation from
     // scratch, which is the whole reason it exists. Declaring the edge anyway
     // put "Requires Mathematical Foundations" on a card whose `foundational`
@@ -393,12 +412,11 @@ export const COURSES: Course[] = [
     // fork, whose entire premise is that this is the route that needs nothing
     // first.
     //
-    // The two roots are the two ways in, and they are a real choice rather
-    // than an ordering: intuition-first starts here, rigour-first starts at
-    // Mathematical Foundations. /learn derives which card is which by
-    // *excluding* the intuition lesson's course from the root set, not by
-    // taking `rootCourses[0]`, so declaration order in this file does not
-    // decide which one is offered as the rigorous path.
+    // The roots are the ways in, and they are a real choice rather than an
+    // ordering: intuition-first starts here, rigour-first starts at
+    // Mathematical Foundations, and the experiments come first in How Quantum
+    // Physics Began. /learn names the last two by slug, so declaration order
+    // in this file does not decide which one is offered as the rigorous path.
     prerequisites: [],
     modules: [
       { slug: "what-is-a-qubit", title: "What Is a Qubit?" },
@@ -418,7 +436,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-computing",
     title: "Quantum Gates & Circuits",
     description:
-      "From one qubit to many: tensor products, circuit notation, CNOT and entanglement, multi-qubit measurement, and protocols such as no-cloning, teleportation, superdense coding and BB84. It ends with universal quantum computation.",
+      "Quantum gates and circuits: tensor products, CNOT, entanglement, teleportation, superdense coding and BB84 key distribution. The course goes from one qubit to many, through circuit notation, multi-qubit measurement and the no-cloning theorem, and ends with universal quantum computation.",
     difficulty: "intermediate",
     estimatedHours: 6.5,
     prerequisites: ["qubits-and-quantum-states"],
@@ -443,7 +461,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-computing",
     title: "Entanglement, Mixed States & Bell Tests",
     description:
-      "The density matrix: why a state vector cannot describe one part of an entangled system, how mixedness, purity and entropy make that precise, and how the CHSH experiment rules out local hidden-variable explanations. Several of the lessons have a simulator you can run.",
+      "Entanglement, density matrices and Bell tests: why a state vector cannot describe one part of an entangled system. You see how mixedness, purity and entropy make that precise, and how the CHSH experiment rules out local hidden-variable explanations. Several of the lessons have a simulator you can run.",
     difficulty: "advanced",
     estimatedHours: 6,
     prerequisites: ["quantum-gates-and-circuits"],
@@ -467,7 +485,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-computing",
     title: "Quantum Algorithms I: Foundations",
     description:
-      "How interference lets a quantum computer solve some problems by a different route: phase kickback, Deutsch-Jozsa, Simon's algorithm, the quantum Fourier transform, phase estimation and Grover's algorithm. Each is derived, and some of the lessons have a simulator to try.",
+      "Quantum algorithms: Deutsch-Jozsa, Simon's algorithm, the quantum Fourier transform, phase estimation and Grover's algorithm. You see how interference lets a quantum computer solve some problems by a different route, starting with phase kickback. Each algorithm is derived, and some of the lessons have a simulator to try.",
     difficulty: "advanced",
     estimatedHours: 4.5,
     prerequisites: ["entanglement-and-measurement"],
@@ -508,7 +526,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-computing",
     title: "Quantum Error Correction & Fault Tolerance",
     description:
-      "Why the classical repetition code does not carry over to quantum errors, then the 3-qubit bit-flip and phase-flip codes built end to end (encoding, ancilla-based syndrome extraction, exact recovery), the Shor code, the stabilizer formalism, surface codes and the fault-tolerance threshold.",
+      "Quantum error correction and fault tolerance: why the classical repetition code does not carry over to quantum errors, and what replaces it. The 3-qubit bit-flip and phase-flip codes are built end to end (encoding, ancilla-based syndrome extraction, exact recovery), followed by the Shor code, the stabilizer formalism, surface codes and the fault-tolerance threshold.",
     difficulty: "advanced",
     estimatedHours: 3.5,
     prerequisites: ["quantum-algorithms-ii"],
@@ -532,9 +550,9 @@ export const COURSES: Course[] = [
     pillar: "quantum-hardware",
     title: "Physical Qubit Platforms",
     description:
-      "The competing physical systems used to build qubits: superconducting circuits, trapped ions, neutral atoms, photons and spins. For each, what it physically is, how a qubit is encoded, how gates are driven, and the tradeoffs in coherence time, gate speed, connectivity and scalability that differ between them.",
+      "Quantum computing hardware: superconducting circuits, trapped ions, neutral atoms, photons and spins, the competing ways to build qubits. For each, what it physically is, how a qubit is encoded, how gates are driven, and the tradeoffs in coherence time, gate speed, connectivity and scalability that differ between them.",
     difficulty: "intermediate",
-    estimatedHours: 2.5,
+    estimatedHours: 3,
     prerequisites: ["qubits-and-quantum-states"],
     modules: [
       { slug: "superconducting-qubits", title: "Superconducting Qubits" },
@@ -550,7 +568,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-hardware",
     title: "Control & Readout",
     description:
-      "The engineering that drives superconducting qubits and reads them out: why millikelvin cooling follows from a calculation, how a gate becomes a microwave pulse through the Rabi model, how dispersive readout measures a qubit indirectly, and how calibration recovers a device's drifting control parameters.",
+      "Qubit control and readout: the engineering that drives superconducting qubits and reads them out. You see why millikelvin cooling follows from a calculation, how a gate becomes a microwave pulse through the Rabi model, how dispersive readout measures a qubit indirectly, and how calibration recovers a device's drifting control parameters.",
     difficulty: "intermediate",
     estimatedHours: 2,
     prerequisites: ["physical-qubit-platforms"],
@@ -566,7 +584,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-hardware",
     title: "Noise, Decoherence & Scaling",
     description:
-      "Why quantum devices are fragile, in numbers: coherent and incoherent noise, T1 and T2 from the amplitude-damping and dephasing (Kraus) channels, the fidelity lost to crosstalk, how per-gate error compounds across a circuit, and the physical-to-logical qubit overhead that fault tolerance requires. The Kraus formalism comes from Advanced Topics in Quantum Mechanics.",
+      "Quantum noise and decoherence: why real quantum devices are fragile, in numbers, and what scaling them up costs. The course covers coherent and incoherent noise, T1 and T2 from the amplitude-damping and dephasing (Kraus) channels, the fidelity lost to crosstalk, how per-gate error compounds across a circuit, and the physical-to-logical qubit overhead that fault tolerance requires. The Kraus formalism comes from Advanced Topics in Quantum Mechanics.",
     difficulty: "advanced",
     estimatedHours: 2.5,
     prerequisites: ["control-and-readout"],
@@ -587,7 +605,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-software",
     title: "Programming Quantum Computers",
     description:
-      "How quantum software is structured: a circuit built as data before it runs (shown with the QuantumCircuit class used on this site), the pattern that Qiskit, Cirq and PennyLane share, a full build-run-sample walkthrough, and the opposite ways simulators and real hardware fail.",
+      "Programming quantum computers: how quantum software is structured, and the pattern Qiskit, Cirq and PennyLane share. A circuit is built as data before it runs (shown with the QuantumCircuit class used on this site). A full build-run-sample walkthrough follows, and then the opposite ways simulators and real hardware fail.",
     // Was "foundational", which `DifficultyMark` renders as the visible gloss
     // "no prior background needed", directly above this same card's
     // "Requires Quantum Gates & Circuits" line, which is two courses and
@@ -612,7 +630,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-software",
     title: "Simulating Quantum Systems",
     description:
-      "How classical computers simulate quantum ones. State-vector simulation, the method the circuit simulators on this site use, costs 16×2ⁿ bytes and hits a wall around 30 to 50 qubits. Tensor networks get around the wall for states with limited entanglement, and a noisy-circuit simulator reuses the Kraus channels from Advanced Topics in Quantum Mechanics.",
+      "Simulating quantum systems: how classical computers simulate quantum ones, and what that costs in memory. State-vector simulation, the method the circuit simulators on this site use, costs 16×2ⁿ bytes and hits a wall around 30 to 50 qubits. Tensor networks get around the wall for states with limited entanglement, and a noisy-circuit simulator reuses the Kraus channels from Advanced Topics in Quantum Mechanics.",
     // Raised from "intermediate" alongside the prerequisite change below. Two
     // of this course's four lessons (Tensor Network Methods, Noise Simulation)
     // are authored at `advanced`, and with Advanced Topics in Quantum
@@ -644,7 +662,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-software",
     title: "Compilation & Hybrid Algorithms",
     description:
-      "Turning an abstract circuit into something hardware can run: SWAP-network transpilation for limited connectivity, decomposition of single-qubit gates into a native $\\{R_z,R_y\\}$ set, the hybrid quantum-classical loop, a VQE built from circuits that reproduces the matrix-based result in Quantum Algorithms II, and error mitigation.",
+      "Quantum compilation and hybrid algorithms: turning an abstract circuit into something hardware can run. The course covers SWAP-network transpilation for limited connectivity, decomposition of single-qubit gates into a native $\\{R_z,R_y\\}$ set, the hybrid quantum-classical loop, a VQE built from circuits that reproduces the matrix-based result in Quantum Algorithms II, and error mitigation.",
     difficulty: "advanced",
     estimatedHours: 2.5,
     prerequisites: ["simulating-quantum-systems"],
@@ -670,7 +688,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mastery",
     title: "Hilbert Space & Spectral Theory",
     description:
-      "Makes rigorous what Wave Mechanics and Operators, Observables & Measurement did heuristically: self-adjointness as distinct from formal Hermiticity, the spectral theorem for unbounded operators, rigged Hilbert space for continuous spectra, Green's functions and resolvents, and the Sturm-Liouville theory that ties together the solvable potentials from earlier courses.",
+      "Hilbert space and spectral theory: making rigorous what Wave Mechanics and Operators, Observables & Measurement did heuristically. The course treats self-adjointness as distinct from formal Hermiticity, the spectral theorem for unbounded operators, rigged Hilbert space for continuous spectra, Green's functions and resolvents, and the Sturm-Liouville theory that ties together the solvable potentials from earlier courses.",
     difficulty: "master",
     estimatedHours: 3.5,
     // `the-hydrogen-atom` added: Sturm-Liouville Theory's whole argument is
@@ -695,7 +713,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mastery",
     title: "Symmetry, Scattering & Semiclassical Methods",
     description:
-      "Completes the spin-orbit calculation that the Fine Structure lesson in The Hydrogen Atom only introduced: degenerate perturbation theory for the real splitting, Clebsch-Gordan coefficients and the Wigner-Eckart theorem, the adiabatic theorem and Berry phase, coherent and squeezed states, and three-dimensional partial-wave scattering with the S-matrix.",
+      "Fine structure, Clebsch-Gordan coefficients, the Wigner-Eckart theorem, Berry phase, coherent states and partial-wave scattering. The course completes the spin-orbit calculation that the Fine Structure lesson in The Hydrogen Atom only introduced, using degenerate perturbation theory for the real splitting. It also treats the adiabatic theorem behind Berry phase, squeezed as well as coherent states, and three-dimensional scattering with the S-matrix.",
     difficulty: "master",
     estimatedHours: 3.5,
     // `qubits-and-quantum-states` added: The Adiabatic Theorem and Berry Phase
@@ -721,7 +739,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mastery",
     title: "Rigorous Quantum Information Theory",
     description:
-      "The density-matrix formalism made exact: a proof of the Schmidt decomposition (stated but not proved in Entanglement, Mixed States & Bell Tests), trace distance and fidelity, the Choi-Jamiolkowski isomorphism, the Lindblad master equation as the continuous-time origin of T1/T2 decay, mixed-state entanglement measures, and CSS codes with the general stabilizer formalism.",
+      "Quantum information theory with proofs, in which the density-matrix formalism is made exact. The course covers a proof of the Schmidt decomposition (stated but not proved in Entanglement, Mixed States & Bell Tests), trace distance and fidelity, the Choi-Jamiolkowski isomorphism, the Lindblad master equation as the continuous-time origin of T1/T2 decay, mixed-state entanglement measures, and CSS codes with the general stabilizer formalism.",
     difficulty: "master",
     estimatedHours: 4.5,
     // `noise-decoherence-and-scaling` added: the description above sells the
@@ -755,7 +773,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mastery",
     title: "Quantum Algorithms, Complexity & Simulation at Scale",
     description:
-      "Picks up what the Quantum Algorithms II capstone leaves open: the formal definition of BQP and what oracle separations do and do not prove, the Trotter-Suzuki product formula with an error bound, discrete-time quantum walks and their ballistic spreading, the precision and depth tradeoff of phase estimation, and why the gradients of a deep random variational circuit shrink exponentially with the number of qubits.",
+      "Quantum complexity and simulation at scale: what the Quantum Algorithms II capstone leaves open. The course covers the formal definition of BQP and what oracle separations do and do not prove, the Trotter-Suzuki product formula with an error bound, discrete-time quantum walks and their ballistic spreading, the precision and depth tradeoff of phase estimation, and why the gradients of a deep random variational circuit shrink exponentially with the number of qubits (barren plateaus).",
     difficulty: "master",
     estimatedHours: 4.5,
     // `classical-to-quantum` added: Hamiltonian Simulation and Trotterization
@@ -763,7 +781,7 @@ export const COURSES: Course[] = [
     // and the Schrödinger Equation" as a prerequisite. Neither the Computing
     // nor the Software chain this course otherwise sits on ever introduces a
     // Hamiltonian or a time-evolution operator; they work in gates. Cheap to
-    // satisfy (Classical to Quantum is the second course in the curriculum)
+    // satisfy (Classical to Quantum is the third course in the curriculum)
     // and impossible to do without.
     prerequisites: ["quantum-algorithms-ii", "compilation-and-hybrid-algorithms", "classical-to-quantum"],
     modules: [
@@ -780,7 +798,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mastery",
     title: "Quantum Shannon Theory",
     description:
-      "The measurement postulate and Kraus channels, made complete and quantitative. POVMs and Naimark's theorem (every generalized measurement is a projective one on a larger space), Stinespring dilation (every channel is a unitary on a larger space, with part of that space then discarded), von Neumann entropy and quantum mutual and conditional information (which can go negative), the data-processing inequality, entanglement distillation, and the channel capacities that say how much a noisy channel can carry.",
+      "Quantum Shannon theory: the measurement postulate and Kraus channels, made complete and quantitative. POVMs and Naimark's theorem (every generalized measurement is a projective one on a larger space), Stinespring dilation (every channel is a unitary on a larger space, with part of that space then discarded), von Neumann entropy and quantum mutual and conditional information (which can go negative), the data-processing inequality, entanglement distillation, and the channel capacities that say how much a noisy channel can carry.",
     difficulty: "master",
     estimatedHours: 4,
     prerequisites: ["quantum-information-theory"],
@@ -807,7 +825,7 @@ export const COURSES: Course[] = [
     pillar: "apex",
     title: "Algorithmic Frontiers",
     description:
-      "A recent framework that puts many quantum algorithms into one form: block encodings and linear combinations of unitaries (turning a matrix into a circuit), quantum signal processing (applying a polynomial to a single qubit), the quantum singular value transformation (one construction covering Grover's algorithm, Hamiltonian simulation and linear-systems solving), and amplitude estimation without phase estimation.",
+      "The quantum singular value transformation, a recent framework that puts many quantum algorithms into one form. The course covers block encodings and linear combinations of unitaries (turning a matrix into a circuit), quantum signal processing (applying a polynomial to a single qubit), the transformation itself (one construction covering Grover's algorithm, Hamiltonian simulation and linear-systems solving), and amplitude estimation without phase estimation.",
     difficulty: "master",
     estimatedHours: 6,
     prerequisites: ["advanced-algorithms-and-complexity"],
@@ -825,7 +843,7 @@ export const COURSES: Course[] = [
     pillar: "apex",
     title: "Fault Tolerance Frontiers",
     description:
-      "The full surface code, which Quantum Error Correction & Fault Tolerance only introduced: the 2D lattice and its logical operators, decoding, and why logical error rate falls exponentially with code distance below threshold. Then lattice surgery for logical two-qubit gates, magic-state distillation as the cost of a universal gate set, the threshold theorem's proof strategy, and a worked resource estimate for running one algorithm fault-tolerantly.",
+      "The surface code in full, which Quantum Error Correction & Fault Tolerance only introduced. The course covers the 2D lattice and its logical operators, decoding, and why logical error rate falls exponentially with code distance below threshold. Then lattice surgery for logical two-qubit gates, magic-state distillation as the cost of a universal gate set, the threshold theorem's proof strategy, and a worked resource estimate for running one algorithm fault-tolerantly.",
     difficulty: "master",
     estimatedHours: 7,
     prerequisites: ["quantum-information-theory"],
@@ -843,7 +861,7 @@ export const COURSES: Course[] = [
     pillar: "apex",
     title: "Quantum Complexity Theory",
     description:
-      "Extends the formal definition of BQP to the open questions: QMA as the quantum version of NP verification, the Local Hamiltonian problem and why it is QMA-complete (Kitaev's theorem), the lower-bound techniques that show Grover's quadratic speedup is optimal, and a current map of what is proven, conjectured and open about quantum advantage.",
+      "Quantum complexity theory: from the formal definition of BQP to the open questions about quantum advantage. The course covers QMA as the quantum version of NP verification, the Local Hamiltonian problem and why it is QMA-complete (Kitaev's theorem), the lower-bound techniques that show Grover's quadratic speedup is optimal, and a current map of what is proven, conjectured and open.",
     difficulty: "master",
     estimatedHours: 6.5,
     prerequisites: ["advanced-algorithms-and-complexity"],
@@ -860,7 +878,7 @@ export const COURSES: Course[] = [
     pillar: "apex",
     title: "Simulation & Compilation Frontiers",
     description:
-      "Extends tensor networks and compilation to the question of whether a quantum computer is worth building for a given task: matrix product states and bond dimension as a measure of entanglement, which circuits a classical computer can simulate efficiently, Clifford+T synthesis and T-count, noise-aware compilation and resource estimation for hardware graphs, and quantum chemistry from a molecule to a qubit count.",
+      "Tensor networks and compilation, applied to one question: is a quantum computer worth building for a given task? The course covers matrix product states and bond dimension as a measure of entanglement, which circuits a classical computer can simulate efficiently, Clifford+T synthesis and T-count, noise-aware compilation and resource estimation for hardware graphs, and quantum chemistry from a molecule to a qubit count.",
     difficulty: "master",
     estimatedHours: 5.5,
     // `fault-tolerance-frontiers` added, and it is the one Apex→Apex edge in
@@ -893,7 +911,7 @@ export const COURSES: Course[] = [
     pillar: "apex",
     title: "Research Methods and Synthesis",
     description:
-      "The final course in Apex, with no new physics. You learn to read a quantum computing paper's claims against its assumptions, tell a theorem from a heuristic from a numerical result, catch a 'quantum advantage' claim that rests on a weak classical baseline, and judge what a reproducible benchmark needs. A capstone surveys the field from 'what is a qubit' to the research frontier.",
+      "How to read a quantum computing paper: the final course in Apex, with no new physics. You learn to weigh a paper's claims against its assumptions, tell a theorem from a heuristic from a numerical result, catch a 'quantum advantage' claim that rests on a weak classical baseline, and judge what a reproducible benchmark needs. A capstone surveys the field from 'what is a qubit' to the research frontier.",
     difficulty: "master",
     estimatedHours: 6,
     prerequisites: ["algorithmic-frontiers", "fault-tolerance-frontiers", "quantum-complexity-theory", "simulation-and-compilation-frontiers"],

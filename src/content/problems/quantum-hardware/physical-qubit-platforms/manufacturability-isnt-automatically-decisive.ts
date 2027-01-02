@@ -21,12 +21,12 @@ export const manufacturabilityIsntAutomaticallyDecisive: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["uniformity", "uniform", "consistent fabrication", "identical dots", "dots identical", "come out identical", "not identical", "come out the same", "come out uniform", "dot is different", "slightly different", "variation", "variability", "reproducib", "need to be identical", "consistent dots", "fabricate consistent"],
+        phrases: ["uniformity", "uniform", "consistent fabrication", "identical dots", "dots identical", "come out identical", "not identical", "come out the same", "come out uniform", "dot is different", "slightly different", "variation", "variability", "reproducib", "need to be identical", "consistent dots", "fabricate consistent", "consistency", "homogeneity", "not all equal", "dots which are the same", "dots that are the same", "identical", "different from each other", "behave the same", "behave identically", "dots consistently"],
         missingFeedback:
           "One of the named challenges is about the fabrication itself. Say what has to be true of a large array of dots coming off the line.",
       },
       {
-        phrases: ["individual addressing", "neighboring", "without disturbing", "one spin at a time", "crosstalk", "neighbor", "neighbour", "without messing", "without hitting", "address a single", "address each", "addressing each", "individual control", "individual adress", "individually", "target just one", "target one", "selective control", "single spin", "controlling one dot", "control one dot", "nearby qubits", "next to it"],
+        phrases: ["individual addressing", "neighboring", "without disturbing", "one spin at a time", "crosstalk", "neighbor", "neighbour", "without messing", "without hitting", "address a single", "address each", "addressing each", "individual control", "individual adress", "individually", "target just one", "target one", "selective control", "single spin", "controlling one dot", "control one dot", "nearby qubits", "next to it", "just one spin", "without disturb", "other qubits near", "affects other qubits", "spin alone", "addressing", "one at a time", "leaving the rest alone", "single one", "chosen spin", "spectator", "each one separately", "each qubit separately", "controlling each"],
         missingFeedback:
           "You have the fabrication challenge. The second one is about control rather than manufacture: say what you have to be able to do to one dot, and what must not happen to the ones next to it.",
       },
@@ -39,8 +39,8 @@ export const manufacturabilityIsntAutomaticallyDecisive: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "One challenge concerns making many quantum dots consistently, not just one." },
-    { text: "Another challenge concerns controlling a single spin without accidentally affecting its neighbors." },
+    { text: "Think about what changes between building one dot and building a thousand." },
+    { text: "The dots sit very close together. What does that do to a signal meant for one of them?" },
     { text: "Both are problems that only appear once you want many dots working together, rather than one dot working at all." },
   ],
   solution: {

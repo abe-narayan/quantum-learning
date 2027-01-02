@@ -35,21 +35,21 @@ export const sameSettingsChshValue: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "Compute each of the four cosines individually before summing: two of them vanish and two do not. The most common slip is treating $E(a',b')$ as one of the vanishing ones even though its two angles are equal, and then forgetting it enters S with a minus sign.",
+    incorrectFeedback: "Compute each of the four cosines individually before summing: two of them vanish and two do not. Two slips to check for: treating $E(a',b')$ as vanishing, although its two angles are equal, and forgetting that it enters S with a minus sign.",
     nearMisses: [
       {
         value: 1,
         feedback:
-          "You treated $E(a',b')$ as vanishing. Its two angles are both $\\pi/2$, so their difference is 0 and the correlator is 1, which the minus sign then cancels against $E(a,b)$.",
+          "You treated $E(a',b')$ as vanishing. Its two angles are both $\\pi/2$, so their difference is 0, and the cosine of 0 is not 0. Put that value into $S$ with its minus sign.",
       },
-      { value: 2, feedback: "2 comes from adding all four correlators. CHSH subtracts the fourth, and here that subtraction removes the only other nonzero term." },
+      { value: 2, feedback: "2 comes from adding all four correlators. CHSH subtracts the fourth one, $E(a',b')$, instead of adding it." },
       { value: 2 * Math.SQRT2, tolerance: 0.05, feedback: "$2\\sqrt{2}$ is what the optimal setting angles give. These settings are not optimal: reusing Alice's two axes for Bob throws the violation away." },
     ],
   },
   hints: [
     { text: "Four correlators go into S, and with Bob copying Alice's settings each one is the cosine of an angle difference that repeats. Tabulate all four differences before combining anything." },
     { text: "Watch $E(a',b')$ especially: its two angles are equal, so like $E(a,b)$ it is the cosine of a vanishing difference. The two cross terms involve a quarter-turn difference instead." },
-    { text: "Combine using the CHSH signs: $S = E(a,b) + E(a,b') + E(a',b) - E(a',b')$. Notice which equal terms enter with opposite signs." },
+    { text: "Evaluate the cosine at a difference of 0 and at a quarter turn, then give each correlator the sign it carries in $S$." },
   ],
   solution: {
     steps: [
@@ -63,7 +63,7 @@ export const sameSettingsChshValue: NumericProblem = {
     whyCorrect: "$S = 0$ shows entanglement alone isn't enough: the measurement configuration must be chosen deliberately, as done in the standard $2\\sqrt{2}$ example.",
     whyWrong: [
       "Expecting a violation here just because the state is maximally entangled ignores that the angle choice matters just as much as the state.",
-      "Answering $S = 1$ forgets that $E(a',b')$ also equals $\\cos(0) = 1$ here, since $\\theta_a'=\\theta_b'=\\pi/2$ makes their difference 0 too. That term needs to be subtracted, canceling $E(a,b)$'s +1.",
+      "Answering $S = 1$ forgets that $E(a',b')$ also equals $\\cos(0) = 1$ here, since $\\theta_{a'}=\\theta_{b'}=\\pi/2$ makes their difference 0 too. That term needs to be subtracted, canceling $E(a,b)$'s +1.",
     ],
   },
 };

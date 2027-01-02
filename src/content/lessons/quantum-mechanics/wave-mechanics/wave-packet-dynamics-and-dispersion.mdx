@@ -117,9 +117,8 @@ k^2/(2m)$), a $k$-*dependent* rate, unlike a simple overall phase. Since
 different $k$-components drift apart at different rates $v(k)=\hbar
 k/m$, the packet's spatial envelope stretches as time passes.
 For a Gaussian packet that starts at minimum uncertainty
-($\Delta x\,\Delta p=\hbar/2$), working through the resulting integral
-(a standard calculation) gives the position variance's exact
-growth:
+($\Delta x\,\Delta p=\hbar/2$), one Gaussian integral gives the position
+variance's exact growth:
 
 <LabeledEquation labels={[
   { term: "t-wm2-s0", symbol: "σ₀²", text: "variance at the start", narrow: "at the start", side: "above" },
@@ -140,6 +139,33 @@ amplitude goes as $e^{-x^2/4\sigma^2}$. The Probability Density and
 Harmonic Oscillator lessons use $\sigma$ for the parameter in
 $e^{-x^2/2\sigma^2}$ instead, where $\Delta x=\sigma/\sqrt2$; with that
 convention the same formula reads $\sigma(t)^2=\sigma_0^2+(\hbar t/m\sigma_0)^2$.
+
+<details className="answer-reveal">
+<summary>Where the formula comes from</summary>
+
+Take a packet at rest, $\psi(x,0)\propto e^{-x^2/4\sigma_0^2}$ (a mean momentum
+moves the center and leaves the width the same). Its transform is
+$\phi(k)\propto e^{-\sigma_0^2k^2}$. Attach the phase to each component and
+transform back, writing $\tau=\hbar t/(2m)$:
+
+$$
+\begin{aligned}
+\psi(x,t) &\propto \int e^{-(\sigma_0^2+i\tau)k^2}\,e^{ikx}\,dk \\
+&\propto \exp\!\left(-\frac{x^2}{4(\sigma_0^2+i\tau)}\right)
+\end{aligned}
+$$
+
+The real part of $1/(\sigma_0^2+i\tau)$ is $\sigma_0^2/(\sigma_0^4+\tau^2)$, so
+
+$$
+|\psi(x,t)|^2 \propto \exp\!\left(-\frac{x^2}{2\left(\sigma_0^2+\tau^2/\sigma_0^2\right)}\right)
+$$
+
+A normal curve $e^{-x^2/2v}$ has variance $v$, so the variance is
+$\sigma_0^2+\tau^2/\sigma_0^2$, the formula above.
+
+</details>
+
 At three times, a packet at rest looks like this. It gets lower as it gets
 wider, because the area under $|\psi|^2$ has to stay $1$.
 
@@ -215,6 +241,13 @@ $$
 $$
 
 more than doubling the packet's width in 5 time units.
+
+**An electron and a grain of dust.** For an electron with $\sigma_0=0.1$ nm,
+about the size of an atom, $\hbar t/(2m\sigma_0)$ is $0.58$ nm after one
+femtosecond ($10^{-15}$ s), so the width is
+$\sqrt{0.1^2+0.58^2}\approx0.59$ nm, nearly six times the starting value. A
+one-microgram grain with $\sigma_0=1\ \mu$m widens by only about $10^{-18}$ m
+in a year.
 
 ## Common mistakes about spreading
 

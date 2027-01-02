@@ -50,8 +50,8 @@ const degrees = (radians: number) => Math.round((radians * 180) / Math.PI);
 const radians = (deg: number) => (deg * Math.PI) / 180;
 const fixed = (value: number) => (Math.abs(value) < 0.005 ? "0.00" : value.toFixed(2).replace("-", "−"));
 
-/* What is said at a pole is the longest thing said, so its room is held. */
-const LONG = narrate({ theta: 0, phi: 0, gamma: 0 }, null);
+/* What is said at |1⟩ is the longest thing said, so its room is held. */
+const LONG = narrate({ theta: Math.PI, phi: 0, gamma: 0 }, null);
 
 /** One qubit drawn three ways, each of which can be dragged to move the others. */
 export function CompareStatesExplorer() {

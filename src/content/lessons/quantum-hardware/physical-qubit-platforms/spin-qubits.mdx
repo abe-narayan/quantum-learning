@@ -79,7 +79,7 @@ Trap a single electron in a patch of semiconductor tens of nanometers across, an
 ## The spin qubit
 
 This is the spin-1/2 two-level system that the course Angular Momentum &
-Spin built mathematically. <Term id="spin-qubits">Spin qubits</Term> put it into a silicon quantum dot, and no
+Spin built mathematically. <Term id="spin-qubits">Spin qubits</Term> put it into a quantum dot, often one in silicon, and no
 artificial circuit or atomic transition is needed to make it two-level.
 
 <AnnotatedFigure
@@ -110,7 +110,7 @@ single electron:
 
 <HardwarePlatformSchematic variant="spin-qubit" ariaLabel="A cross-section with three gate electrodes on a semiconductor and one electron, with its spin pointing up, under the middle one" caption="A cross-section of a gate-defined dot: voltages on the electrodes hold one electron beneath them, and its spin (the arrow) is the qubit. Layers and sizes are simplified." />
 
-The confinement is the same physics as the infinite square well of Wave
+The confinement is the same physics as the [infinite square well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well) of Wave
 Mechanics and the finite square well of One-Dimensional Systems, where
 trapping a particle in a small region forces its energies to be discrete,
 now in a fabricated device. The confined electron's spin, up or down along
@@ -138,7 +138,7 @@ The dashed line marks the confined electron's ground-state energy, and
 the overlaid curve is its ground-state wavefunction, peaked inside the dot
 and decaying into the classically forbidden region outside it. This is the
 solution from the finite square well lessons in One-Dimensional Systems,
-$A\cos(kx)$ inside and $Be^{-\kappa|x|}$ outside, matched for continuity at
+$A\cos(kx)$ inside and $Be^{-\kappa|x|}$ outside, matched in value and slope at
 the dot's edge. This well holds more than one bound level, and the lowest
 three, from the even and odd matching conditions, form this ladder:
 
@@ -179,8 +179,8 @@ power is orders of magnitude cheaper than at 10 mK.
 
 Isotopically purified silicon-28, which removes most of the nuclear spins
 around the electron, has become standard. In purified devices the leading
-noise is electrical. The same gate electrodes that define the dot couple it
-to charge fluctuations in the surrounding material, and that charge noise
+noise is electrical. The dot is shaped by electric fields, so it also feels
+the fields of charges that move in the oxide and interfaces around it, and that charge noise
 sets the coherence a real device achieves.
 
 ### Coherence and gate speed
@@ -198,12 +198,21 @@ a part of the coherence/speed tradeoff that neither of those platforms
 occupies.
 
 Single-qubit gates are electron or nuclear spin resonance, the setting the
-two-level Rabi problem first came from. An oscillating field resonant with the energy gap between
+two-level [Rabi oscillation](/simulators/rabi-explorer) problem first came from. An oscillating field resonant with the energy gap between
 $|\!\uparrow\rangle$ and $|\!\downarrow\rangle$ rotates the spin the same
 way a microwave tone rotates a superconducting qubit or a laser rotates a
-trapped ion's internal state. In a real dot, charge noise on the gate
-electrodes can shift the splitting while you are driving, which moves the
-spin off resonance.
+trapped ion's internal state. In a real dot, charge noise can shift the
+splitting while you are driving, which moves the spin off resonance.
+
+### What sets the gap between spin up and spin down?
+
+A magnet. A steady magnetic field $B$ separates an electron's two spin
+states by an energy $E = g\mu_B B$, where $\mu_B$ is the Bohr magneton. For
+an electron in silicon $g$ is close to 2, so the resonance frequency $E/h$
+is about 28 GHz for each tesla. At 1 T that gap equals $k_B T$ at about
+1.3 K, which is one reason the chip is kept cold: at 0.1 K a spin left to
+relax is found in the upper state about 1.5 times in a million, and at 1 K
+about 1 time in 5.
 
 ### Two-qubit gates by exchange coupling
 
@@ -237,7 +246,7 @@ chain enjoys.
 So exchange works because of <Term id="pauli-exclusion-principle">Pauli exclusion</Term>. The antisymmetric
 spin state (the **singlet**) and the symmetric ones (the **triplet**) come
 with different spatial wavefunctions, which feel the confining potential
-differently, so singlet and triplet sit at different energies. That
+and the electrons' mutual repulsion differently, so singlet and triplet sit at different energies. That
 splitting *is* $J$. The course Identical Particles built the same
 antisymmetrize and symmetrize operations for two electrons in two spatial orbitals. Here
 they act on two spins, giving the singlet
@@ -268,6 +277,23 @@ $$
 </LabeledEquation>
 
 <ExchangeSwap />
+
+## How is a spin qubit read out?
+
+One electron's magnetism is too weak to measure directly, so the spin is
+first turned into a position of charge, which a detector beside the dot can
+sense.
+
+In one method the dot is tuned so that an electron in the upper spin state
+can tunnel out to a nearby reservoir and one in the lower state cannot. In
+another, **Pauli spin blockade**, voltages push two electrons from
+neighboring dots toward one dot. A singlet pair can make the move. A triplet
+stays put, because two electrons in the lowest orbital must be in the
+antisymmetric spin state. That reveals one spin if the other was prepared in
+a known state.
+
+Other designs use a missing electron (a hole), the electron or nucleus of an
+implanted phosphorus atom, or one qubit shared by two or three electrons.
 
 ## Why manufacturability matters
 
@@ -317,12 +343,14 @@ coherence and control.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Voltages on lithographically patterned gate electrodes shape an
-   electrostatic potential landscape in the semiconductor, and that
-   landscape has a local minimum a few tens of nanometers across. An
-   electron that falls into it has nowhere lower to go, so it stays. There
-   are no walls and no box, only a dip in potential energy made by applied
-   voltages.
+   Two things do it. A boundary between two materials, silicon against an
+   oxide or against silicon-germanium, holds the electron in a thin flat
+   layer. Voltages on lithographically patterned gate electrodes then shape
+   its potential energy along that layer into a dip a few tens of nanometers
+   across. An electron that falls into it has nowhere lower to go, so it
+   stays. Sideways there are no walls, only the dip. (Voltages alone could
+   not hold it in all three directions, by the Earnshaw argument of Trapped
+   Ions.)
 
    The parallel with the particle in a box: confine a particle to a finite
    region and its wavefunction has to satisfy boundary conditions there,
@@ -332,7 +360,7 @@ coherence and control.
    1.5 and depth 8 in the natural units Wave Mechanics uses, the dot above
    has a ground state at $E_0\approx-7.598$, with the same
    $A\cos(kx)$ inside and $Be^{-\kappa|x|}$ outside construction, matched
-   for continuity at the edge.
+   in value and slope at the edge.
 
    The main difference is that the dot's well has **finite
    depth**. Three things follow that the infinite box does not have. The
@@ -417,8 +445,8 @@ coherence and control.
    material and a specific pulse sequence, and a real device that skipped
    either would not show it. There is a second trap: the dominant noise
    source in a purified device is not the nuclear
-   spins any more but electrical charge fluctuation, coupling in through
-   the very gate electrodes that define the dot. Purifying the isotopes
+   spins any more but electrical charge fluctuation, from charges that move
+   in the oxide and interfaces around the dot. Purifying the isotopes
    removes one bath and leaves another, so the coherence a real device
    achieves is set by charge noise rather than by the spin itself.
 
@@ -455,8 +483,8 @@ coherence and control.
    against more than a thousand superconducting qubits on the largest chip and thousands of trapped
    atoms.
 
-   **Charge noise**, coupling in through the same gate electrodes that
-   create the dot, which is what sets a real device's coherence even
+   **Charge noise** from the oxide and interfaces around the dot,
+   which is what sets a real device's coherence even
    after isotopic purification has dealt with the nuclear-spin bath.
 
    **Still cold.** Most spin-qubit devices run in a dilution

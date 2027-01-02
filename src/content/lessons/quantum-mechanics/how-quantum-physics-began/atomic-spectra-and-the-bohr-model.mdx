@@ -1,0 +1,518 @@
+import { PracticeLinks } from "@/components/problems/PracticeLinks";
+import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
+import { BohrOrbits } from "@/components/visualizations/BohrOrbits";
+import { SpectrumStrips } from "@/components/visualizations/SpectrumStrips";
+import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
+import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { bohrEnergyEv } from "@/lib/quantum/bohrModel";
+
+export const practiceProblems = getProblemMetaForLesson(
+  "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model"
+);
+
+export const bohrLevels = [1, 2, 3, 4, 5, 6].map((n) => ({
+  label: `n = ${n}`,
+  energy: bohrEnergyEv(n),
+}));
+
+export const lessonMeta = {
+  title: "Atomic Spectra and the Bohr Model",
+  searchTitle: "Bohr Model of the Atom: What It Gets Right and Wrong",
+  description:
+    "Why a gas glows in a few sharp colors, how Bohr's model gives hydrogen's energy levels, and where the model is wrong.",
+  course: "how-quantum-physics-began",
+  module: "atomic-spectra-and-the-bohr-model",
+  order: 1,
+  difficulty: "foundational",
+  estimatedMinutes: 40,
+  prerequisites: ["quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect"],
+  objectives: [
+    "Tell continuous, emission and absorption spectra apart, and say what the lines show about a gas",
+    "State Bohr's three assumptions and the problem they were meant to solve",
+    "Use $E_n = -13.6\\text{ eV}/n^2$ to find the energy and wavelength of the light in a jump, and to decide which photons hydrogen can absorb",
+    "Name what the Bohr model gets right and what it gets wrong",
+  ],
+  related: [
+    {
+      slug: "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
+      note: "The same energies from the Schrödinger equation, with no orbits assumed.",
+    },
+    {
+      slug: "quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers",
+      note: "What replaces the orbits: the shapes of hydrogen's states, and where the electron is likely to be found.",
+    },
+  ],
+};
+
+<LessonHook>
+Send an electric current through a glass tube of thin hydrogen gas and it glows pink-violet. Spread that light out by wavelength and most of the rainbow is missing. The eye sees four sharp lines: one red, one blue-green and two violet.
+</LessonHook>
+
+<ExternalFigure
+  src="/images/photos/hydrogen-discharge-tube.webp"
+  width={1280}
+  height={427}
+  alt="A long glass tube glowing against black, pink-violet in the narrow middle and blue toward the two ends"
+  caption="Hydrogen glowing in a discharge tube. The color you see is mostly a mixture of a few separate wavelengths."
+  title="Hydrogen discharge tube"
+  credit="Alchemist-hp / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Hydrogen_discharge_tube.jpg"
+  license="Free Art License"
+  licenseUrl="https://artlibre.org/licence/lal/en/"
+  changes="resized"
+/>
+
+In 1913 Niels Bohr explained these lines with a model of the atom in which the
+electron can have only certain energies. His energies for hydrogen are still
+right. His picture of the electron, circling the nucleus like a planet, is not.
+This lesson works through the model and then sorts the two apart. School algebra
+is enough. You need two facts from
+[the first lesson](/lessons/quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect). Light of frequency $f$ comes in
+<Term id="photon">photons</Term> of energy $E = hf$, where $h$ is Planck's
+constant. And $c = f\lambda$ ties the frequency to the wavelength $\lambda$, with
+$c$ the speed of light. Visible light runs from violet, near $400$ nm, to red,
+near $700$ nm. Energies of atoms are given in electronvolts:
+$1\text{ eV} = 1.60\times10^{-19}$ J.
+
+## Emission, absorption and continuous spectra
+
+A **spectrum** is light spread out by wavelength, as a prism does it. There are
+three kinds.
+
+- A **continuous spectrum** has every color with no gaps. A hot, dense body such
+  as a lamp filament gives one.
+- An **emission spectrum** has bright lines on a dark background. A thin, glowing
+  gas gives one.
+- An **absorption spectrum** has dark lines in a continuous spectrum. It appears
+  when white light passes through a cooler gas, which takes out certain
+  wavelengths.
+
+<SpectrumStrips />
+
+Compare the second strip with the third. Hydrogen and helium have their lines in
+different places. Every element has its own set, so the lines show which elements
+a glowing gas contains. This works for a lamp, and it works for a star that
+nobody can visit.
+
+Now compare the second strip with the fourth. The dark lines lie at the same
+wavelengths as the bright ones. Whatever in the atom sends out light of $656$ nm
+can also take it in. The gas soon gives this light out again, but in all
+directions, so little of it carries on toward you.
+
+## Why can't an atom be a tiny solar system?
+
+In 1911 Ernest Rutherford concluded from experiments that an atom has a tiny charged
+center. This center, the nucleus, is positive and holds nearly all of the mass. It was natural to imagine the electrons circling it, as planets
+circle the Sun. Classical physics allows that for planets, but not for electrons.
+
+An electron on a circle keeps changing direction, and in classical physics a
+charge that does so gives off light all the time. The light carries energy away,
+so the electron would spiral inward. Starting from the size of a hydrogen atom, it
+would reach the nucleus in about $1.6\times10^{-11}$ s. On the way it would circle
+faster and faster and give off a smear of all frequencies. Real atoms last, and
+they give off sharp lines.
+
+## What did Bohr assume?
+
+Bohr kept the circling electron and added three rules that classical physics does
+not contain.
+
+1. **Only certain orbits are allowed.** The electron's angular momentum, which for
+   a circle is mass times speed times radius, must be a whole number of steps of
+   $h/2\pi$: $mvr = nh/2\pi$ with $n = 1, 2, 3, \ldots$
+2. **No light while in an orbit.** An electron in an allowed orbit keeps its energy.
+3. **One photon per jump.** Light is given off or taken in only when the electron
+   changes from one allowed orbit to another. The photon's energy is the difference
+   between the two energies.
+
+He connected the first rule with Planck's quanta, but he could not derive it from
+known laws. The reason to accept the rules was what follows from them.
+
+## Bohr's orbits and energies
+
+The rules fix the radius of each allowed orbit and the energy of the electron in
+it. For hydrogen,
+
+$$
+r_n = n^2\times0.0529\text{ nm}, \quad E_n = -\frac{13.6\text{ eV}}{n^2}
+$$
+
+The number $n$ is called the **principal quantum number**. The smallest radius,
+$0.0529$ nm, is the **Bohr radius**, written $a_0$.
+
+<BohrOrbits />
+
+The energies are negative because of where zero was put. Zero is the energy of an
+electron at rest, far away from the nucleus. An electron inside the atom has less
+than that, and you have to supply energy to get it out. From $n = 1$, the
+<Term id="ground-state">ground state</Term>, it takes $13.6$ eV. This is the
+**ionization energy** of hydrogen. A larger $n$ means an energy closer to zero, so
+the electron is held less tightly.
+
+### Where the two formulas come from
+
+You can skip these steps and still follow everything after them. Here $m$ is the mass of the
+electron, $e$ its charge, and $k = 8.99\times10^9\text{ N m}^2/\text{C}^2$ is the
+constant in Coulomb's law, not the Boltzmann constant of the first lesson.
+
+<DerivationSteps>
+  <DerivationStep annotation="The electric pull of the nucleus is the force that keeps the electron on its circle. Multiply both sides by $r^2$.">
+
+$$
+\frac{ke^2}{r^2} = \frac{mv^2}{r} \;\Rightarrow\; ke^2 = mv^2r
+$$
+
+  </DerivationStep>
+  <DerivationStep annotation="Bohr's first rule gives the speed in terms of the radius.">
+
+$$
+mvr = \frac{nh}{2\pi} \;\Rightarrow\; v = \frac{nh}{2\pi mr}
+$$
+
+  </DerivationStep>
+  <DerivationStep annotation="Put this speed into step 1 and solve for the radius. With the values of $h$, $m$, $k$ and $e$, the fraction beside $n^2$ is $0.0529$ nm.">
+
+$$
+ke^2 = \frac{n^2h^2}{4\pi^2mr} \;\Rightarrow\; r_n = n^2\,\frac{h^2}{4\pi^2mke^2}
+$$
+
+  </DerivationStep>
+  <DerivationStep annotation="The energy is kinetic plus electric potential energy, which for these two opposite charges is $-ke^2/r$. Step 1 says that $mv^2 = ke^2/r$, so the kinetic part is half of $ke^2/r$.">
+
+$$
+E = \frac{mv^2}{2} - \frac{ke^2}{r} = -\frac{ke^2}{2r}
+$$
+
+  </DerivationStep>
+  <DerivationStep annotation="Put in $r_n$. In handy units $ke^2 = 1.440$ eV nm.">
+
+$$
+E_n = -\frac{1.440\text{ eV nm}}{2\times0.0529\text{ nm}}\cdot\frac{1}{n^2} = -\frac{13.6\text{ eV}}{n^2}
+$$
+
+  </DerivationStep>
+</DerivationSteps>
+
+Step 2 also gives the speed. In the first orbit it is $2.19\times10^6$ m/s, which
+is $0.73\%$ of the speed of light. That is slow enough to leave relativity out.
+
+## Why do atoms emit certain colors?
+
+In the glowing tube, the current is a stream of fast electrons. They break
+hydrogen molecules into single atoms, and they knock the electrons of those atoms
+up to higher levels. Each raised electron soon drops back, in one jump or in
+several. Only certain energies are allowed, so only certain differences between
+them exist. Each jump gives off light of one such difference:
+
+<LabeledEquation labels={[
+  { term: "t-bohr-hf", symbol: "hf", text: "energy of the photon", narrow: "photon", side: "below" },
+  { term: "t-bohr-up", symbol: "upper E", text: "level it starts from", narrow: "start", side: "above" },
+  { term: "t-bohr-low", symbol: "lower E", text: "level it ends in", narrow: "end", side: "below" },
+]}>
+
+$$
+\term{t-bohr-hf}{hf} = \term{t-bohr-up}{E_{\text{upper}}} - \term{t-bohr-low}{E_{\text{lower}}}
+$$
+
+</LabeledEquation>
+
+The names fit light that is given off. When light is absorbed, the electron goes
+from the lower level to the upper one, and the photon's energy is the same.
+
+To get the wavelength, put $f = c/\lambda$ into $E = hf$ and solve:
+$\lambda = hc/E$, with $hc = 1240$ eV nm. A large energy means a short
+wavelength.
+
+<PredictBeforeReveal
+  question="Hydrogen's four visible lines come from jumps that end in $n = 2$ and start from $n = 3$, 4, 5 and 6. Which jump gives the red line?"
+  options={[
+    { label: "From $n = 6$, the largest jump", value: "six" },
+    { label: "From $n = 3$, the smallest jump", value: "three" },
+    { label: "Each jump gives some red light", value: "all" },
+  ]}
+  correctValue="three"
+  explanation="From $n = 3$. Red light has the longest wavelength of the four lines, so its photons have the least energy, and the smallest energy difference is the one from $n = 3$ to $n = 2$. It is 1.89 eV, which gives 656 nm. The larger jumps give blue-green and violet. One jump gives one color, not a mixture."
+/>
+
+## Worked example: the blue-green line
+
+**An electron in hydrogen falls from $n = 4$ to $n = 2$. Find the energy and the
+wavelength of the photon.**
+
+First the two levels:
+
+$$
+\begin{aligned}
+E_4 &= -\frac{13.6\text{ eV}}{16} = -0.85\text{ eV} \\
+E_2 &= -\frac{13.6\text{ eV}}{4} = -3.40\text{ eV}
+\end{aligned}
+$$
+
+The photon carries the difference:
+
+$$
+hf = -0.85\text{ eV} - (-3.40\text{ eV}) = 2.55\text{ eV}
+$$
+
+And its wavelength is
+
+$$
+\lambda = \frac{hc}{hf} = \frac{1240\text{ eV nm}}{2.55\text{ eV}} = 486\text{ nm}
+$$
+
+This is the blue-green line in the figure.
+
+<EnergyLevelDiagram
+  levels={bohrLevels}
+  unit="eV"
+  transition={{ fromLabel: "n = 4", toLabel: "n = 2", caption: "2.55 eV, 486 nm" }}
+  ariaLabel="Six energy levels of hydrogen, all below zero. The lowest lies far below the others, and the upper ones crowd together just under zero. An arrow points down from n = 4 to n = 2, a difference of 2.55 eV, which gives light of 486 nm."
+/>
+
+The levels are not evenly spaced. The step from $n = 2$ down to $n = 1$ is
+$10.2$ eV, larger than all the steps above it together. Its light has a wavelength of
+$122$ nm, which is ultraviolet.
+
+## How well do the lines fit?
+
+Both steps of the example can be put into one formula, the **Rydberg formula**:
+
+$$
+\frac{1}{\lambda} = R\left(\frac{1}{n_{\text{lower}}^2} - \frac{1}{n_{\text{upper}}^2}\right)
+$$
+
+Here $R = 13.6057\text{ eV}/hc = 0.010974$ per nm. Formulas of this kind had been
+found from measurements before 1913, without a reason for them. Bohr's model gives
+the reason, and it gives $R$ from $e$, $m$, $k$, $h$ and the speed of light.
+
+Lines whose jumps end in the same level form a **series**. The jumps to $n = 1$
+are the Lyman series, all ultraviolet. Those to $n = 2$ are the Balmer series,
+which has the four visible lines. Those to $n = 3$ are the Paschen series, all
+infrared.
+
+| Jump | Energy | Bohr's model | Measured in air |
+| --- | --- | --- | --- |
+| 3 to 2 | $1.89$ eV | $656.1$ nm | $656.3$ nm |
+| 4 to 2 | $2.55$ eV | $486.0$ nm | $486.1$ nm |
+| 5 to 2 | $2.86$ eV | $433.9$ nm | $434.0$ nm |
+| 6 to 2 | $3.02$ eV | $410.1$ nm | $410.2$ nm |
+
+The small differences have known causes. The model holds the nucleus still, while a
+real nucleus moves slightly. That makes the true wavelengths longer by $0.05\%$. And
+light in air has a wavelength shorter by about $0.03\%$ than in empty space.
+
+<ExternalFigure
+  src="/images/photos/visible-spectrum-of-hydrogen.webp"
+  width={1280}
+  height={131}
+  alt="Narrow bright lines on a black band. A red line stands alone at one end. A blue-green line, a blue-violet line and three fainter violet lines follow, closer and closer together toward the other end."
+  caption="A photograph of hydrogen’s lines that end in n = 2. The red line is the jump from n = 3 and the blue-green one the jump from n = 4. The two faintest violet lines lie in the near ultraviolet, where the camera still records them."
+  title="Visible spectrum of hydrogen"
+  credit="Jan Homann / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Visible_spectrum_of_hydrogen.jpg"
+  license="CC BY-SA 3.0"
+  licenseUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  changes="resized"
+/>
+
+## Worked example: can hydrogen absorb this photon?
+
+**A photon of $10.5$ eV meets a hydrogen atom in its ground state. Can the atom
+absorb it?**
+
+To absorb the photon, the electron must jump from $E_1 = -13.6$ eV to another
+allowed level. The jumps from $n = 1$ need these energies:
+
+$$
+\begin{aligned}
+\text{to } n = 2:&\quad {-3.40} - (-13.6) = 10.2\text{ eV} \\
+\text{to } n = 3:&\quad {-1.51} - (-13.6) = 12.1\text{ eV} \\
+\text{to } n = 4:&\quad {-0.85} - (-13.6) = 12.8\text{ eV}
+\end{aligned}
+$$
+
+None of them is $10.5$ eV, so the answer is no. The photon has more than enough
+energy for the first jump, but the atom has no level at which the electron could end
+up after taking in all of it.
+
+A colliding electron is different, because it does not have to give up all its
+energy. One with $10.5$ eV of kinetic energy can hand the atom $10.2$ eV and move
+on with $0.3$ eV. This is how the current in a glowing tube raises atoms to higher
+levels.
+
+From $13.6$ eV upward the rule changes. The electron then leaves the atom, and a
+free electron can have any kinetic energy. So every photon above $13.6$ eV can be
+absorbed, and the electron keeps what is left over.
+
+The same numbers show why a cold gas of hydrogen atoms is transparent. Photons of visible
+light have between about $1.8$ and $3.1$ eV, far less than $10.2$ eV. The dark
+lines in the last strip of the figure need atoms that are already in $n = 2$.
+
+## What does the Bohr model get right and wrong?
+
+| The model says | Verdict | What is known now |
+| --- | --- | --- |
+| Hydrogen's energies are $-13.6\text{ eV}/n^2$ | Right, to about $0.05\%$ | The same formula follows from quantum mechanics |
+| A photon's energy is the difference between two levels | Right | True for every atom |
+| A hydrogen atom is about $0.05$ nm in radius | Right as a size | In the ground state $0.0529$ nm is the most likely distance, and other distances occur |
+| Ions with one electron, such as He⁺, follow the same pattern | Right | With $Z$ protons in the nucleus, $E_n = -13.6\text{ eV}\times Z^2/n^2$. For He⁺, $Z = 2$ |
+| The electron runs on a circle | Wrong | There is no track, only probabilities of finding the electron at each place |
+| The ground state has angular momentum $h/2\pi$ | Wrong | It is $0$, apart from the electron's own spin |
+| The same rules should work for helium | Wrong | They fail for every atom with two or more electrons |
+| How bright is each line? | No answer | Quantum mechanics gives the brightness |
+| Why are only these orbits allowed? | No answer | The levels follow from treating the electron as a wave |
+
+<InsightBlock>
+Keep the energy levels and the jumps between them. Let go of the orbits.
+</InsightBlock>
+
+In 1926 Erwin Schrödinger found an equation for the electron as a wave. For
+hydrogen it gives the energies $-13.6\text{ eV}/n^2$ again, this time without orbits
+and without a special rule about angular momentum. It also works for helium and
+larger atoms, where the energies have to be computed approximately.
+
+<HistoricalMoment date="July 1913">
+  Bohr’s paper appeared in the Philosophical Magazine. From the values of e, m and h
+  known then he computed 3.1×10¹⁵ per second for the constant in front of the hydrogen
+  formula. The measured value was 3.290×10¹⁵ per second, and he noted that the gap was
+  within the uncertainty of e, m and h. He also said that certain lines credited to
+  hydrogen, seen in a star and in tubes with hydrogen and helium, came from a
+  helium nucleus with a single electron. They do.
+</HistoricalMoment>
+
+<ResearchConnection
+  title="On the Constitution of Atoms and Molecules"
+  source="Bohr, Philosophical Magazine 26, 1 (1913)"
+  url="https://commons.princeton.edu/josephhenry/wp-content/uploads/sites/71/2021/01/Bohr-1913.pdf"
+  more={[
+    { source: "Rutherford, The Scattering of α and β Particles by Matter and the Structure of the Atom (1911)", url: "https://chemteam.info/Chem-History/Rutherford-1911/Rutherford-1911.html" },
+    { source: "Olsen and McDonald, Classical Lifetime of a Bohr Atom (2005)", url: "https://kirkmcd.princeton.edu/examples/orbitdecay.pdf" },
+    { source: "NIST Atomic Spectra Database, measured wavelengths", url: "https://www.nist.gov/pml/atomic-spectra-database" },
+    { source: "OpenStax, Chemistry: Atoms First 2e, section 3.2", url: "https://openstax.org/books/chemistry-atoms-first-2e/pages/3-2-the-bohr-model" },
+  ]}
+>
+  The first link is Bohr's own paper. The others are the sources for the charged
+  center of the atom, for the time an electron would take to fall into the nucleus, for the measured wavelengths, and for
+  a textbook account of where the model fails.
+</ResearchConnection>
+
+## Common mistakes
+
+<Callout type="mistake">
+**The electron travels from one orbit to the next, like a planet changing its
+track.** The model describes no path between two levels, and quantum mechanics has
+no orbits at all. What changes is the energy of the atom.
+</Callout>
+
+<Callout type="mistake">
+**A higher level has a larger number, so $E_3 = 13.6\times9$ eV.** The formula
+divides by $n^2$ and has a minus sign. $E_3 = -13.6/9 = -1.51$ eV, which is higher
+than $E_1 = -13.6$ eV because it is closer to zero.
+</Callout>
+
+<Callout type="mistake">
+**An atom absorbs any photon with enough energy.** That is true only from the
+ionization energy upward. Below it, the photon's energy must match a difference
+between two levels.
+</Callout>
+
+## Practice questions
+
+1. An electron in hydrogen falls from $n = 5$ to $n = 2$. What are the energy and the
+   wavelength of the photon?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   $2.86$ eV and $434$ nm, which is violet.
+
+   The levels are $E_5 = -13.6/25 = -0.544$ eV and $E_2 = -3.40$ eV. The photon
+   carries the difference:
+
+   $$
+   \begin{aligned} hf &= -0.544\text{ eV} - (-3.40\text{ eV}) \\ &= 2.856\text{ eV} \end{aligned}
+   $$
+
+   Its wavelength is $1240/2.856 = 434$ nm.
+
+   If you got $2279$ nm, you used $0.544$ eV, the energy of one level. The photon
+   carries the difference between two.
+
+   </details>
+
+2. Hydrogen atoms in the ground state absorb photons of $12.1$ eV. Which
+   wavelengths can they give off afterward?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   Three: $103$ nm, $656$ nm and $122$ nm.
+
+   An energy of $12.1$ eV lifts the electron from $n = 1$ to $n = 3$. From there it
+   can return in two ways. It can fall straight to $n = 1$ and give back all of
+   it, $12.09$ eV before rounding, which is $1240/12.09 = 102.6$ nm. Or it can stop
+   at $n = 2$. Then it gives off $1.89$ eV, the red line at $656$ nm, and afterward
+   $10.2$ eV, which is $122$ nm.
+
+   The two smaller energies add up to the large one: $1.89 + 10.2 = 12.09$ eV.
+
+   </details>
+
+3. The light of a star is a continuous spectrum with dark lines at $410$, $434$, $486$
+   and $656$ nm. What does this tell you?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   There is hydrogen in the outer layers of the star, and some of it is in the level
+   $n = 2$.
+
+   The dark lines lie where hydrogen has its visible lines, so hydrogen has taken out
+   this light on its way from deeper inside. All four lines belong to jumps
+   that start from $n = 2$ when light is absorbed. Atoms in the ground state could not
+   make them, since they need at least $10.2$ eV, which is ultraviolet.
+
+   </details>
+
+4. Name one thing the Bohr model gets right about hydrogen and one thing it gets wrong.
+   Give a reason for each.
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   One possible answer: it gets the energy levels right, and the orbits wrong.
+
+   The levels are right because their differences give the measured wavelengths of
+   hydrogen, to about $0.05\%$. The orbits are wrong because the electron has no
+   definite path. In the ground state it can be found at many distances from the
+   nucleus and in every direction, and its angular momentum is $0$. An electron
+   running around a circle would have some.
+
+   Other good answers for the second part are that the model fails for helium, and that
+   it cannot say how bright each line is.
+
+   </details>
+
+<PracticeLinks problems={practiceProblems} />
+
+## Summary
+
+- A thin glowing gas gives off separate bright lines, and the same gas can take the
+  same wavelengths out of white light. Each element has its own lines.
+- In classical physics a circling electron would lose its energy and fall into the
+  nucleus in about $1.6\times10^{-11}$ s.
+- Bohr allowed only orbits with $mvr = nh/2\pi$. For hydrogen this gives
+  $r_n = n^2\times0.0529$ nm and $E_n = -13.6\text{ eV}/n^2$.
+- A jump gives off or takes in one photon with $hf = E_{\text{upper}} - E_{\text{lower}}$.
+- The energies and the jumps are right for hydrogen and for ions with one electron. The
+  circular orbits are wrong, and the model fails for atoms with more electrons.
+
+Bohr could not say why only certain orbits are allowed. Ten years later a reason was
+offered: the electron behaves as a wave, and the wave has to fit around the orbit.
+That is the subject of
+[Matter Waves and the de Broglie Wavelength](/lessons/quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength).
+For the full treatment, which needs calculus,
+[Hydrogen Energy Levels](/lessons/quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels)
+derives the energies from the Schrödinger equation, and
+[Orbitals & Quantum Numbers](/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers)
+shows what takes the place of the orbits.

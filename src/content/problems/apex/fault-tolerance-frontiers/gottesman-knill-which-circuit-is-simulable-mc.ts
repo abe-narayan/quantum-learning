@@ -40,7 +40,7 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "One $T$ gate is one gate too many for this theorem. Gottesman-Knill's guarantee covers stabilizer circuits, and $T$ is outside the Clifford group, so the tableau bookkeeping the proof relies on no longer closes. Extended stabilizer-rank methods do still handle a circuit with a handful of $T$ gates, at a cost that climbs with the $T$-count, but that is a different result with a different guarantee, and it is why $T$-count became the resource a fault-tolerant estimate is built around.",
-      c: "A Toffoli permutes computational-basis states, which makes it feel classical, and it is not a Clifford gate: conjugating a Pauli by it does not return a Pauli. Toffoli together with $H$ is universal, so a circuit containing them is outside the theorem's reach even though every individual step could be written down as a truth table.",
+      c: "A Toffoli permutes computational-basis states, which makes it feel classical, and it is not a Clifford gate: conjugating a Pauli by it does not always return a Pauli. Toffoli together with $H$ is universal, so a circuit containing them is outside the theorem's reach even though the Toffoli itself can be written down as a truth table.",
       d: "A $Z$-axis rotation stays in the Clifford group only at angles that are multiples of $\\pi/2$, which is what makes $S=R_z(\\pi/2)$ admissible. An angle drawn at random almost surely is not one of those, and $T=R_z(\\pi/4)$ up to a global phase is the standard example of one that is not: the circuit becomes universal rather than stabilizer.",
     },
     defaultIncorrectFeedback:
@@ -49,21 +49,21 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
   hints: [
     { text: "The theorem's hypothesis names three gates and one kind of measurement. Read each circuit as a list of ingredients and check it against that list rather than against how complicated the circuit looks." },
     { text: "For each suspect gate, ask the defining Clifford question: does conjugating a Pauli operator by it give back a Pauli operator? That, not the gate's cost or its classical-looking action, is the membership test." },
-    { text: "One circuit adds an ingredient, one swaps its measurements for a different gate, and one swaps a gate for a parameterized version that belongs to the group at special angles only. Work out those angles before choosing." },
+    { text: "For each circuit, find every gate or measurement that is not on the theorem's list, including any that looks like a small change. For a rotation with a free angle, work out which angles keep it in the Clifford group." },
   ],
   solution: {
     steps: [
       {
         description:
-          "Gottesman-Knill covers stabilizer circuits: preparation in computational-basis states, gates from the Clifford group $\\{H,S,\\text{CNOT}\\}$, and Pauli measurements. Simulation tracks $n$ stabilizer generators under conjugation rather than $2^n$ amplitudes, which is why the cost is polynomial in qubits and gates. The 20-round H, S, CNOT circuit (the shape of syndrome extraction) is built from exactly those ingredients, so the guarantee applies to it.",
+          "Gottesman-Knill covers stabilizer circuits: preparation in computational-basis states, gates from the Clifford group, which $H$, $S$ and CNOT generate, and Pauli measurements. Simulation tracks $n$ stabilizer generators under conjugation rather than $2^n$ amplitudes, which is why the cost is polynomial in qubits and gates. The 20-round H, S, CNOT circuit (the shape of syndrome extraction) is built from exactly those ingredients, so the guarantee applies to it.",
       },
       {
         description:
-          "The $T$ gate is outside the Clifford group. Two matrix products say why: $T^2=S$ and $S^2=Z$, so $T$ is half of $S$, which is half of $Z$. It is a strictly finer phase rotation than the group contains, and inserting one removes the circuit from the theorem's hypothesis.",
+          "The $T$ gate is outside the Clifford group: $TXT^\\dagger=(X+Y)/\\sqrt2$, which is not a Pauli operator. Inserting one removes the circuit from the theorem's hypothesis.",
       },
       {
         description:
-          "Toffoli is not Clifford either: conjugating a Pauli by it produces an operator outside the Pauli group, and Toffoli with $H$ is universal. A random $R_z(\\theta)$ lies in the Clifford group only when $\\theta$ is a multiple of $\\pi/2$; $S$ is the $\\pi/2$ case and $T$ is the $\\pi/4$ case that is not.",
+          "Toffoli is not Clifford either: conjugating some Paulis by it produces an operator outside the Pauli group, and Toffoli with $H$ is universal. A random $R_z(\\theta)$ lies in the Clifford group only when $\\theta$ is a multiple of $\\pi/2$; $S$ is the $\\pi/2$ case and $T$ is the $\\pi/4$ case that is not.",
       },
       {
         description:
@@ -77,7 +77,7 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
     correctIdea:
       "Gottesman-Knill is a statement about a closed gate set, not about circuit size or apparent difficulty: a stabilizer circuit on any number of qubits is efficiently simulable, and one gate outside the Clifford group ends the guarantee.",
     whyCorrect:
-      "The proof tracks $n$ Pauli stabilizer generators under conjugation, which works only because a Clifford gate maps Paulis to Paulis and so keeps the description at $n$ generators. A non-Clifford gate breaks the closure that makes the representation finite, and with it the polynomial cost. This is why every syndrome-extraction circuit in the error-correction track is classically simulable, and why reliability alone was never the missing ingredient for quantum advantage.",
+      "The proof tracks $n$ Pauli stabilizer generators under conjugation, which works only because a Clifford gate maps Paulis to Paulis and so keeps the description at $n$ generators. A non-Clifford gate breaks the closure that keeps the representation small, and with it the polynomial cost. This is why every syndrome-extraction circuit in the error-correction track is classically simulable, and why reliability alone was never the missing ingredient for quantum advantage.",
     whyWrong: [
       "Judging a circuit by its size or by how many rounds it runs. Four hundred qubits and twenty rounds are irrelevant to the hypothesis; the gate set is the whole test.",
       "Assuming a single non-Clifford gate is too small to matter. The theorem's hypothesis is not graded, and the methods that do handle a few T gates pay a cost that grows with the count, which is the reason T-count is the number a resource estimate is built around.",

@@ -34,7 +34,7 @@ export function SurfaceDistance() {
   const value = logical(p, d);
   /* In words for a screen reader, and set with a raised exponent on the page. */
   const [digits, exponent] = value.toExponential(1).split("e");
-  const said = value > CUT ? "off the fit" : value >= 0.01 ? value.toFixed(2) : `${digits} times 10 to the ${exponent}`;
+  const said = value > CUT ? "off the fit" : value >= 0.01 ? value.toPrecision(2) : `${digits} times 10 to the ${exponent}`;
   const rate =
     value >= 0.01 ? (
       said

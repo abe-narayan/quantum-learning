@@ -27,18 +27,21 @@ export const phaseOracleVsDiffusionRole: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "Reflecting about the marked item is the oracle's job, not diffusion's.",
-      c: "Diffusion is built from $H^{\\otimes n}(2|0\\rangle\\langle 0|-I)H^{\\otimes n}$. The Hadamards are what convert the $|0\\rangle$-reflection into an $|s\\rangle$-reflection.",
-      d: "No single operator reflects about 'the whole basis'. Diffusion reflects about one state, $|s\\rangle$.",
+      c: "Diffusion is built from $H^{\\otimes n}(2|0\\rangle\\langle 0|-I)H^{\\otimes n}$. The outer Hadamards change which state is reflected about. Follow $|0\\ldots0\\rangle$ out through them.",
+      d: "No reflection here is about 'the whole basis'. Diffusion keeps one state fixed: find the one the circuit leaves unchanged.",
     },
-    defaultIncorrectFeedback: "Diffusion is defined as $D = 2|s\\rangle\\langle s|-I$. Which state does that formula name?",
+    defaultIncorrectFeedback: "Diffusion is the circuit $H^{\\otimes n}(2|0\\rangle\\langle 0|-I)H^{\\otimes n}$. Which state does that circuit leave unchanged?",
   },
   hints: [
-    { text: "Diffusion is defined as $D = 2|s\\rangle\\langle s|-I$." },
-    { text: "This is, by construction, a reflection about $|s\\rangle$." },
+    { text: "Diffusion is the circuit $H^{\\otimes n}(2|0\\rangle\\langle 0|-I)H^{\\otimes n}$. Which state does that circuit leave unchanged?" },
+    { text: "The middle part, $2|0\\rangle\\langle 0|-I$, leaves $|0\\ldots0\\rangle$ unchanged. Follow that state out through the outer Hadamards." },
     { text: "The oracle, separately, reflects about the unmarked subspace." },
   ],
   solution: {
-    steps: [{ description: "$D = 2|s\\rangle\\langle s|-I$ is a reflection about $|s\\rangle$ by its very definition." }],
+    steps: [
+      { description: "Diffusion is $D = H^{\\otimes n}(2|0\\rangle\\langle 0|-I)H^{\\otimes n}$. Since $H^{\\otimes n}$ sends $|0\\ldots0\\rangle$ to $|s\\rangle$ and is its own inverse, $D = 2|s\\rangle\\langle s|-I$." },
+      { description: "So $D$ leaves $|s\\rangle$ unchanged and flips the sign of every state orthogonal to it: a reflection about $|s\\rangle$." },
+    ],
     finalAnswer: "The diffusion operator reflects about $|s\\rangle$, the uniform superposition.",
   },
   explanation: {
@@ -47,7 +50,7 @@ export const phaseOracleVsDiffusionRole: MultipleChoiceProblem = {
     whyWrong: [
       { optionId: "b", text: "Assigns the oracle's job to diffusion. Marking the target is the oracle's reflection, not this one." },
       { optionId: "c", text: "Drops the Hadamards, which are what turn a reflection about $|0\\ldots 0\\rangle$ into a reflection about $|s\\rangle$." },
-      { optionId: "d", text: "Names no single state. A reflection is defined about one vector, and here that vector is $|s\\rangle$." },
+      { optionId: "d", text: "Names no single state. Diffusion keeps one state fixed and flips the sign of everything orthogonal to it, and that state is $|s\\rangle$." },
     ],
   },
 };

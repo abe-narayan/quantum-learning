@@ -104,6 +104,22 @@ export const lessonMeta = {
 Stray photons, a measuring apparatus, thermal vibrations in the mounting hardware: sooner or later every real system interacts with something outside itself. Nobody has ever built a perfectly isolated one that evolves unitarily forever.
 </LessonHook>
 
+## What are Kraus operators?
+
+**Kraus operators** are matrices $K_k$ that act on a system alone and give
+its state after it has interacted with surroundings that started out
+uncorrelated with it. If $\rho$ is the system's
+[density matrix](/lessons/quantum-computing/entanglement-and-measurement/evolution-and-measurement-of-density-matrices),
+then
+
+$$
+\rho\to\sum_kK_k\,\rho\,K_k^\dagger,
+\qquad \sum_kK_k^\dagger K_k=I
+$$
+
+The second condition keeps the total probability equal to $1$. One qubit never
+needs more than four operators.
+
 ## Unitary evolution cannot change purity
 
 Density matrices come from Entanglement, Mixed States & Bell Tests with a
@@ -193,8 +209,8 @@ reduces to $U^\dagger U=I$ and is satisfied automatically. So unitary
 evolution is contained in the Kraus form, and the interesting channels are
 the ones needing two or more operators. Purity can only change when there is
 more than one term in the sum, which you can see in the formula: with one
-term the map is a similarity transformation, and with several it is a
-mixture.
+term the condition makes $K_0$ unitary and the map is a similarity
+transformation, and with several it is a mixture.
 
 ### Checking trace preservation
 
@@ -312,6 +328,25 @@ channels have quite different operators, and their sums come out identical.
   ariaLabel="Kraus operators K0, K1, and their completeness sum K0-dagger K0 plus K1-dagger K1, for amplitude damping and dephasing at strength 0.3"
 />
 
+## How do you apply Kraus operators to a state?
+
+Multiply out each term $K_k\rho K_k^\dagger$ and add them. Take $|+\rangle$,
+whose density matrix has all four entries $\tfrac12$, and amplitude damping
+with $\gamma=0.3$:
+
+$$
+\begin{aligned}
+K_0\rho K_0^\dagger &\approx \begin{pmatrix}0.5&0.418\\0.418&0.35\end{pmatrix}\\
+K_1\rho K_1^\dagger &= \begin{pmatrix}0.15&0\\0&0\end{pmatrix}\\
+\mathcal E(\rho) &\approx \begin{pmatrix}0.65&0.418\\0.418&0.35\end{pmatrix}
+\end{aligned}
+$$
+
+The trace is still $0.65+0.35=1$. The chance of finding $|1\rangle$ has
+fallen from $0.5$ to $0.35$; the difference, $0.15$, is the trace of the second
+term, the chance that a photon was emitted. The purity has fallen from $1$ to
+$0.895$.
+
 ## Not every set of matrices is a channel
 
 <Callout type="mistake">
@@ -350,8 +385,8 @@ traced out (not tracked).
    closed systems still holds.
 
    It also shows where non-unitary behavior can come from. With a single term
-   the map is $\rho\to K\rho K^\dagger$, a similarity transformation that
-   cannot change purity. A channel does something new only when the sum has
+   the map is $\rho\to K\rho K^\dagger$ with $K^\dagger K=I$, a similarity
+   transformation that cannot change purity. A channel does something new only when the sum has
    two or more terms.
 
    </details>
@@ -429,7 +464,8 @@ traced out (not tracked).
    The sign that the calculation throws away is the physical content of the
    channel. $K_1$ applies $Z$, flipping the phase of $|1\rangle$ relative to
    $|0\rangle$, and that random phase flip, applied with probability
-   $\lambda/2$, destroys the off-diagonal elements of $\rho$. Trace
+   $\lambda/2$, multiplies the off-diagonal elements of $\rho$ by
+   $1-\lambda$, so repeated use drives them to zero. Trace
    preservation cannot see it, so passing the test tells you a channel is
    legal and nothing about what it does.
 

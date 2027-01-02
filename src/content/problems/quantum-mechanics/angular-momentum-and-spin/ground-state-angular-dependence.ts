@@ -19,14 +19,15 @@ export const groundStateAngularDependence: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    asWritten: ["phi"],
     requiredConceptGroups: [
       {
-        phrases: ["y_0^0", "y00", "y_00", "y zero zero", "only one m value", "single m value", "one allowed m", "only m=0", "m=0 only", "m must be 0", "m can only be 0", "l=0 has m=0", "m must equal 0", "m equals 0", "m is 0", "m must be zero", "m is zero", "only one spherical harmonic", "only spherical harmonic", "single spherical harmonic", "angular part", "ladder", "raising", "lowering", "L+ and L-", "zero angular momentum", "zero total angular momentum", "rotating", "rotations leave"],
+        phrases: ["y_0^0", "y00", "y_00", "y zero zero", "only one m value", "single m value", "one allowed m", "only m=0", "m=0 only", "m must be 0", "m can only be 0", "l=0 has m=0", "m must equal 0", "m equals 0", "m is 0", "m must be zero", "m is zero", "only one spherical harmonic", "only spherical harmonic", "single spherical harmonic", "angular part", "ladder", "raising", "lowering", "L+ and L-", "zero angular momentum", "zero total angular momentum", "rotating", "rotations leave", "trivial representation", "rotational scalar", "angular momentum is zero", "rotation does nothing", "not changed by rotation", "L^2 is zero", "all components of L annihilate"],
         missingFeedback:
           "Start from $l = 0$ and say what the general angular-momentum results leave available for $m$, and which single spherical harmonic that picks out.",
       },
       {
-        phrases: ["constant", "no theta", "no phi", "independent of theta", "independent of angle", "independent of direction", "angle-independent", "spherically symmetric", "same in all directions", "same in every direction", "no preferred direction", "does not depend on theta", "doesn't depend on theta", "does not depend on angle", "doesn't depend on angle", "no angular", "uniform", "isotropic", "rotationally symmetric", "rotationally invariant", "spherical symmetry", "same value at every angle", "same number at every angle", "does not depend on the angles", "no dependence on the angles", "no angle dependence", "same from all", "all angles"],
+        phrases: ["constant", "no theta", "no phi", "independent of theta", "independent of angle", "independent of direction", "angle-independent", "spherically symmetric", "same in all directions", "same in every direction", "no preferred direction", "does not depend on theta", "doesn't depend on theta", "does not depend on angle", "doesn't depend on angle", "no angular", "uniform", "isotropic", "rotationally symmetric", "rotationally invariant", "spherical symmetry", "same value at every angle", "same number at every angle", "does not depend on the angles", "no dependence on the angles", "no angle dependence", "same from all", "all angles", "same from every", "from every side", "is flat", "a ball", "invariant under all rotations", "whichever way", "all directions", "every direction", "function of r alone", "depends only on r", "only depends on r", "only depend on r", "depends only on the radius", "cant vary", "cannot vary", "no bumps", "no lobes"],
         missingFeedback:
           "Say what the spherical harmonic left over looks like as you move around the sphere, and what that means for the shape of the state.",
       },
@@ -41,7 +42,7 @@ export const groundStateAngularDependence: ConceptualProblem = {
   hints: [
     { text: "How many $m$ values does $l = 0$ allow? Which spherical harmonic is left?" },
     { text: "Look up the formula for that one spherical harmonic. What is unusual about how it treats the angles?" },
-    { text: "If the angular factor of a wavefunction is the same number at every angle, what does the probability density look like on a sphere?" },
+    { text: "Take that angular factor and ask how the probability density changes as you move around a sphere of fixed radius." },
   ],
   solution: {
     steps: [

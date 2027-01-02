@@ -26,15 +26,15 @@ export const nisqMeaningCheck: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "NISQ describes an era of hardware capability, not any specific algorithm. VQE and QAOA are algorithms designed for this era, not what NISQ itself means.",
-      c: "NISQ describes the current state of hardware, not a permanent ceiling. It is a description of now, not a claim about the future.",
-      d: "NISQ applies across platforms, superconducting and trapped-ion alike. It describes a scale and capability regime, not any one specific technology.",
+      b: "NISQ is not the name of an algorithm, and factoring large numbers is expected to need error-corrected hardware. The words noisy and intermediate-scale describe a machine, not a procedure run on it.",
+      c: "Intermediate-scale names a size on the way to larger machines, so the term sets no upper limit on what can be built.",
+      d: "Superconducting, trapped-ion and neutral-atom machines can all be noisy and of intermediate size, so the term does not pick out one technology.",
     },
     defaultIncorrectFeedback: "NISQ names the current hardware era: devices with tens to a few thousand qubits, lacking full error correction. It is not an algorithm, a platform, or a permanent limit.",
   },
   hints: [
-    { text: "It describes a hardware capability regime, not any specific technology or algorithm." },
-    { text: "Ask whether the term says anything about what hardware can reach in the future." },
+    { text: "Take the name apart: noisy, intermediate-scale, quantum. Ask what kind of thing all three can describe at once." },
+    { text: "Intermediate-scale is about how many qubits there are, and noisy is about their errors. Ask whether either one is fixed for good, or can change as machines improve." },
   ],
   solution: {
     steps: [{ description: "NISQ names the current era: noisy, intermediate-scale devices without full error correction. It is a description of where hardware stands now, not an algorithm, a platform, or a permanent ceiling." }],

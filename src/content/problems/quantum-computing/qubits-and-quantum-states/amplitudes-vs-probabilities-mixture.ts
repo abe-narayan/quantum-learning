@@ -22,12 +22,12 @@ export const amplitudesVsProbabilitiesMixture: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["mixture cannot", "mixture cant", "amplitudes have a phase", "negative or complex", "probabilities are always positive", "relative phase", "stays random", "add the amplitudes", "amplitudes add first", "amplitudes add then", "add amplitudes", "amplitudes are added", "add up the amplitudes", "adding amplitudes", "amplitudes first", "add then square", "square the sum", "squaring the sum", "sum of the amplitudes", "amplitudes can be negative", "negative amplitude", "amplitudes have signs", "amplitudes carry a phase", "complex number", "probabilities add directly", "add probabilities", "adding the probabilities", "probabilities just add", "square before adding", "squared before adding"],
+        phrases: ["coin cant", "the coin can only", "coin flip can only", "only add chances", "just add chances", "just add the chances", "classical random one", "classical one cannot", "mixture has no phase", "mixture has none", "mixture just", "mixture only", "for mixture you sum", "bit with probability p has no phase", "probabilities combine", "with probabilities you", "probabilities are real", "can be minus", "amplitude can be negative", "they can be negative", "have signs", "off-diagonal", "coherences", "phase information", "has a relative phase", "before squaring", "after adding", "amplitudes have a phase", "negative or complex", "probabilities are always positive", "relative phase", "stays random", "add the amplitudes", "amplitudes add first", "amplitudes add then", "add amplitudes", "amplitudes are added", "add up the amplitudes", "adding amplitudes", "amplitudes first", "add then square", "square the sum", "squaring the sum", "sum of the amplitudes", "amplitudes can be negative", "negative amplitude", "amplitudes have signs", "amplitudes carry a phase", "complex number", "probabilities add directly", "add probabilities", "adding the probabilities", "probabilities just add", "square before adding", "squared before adding"],
         missingFeedback:
           "You have named the effect. Now say what is being added together in each of the two cases, and in what order the adding and the squaring happen.",
       },
       {
-        phrases: ["interference", "interfere", "cancel", "cancellation", "constructive", "destructive"],
+        phrases: ["interference", "interfere", "cancel", "cancellation", "constructive", "destructive", "wipe each other out", "erase each other", "destroy itself", "zero probability"],
         missingFeedback:
           "You have said what gets added in each case. Now say what that difference makes possible in the quantum case that simply cannot happen when probabilities are put together.",
       },

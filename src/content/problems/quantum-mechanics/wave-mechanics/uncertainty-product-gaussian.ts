@@ -25,11 +25,11 @@ export const uncertaintyProductGaussian: NumericProblem = {
     nearMisses: [
       { value: 4, feedback: "4 is $\\sigma^{2}$, using $\\sigma$ for both factors. $\\Delta p$ is inversely related to $\\sigma$, so the $\\sigma$ dependence cancels in the product." },
       { value: 0.25, feedback: "0.25 is $\\Delta p$ on its own. The product multiplies it by $\\Delta x = \\sigma = 2$." },
-      { value: 1, feedback: "1 would be $\\hbar$ rather than $\\hbar/2$. This Gaussian saturates the bound exactly at $\\hbar/2$." },
+      { value: 1, feedback: "1 comes from taking $\\Delta k = 1/\\sigma$, which drops the 2 in $\\Delta k = 1/(2\\sigma)$. Put the 2 back before multiplying by $\\Delta x$." },
     ],
   },
   hints: [
-    { text: "Two different widths are in play: the packet's own position width, and the spread of the Fourier components that build it. Decide which one the prompt has handed you." },
+    { text: "Two different widths are in play: the packet's own position width, and the spread of the Fourier components that build it. Write down what the prompt gives for each." },
     { text: "For a Gaussian, the position uncertainty is the width parameter itself; and with $\\hbar$ set to 1, the momentum uncertainty and the wavenumber spread are the same number." },
     { text: "Now form the product $\\Delta x\\,\\Delta p$ and simplify." },
   ],
@@ -43,7 +43,7 @@ export const uncertaintyProductGaussian: NumericProblem = {
   },
   explanation: {
     correctIdea: "A Gaussian wave packet at $t = 0$, before it has spread, exactly saturates the minimum uncertainty bound $\\Delta x\\,\\Delta p = \\hbar/2$.",
-    whyCorrect: "This matches $\\hbar/2=0.5$ exactly (natural units), confirming the packet is in a minimum-uncertainty state at that instant.",
+    whyCorrect: "A narrower Gaussian packet needs a wider spread of wavenumbers in exactly inverse proportion, so $\\sigma$ cancels and the product is $\\hbar/2 = 0.5$ for any width.",
     whyWrong: ["Using $\\sigma$ directly as $\\Delta p$ (forgetting the inverse relationship $\\Delta k = 1/(2\\sigma)$) inflates the product well above the true minimum."],
   },
 };

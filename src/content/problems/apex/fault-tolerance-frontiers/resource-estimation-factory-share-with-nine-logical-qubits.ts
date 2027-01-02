@@ -46,8 +46,8 @@ export const resourceEstimationFactoryShareWithNineLogicalQubits: NumericProblem
   },
   hints: [
     { text: "The capstone's Step 4 derivation shows the factory share is $15/(15+L)$, because both the factory's and the compute register's qubit counts scale with the same per-patch factor $2d^2-1$." },
-    { text: "Substitute $L = 9$: $15/(15+9) = 15/24$." },
-    { text: "Evaluate 15/24 as a decimal. Sanity check: the share must come out smaller than in the lesson's own case, since a larger compute register claims a bigger slice of the total." },
+    { text: "In $15/(15+L)$, which quantity changes here, and what does the denominator count?" },
+    { text: "Evaluate the fraction as a decimal. Sanity check: the share must come out smaller than in the lesson's own case, since a larger compute register claims a bigger slice of the total." },
   ],
   solution: {
     steps: [

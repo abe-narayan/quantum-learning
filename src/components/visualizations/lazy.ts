@@ -223,6 +223,7 @@ export const StateMemoryPlot = dynamic(() => import("./StateMemoryPlot").then((m
 export const StateVectorMemoryPlot = dynamic(() => import("./StateVectorMemoryPlot").then((m) => m.StateVectorMemoryPlot));
 export const StepWaves = dynamic(() => import("./StepWaves").then((m) => m.StepWaves));
 export const SternGerlachScreen = dynamic(() => import("./SternGerlachScreen").then((m) => m.SternGerlachScreen));
+export const StoppingVoltage = dynamic(() => import("./StoppingVoltage").then((m) => m.StoppingVoltage));
 export const SuccessProbability = dynamic(() => import("./SuccessProbability").then((m) => m.SuccessProbability));
 export const SuperdenseTimeline = dynamic(() => import("./SuperdenseTimeline").then((m) => m.SuperdenseTimeline));
 export const SurfaceDistance = dynamic(() => import("./SurfaceDistance").then((m) => m.SurfaceDistance));

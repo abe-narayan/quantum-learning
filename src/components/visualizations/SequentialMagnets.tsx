@@ -10,9 +10,9 @@ import { COLOR, STROKE } from "@/components/figure/spec";
 type Middle = "z" | "x" | "joined";
 
 const CHOICES = [
-  { value: "z", label: "Z again" },
+  { value: "z", label: "z again" },
   { value: "x", label: "x" },
-  { value: "joined", label: "X, beams rejoined" },
+  { value: "joined", label: "x, beams rejoined" },
 ] as const;
 
 /* Shares of the atoms that leave the oven: after the middle magnet, and at the

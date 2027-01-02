@@ -27,8 +27,10 @@ export const lessonMeta = {
 <LessonHook eyebrow="Where the algebra starts predicting">
   Prepare many systems in the same state, one whose overlaps with two
   eigenvectors are 0.6 and 0.8, and measure each one. About 36% of them give
-  one outcome and about 64% the other. Three postulates turn linear algebra
-  into predictions like that, which a laboratory can check.
+  one outcome and about 64% the other. That is the Born rule: a result's
+  probability is the squared modulus of the state's overlap with its
+  eigenvector. Three postulates turn linear algebra into predictions
+  like that, which a laboratory can check.
 </LessonHook>
 
 ## From linear algebra to predictions
@@ -42,7 +44,7 @@ checkable predictions about what an experiment will show.
   src="/images/photos/max-born.webp"
   width={500}
   height={667}
-  alt="Formal black-and-white portrait photograph of Max Born"
+  alt="Black-and-white portrait of Max Born, in a suit, waistcoat and tie, looking at the camera"
   caption="Max Born, who proposed the probabilistic interpretation of the quantum state. The Born rule is named after him."
   title="Max Born"
   credit="Wikimedia Commons"
@@ -110,7 +112,8 @@ Formalism lesson). Total probability had better come to $1$, and it does.
 
 With two outcomes and real overlaps this is Pythagoras: the two overlaps are
 the legs of a right triangle whose hypotenuse, the state, has length $1$, so
-their squares add to $1$.
+their squares add to $1$. The overlaps themselves could not be the
+probabilities: $0.6$ and $0.8$ add to $1.4$.
 
 <InteractiveSection title="Overlaps and their squares" description="Turn the state by dragging its tip or with the slider. The legs are the overlaps with the two eigenvectors and can be negative; the two parts of the bar are their squares and cannot. Drawn for real amplitudes only.">
   <BornRuleArrow />
@@ -247,8 +250,8 @@ $$
 
 Via the sandwich formula, with $A=\lambda_+|e_+\rangle\langle e_+| +
 \lambda_-|e_-\rangle\langle e_-|$ and $|\psi\rangle = 0.6|e_+\rangle +
-0.8|e_-\rangle$ (real coefficients, so the expansion coefficients are the
-overlaps themselves: $c_+=\langle e_+|\psi\rangle=0.6$, $c_-=0.8$):
+0.8|e_-\rangle$ (the basis is orthonormal, so the expansion coefficients are
+the overlaps: $c_+=\langle e_+|\psi\rangle=0.6$, $c_-=0.8$):
 
 $$
 \begin{aligned}
@@ -258,6 +261,23 @@ $$
 $$
 
 Both routes agree, as the general derivation above says they must.
+
+## Example: complex amplitudes
+
+The vector $3|e_1\rangle+4i|e_2\rangle$ has length $5$, so divide by $5$ first:
+$|\psi\rangle = 0.6|e_1\rangle+0.8i|e_2\rangle$. Then $P(e_1)=0.36$ and
+$P(e_2)=|0.8i|^2=0.64$.
+
+If the outcome's eigenvector is complex, its bra is conjugated. For
+$|f\rangle=(|e_1\rangle+i|e_2\rangle)/\sqrt2$,
+
+$$
+\langle f|\psi\rangle = \frac{0.6+(-i)(0.8i)}{\sqrt2} = \frac{1.4}{\sqrt2}
+$$
+
+so $P(f)=0.98$. The state $0.6|e_1\rangle+0.8|e_2\rangle$, which differs only in
+a [relative phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase),
+gives $P(f)=0.5$.
 
 ## Common mistakes
 

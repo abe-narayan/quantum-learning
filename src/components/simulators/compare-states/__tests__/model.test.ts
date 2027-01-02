@@ -86,6 +86,18 @@ describe("three views of one qubit", () => {
     expect(turnBeta({ ...s, theta: Math.PI }, 0.7).phi).toBe(2);
   });
 
+  it("says that the slider for φ turns β's arrow at |1⟩, and only there", () => {
+    for (const [theta, turns] of [
+      [0, false],
+      [Math.PI, true],
+    ] as const) {
+      const s = { theta, phi: 1, gamma: 0 };
+      const moved = amplitudes({ ...s, phi: 2 }).beta.sub(amplitudes(s).beta).magnitude();
+      expect(moved > 1e-6).toBe(turns);
+      expect(narrate(s, null).sentence.includes("only turns β's arrow")).toBe(turns);
+    }
+  });
+
   it("says the bars held still only after a turn of an arrow", () => {
     const s = { theta: Math.PI / 3, phi: Math.PI / 4, gamma: 0 };
     const turns = afterChange(null, s, turnBeta(s, 2), "β");

@@ -1,0 +1,24 @@
+{
+ "red-lamp-and-ultraviolet-lamp": {
+  "right": [
+   "red light photons dont have enough energy to get electrons out of zinc. uv photons have more energy than the work function so even a weak lamp works right away",
+   "its because the energy of a photon depends on frequency. red is under the threshold frequency so nothing happens no matter how bright, uv is above it",
+   "Each electron absorbs one photon. A red photon has less than 4.31 eV, which is the minimum energy to leave zinc. A UV photon has more.",
+   "light comes in packets and a red packet is too small to pay the work function. waiting doesnt add them up. one uv packet is big enough",
+   "E = hf so red has a small hf which is less than W the work function, and ultraviolet has hf bigger than W so electrons come out instantly",
+   "Zinc holds its electrons with a certain energy. A red photon carries less than that, so it can't free one, and two red photons don't add up. An ultraviolet photon carries more, so one is enough.",
+   "The energy of light comes in lumps hf. For red, hf is smaller than W for zinc, so no electrons. For UV hf is greater than W so they come out immediately.",
+   "Because E = hf, a quantum of red light has less than 2 eV but 4.31 eV is needed. Ultraviolet light has quanta of more than 4.31 eV."
+  ],
+  "wrong": [
+   "The red lamp was not strong enough, if it was brighter it would reach the work function",
+   "red photons have more energy than the work function and uv photons have less",
+   "Ultraviolet waves are stronger and shake the electrons harder",
+   "the red lamp is not bright enough to push the electrons out and the uv lamp is brighter",
+   "zinc reflects red light and absorbs ultraviolet light",
+   "the electrons need more time to collect energy from the red light",
+   "red light has a longer wavelength so it is too slow to reach the electrons",
+   "ultraviolet light heats the zinc more than red light does so the electrons boil off"
+  ]
+ }
+}

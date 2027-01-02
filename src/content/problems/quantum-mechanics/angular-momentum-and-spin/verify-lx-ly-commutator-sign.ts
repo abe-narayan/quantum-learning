@@ -35,7 +35,7 @@ export const verifyLxLyCommutatorSign: MultipleChoiceProblem = {
   hints: [
     { text: "Write out the definition: $[A,B] = AB - BA$." },
     { text: "Now write $[B,A] = BA - AB$ and compare the two expressions term by term." },
-    { text: "Swapping the two operators negates the whole commutator." },
+    { text: "Take a factor of $-1$ out of $BA - AB$. What is left inside the brackets?" },
   ],
   solution: {
     steps: [{ description: "$[L_y,L_x] = L_yL_x - L_xL_y$ $= -(L_xL_y - L_yL_x)$ $= -[L_x,L_y] = -i\\hbar L_z$. The antisymmetry is immediate from the definition, so nothing about $L_x$ and $L_y$ in particular is needed." }],
@@ -45,7 +45,7 @@ export const verifyLxLyCommutatorSign: MultipleChoiceProblem = {
     correctIdea: "Commutator antisymmetry is an algebraic fact about the definition $AB - BA$, independent of what the two operators are.",
     whyCorrect: "Written out, $[L_y,L_x] = L_yL_x - L_xL_y$. That is minus $L_xL_y - L_yL_x$, and so it equals $-[L_x,L_y] = -i\\hbar L_z$.",
     whyWrong: [
-      { optionId: "b", text: "Leaves the sign alone, treating the commutator as symmetric in its arguments. It never is." },
+      { optionId: "b", text: "Leaves the sign alone, treating the commutator as symmetric in its arguments. It is antisymmetric." },
       { optionId: "c", text: "Changes which operator appears on the right-hand side. Swapping the arguments changes the sign, not the result operator." },
       { optionId: "d", text: "Says the two commute, which contradicts the given $[L_x,L_y] = i\\hbar L_z$." },
     ],

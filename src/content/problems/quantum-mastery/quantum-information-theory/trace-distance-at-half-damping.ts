@@ -15,7 +15,7 @@ export const traceDistanceAtHalfDamping: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Using the derived closed form $D(\\gamma) = 0.5\\sqrt{\\gamma^2 + (1-\\sqrt{1-\\gamma})^2}$ for amplitude damping applied to $|+\\rangle$, compute $D$ at $\\gamma = 0.5$.",
+      "Using the closed form $D(\\gamma) = 0.5\\sqrt{\\gamma^2 + (1-\\sqrt{1-\\gamma})^2}$ for the trace distance $D$ between $|+\\rangle$ and the state that amplitude damping of strength $\\gamma$ turns it into, compute $D$ at $\\gamma = 0.5$.",
     inputHint: "to 3 decimal places",
   },
   answer: {
@@ -30,6 +30,7 @@ export const traceDistanceAtHalfDamping: NumericProblem = {
     ],
   },
   hints: [
+    { text: "At $\\gamma = 0.5$, work out the two terms under the square root one at a time: $\\gamma^2$, and $(1 - \\sqrt{1-\\gamma})^2$." },
     { text: "$(1 - 0.707107)^2 \\approx 0.085786$; $\\gamma^2 = 0.25$." },
     { text: "$D = 0.5\\sqrt{0.25 + 0.085786}$." },
   ],
@@ -42,7 +43,7 @@ export const traceDistanceAtHalfDamping: NumericProblem = {
     finalAnswer: "$D(0.5) \\approx 0.2897$.",
   },
   explanation: {
-    correctIdea: "The closed-form $D(\\gamma)$ derived directly from amplitude damping's Kraus operators applied to $|+\\rangle\\langle +|$ lets trace distance be computed at any $\\gamma$ without rebuilding the density matrix from scratch.",
-    whyCorrect: "The eigenvalue-based trace-distance expression is exact rather than approximate, and the lesson checked it numerically at $\\gamma=0.3$. Evaluating it at a different $\\gamma$ is the same formula with a different input, so nothing new needs justifying.",
+    correctIdea: "Amplitude damping moves population towards $|0\\rangle$ and also shrinks the coherence of $|+\\rangle$, and each change makes the output easier to tell apart from the input.",
+    whyCorrect: "The difference between the two density matrices has diagonal entries $\\pm\\gamma/2$ and off-diagonal entries of size $(1-\\sqrt{1-\\gamma})/2$. Its two eigenvalues are plus and minus the square root of the sum of those squares, and the trace distance is half the sum of their sizes.",
   },
 };

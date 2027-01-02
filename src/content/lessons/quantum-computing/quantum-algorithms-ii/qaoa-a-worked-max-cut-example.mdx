@@ -125,7 +125,26 @@ the single edge gives
 $\langle C\rangle=\tfrac12+\tfrac12\sin4\beta\,\sin\gamma$, and the triangle gives
 three times $\tfrac12+\tfrac14\sin4\beta\,\sin2\gamma-\tfrac12\sin^22\beta\,\sin^2\gamma$.
 Both agree with a direct state-vector computation (the triangle formula to
-$10^{-15}$ over a $41\times41$ grid). In fact one layer of Max-Cut has a closed form like this
+$10^{-15}$ over a $41\times41$ grid).
+
+<details className="answer-reveal">
+<summary>Where the single-edge formula comes from</summary>
+
+Write $|u\rangle=(|00\rangle+|11\rangle)/\sqrt2$ for the uncut part and
+$|c\rangle=(|01\rangle+|10\rangle)/\sqrt2$ for the cut part. The cost layer
+turns the uniform superposition into
+$(|u\rangle+e^{-i\gamma}|c\rangle)/\sqrt2$. The sum $X_0+X_1$ turns $|u\rangle$
+into $2|c\rangle$ and $|c\rangle$ into $2|u\rangle$, so the series for
+$e^{-i\beta(X_0+X_1)}$ adds up as for a single rotation: the mixer keeps each
+of the two with amplitude $\cos2\beta$ and sends it to the other with
+amplitude $-i\sin2\beta$. The amplitude of $|c\rangle$ becomes
+$(e^{-i\gamma}\cos2\beta-i\sin2\beta)/\sqrt2$. Its squared modulus,
+$\tfrac12+\tfrac12\sin4\beta\,\sin\gamma$, is the probability that the edge is
+cut, and with one edge that is $\langle C\rangle$.
+
+</details>
+
+In fact one layer of Max-Cut has a closed form like this
 on every graph: one term for each edge, set by how many other edges meet at
 each of its two ends and how many triangles it lies in
 ([Wang, Hadfield, Jiang and Rieffel, 2018](https://arxiv.org/abs/1706.02998)).

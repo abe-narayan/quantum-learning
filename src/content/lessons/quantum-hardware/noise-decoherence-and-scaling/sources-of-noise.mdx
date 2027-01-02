@@ -17,7 +17,7 @@ export const lessonMeta = {
   module: "sources-of-noise",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-hardware/control-and-readout/calibration"],
   objectives: [
     "Distinguish coherent errors (miscalibration, systematic) from incoherent errors (environmental decoherence)",
@@ -41,6 +41,10 @@ Ask an experimentalist why yesterday's calibration is off today, and the usual a
 </LessonHook>
 
 ## Coherent and incoherent errors
+
+Noise in a quantum computer comes from calibration drift, energy loss,
+dephasing, imperfect control signals, crosstalk between qubits, mistakes at
+readout and leakage out of the qubit's two levels.
 
 The physical causes of error fall into two groups that call for different
 fixes. Coherent errors can be repaired by recalibration, while
@@ -70,15 +74,23 @@ type, depending on where the particular error comes from.
 | Miscalibration drift | coherent | Slow <Term id="calibration-drift">parameter drift</Term> between calibration runs (Control & Readout's Calibration lesson). | Recalibration |
 | Amplitude damping (energy relaxation) | incoherent | The qubit decays to its ground state and releases energy to the environment; modeled by an amplitude-damping channel. | Isolation or error correction |
 | Dephasing | incoherent | Random phase kicks from fluctuating fields, such as flux noise in superconducting qubits or magnetic field noise for trapped ions; modeled by a dephasing channel. | Isolation or error correction |
-| Thermal photon population | incoherent | Residual thermal photons, Cryogenic Systems' $\bar n$, directly perturb the qubit. | Isolation or error correction |
+| Thermal photon population | incoherent | Residual thermal photons (Cryogenic Systems' $\bar n$ is their average number) directly perturb the qubit. | Isolation or error correction |
 | Control line noise | either | Imperfections in the electronics that generate drive pulses (Control Electronics). A systematic pulse-shape distortion is coherent; random noise on the line is incoherent. | Recalibration if systematic, else isolation or error correction |
 | <Term id="crosstalk">Crosstalk</Term> | either | Unwanted coupling between qubits that should be independent (the topic of [Crosstalk](/lessons/quantum-hardware/noise-decoherence-and-scaling/crosstalk)). | Compensating pulses if systematic, else isolation or error correction |
+
+The table leaves out two entries of a device's error budget. A **readout
+error** is a wrong record at [measurement](/lessons/quantum-hardware/control-and-readout/qubit-readout-techniques),
+such as a 1 recorded for a qubit in $|0\rangle$. If each qubit is misread 1% of
+the time, independently, a 50-qubit string is read entirely correctly only
+$0.99^{50}\approx61\%$ of the time. **Leakage** is population leaving the levels
+$|0\rangle$ and $|1\rangle$, for example a transmon driven into its third level,
+$|2\rangle$, where gates designed for two levels do not act correctly.
 
 A coherent miscalibration is a deterministic, reversible rotation by
 the wrong angle, and undoing the rotation removes the error. Amplitude
 damping and dephasing, which you can step through below, behave
-differently. Each one pulls the Bloch vector toward a fixed point that
-it can never rotate back from on its own, and this irreversibility is
+differently. Each one squeezes the Bloch sphere into a smaller shape inside
+it, and no rotation can stretch it back. This irreversibility is
 why "just recalibrate it" is the wrong fix for an incoherent error:
 
 <PredictBeforeReveal
@@ -143,7 +155,7 @@ Platforms has its own characteristic short list:
 | Superconducting | Charge and flux noise, thermal photons leaking into the readout resonator, two-level-system (TLS) defects in the circuit's materials |
 | Trapped ions | Motional heating of the shared vibrational mode, laser phase and intensity noise on the drive beams |
 | Neutral atoms | Rydberg-state decay, photon scattering and laser noise during two-qubit gates, atom loss from the optical tweezer, scattering off the trap light itself |
-| Spin qubits | Charge noise coupling in through the gate electrodes that define the dot, and, on unpurified silicon, the nuclear-spin bath of the host material |
+| Spin qubits | Charge noise from charges that move in the oxide and interfaces around the dot, and, on unpurified silicon, the nuclear-spin bath of the host material |
 | Photonic | Photon loss (fiber, components, coupling), detector inefficiency |
 
 As the lesson Photonic Qubits pointed out, photon loss is an *erasure-type*
@@ -156,7 +168,7 @@ bit-flip and dephasing errors in the other rows.
   src="/images/photos/basic-science.webp"
   width={330}
   height={495}
-  alt="A neutral-atom quantum computing vacuum chamber at Sandia National Laboratories, showing objective lenses for single-atom traps and surrounding magnetic field coils"
+  alt="A narrow glass vacuum cell standing above a box of copper coils, with lenses on mounts around it, in purple light: a neutral-atom quantum computing setup at Sandia National Laboratories"
   caption="A neutral-atom machine at Sandia. A custom Faraday cage inside this vacuum chamber minimizes the stray electric field around trapped atoms: physical isolation, a fix for errors that come from the surroundings."
   title="Basic Science"
   credit="Craig Fritz / Sandia National Laboratories, U.S. Department of Energy"
@@ -414,6 +426,7 @@ improvements or active error correction instead.
   recalibration).
 - Noise sources include miscalibration drift, amplitude damping,
   dephasing, thermal photon population, control line noise, and
-  crosstalk, spanning both categories.
+  crosstalk, spanning both categories. Readout errors and leakage belong in
+  the error budget as well.
 - Correctly classifying an observed error is a prerequisite for choosing
   an effective mitigation strategy.

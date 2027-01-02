@@ -33,7 +33,7 @@ export const eigenvaluesViaTraceAndDeterminant: ConceptualProblem = {
         },
       },
       {
-        phrases: ["plus or minus", "plus and minus 1", "minus one", "±", "+1 and -1", "+1 and −1", "-1 and +1", "−1 and +1", "1 and -1", "1 and −1", "1 or -1", "1 or −1", "+-", "+/-", "-1 and 1", "roots 1, -1"],
+        phrases: ["plus or minus 1", "plus or minus one", "=1, -1", "={+1, -1}", "plus and minus 1", "or minus one", "plus one and minus one", "plus one, minus one", "=-1, 1", "=+1, -1", "=-1, +1", "±", "+1 and -1", "+1 and −1", "-1 and +1", "−1 and +1", "1 and -1", "1 and −1", "1 or -1", "1 or −1", "+-", "+/-", "-1 and 1", "roots 1, -1"],
         missingFeedback:
           "You have set the equation up. Now solve it and state both roots explicitly, then say which one is the ground energy.",
         anchors: {
@@ -43,6 +43,9 @@ export const eigenvaluesViaTraceAndDeterminant: ConceptualProblem = {
         },
       },
     ],
+    // The equation itself says "minus one"; a reworded root phrase must not be
+    // found in it.
+    asWritten: ["minus"],
     incorrectFeedback: "The prompt rules out the $\\sqrt{a^2+b^2+c^2}$ shortcut and reading the answer off the Pauli coefficients. Use the route asked for: substitute the two given numbers into the degree-two equation and solve it.",
     partialFeedback: "Now state the two resulting eigenvalues.",
     modelAnswers: [

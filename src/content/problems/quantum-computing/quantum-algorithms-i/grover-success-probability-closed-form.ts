@@ -21,12 +21,12 @@ export const groverSuccessProbabilityClosedForm: NumericProblem = {
   question: {
     type: "numeric",
     prompt: "For $N = 32$ $(n = 5)$, one marked item, use $P(k) = \\sin^2((2k+1)\\theta)$, $\\theta = \\arcsin(1/\\sqrt{32})$, to compute the success probability after $k = 4$ iterations.",
-    inputHint: "as a decimal",
+    inputHint: "as a decimal, to 4 decimal places",
   },
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.01,
+    tolerance: 0.0003,
     incorrectFeedback: "Two checks. The sine's argument is the odd multiple of $\\theta$ that $k$ iterations produce, not $k\\theta$ itself. And the probability is the squared sine, not the sine. An answer far below certainty usually means the odd multiple went missing.",
     nearMisses: [
       {
@@ -35,6 +35,7 @@ export const groverSuccessProbabilityClosedForm: NumericProblem = {
         feedback: "That uses $k\\theta$ as the rotation angle. Each iteration turns the state by $2\\theta$ starting from $\\theta$, so after $k$ iterations the angle is $(2k+1)\\theta$.",
       },
       { value: 1 / 32, tolerance: 0.005, feedback: "1/32 is the success probability with no iterations at all. Four iterations are what amplify it to near certainty." },
+      { value: Math.sin(9 * Math.asin(1 / Math.sqrt(32))), tolerance: 0.0001, feedback: "That is the sine itself, which is the amplitude. The probability is its square." },
     ],
   },
   hints: [
@@ -52,6 +53,6 @@ export const groverSuccessProbabilityClosedForm: NumericProblem = {
   explanation: {
     correctIdea: "The closed-form rotation formula predicts success probability exactly, without running the circuit step by step.",
     whyCorrect: "A direct simulation for the same N and iteration count agrees to high precision.",
-    whyWrong: ["Using $k$ directly as the rotation angle (instead of $(2k+1)\\theta$) skips both the $\\theta$-per-N scaling and the odd-multiple structure the derivation established."],
+    whyWrong: ["Using $k\\theta$ as the rotation angle instead of $(2k+1)\\theta$ misses that the state starts at angle $\\theta$ and that each iteration adds $2\\theta$."],
   },
 };

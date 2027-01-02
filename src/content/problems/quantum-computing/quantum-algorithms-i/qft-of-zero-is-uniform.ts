@@ -40,8 +40,8 @@ export const qftOfZeroIsUniform: MultipleChoiceProblem = {
   },
   hints: [
     { text: "With $j = 0$, every phase factor $e^{2\\pi i(0)k/N}$ equals 1, for every $k$." },
-    { text: "The result is $(1/\\sqrt{N})\\sum_k|k\\rangle$, an equal-amplitude sum over all $N$ basis states." },
-    { text: "This is exactly the uniform superposition, the same object $H^{\\otimes n}$ produces." },
+    { text: "So every term in the sum over $k$ carries the same coefficient. How many terms are there?" },
+    { text: "Write the state out with that coefficient and compare it with each option." },
   ],
   solution: {
     steps: [{ description: "$j = 0$ makes every phase factor 1, giving $(1/\\sqrt{8})\\sum_k|k\\rangle$, the uniform superposition." }],

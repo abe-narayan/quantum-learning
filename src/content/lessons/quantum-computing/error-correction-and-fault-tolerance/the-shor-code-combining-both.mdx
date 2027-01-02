@@ -46,6 +46,20 @@ $|111\rangle\to|{-}{-}{-}\rangle$). Then bit-flip-encode **each of those three
 qubits individually** into its own group of 3 physical qubits: $9$
 physical qubits total, in $3$ groups of $3$.
 
+Written out, the bit-flip stage turns each $|+\rangle$ into
+$(|000\rangle+|111\rangle)/\sqrt2$, and each $|-\rangle$ into the same with a
+minus sign. So the two logical states of the code are
+
+$$
+\begin{aligned}
+|0_L\rangle &= \tfrac{1}{2\sqrt2}\big(|000\rangle+|111\rangle\big)^{\otimes 3} \\
+|1_L\rangle &= \tfrac{1}{2\sqrt2}\big(|000\rangle-|111\rangle\big)^{\otimes 3}
+\end{aligned}
+$$
+
+with one bracket for each group, and an unknown qubit is stored as
+$\alpha|0_L\rangle+\beta|1_L\rangle$.
+
 As a circuit, the phase-flip stage acts on qubits 0, 3 and 6, the first qubit
 of each group, and then each of those is bit-flip-encoded inside its group:
 
@@ -153,7 +167,15 @@ $X_0X_1\cdots X_5$ and $X_3X_4\cdots X_8$.
 
 Moving a $Z$ inside one group changes nothing, and moving it to another group
 changes which of the two $X$ checks fire, which is how the decoder learns which
-group was hit.
+group was hit. A check reads $1$ when the error anticommutes with it, and the
+two outcomes name the group:
+
+| $X_0\cdots X_5$ | $X_3\cdots X_8$ | Phase flip in |
+|---|---|---|
+| 0 | 0 | none |
+| 1 | 0 | group 1 |
+| 1 | 1 | group 2 |
+| 0 | 1 | group 3 |
 
 ## Following one Z error through both layers
 
@@ -168,6 +190,15 @@ inner code sees nothing.
 The outer phase-flip code treats each group as one of its three qubits and
 reads the change as $Z$ on its first qubit, $|+\rangle\to|-\rangle$, so it
 applies the correction at the group level.
+
+## Can it correct two errors?
+
+Only some pairs. Bit flips and phase flips are decoded separately, with a $Y$
+counting as both. The code fails if both errors flip a bit in the same group, or
+both flip a phase in different groups. For example, $X_0X_1$ leads group 1's
+decoder to flip qubit 2. That leaves $X_0X_1X_2$ applied, which changes the sign
+of $|000\rangle-|111\rangle$, so $|1_L\rangle$ picks up a minus sign, a logical
+phase flip.
 
 ## Concatenation as a general strategy
 

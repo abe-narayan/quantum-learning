@@ -137,7 +137,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "orthonormal-basis",
     title: "Orthonormal Basis",
     definition:
-      "A basis whose vectors are mutually orthogonal and each of unit length: $\\langle e_i|e_j\\rangle$ equals 1 when $i = j$ and 0 otherwise. Every measurement is stated relative to some orthonormal basis, and it is orthonormality that makes the Born-rule probabilities $|\\langle e_i|\\psi\\rangle|^2$ sum to 1 for any normalized state.",
+      "A basis whose vectors are mutually orthogonal and each of unit length: $\\langle e_i|e_j\\rangle$ equals 1 when $i = j$ and 0 otherwise. The basic kind of measurement, with one outcome per basis state, is stated relative to an orthonormal basis, and it is orthonormality that makes the Born-rule probabilities $|\\langle e_i|\\psi\\rangle|^2$ sum to 1 for any normalized state.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality",
@@ -162,6 +162,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
       "The abrupt update of a quantum state on measurement, from a superposition to the outcome observed: for a projective measurement, the normalized projection of $|\\psi\\rangle$ onto the subspace belonging to that outcome, discarding every other branch. As a calculation the rule is unambiguous and matches every experiment. What physically underlies it is not settled, and interpretations disagree on whether collapse is a real physical process, a bookkeeping update of the observer's description, or an appearance produced by decoherence with no collapse happening at all.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
+      "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement",
       "quantum-computing/qubits-and-quantum-states/measurement-and-probability",
       "quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized",
       "quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition",
@@ -183,7 +184,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "bloch-sphere-term",
     title: "Bloch Sphere",
     definition:
-      "A geometric picture of a single qubit's state as a point on (or inside, for mixed states) a unit sphere: the poles are $|0\\rangle$ and $|1\\rangle$, and every other point is a superposition fixed by two angles. The point's coordinates are the Bloch vector $(\\langle X\\rangle, \\langle Y\\rangle, \\langle Z\\rangle)$, whose length is 1 for a pure state and shrinks toward 0 as the state becomes mixed, which is what noise can do to it.",
+      "A geometric picture of a single qubit's state as a point on (or inside, for mixed states) a unit sphere: the poles are $|0\\rangle$ and $|1\\rangle$, and every other point on the surface is a superposition of them fixed by two angles. Points inside are mixed states, which also need a distance from the center. The point's coordinates are the Bloch vector $(\\langle X\\rangle, \\langle Y\\rangle, \\langle Z\\rangle)$, whose length is 1 for a pure state and shrinks toward 0 as the state becomes mixed, which is what noise can do to it.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/qubits-and-quantum-states/the-bloch-sphere"],
     simulatorId: "bloch-sphere",
@@ -260,7 +261,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "deutsch-jozsa",
     title: "Deutsch-Jozsa Algorithm",
     definition:
-      "An oracle algorithm that decides whether a function is constant or balanced in a single quantum query, where a classical deterministic algorithm can need exponentially many. The function is promised to be one or the other. A classical algorithm that may pick inputs at random and accept a small chance of error needs only a few queries, so the exponential gap is over methods that must be certain. David Deutsch posed the one-bit case in 1985, the first problem a quantum algorithm was shown to beat a classical one on, though his original circuit answered only half the time. The 1992 generalization with Richard Jozsa extended it to $n$-bit inputs, where the exponential query gap appears; the deterministic single-query version came later still.",
+      "An algorithm that decides with a single quantum query (one use of the function) whether a function is constant, giving the same output bit for every input, or balanced, giving 0 for exactly half the inputs and 1 for the other half. The function is promised to be one or the other. A classical deterministic algorithm can need exponentially many queries. A classical algorithm that may pick inputs at random and accept a small chance of error needs only a few queries, so the exponential gap is over methods that must be certain. David Deutsch posed the one-bit case in 1985, the first problem a quantum algorithm was shown to beat a classical one on, though his original circuit answered only half the time. The 1992 generalization with Richard Jozsa extended it to $n$-bit inputs, where the exponential query gap appears; the deterministic single-query version came later still.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm"],
   },
@@ -327,7 +328,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "partial-trace",
     title: "Partial Trace",
     definition:
-      "The operation that discards one subsystem of a composite quantum state to obtain the reduced density matrix describing what remains. It is the standard way to describe part of an entangled system on its own.",
+      "The operation that discards one subsystem of a composite quantum state to obtain the reduced density matrix describing what remains. It is the standard way to describe part of an entangled system on its own. For example, discarding one qubit of the Bell pair $(|00\\rangle+|11\\rangle)/\\sqrt{2}$ leaves the other with the density matrix $I/2$: a completely random bit in every basis.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states"],
   },
@@ -335,7 +336,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "neutral-atoms",
     title: "Neutral Atom Qubits",
     definition:
-      "Qubits encoded in the internal states of individual neutral atoms held in optical tweezers, offering large, flexibly-arranged qubit arrays without the charge noise that affects superconducting circuits.",
+      "Qubits encoded in the internal states of individual neutral atoms held in optical tweezers, offering large arrays that can be rearranged, made of atoms that are all identical. Two-qubit gates use the Rydberg blockade.",
     pillar: "quantum-hardware",
     lessonSlugs: ["quantum-hardware/physical-qubit-platforms/neutral-atoms"],
   },
@@ -343,7 +344,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "photonic-qubits",
     title: "Photonic Qubits",
     definition:
-      "Qubits encoded in properties of single photons, such as polarization or path, naturally suited to quantum communication since photons travel long distances with minimal decoherence.",
+      "Qubits encoded in properties of single photons, such as polarization or path, naturally suited to quantum communication since photons travel long distances with minimal decoherence. Their main problem is loss: over 50 km of good fiber about nine photons in ten never arrive, and the qubit goes with them.",
     pillar: "quantum-hardware",
     lessonSlugs: ["quantum-hardware/physical-qubit-platforms/photonic-qubits"],
   },
@@ -359,7 +360,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "crosstalk",
     title: "Crosstalk",
     definition:
-      "Unwanted interaction between qubits or control lines that are supposed to be addressed independently, one of the practical noise sources that grows as more qubits are packed onto a chip.",
+      "Unwanted interaction between qubits or control lines that are supposed to be addressed independently, one of the practical noise sources that grows as more qubits are packed onto a chip. For example, a microwave pulse meant for one qubit leaks a little onto its neighbor and turns that one slightly too.",
     pillar: "quantum-hardware",
     lessonSlugs: ["quantum-hardware/noise-decoherence-and-scaling/crosstalk"],
   },
@@ -391,9 +392,12 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "heisenberg-uncertainty-principle",
     title: "Heisenberg Uncertainty Principle",
     definition:
-      "Two observables whose operators don't commute, position and momentum being the standard example, do not have a full basis of states in which both are sharp. In any state the product of their uncertainties is bounded below by half the magnitude of their commutator's expectation value, which for position and momentum reduces to the fixed constant $\\hbar/2$. For most other pairs that bound depends on which state it is evaluated in and can fall to zero, so non-commuting observables can still happen to be sharp together: $\\hat L_x$ and $\\hat L_y$ are both exactly zero in an $\\ell = 0$ state.",
+      "A particle cannot have both a sharply defined position and a sharply defined momentum: the smaller the spread of one, the larger the spread of the other must be, $\\Delta x\\,\\Delta p \\ge \\hbar/2$. In general, two observables whose operators don't commute do not have a full basis of states in which both are sharp, and in any state the product of their uncertainties is at least half the magnitude of their commutator's expectation value. For most pairs other than position and momentum that bound depends on which state it is evaluated in and can fall to zero, so non-commuting observables can still happen to be sharp together: $\\hat L_x$ and $\\hat L_y$ are both exactly zero in an $\\ell = 0$ state.",
     pillar: "quantum-mechanics",
-    lessonSlugs: ["quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty"],
+    lessonSlugs: [
+      "quantum-mechanics/how-quantum-physics-began/the-uncertainty-principle",
+      "quantum-mechanics/classical-to-quantum/expectation-values-and-uncertainty",
+    ],
   },
   {
     id: "quantum-tunneling",
@@ -489,7 +493,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "unitary-operator",
     title: "Unitary Operator",
     definition:
-      "An operator that moves a state around without changing its length or its angle to any other state: it preserves every inner product, so total probability stays 1. In finite dimensions that is the same as saying $U^{\\dagger}U = I$, so $U$ is invertible and $U^{\\dagger}$ undoes it. Every quantum gate and every closed-system time evolution is a unitary, which is why quantum circuits run backwards as readily as forwards.",
+      "An operator that moves a state around without changing its length or its angle to any other state: it preserves every inner product, so total probability stays 1. In finite dimensions that is the same as saying $U^{\\dagger}U = I$, so $U$ is invertible and $U^{\\dagger}$ undoes it. Every quantum gate and every closed-system time evolution is a unitary, which is why circuits made only of gates run backwards as readily as forwards. Measurement is the exception.",
     pillar: "quantum-mechanics",
     lessonSlugs: ["quantum-mechanics/mathematical-foundations/unitary-operators"],
   },
@@ -505,9 +509,12 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "hilbert-space",
     title: "Hilbert Space",
     definition:
-      "A vector space equipped with an inner product and complete under the norm that inner product defines. It is the setting quantum states formally live in, generalizing familiar Euclidean space to complex, sometimes infinite dimensions.",
+      "The space of vectors that quantum states live in, with an inner product to say how much two states overlap. For one qubit it is the two-dimensional complex space of all $\\alpha|0\\rangle + \\beta|1\\rangle$; for a particle's position it has infinitely many dimensions. Formally it must also be complete, meaning that a sequence of vectors that settle ever closer together has its limit in the space. In finite dimensions that is automatic.",
     pillar: "quantum-mechanics",
-    lessonSlugs: ["quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality"],
+    lessonSlugs: [
+      "quantum-mechanics/mathematical-foundations/probability-and-quantum-states",
+      "quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics",
+    ],
   },
   {
     id: "cauchy-schwarz-inequality",
@@ -529,7 +536,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "modulus",
     title: "Modulus (of a Complex Number)",
     definition:
-      "The distance $|z|$ of a complex number $z = a + bi$ from the origin, equal to $\\sqrt{a^2 + b^2}$. For a quantum amplitude, the squared modulus gives the Born-rule probability of the outcome it belongs to.",
+      "The distance $|z|$ of a complex number $z = a + bi$ from the origin, equal to $\\sqrt{a^2 + b^2}$, so $|3 + 4i| = 5$. For a quantum amplitude, the squared modulus gives the Born-rule probability of the outcome it belongs to: an amplitude of $0.6i$ has modulus 0.6 and gives probability 0.36.",
     pillar: "quantum-mechanics",
     lessonSlugs: ["quantum-mechanics/mathematical-foundations/complex-numbers-for-physics"],
   },
@@ -539,7 +546,11 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     definition:
       "The requirement that a quantum state's amplitudes have squared moduli summing (or integrating) to 1, so the total probability of all possible measurement outcomes is exactly 100%.",
     pillar: "quantum-mechanics",
-    lessonSlugs: ["quantum-mechanics/mathematical-foundations/probability-and-quantum-states"],
+    lessonSlugs: [
+      "quantum-mechanics/mathematical-foundations/probability-and-quantum-states",
+      "quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
+      "quantum-mechanics/wave-mechanics/probability-density-and-normalization",
+    ],
   },
 
   // ---------------------------------------------------------------------
@@ -557,7 +568,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "greens-functions-resolvents",
     title: "Green's Functions & Resolvents",
     definition:
-      "A single function of complex energy that encodes a Hamiltonian's entire spectrum. The resolvent $R(E) = (E-H)^{-1}$ has poles exactly at the discrete bound-state energies and a branch cut along the continuous spectrum, and the Sokhotski–Plemelj identity extracts the spectral density from its boundary values just above the cut.",
+      "The resolvent $R(E) = (E-H)^{-1}$ is an operator that depends on a complex energy $E$ and encodes a Hamiltonian's entire spectrum. The Green's function is the same object written in position, $G(x,x';E) = \\langle x|R(E)|x'\\rangle$: the response at $x$ to a point source at $x'$. The resolvent has poles exactly at the discrete bound-state energies and a branch cut along the continuous spectrum, and the Sokhotski–Plemelj identity extracts the spectral density from its boundary values just above the cut.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents"],
   },
@@ -565,7 +576,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "sturm-liouville-theory",
     title: "Sturm-Liouville Theory",
     definition:
-      "The single theorem behind why so many quantum eigenvalue problems come with real eigenvalues and orthogonal eigenfunctions. Any equation of the form $(py')' - qy + \\lambda wy = 0$ with real $p$, $q$ and $w$, $w$ positive, and real boundary conditions that kill a specific boundary term carries those two guarantees automatically, which is why the infinite well, the harmonic oscillator, and the hydrogen radial equation all share them. The theorem's other conclusions do not travel as far. A purely discrete spectrum and a complete eigenbasis are guaranteed only for the regular problem, on a finite interval with $p$ and $w$ positive at both endpoints. A singular problem may keep them, as the harmonic oscillator does, or lose them: hydrogen's radial equation is singular at the origin and unbounded above, and its spectrum carries a scattering continuum alongside the bound states.",
+      "The single theorem behind why so many quantum eigenvalue problems come with real eigenvalues and orthogonal eigenfunctions. Any equation of the form $(py')' - qy + \\lambda wy = 0$ with real $p$, $q$ and $w$, $w$ positive, and real boundary conditions that kill a specific boundary term carries those two guarantees automatically, which is why the infinite well, the harmonic oscillator, and the hydrogen radial equation all share them. The theorem's other conclusions do not travel as far. The theorem guarantees a purely discrete spectrum and a complete eigenbasis only for the regular problem, on a finite interval with $p$ and $w$ positive at both endpoints. A singular problem may keep them, as the harmonic oscillator does, or lose them: hydrogen's radial equation is singular at the origin and unbounded above, and its spectrum carries a scattering continuum alongside the bound states.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory"],
   },
@@ -662,7 +673,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "povm",
     title: "POVM (Positive Operator-Valued Measure)",
     definition:
-      "A set of positive semi-definite operators $\\{E_i\\}$ summing to the identity, generalizing projective measurement so that outcome probabilities are still given by the Born rule $P(i) = \\mathrm{Tr}(E_i\\rho)$ even when the $E_i$ are not orthogonal projectors or outnumber the Hilbert space's dimension.",
+      "The most general description of a measurement's outcome probabilities: one positive operator $E_i$ per outcome, all adding to the identity, with $P(i) = \\mathrm{Tr}(E_i\\rho)$. The $E_i$ need not be orthogonal projectors and can outnumber the Hilbert space's dimension. For example, a three-outcome measurement of one qubit can tell two non-orthogonal states apart without ever being wrong, if it may sometimes answer \"I can't tell\".",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-shannon-theory/povms-and-generalized-measurement"],
   },
@@ -678,7 +689,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "quantum-instrument",
     title: "Quantum Instrument",
     definition:
-      "A collection of completely positive maps, one per measurement outcome, that specifies both the outcome probabilities (via the induced POVM) and the post-measurement state. That is strictly more information than the POVM alone, since infinitely many instruments can induce the same POVM while leaving different post-measurement states.",
+      "The full description of a measurement: how likely each outcome is, and what state each outcome leaves behind. Formally it is a collection of completely positive maps, one per outcome, whose sum preserves the trace, so that the probabilities add up to 1. That is strictly more information than the POVM alone, since infinitely many instruments can induce the same POVM while leaving different post-measurement states.",
     pillar: "quantum-mastery",
     lessonSlugs: ["quantum-mastery/quantum-shannon-theory/povms-and-generalized-measurement"],
   },
@@ -686,7 +697,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "kraus-operators-cptp-maps",
     title: "Kraus Operators & CPTP Maps",
     definition:
-      "The standard way to write down what noise does to a quantum state. Any completely positive, trace-preserving (physical) quantum channel takes the form $N(\\rho) = \\sum_i K_i\\rho K_i^{\\dagger}$ for operators $\\{K_i\\}$ satisfying $\\sum_i K_i^{\\dagger}K_i = I$, and the Stinespring dilation theorem shows these Kraus operators are the blocks of a unitary acting on the system plus a fixed environment.",
+      "The standard way to write down what noise does to a quantum state. Any completely positive, trace-preserving (physical) quantum channel takes the form $N(\\rho) = \\sum_i K_i\\rho K_i^{\\dagger}$ for operators $\\{K_i\\}$ satisfying $\\sum_i K_i^{\\dagger}K_i = I$, and the Stinespring dilation theorem shows these Kraus operators are blocks in one column of a unitary acting on the system plus an environment that starts in a fixed state: $K_i = \\langle i|_E\\,U\\,|0\\rangle_E$.",
     pillar: "quantum-mastery",
     lessonSlugs: [
       "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
@@ -746,7 +757,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "linear-combination-of-unitaries",
     title: "Linear Combination of Unitaries (LCU)",
     definition:
-      "A technique for block-encoding a matrix $A = \\sum_i \\alpha_i U_i$, a weighted sum of unitaries with every $\\alpha_i > 0$, via a PREPARE (ancilla superposition with amplitudes $\\sqrt{\\alpha_i/\\|\\alpha\\|_1}$), SELECT (apply $U_i$ conditioned on the ancilla), PREPARE$^{\\dagger}$ circuit. What it block-encodes is $A/\\|\\alpha\\|_1$.",
+      "A way to apply a weighted sum of unitaries, $A = \\sum_i \\alpha_i U_i$ with every $\\alpha_i > 0$, which is usually not unitary itself, by hiding it inside a larger unitary circuit that uses extra qubits (a block encoding). The circuit is PREPARE (ancilla superposition with amplitudes $\\sqrt{\\alpha_i/\\|\\alpha\\|_1}$), SELECT (apply $U_i$ conditioned on the ancilla), PREPARE$^{\\dagger}$. What it block-encodes is $A/\\|\\alpha\\|_1$, where $\\|\\alpha\\|_1$ is the sum of the $\\alpha_i$.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/block-encodings-and-linear-combinations-of-unitaries"],
   },
@@ -778,7 +789,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "maximum-likelihood-amplitude-estimation",
     title: "Maximum-Likelihood Amplitude Estimation",
     definition:
-      "A QPE-free amplitude estimation method that runs the Grover iterate at a classically-chosen, increasing schedule of depths, measures each directly, and combines the results with a classical maximum-likelihood estimator. In simulations it reaches the same Heisenberg-limited $O(1/\\varepsilon)$ scaling as phase-estimation-based amplitude estimation, though no upper bound with that scaling has been proved for it.",
+      "A way to estimate the probability of a marked outcome without quantum phase estimation: run Grover's step different numbers of times, measure after each run, and find the value that best fits all the counts (the maximum-likelihood estimate). In simulations it reaches the same Heisenberg-limited $O(1/\\varepsilon)$ scaling as phase-estimation-based amplitude estimation, though no upper bound with that scaling has been proved for it.",
     pillar: "apex",
     lessonSlugs: ["apex/algorithmic-frontiers/amplitude-estimation-without-phase-estimation"],
   },
@@ -805,9 +816,10 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "code-distance",
     title: "Code Distance",
     definition:
-      "The minimum weight of any nontrivial logical operator in a stabilizer code, determining how many physical errors it can correct; for the surface code it equals the length of the shortest Pauli string running between two opposite lattice boundaries.",
+      "The smallest number of physical qubits that must go wrong to turn one valid encoded state into another without any check noticing. A distance-$d$ code corrects any error on fewer than $d/2$ qubits, so distance 3 corrects one error and distance 5 corrects two. Formally it is the minimum weight (number of qubits acted on) of a nontrivial logical operator; for the surface code it equals the length of the shortest Pauli string running between two opposite lattice boundaries.",
     pillar: "apex",
     lessonSlugs: [
+      "quantum-computing/error-correction-and-fault-tolerance/syndrome-measurement-and-the-recovery-map",
       "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction",
       "apex/fault-tolerance-frontiers/surface-codes-in-depth",
       "apex/fault-tolerance-frontiers/decoding-surface-codes",
@@ -818,7 +830,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "syndrome-defect-graph",
     title: "Decoding Graph (Syndrome Defects)",
     definition:
-      "The abstract graph a decoder builds each correction cycle, with one vertex per flipped stabilizer ('defect') and edge weights reflecting how plausible a physical error chain connecting two defects is; minimum-weight perfect matching on this graph is the standard surface-code decoding algorithm. When the syndrome measurements can themselves be wrong, the graph spans many rounds and a defect is a check whose result changed from one round to the next.",
+      "The abstract graph a decoder builds each correction cycle, with one vertex per flipped stabilizer ('defect'), a virtual vertex for the edge of the patch, where an error chain can end and leave a single defect, and edge weights reflecting how plausible a physical error chain connecting two defects is; minimum-weight perfect matching on this graph is the standard surface-code decoding algorithm. When the syndrome measurements can themselves be wrong, the graph spans many rounds and a defect is a check whose result changed from one round to the next.",
     pillar: "apex",
     lessonSlugs: ["apex/fault-tolerance-frontiers/decoding-surface-codes"],
   },
@@ -826,7 +838,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "logical-error-rate",
     title: "Logical Error Rate",
     definition:
-      "The probability that an error corrupts a code's encoded information beyond what it can catch and correct; for the surface code it scales exponentially with code distance below threshold, roughly as $p_L \\sim (p/p_{\\text{th}})^{(d+1)/2}$.",
+      "The probability that an error corrupts a code's encoded information beyond what it can catch and correct; for the surface code it falls exponentially as the code distance $d$ grows, provided the physical error rate $p$ is below the threshold $p_{\\text{th}}$: roughly $p_L \\sim (p/p_{\\text{th}})^{(d+1)/2}$.",
     pillar: "apex",
     lessonSlugs: [
       "quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead",
@@ -938,7 +950,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "p-np-bqp-containments",
     title: "P, NP, and BQP Containments",
     definition:
-      "The proven containments that frame the quantum class BQP next to the classical classes P and NP ($\\mathrm{P} ⊆ \\mathrm{BQP}$ and $\\mathrm{P} ⊆ \\mathrm{NP}$ among the three, plus $\\mathrm{BQP} ⊆ \\mathrm{PSPACE}$), together with the three open questions about how BQP otherwise relates to P and NP (is $\\mathrm{NP} ⊆ \\mathrm{BQP}$, is $\\mathrm{BQP} ⊆ \\mathrm{NP}$, is $\\mathrm{P} = \\mathrm{BQP}$) that popular accounts routinely report as settled fact.",
+      "P is the class of yes-or-no problems a classical computer solves in polynomial time, NP those whose yes answers it can check in polynomial time when handed a suitable proof, and BQP those a quantum computer solves in polynomial time with a small chance of error. It is proven that $\\mathrm{P} ⊆ \\mathrm{BQP}$, $\\mathrm{P} ⊆ \\mathrm{NP}$ and $\\mathrm{BQP} ⊆ \\mathrm{PSPACE}$, the problems solvable with polynomial memory. Three questions are open, though popular accounts routinely report them as settled: is $\\mathrm{NP} ⊆ \\mathrm{BQP}$, is $\\mathrm{BQP} ⊆ \\mathrm{NP}$, is $\\mathrm{P} = \\mathrm{BQP}$.",
     pillar: "apex",
     lessonSlugs: ["apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp"],
   },
@@ -946,7 +958,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "random-circuit-sampling",
     title: "Random Circuit Sampling",
     definition:
-      "A computational task, sampling from the output distribution of a specific random quantum circuit, chosen because it is conjectured to be classically hard (assuming the polynomial hierarchy does not collapse, plus further conjectures about average-case hardness) while being efficient for a quantum computer. Google's 2019 Sycamore experiment used it as an empirical 'quantum supremacy' demonstration, though it establishes strong conjecture-level evidence for one narrow, practically useless task, not an unconditional proof or a demonstration of advantage on useful problems.",
+      "A computational task, sampling from the output distribution of a specific random quantum circuit, chosen because it is conjectured to be classically hard (assuming the polynomial hierarchy does not collapse, plus further conjectures about average-case hardness) while being efficient for a quantum computer. Google's 2019 Sycamore experiment used it as an empirical 'quantum supremacy' demonstration. In 2021 Pan, Chen and Zhang did Sycamore's sampling task classically, in about 15 hours on 512 GPUs, so that experiment is no longer out of classical reach. Experiments of this kind give evidence, resting on conjectures, about one narrow, practically useless task, not an unconditional proof or a demonstration of advantage on useful problems.",
     pillar: "apex",
     lessonSlugs: ["apex/quantum-complexity-theory/capstone-what-we-know-and-dont"],
   },
@@ -1003,7 +1015,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "solovay-kitaev-theorem",
     title: "Solovay-Kitaev Theorem",
     definition:
-      "Guarantees that any single-qubit unitary can be approximated to precision $\\varepsilon$ by $O(\\log^c(1/\\varepsilon))$ gates from a fixed gate set, found efficiently by a classical algorithm. The gate set has to generate a dense subgroup of $\\mathrm{SU}(2)$ and be closed under inverses, which is the hypothesis most often dropped when the result is quoted: $\\{H, T\\}$ qualifies not because it literally contains $T^{\\dagger}$ but because $T^{\\dagger} = T^7$, so the group it generates is inverse-closed. The theorem proves efficient synthesis is always possible; it says nothing about whether the sequence found is the shortest possible for that specific target.",
+      "Guarantees that any single-qubit unitary can be approximated to precision $\\varepsilon$ by $O(\\log^c(1/\\varepsilon))$ gates from a fixed gate set, found efficiently by a classical algorithm. The gates have to generate a dense subgroup of $\\mathrm{SU}(2)$. The standard proof also needs the inverse of every gate to be available: $\\{H, T\\}$ qualifies because $H$ is its own inverse and $T^{\\dagger} = T^7$ is a short product of gates in the set. A 2021 version by Bouland and Giurgica-Tiron does without that second condition. The theorem proves efficient synthesis is always possible; it says nothing about whether the sequence found is the shortest possible for that specific target.",
     pillar: "apex",
     lessonSlugs: [
       "quantum-computing/quantum-gates-and-circuits/universal-quantum-computation",
@@ -1162,7 +1174,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "unitary-evolution",
     title: "Unitary Evolution",
     definition:
-      "The rule that an isolated quantum system's state changes by a reversible, length-preserving transformation: no information is created or destroyed. Formally the state at time $t$ is $|\\psi(t)\\rangle = U(t)|\\psi(0)\\rangle$ with $U^{\\dagger}U = I$, which is what the Schrödinger equation integrates to for a time-independent Hamiltonian, $U(t) = e^{-i\\hat H t/\\hbar}$. This is why every quantum gate must be a unitary matrix and why every quantum circuit can, in principle, be run backwards.",
+      "The rule that an isolated quantum system's state changes by a reversible, length-preserving transformation: no information is created or destroyed. Formally the state at time $t$ is $|\\psi(t)\\rangle = U(t)|\\psi(0)\\rangle$ with $U^{\\dagger}U = I$, which is what the Schrödinger equation integrates to for a time-independent Hamiltonian, $U(t) = e^{-i\\hat H t/\\hbar}$. This is why every quantum gate must be a unitary matrix and why every quantum circuit made only of gates can, in principle, be run backwards. Measurement is the exception.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/mathematical-foundations/unitary-operators",
@@ -1250,6 +1262,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
       "The fact that some physical quantities can only take certain discrete values rather than any value on a continuum. It is the observation the whole field is named after, and it is not imposed by hand: solving the Schrödinger equation for a bound system with physically acceptable boundary conditions admits solutions only at particular energies, just as a string clamped at both ends supports only particular harmonics. Unbound systems, by contrast, generally have continuous spectra.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
+      "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model",
       "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
       "quantum-mechanics/wave-mechanics/the-infinite-square-well",
       "quantum-mechanics/the-hydrogen-atom/hydrogen-energy-levels",
@@ -1262,6 +1275,8 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
       "The quantum of the electromagnetic field: the smallest indivisible amount of light at a given frequency, carrying energy $E = hf$. A photon is an excitation of a field mode rather than a small ball of light, which is why it comes in whole numbers while still having wave properties such as polarization and path. Those are where photonic quantum computers and quantum key distribution encode their qubits.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect",
+      "quantum-mechanics/how-quantum-physics-began/photons-and-compton-scattering",
       "quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
       "quantum-hardware/physical-qubit-platforms/photonic-qubits",
     ],
@@ -1273,7 +1288,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
       "The heat radiation of an ideal body that absorbs all light falling on it. Its spectrum depends only on the temperature. Classical physics predicts unlimited energy at high frequencies, which is not what is measured. In 1900 Max Planck found the right formula. He derived it by counting energy in the walls in whole units of $hf$: Planck's constant times the frequency.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
-      "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect",
       "quantum-hardware/control-and-readout/cryogenic-systems",
     ],
   },
@@ -1284,8 +1299,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
       "Light knocking electrons out of a metal. With ordinary light, none come out below a certain frequency, however bright it is. Albert Einstein explained this in 1905: light gives up energy in packets of size $hf$, one to an electron. Robert Millikan's measurements, published in 1916, confirmed the electron energies this predicts.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
-      "quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation",
-      "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
+      "quantum-mechanics/how-quantum-physics-began/blackbody-radiation-and-the-photoelectric-effect",
     ],
   },
   {
@@ -1295,6 +1309,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
       "The experiment in which particles sent one at a time through two slits build up an interference pattern on a screen behind them, even though each particle arrives as a single localized hit. The pattern is the Born rule applied to a sum of amplitudes, $|\\psi_1 + \\psi_2|^2$ rather than $|\\psi_1|^2 + |\\psi_2|^2$, so the fringes are the cross-term. Determining which slit a particle went through, by any means, destroys the pattern, because the which-path information leaves the two paths no longer able to interfere.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
+      "quantum-mechanics/how-quantum-physics-began/matter-waves-and-the-de-broglie-wavelength",
       "quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability",
       "quantum-mechanics/classical-to-quantum/superposition-interference-and-phase",
     ],
@@ -1303,7 +1318,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "coherence",
     title: "Coherence",
     definition:
-      "A quantum system has coherence when the relative phases between the branches of its superposition are still well defined, which is the resource interference needs. In the density-matrix picture, coherence lives in the off-diagonal elements of $\\rho$; decoherence is those elements decaying toward zero as the system entangles with its environment, leaving a state that behaves like a classical probabilistic mixture. Every quantum computation is a race against that decay.",
+      "A quantum system has coherence when the relative phases between the branches of its superposition are still well defined, which is the resource interference needs. In the density-matrix picture, coherence lives in the off-diagonal elements of $\\rho$; decoherence is those elements decaying toward zero as the system entangles with its environment, leaving a state that behaves like a classical probabilistic mixture. Without error correction, every quantum computation is a race against that decay.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-computing/entanglement-and-measurement/from-state-vectors-to-density-matrices",
@@ -1357,6 +1372,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/qubits-and-quantum-states/the-bloch-sphere",
+      "quantum-computing/qubits-and-quantum-states/quantum-gates",
       "quantum-computing/qubits-and-quantum-states/single-qubit-rotations",
       "quantum-computing/error-correction-and-fault-tolerance/why-quantum-errors-are-different",
     ],
@@ -1379,12 +1395,11 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "circuit-depth",
     title: "Circuit Depth",
     definition:
-      "The number of sequential layers of gates in a circuit: how many gate times must elapse from input to output, counting gates that act on disjoint qubits in the same layer as one step. Depth, not total gate count, is what competes against a qubit's coherence time, so it is the resource that decides whether a circuit will produce signal or noise on present hardware, and the quantity compilers work hardest to reduce.",
+      "The number of sequential layers of gates in a circuit: how many gate times must elapse from input to output, counting gates that act on disjoint qubits in the same layer as one step. Depth sets how long the qubits must hold their state, so it is what competes against the coherence time. Every gate also adds its own error, so the total number of gates, above all two-qubit gates, matters as well, and compilers try to cut both.",
     pillar: "quantum-computing",
     lessonSlugs: [
-      "quantum-computing/quantum-gates-and-circuits/building-quantum-circuits",
-      "quantum-software/simulating-quantum-systems/computational-cost-and-scaling",
-      "quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation",
+      "quantum-software/programming-quantum-computers/circuit-representation-in-code",
+      "quantum-computing/quantum-algorithms-ii/capstone-hybrid-algorithms-nisq-and-honest-scope",
     ],
     simulatorId: "circuit-builder",
   },
@@ -1524,11 +1539,12 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "gate-fidelity",
     title: "Gate Fidelity",
     definition:
-      "How closely a gate as actually performed matches the unitary it was supposed to be, reported as a number just under 1: 99.9% fidelity means an error rate of $10^{-3}$ per gate. Errors compound roughly multiplicatively, so a 1000-gate circuit at 99.9% has already lost most of its signal, and the error rate, one minus the fidelity, is what must fall below a code's threshold before error correction helps rather than hurts. The figure is meaningful only alongside how it was measured.",
+      "How closely a gate as actually performed matches the operation it was supposed to be, reported as a number just under 1: 99.9% fidelity means an error rate of $10^{-3}$ per gate. Errors compound roughly multiplicatively, so a 1000-gate circuit at 99.9% runs without an error only about 37% of the time ($0.999^{1000} \\approx 0.37$), and the error rate, one minus the fidelity, is what must fall below a code's threshold before error correction helps rather than hurts. The figure is meaningful only alongside how it was measured.",
     pillar: "quantum-hardware",
     lessonSlugs: [
       "quantum-hardware/control-and-readout/calibration",
       "quantum-hardware/noise-decoherence-and-scaling/crosstalk",
+      "quantum-hardware/noise-decoherence-and-scaling/scaling-challenges",
       "apex/fault-tolerance-frontiers/the-threshold-theorem",
     ],
   },
@@ -1536,7 +1552,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "rabi-oscillation",
     title: "Rabi Oscillation",
     definition:
-      "The periodic driving of a qubit between $|0\\rangle$ and $|1\\rangle$ by a resonant control pulse, which is how a single-qubit gate is physically performed. The population oscillates sinusoidally at the Rabi frequency, which is proportional to the drive amplitude, so gate angle is set by pulse area: a pulse driving half a period is an X gate, a quarter-period pulse creates an equal superposition. Calibrating a gate begins with measuring this curve.",
+      "The periodic driving of a qubit between $|0\\rangle$ and $|1\\rangle$ by a resonant control pulse, which is how a single-qubit gate is physically performed. The population oscillates sinusoidally, at a rate set by the Rabi frequency $\\Omega$, which is proportional to the drive amplitude: in the convention of this site's control and readout lessons $P(1) = \\sin^2(\\Omega t)$, so one full cycle takes $\\pi/\\Omega$. Many papers define $\\Omega$ to be twice as large. Gate angle is set by pulse area: a pulse driving half a period is an X gate, a quarter-period pulse creates an equal superposition. Calibrating a gate means measuring this curve, after a first rough search for the qubit's resonance frequency.",
     pillar: "quantum-hardware",
     lessonSlugs: [
       "quantum-hardware/control-and-readout/control-electronics",
@@ -1657,7 +1673,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "perturbation-theory",
     title: "Perturbation Theory",
     definition:
-      "A method for a problem you cannot solve exactly but which is close to one you can: write $\\hat H = \\hat H_0 + \\lambda\\hat V$ with the correction small, and expand the energies and states in powers of $\\lambda$. The first-order energy shift is just the expectation of the perturbation in the unperturbed state, $\\langle n|\\hat V|n\\rangle$. The expansion assumes the level in question is non-degenerate and well separated; degenerate levels need the degenerate version, and for many physical Hamiltonians the series is asymptotic rather than convergent.",
+      "A method for a problem you cannot solve exactly but which is close to one you can: write $\\hat H = \\hat H_0 + \\lambda\\hat V$ with the correction small, and expand the energies and states in powers of $\\lambda$. The first-order energy shift is just the expectation of the perturbation in the unperturbed state, $\\lambda\\langle n|\\hat V|n\\rangle$. The expansion assumes the level in question is non-degenerate and well separated; degenerate levels need the degenerate version, and for many physical Hamiltonians the series is asymptotic rather than convergent.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/approximation-methods/time-independent-perturbation-theory",
@@ -1668,9 +1684,10 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "decoherence",
     title: "Decoherence",
     definition:
-      "The loss of a superposition's relative phase to the environment. Nothing about it is mysterious or extra: the system becomes entangled with degrees of freedom no one tracks, and once those are traced out, the reduced density matrix's off-diagonal terms decay away, leaving something that behaves exactly like a classical probabilistic mixture. It is fast, and faster the larger and warmer the system, which is why classical behavior emerges and why a quantum computer must finish before it happens.",
+      "The loss of a superposition's relative phase to the environment. Nothing about it is mysterious or extra: the system becomes entangled with degrees of freedom no one tracks, and once those are traced out, the reduced density matrix's off-diagonal terms decay away, leaving something that behaves exactly like a classical probabilistic mixture. It is fast, and faster the larger and warmer the system, which is why classical behavior emerges and why a quantum computer without error correction must finish before it happens.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
+      "quantum-mechanics/how-quantum-physics-began/schrodingers-cat-and-measurement",
       "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
       "quantum-mechanics/advanced-quantum-mechanics/decoherence-and-the-quantum-to-classical-transition",
       "quantum-hardware/noise-decoherence-and-scaling/sources-of-noise",
@@ -1741,7 +1758,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "ladder-operators",
     title: "Ladder Operators (Raising and Lowering)",
     definition:
-      "Operators that step a state up or down a discrete spectrum: $a^{\\dagger}$ and $a$ for the harmonic oscillator's energy levels, $J_+$ and $J_-$ for angular-momentum projections. They work purely algebraically: from the commutation relations alone, $a^{\\dagger}$ applied to an eigenstate returns an eigenstate one rung higher, and the requirement that the ladder terminate is what forces the spectrum to be quantized and bounded, with no differential equation solved anywhere.",
+      "Operators that step a state up or down a discrete spectrum: $a^{\\dagger}$ and $a$ for the harmonic oscillator's energy levels, $J_+$ and $J_-$ for angular-momentum projections. They work purely algebraically: from the commutation relations alone, $a^{\\dagger}$ applied to an eigenstate returns an eigenstate one rung higher, and the requirement that the ladder terminate is what forces the spectrum to be discrete, with no differential equation solved anywhere. The oscillator's ladder has a lowest rung and no highest one, while the angular-momentum ladder stops at both ends.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
@@ -1763,7 +1780,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "spin-orbit-coupling",
     title: "Spin-Orbit Coupling",
     definition:
-      "The interaction between an electron's spin and its own orbital motion, proportional to $L \\cdot S$. In the electron's rest frame the nucleus orbits it, producing a magnetic field the spin's magnetic moment then responds to. It is the term in hydrogen's fine structure that splits levels the simple treatment leaves degenerate (the relativistic kinetic-energy correction, comparable in size, shifts levels without separating them by $j$), and it is why total angular momentum $J = L + S$ rather than $L$ and $S$ separately labels the true eigenstates.",
+      "The interaction between an electron's spin and its own orbital motion, proportional to $L \\cdot S$. In the electron's rest frame the nucleus orbits it, producing a magnetic field the spin's magnetic moment then responds to. It is the term in hydrogen's fine structure that separates states of the same $l$ but different $j$, such as $2p_{1/2}$ and $2p_{3/2}$. The relativistic kinetic-energy correction is comparable in size and depends on $l$ but not on $j$. Spin-orbit coupling is why the true eigenstates are labelled by the total angular momentum $J = L + S$, through $j$ and $m_j$, instead of by $m_l$ and $m_s$.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/the-hydrogen-atom/fine-structure-introduction",
@@ -1799,10 +1816,10 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "ehrenfest-theorem",
     title: "Ehrenfest's Theorem",
     definition:
-      "The statement that expectation values obey the classical equations of motion: $d\\langle x\\rangle/dt = \\langle p\\rangle/m$ and $d\\langle p\\rangle/dt = -\\langle dV/dx\\rangle$. It is the cleanest answer to \"where does classical physics come from\", and it also shows that answer is in general only approximate, since the exact result involves $\\langle dV/dx\\rangle$ rather than $dV/dx$ evaluated at $\\langle x\\rangle$. The two agree exactly, for a packet of any width, when $V$ is at most quadratic in $x$; otherwise they agree approximately when the packet is narrow compared with the scale on which the force varies.",
+      "The averages of position and momentum obey equations that look like Newton's: $d\\langle x\\rangle/dt = \\langle p\\rangle/m$ and $d\\langle p\\rangle/dt = -\\langle dV/dx\\rangle$. This is the cleanest answer to \"where does classical physics come from\", and it also shows that answer is in general only approximate, since the exact result involves $\\langle dV/dx\\rangle$ rather than $dV/dx$ evaluated at $\\langle x\\rangle$. The two agree exactly, for a packet of any width, when $V$ is at most quadratic in $x$; otherwise they agree approximately when the packet is narrow compared with the scale on which the force varies.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
-      "quantum-mechanics/wave-mechanics/free-particle-wave-packets",
+      "quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion",
       "quantum-mechanics/operators-observables-measurement/the-energy-time-uncertainty-relation",
     ],
   },
@@ -1846,10 +1863,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     definition:
       "A method for potentials that vary slowly compared with the local wavelength: write the wavefunction as an exponential of a phase and expand in powers of $\\hbar$, giving an oscillating solution where $E > V$ and an exponentially decaying one where $E < V$. It produces the standard tunneling estimate as an integral of the decay rate across the barrier, and it breaks down exactly at the turning points, where the local wavelength diverges and the connecting formulas have to be patched in.",
     pillar: "quantum-mechanics",
-    lessonSlugs: [
-      "quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier",
-      "quantum-mechanics/approximation-methods/the-wkb-approximation",
-    ],
+    lessonSlugs: ["quantum-mechanics/approximation-methods/the-wkb-approximation"],
   },
 
   // ---------------------------------------------------------------------
@@ -1901,7 +1915,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "rydberg-blockade",
     title: "Rydberg Blockade",
     definition:
-      "Excite a neutral atom to a Rydberg state (an electron in a very high orbital) and it acquires a huge electric dipole moment. Within a blockade radius of a few microns, one excited atom shifts its neighbor's transition far enough off resonance that the neighbor cannot be excited too. That conditional \"only one of you\" is what neutral-atom platforms build their two-qubit entangling gate out of.",
+      "Excite a neutral atom to a Rydberg state (an electron in a very high orbital) and it becomes very easy to polarize, so two such atoms act on each other strongly even when they are microns apart. Within a blockade radius of a few microns, one excited atom shifts its neighbor's transition far enough off resonance that the neighbor cannot be excited too. That conditional \"only one of you\" is what neutral-atom platforms build their two-qubit entangling gate out of.",
     pillar: "quantum-hardware",
     lessonSlugs: ["quantum-hardware/physical-qubit-platforms/neutral-atoms"],
   },
@@ -1909,9 +1923,12 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "quantum-dot",
     title: "Quantum Dot",
     definition:
-      "A region of semiconductor small enough to confine electrons in all three directions, so its energy levels are discrete: an artificial atom, built with the same lithography that makes transistors. Gate voltages can trap a single electron in one, and that electron's spin is the qubit. The appeal is manufacturability and a footprint measured in tens of nanometres; the difficulty is that no two dots come out identical, so every one must be tuned individually.",
+      "A region of semiconductor small enough to confine electrons in all three directions, so its energy levels are discrete: an artificial atom. Some are tiny crystals grown in solution, whose size sets the color they glow. The ones built as spin qubits are patterned with the same lithography that makes transistors, and gate voltages can trap a single electron in one, whose spin is the qubit. Their appeal is manufacturability and a footprint measured in tens of nanometers; the difficulty is that no two dots come out identical, so every one must be tuned individually.",
     pillar: "quantum-hardware",
-    lessonSlugs: ["quantum-hardware/physical-qubit-platforms/spin-qubits"],
+    lessonSlugs: [
+      "quantum-hardware/physical-qubit-platforms/spin-qubits",
+      "quantum-mechanics/wave-mechanics/the-infinite-square-well",
+    ],
   },
   {
     id: "exchange-interaction",
@@ -1921,7 +1938,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     pillar: "quantum-hardware",
     lessonSlugs: [
       "quantum-hardware/physical-qubit-platforms/spin-qubits",
-      "quantum-mechanics/identical-particles/bosons-and-fermions",
+      "quantum-mechanics/identical-particles/the-pauli-exclusion-principle",
     ],
   },
   {
@@ -1936,7 +1953,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "readout-fidelity",
     title: "Readout Fidelity",
     definition:
-      "How often a measurement reports the qubit's true state, quoted per state because the two error directions differ: a $|1\\rangle$ can relax to $|0\\rangle$ during the measurement window, while the reverse is rare. It is usually the worst number in a device's error table, and it is separate from gate fidelity, which is why a protocol like randomized benchmarking, insensitive to it by construction, gives a different picture than raw measured counts.",
+      "How often a measurement reports the qubit's true state, usually averaged over preparing $|0\\rangle$ and $|1\\rangle$. The two error rates are often given separately as well, because they differ: a $|1\\rangle$ can relax to $|0\\rangle$ during the measurement window, while the reverse is rare. On superconducting chips it is often among the worst numbers in the error table, though 99.99% has been reported for a trapped-ion qubit. It is separate from gate fidelity, which is why a protocol like randomized benchmarking, insensitive to it by construction, gives a different picture than raw measured counts.",
     pillar: "quantum-hardware",
     lessonSlugs: [
       "quantum-hardware/control-and-readout/qubit-readout-techniques",
@@ -1970,7 +1987,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "backend",
     title: "Backend",
     definition:
-      "In a quantum SDK, the thing a circuit is submitted to: a local simulator, a cloud simulator, or a real processor, chosen at run time while the circuit code stays unchanged. A backend advertises its own properties (qubit count, connectivity, native gates, current error rates), and the compiler reads them, so \"the same program\" can produce very different compiled circuits and very different results depending on which one it is sent to.",
+      "In a quantum SDK (software development kit, a code library such as Qiskit for writing and running circuits), the thing a circuit is submitted to: a local simulator, a cloud simulator, or a real processor, chosen at run time while the circuit code stays unchanged. A backend advertises its own properties (qubit count, connectivity, native gates, current error rates), and the compiler reads them, so \"the same program\" can produce very different compiled circuits and very different results depending on which one it is sent to.",
     pillar: "quantum-software",
     lessonSlugs: [
       "quantum-software/programming-quantum-computers/quantum-sdks-overview",
@@ -1994,13 +2011,9 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "zero-noise-extrapolation",
     title: "Zero-Noise Extrapolation",
     definition:
-      "An error-mitigation technique: run the same circuit several times with the noise deliberately amplified by known factors (stretching pulses, or replacing each gate $G$ with $G G^{\\dagger} G$), measure how the result degrades, then extrapolate the trend back to the zero-noise point. It corrects an expectation value, never the state itself, and the extrapolation is a fit, so it carries a model assumption and an error bar that both widen as the amplification does.",
+      "An error-mitigation technique: run the same circuit several times with the noise deliberately amplified by known factors (stretching pulses, or replacing each gate $G$ with $G G^{\\dagger} G$), measure how the result degrades, then extrapolate the trend back to the zero-noise point. It corrects an expectation value, never the state itself, and the extrapolation is a fit, so it rests on a model of how results degrade, and its error bar is larger than that of the raw measurement. Fitting a higher-order curve through more noise levels can remove more of the bias, at the price of a larger error bar still.",
     pillar: "quantum-software",
-    lessonSlugs: [
-      "quantum-software/simulating-quantum-systems/noise-simulation",
-      "quantum-software/compilation-and-hybrid-algorithms/quantum-error-mitigation",
-    ],
-    simulatorId: "noise-explorer",
+    lessonSlugs: ["quantum-software/compilation-and-hybrid-algorithms/quantum-error-mitigation"],
   },
 
   // ---------------------------------------------------------------------
@@ -2017,7 +2030,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "ancilla",
     title: "Ancilla Qubit",
     definition:
-      "An extra helper qubit added to a circuit, prepared in a known state and used as workspace rather than to hold the data being computed on. Ancillas let a circuit learn about its data qubits without measuring them directly: syndrome extraction, phase kickback, and block encodings all park intermediate information on an ancilla and read or reuse it from there.",
+      "An extra helper qubit added to a circuit, prepared in a known state and used as workspace rather than to hold the data being computed on. Ancillas let a circuit learn about its data qubits without measuring them directly: syndrome extraction writes a parity of the data qubits onto an ancilla and measures it, and a block encoding uses ancillas to flag whether the intended operation was applied. In the phase kickback of Deutsch-Jozsa and Grover nothing is read from the ancilla. It sits in $|-\\rangle$ and comes out unchanged, while the phase it causes lands on the data qubits.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/quantum-algorithms-i/phase-kickback",
@@ -2044,6 +2057,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
       "The lowest-energy state a quantum system can occupy. Measuring the energy of a system in its ground state always returns the smallest eigenvalue $E_0$ of its Hamiltonian; finding that state for molecules and materials is the goal of VQE and quantum phase estimation, and in superconducting hardware the qubit's $|0\\rangle$ is the transmon's own ground state.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
+      "quantum-mechanics/how-quantum-physics-began/atomic-spectra-and-the-bohr-model",
       "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
       "quantum-mechanics/wave-mechanics/the-infinite-square-well",
       "quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits",
@@ -2168,7 +2182,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "ghz-state",
     title: "GHZ State",
     definition:
-      "The $n$-qubit generalization of a Bell pair, $(|00\\ldots0\\rangle + |11\\ldots1\\rangle)/\\sqrt{2}$: every qubit correlated with every other, built by one Hadamard followed by a chain of CNOTs. Its entanglement is maximally fragile: losing a single qubit, or measuring it in the 0/1 basis, leaves the rest in an unentangled classical mixture, unlike the W state, which stays entangled. That fragility makes it the standard stress test for a device's multi-qubit coherence.",
+      "The $n$-qubit generalization of a Bell pair, $(|00\\ldots0\\rangle + |11\\ldots1\\rangle)/\\sqrt{2}$: every qubit correlated with every other, built by one Hadamard followed by a chain of CNOTs. Its entanglement is maximally fragile: losing a single qubit, or measuring it in the 0/1 basis, leaves the rest in an unentangled classical mixture, unlike the three-qubit W state $(|001\\rangle+|010\\rangle+|100\\rangle)/\\sqrt{3}$, which stays entangled when one qubit is lost. That fragility makes it the standard stress test for a device's multi-qubit coherence.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/quantum-gates-and-circuits/building-quantum-circuits",
@@ -2192,7 +2206,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "t-gate",
     title: "T Gate (π/8 Gate)",
     definition:
-      "The single-qubit gate that adds a 45° phase to $|1\\rangle$, $\\mathrm{diag}(1, e^{i\\pi/4})$, the square root of the phase gate S. Its importance is entirely about what it is not: it is the standard non-Clifford gate, and Clifford gates alone, acting on computational-basis inputs, are classically simulable, so Clifford+T is the usual universal set and the T gate is where a quantum computation's real power sits. In the surface code it also cannot be applied transversally and is usually supplied by consuming a magic state, prepared by distillation or, more recently, by cultivation, which is why T-count, not total gate count, is the cost that resource estimates track.",
+      "The single-qubit gate that adds a 45° phase to $|1\\rangle$, $\\mathrm{diag}(1, e^{i\\pi/4})$, the square root of the phase gate S. Its importance is entirely about what it is not: it is the standard non-Clifford gate, and Clifford gates alone, acting on computational-basis inputs, can be simulated efficiently on a classical computer, so Clifford+T is the usual universal set and the T gate is where a quantum computation's real power sits. In the surface code it also cannot be applied transversally and is usually supplied by consuming a magic state, prepared by distillation or, more recently, by cultivation, which is why T-count, not total gate count, is the cost that resource estimates track.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/quantum-gates-and-circuits/universal-quantum-computation",
@@ -2248,16 +2262,15 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
       "The statement that an orthonormal basis's projectors add up to doing nothing at all: $\\sum_i |e_i\\rangle\\langle e_i| = I$. Read the other way it is a licence to insert a basis anywhere in an expression for free, which is how $\\langle\\varphi|\\psi\\rangle$ becomes $\\sum_i \\langle\\varphi|e_i\\rangle\\langle e_i|\\psi\\rangle$ and how a state gets expanded into components in the first place. It needs a basis that spans the whole space: sum over only some of the terms and you get a projector onto a subspace instead, which is what one measurement outcome corresponds to.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
-      "quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality",
       "quantum-mechanics/mathematical-foundations/bra-ket-formalism",
-      "quantum-computing/qubits-and-quantum-states/dirac-notation",
+      "quantum-mechanics/mathematical-foundations/linear-operators",
     ],
   },
   {
     id: "spectral-decomposition",
     title: "Spectral Decomposition",
     definition:
-      "Rewriting a Hermitian operator on a finite-dimensional space as a list of what measuring it can return: $A = \\sum_i \\lambda_i P_i$, summed over the distinct eigenvalues $\\lambda_i$, where $P_i$ projects onto the entire eigenspace belonging to $\\lambda_i$. In that form the operator is nothing but \"which values can come out, and onto what does each one project\", so the Born rule reads straight off it. The more familiar $\\sum_i \\lambda_i|e_i\\rangle\\langle e_i|$, summed over eigenvectors, is the same statement only when no eigenvalue is degenerate.",
+      "Rewriting a Hermitian operator on a finite-dimensional space as a list of what measuring it can return: $A = \\sum_i \\lambda_i P_i$, summed over the distinct eigenvalues $\\lambda_i$, where $P_i$ projects onto the entire eigenspace belonging to $\\lambda_i$. In that form the operator is nothing but \"which values can come out, and onto what does each one project\", so the Born rule reads straight off it. The more familiar $\\sum_i \\lambda_i|e_i\\rangle\\langle e_i|$, over an orthonormal basis of eigenvectors, always gives the same operator. But when an eigenvalue is degenerate it splits one outcome across several terms, so add up the terms that share an eigenvalue before reading off outcomes.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/mathematical-foundations/hermitian-operators",
@@ -2287,7 +2300,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "norm",
     title: "Norm (Length of a State Vector)",
     definition:
-      "The length of a vector, written $\\|\\psi\\|$ and computed from the inner product as $\\sqrt{\\langle\\psi|\\psi\\rangle}$. It is what \"normalized\" refers to: a physical quantum state is one whose norm is 1, so that the Born-rule probabilities of a full set of outcomes add to 1. Unitary operators are exactly the ones that leave every norm unchanged, which is why gates and time evolution can never create or destroy probability.",
+      "The length of a vector, written $\\|\\psi\\|$ and computed from the inner product as $\\sqrt{\\langle\\psi|\\psi\\rangle}$. It is what \"normalized\" refers to: a physical quantum state is one whose norm is 1, so that the Born-rule probabilities of a full set of outcomes add to 1. In finite dimensions, unitary operators are exactly the linear operators that leave every norm unchanged, which is why gates and time evolution can never create or destroy probability.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/mathematical-foundations/inner-products-and-orthogonality",
@@ -2311,7 +2324,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "phase-gate",
     title: "Phase Gate (S)",
     definition:
-      "The single-qubit gate $\\mathrm{diag}(1, i)$: it leaves $|0\\rangle$ untouched and advances the phase of $|1\\rangle$ by 90°, a quarter turn about the Bloch sphere's z-axis. S is the square of the T gate, but unlike T it is a Clifford gate, so H, S and CNOT acting on computational-basis inputs make only circuits a classical computer can simulate. A fault-tolerant computation is costed in T gates and not in these because, in the surface code, each T gate consumes a specially prepared magic state.",
+      "The single-qubit gate $\\mathrm{diag}(1, i)$: it leaves $|0\\rangle$ untouched and advances the phase of $|1\\rangle$ by 90°, a quarter turn about the Bloch sphere's z-axis. S is the square of the T gate, but unlike T it is a Clifford gate, so H, S and CNOT acting on computational-basis inputs make only circuits that a classical computer can simulate efficiently (the Gottesman-Knill theorem). A fault-tolerant computation is costed in T gates and not in these because, in the surface code, each T gate consumes a specially prepared magic state.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/qubits-and-quantum-states/quantum-gates",
@@ -2354,7 +2367,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "dirac-delta",
     title: "Dirac Delta",
     definition:
-      "Not a function but a distribution: $\\delta(x - x')$ is zero everywhere except at $x = x'$, where it spikes sharply enough that its total integral is 1. What makes it useful is the sifting property, $\\int f(x')\\,\\delta(x - x')\\,dx' = f(x)$, which collapses an integral to the integrand's value at a single point and is how a double integral in position space usually becomes a single one. It is the continuum's Kronecker delta: $\\langle x|x'\\rangle = \\delta(x - x')$ is what orthonormality means for position eigenstates, and it is also why those states have infinite norm and need a rigged Hilbert space rather than an ordinary one.",
+      "An infinitely narrow spike at one point whose total area is 1: $\\delta(x - x')$ is zero everywhere except at $x = x'$. Strictly it is not a function but a distribution, a rule defined by what it does inside an integral. What makes it useful is the sifting property, $\\int f(x')\\,\\delta(x - x')\\,dx' = f(x)$, which collapses an integral to the integrand's value at a single point and is how a double integral in position space usually becomes a single one. It is the continuum's Kronecker delta: $\\langle x|x'\\rangle = \\delta(x - x')$ is what orthonormality means for position eigenstates, and it is also why those states have infinite norm and need a rigged Hilbert space, one enlarged to hold them.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/wave-mechanics/what-is-a-wavefunction",
@@ -2368,17 +2381,13 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     definition:
       "Shorthand for whether two indices match: $\\delta_{ij}$ is 1 when $i = j$ and 0 otherwise. Written this way, $\\langle e_i|e_j\\rangle = \\delta_{ij}$ says in one symbol that a basis is orthonormal, and dropping it into a sum collapses that sum to one term, $\\sum_j c_j\\delta_{ij} = c_i$. Where the label varies continuously instead of by whole steps, the Dirac delta plays the same role.",
     pillar: "quantum-mechanics",
-    lessonSlugs: [
-      "quantum-mechanics/mathematical-foundations/unitary-operators",
-      "quantum-mechanics/mathematical-foundations/tensor-products-and-composite-systems",
-      "quantum-mechanics/wave-mechanics/what-is-a-wavefunction",
-    ],
+    lessonSlugs: ["quantum-mechanics/wave-mechanics/what-is-a-wavefunction"],
   },
   {
     id: "grover-diffusion-operator",
     title: "Grover Diffusion Operator",
     definition:
-      "The second half of a Grover iteration, and the step that turns the oracle's invisible sign flip into a visible change in probability. It is the reflection $2|s\\rangle\\langle s| - I$ about the uniform superposition $|s\\rangle$, built in practice as $H^{\\otimes n}(2|0\\rangle\\langle 0| - I)H^{\\otimes n}$, and it is often called \"inversion about the mean\" because that is what reflecting about $|s\\rangle$ does to a list of amplitudes. Oracle then diffusion, repeated, rotates amplitude onto the marked item, which is why about $\\sqrt{N}$ repetitions do what a classical search needs $N$ tries for.",
+      "The second half of a Grover iteration, and the step that turns the oracle's invisible sign flip into a visible change in probability. It is the reflection $2|s\\rangle\\langle s| - I$ about the uniform superposition $|s\\rangle$, built in practice as $H^{\\otimes n}(2|0\\rangle\\langle 0| - I)H^{\\otimes n}$, and it is often called \"inversion about the mean\" because that is what reflecting about $|s\\rangle$ does to a list of amplitudes. Oracle then diffusion, repeated, rotates amplitude onto the marked item, which is why about $(\\pi/4)\\sqrt{N}$ repetitions do what takes a classical search about $N/2$ tries on average.",
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/quantum-algorithms-i/grovers-algorithm-oracle-and-diffusion",
@@ -2419,7 +2428,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     pillar: "quantum-computing",
     lessonSlugs: [
       "quantum-computing/quantum-algorithms-ii/the-quantum-period-finding-circuit",
-      "quantum-computing/quantum-algorithms-ii/capstone-hybrid-algorithms-nisq-and-honest-scope",
+      "quantum-computing/quantum-algorithms-ii/worked-example-factoring-15",
     ],
   },
   {
@@ -3009,7 +3018,7 @@ const SHORT_BY_ID: Record<string, string> = {
   ancilla: "A helper qubit used as workspace, prepared in a known state.",
   "angular-momentum-spin": "Quantized angular momentum, including spin, which a particle has built in.",
   ansatz: "A guessed form of the answer with free parameters left to be fixed later.",
-  backend: "The simulator or processor that a quantum SDK sends a circuit to.",
+  backend: "The simulator or real processor that a quantum program sends its circuit to.",
   "barren-plateaus": "Vanishing gradients that can stall the training of large variational circuits.",
   basis: "Reference vectors that build every vector in exactly one way.",
   "bell-states": "Four maximally entangled two-qubit states that together form a basis.",
@@ -3036,7 +3045,7 @@ const SHORT_BY_ID: Record<string, string> = {
   "clifford-group": "Unitaries that turn Pauli operators into Paulis, such as H, S and CNOT.",
   "clifford-t-synthesis": "Compiling a gate into Clifford and T gates, and counting the T gates.",
   "cnot-controlled-gates": "A two-qubit gate that flips the target when the control qubit is 1.",
-  "code-distance": "The fewest qubits any nontrivial logical operator of the code acts on.",
+  "code-distance": "The fewest qubit errors that can change the encoded state without being noticed.",
   coherence: "Well-defined relative phases in a superposition, which interference needs.",
   "coherent-information": "The entropy measure behind a channel's quantum capacity.",
   "coherent-states": "The oscillator states that behave most like a classical oscillation.",
@@ -3093,7 +3102,7 @@ const SHORT_BY_ID: Record<string, string> = {
   hamiltonian: "The operator for a system's total energy, which also drives its time evolution.",
   "hamiltonian-simulation-trotterization": "Approximating time evolution with short alternating steps of each term.",
   "hamiltonians-time-evolution": "How the energy operator carries a state forward in time.",
-  "heisenberg-uncertainty-principle": "A lower bound on the product of two uncertainties, set by their commutator.",
+  "heisenberg-uncertainty-principle": "The sharper a particle's position, the less sharp its momentum can be.",
   "hermitian-operator": "An operator equal to its own conjugate transpose, so its eigenvalues are real.",
   "hilbert-space": "The vector space, with an inner product, that quantum states live in.",
   "history-state-kitaev": "A superposition of every step of a verification circuit, tagged by a clock.",

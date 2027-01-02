@@ -36,7 +36,7 @@ export const correctOperatorOrderHThenX: MultipleChoiceProblem = {
   hints: [
     { text: "The gate drawn first (leftmost) in the diagram is applied first to the state." },
     { text: "In operator notation, whichever operator is applied first goes on the right, since it acts on the ket first." },
-    { text: "H is drawn first, so H must be the rightmost factor in the product." },
+    { text: "Apply that rule to this circuit: which of the two gates touches the ket first?" },
   ],
   solution: {
     steps: [

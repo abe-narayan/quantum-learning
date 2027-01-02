@@ -22,12 +22,12 @@ export const stationaryStateInfiniteTimescale: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["delta E = 0", "zero energy uncertainty", "energy eigenstate", "zero energy spread", "definite energy", "sharp energy", "exact energy", "delta e", "zero times infinity", "0 times infinity", "energy spread", "energy uncertainty", "eigenstate"],
+        phrases: ["delta E = 0", "zero energy uncertainty", "energy eigenstate", "zero energy spread", "definite energy", "sharp energy", "exact energy", "delta e", "zero times infinity", "0 times infinity", "energy spread", "energy uncertainty", "eigenstate", "energy dispersion"],
         missingFeedback:
           "The energy side is missing. Say what kind of state this is and what its energy spread comes to.",
       },
       {
-        phrases: ["d<A>/dt = 0", "doesn't change", "expectation values constant", "never changes", "never change", "does not evolve", "nothing evolves", "no evolution", "stays the same", "stay the same", "frozen", "time independent", "constant in time", "does not change", "zero denominator", "denominator is zero", "denominator vanishes", "rate of change is zero", "rate of change zero", "stationary", "nothing changes", "no change", "never see a change", "forever to see a change", "no expectation value", "never move", "nothing measurable changes", "doesnt evolve", "is constant"],
+        phrases: ["d<A>/dt = 0", "doesn't change", "expectation values constant", "never changes", "never change", "does not evolve", "nothing evolves", "no evolution", "stays the same", "stay the same", "frozen", "time independent", "constant in time", "does not change", "zero denominator", "denominator is zero", "denominator vanishes", "rate of change is zero", "rate of change zero", "stationary", "nothing changes", "no change", "never see a change", "forever to see a change", "no expectation value", "never move", "nothing measurable changes", "doesnt evolve", "is constant", "stationarity", "averages are frozen", "averages never move", "just sits", "nothing happens"],
         missingFeedback:
           "The time-evolution side is missing. Say what such a state does over time, in terms of what happens to the expectation value of an arbitrary observable.",
       },

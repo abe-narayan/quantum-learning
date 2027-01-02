@@ -21,12 +21,12 @@ export const whyGroundStateSecondOrderIsNegative: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["every other", "all m", "greater", "higher", "above the ground", "excited", "lowest energy", "lowest level", "is the lowest", "is lowest", "is the smallest", "smallest energy", "smallest level", "nothing below", "below all", "none below", "e0 - em", "all above"],
+        phrases: ["greater", "higher", "above the ground", "excited", "lowest energy", "lowest level", "is the lowest", "is lowest", "is the smallest", "smallest energy", "smallest level", "nothing below", "below all", "none below", "e0 - em", "all above", "nothing is lower", "no states below", "no state below", "nothing lies below", "beneath", "E_0 < E_m", "E0 - Em < 0", "all other levels are higher", "levels are all higher", "other levels are all higher", "every other level is above", "E0 is minimum", "virtual level lies above", "at the bottom"],
         missingFeedback:
           "Look at the levels being summed over. For this particular state, say where each of the remaining unperturbed energies sits relative to it.",
       },
       {
-        phrases: ["below zero", "less than zero", "non-positive", "nonpositive", "no term is positive", "no term of the sum is positive", "<= 0", "≤ 0", "negative or zero", "zero or negative", "negative in every", "negative denominator", "always negative", "strictly negative", "by a negative", "over a negative", "bottom is negative", "denominators are negative", "denominators are all negative", "denominators are all negitive", "term is negative", "terms are negative", "em is negative", "at most zero"],
+        phrases: ["below zero", "less than zero", "non-positive", "nonpositive", "no term is positive", "no term of the sum is positive", "<= 0", "≤ 0", "negative or zero", "zero or negative", "negative in every", "negative denominator", "always negative", "strictly negative", "by a negative", "over a negative", "bottom is negative", "denominators are negative", "denominators are all negative", "denominators are all negitive", "term is negative", "terms are negative", "em is negative", "at most zero", "bottom is always negative", "denominator is always minus", "denominator is minus", "negative number on bottom", "negative on the bottom", "push the ground state down", "repelled downward", "one sign negative", "adding only negative", "only negative ones", "over negative numbers", "differences are negative", "each term is negative", "negative sum", "denominators cant be positive", "downward", "pushes down"],
         anchors: { "<= 0": "The inequality typed in symbols is the sign of the sum.", "≤ 0": "The inequality typed in symbols is the sign of the sum." },
         missingFeedback:
           "You have the ordering of the levels. Now push it into the formula: say what sign the top and the bottom of one summand carry, and therefore what sign the whole sum has.",

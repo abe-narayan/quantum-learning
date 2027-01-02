@@ -35,7 +35,7 @@ export const identifyingInvalidKrausSet: MultipleChoiceProblem = {
   hints: [
     { text: "A single Kraus operator $K_{0}$ is trace-preserving exactly when $K_{0}^{\\dagger} K_{0} = I$, which is the definition of unitarity. So the question is which of the four fails to be unitary." },
     { text: "For a matrix you already know is unitary, $K_{0}^{\\dagger} K_{0} = I$ needs no computation. Compute the product for any option you cannot classify that way." },
-    { text: "Putting a scalar $c$ in front of a unitary makes $K_{0}^{\\dagger} K_{0}$ come out as $|c|^{2}I$. Work out which values of $|c|$ leave the condition intact, then check the one option that carries a scalar." },
+    { text: "Putting a scalar $c$ in front of a unitary makes $K_{0}^{\\dagger} K_{0}$ come out as $|c|^{2}I$. Work out which values of $|c|$ leave the condition intact." },
   ],
   solution: {
     steps: [{ description: "$(2I)^{\\dagger}(2I) = 4I \\ne I$, so $K_{0} = 2I$ fails the trace-preservation condition. I, X and H are unitary, so each satisfies $K_{0}^{\\dagger} K_{0} = I$ and passes." }],

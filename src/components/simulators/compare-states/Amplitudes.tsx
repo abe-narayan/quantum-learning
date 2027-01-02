@@ -73,9 +73,10 @@ export function Amplitudes({ alpha, beta, chanceOfZero, onTurn, onChanceOfZero }
               <rect x={cx - bar / 2} y={y} width={bar} height={base - y} fill={color} stroke={COLOR.edge} strokeWidth={STROKE.outline} />
             )}
             <line x1={cx - bar / 2 - 10} y1={base} x2={cx + bar / 2 + 10} y2={base} stroke={COLOR.ink} strokeWidth={STROKE.line} />
-            {/* Beside the bar, clear of the handle's arrowheads at every height. */}
+            {/* Beside the bar, clear of the handle's arrowheads at every height. On a phone the
+                drawing ends 45px past it, too near for "over 99%", so the sign stands for the word. */}
             <text x={cx + bar / 2 + 14} y={y + 5.5} fill={color} fontWeight={600} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {percent(p)}
+              {percent(p).replace("over ", ">").replace("under ", "<")}
             </text>
             <Tex x={cx} y={base + 39} anchor="middle">{`P(${ket}) = ${square}`}</Tex>
             <Handle

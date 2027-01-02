@@ -114,10 +114,30 @@ other two qubits with a definite value:
   }}
 />
 
-All three qubits become determined and equal: measuring *any one* of the
-three tells you with certainty what the other two are. The same H-plus-CNOT
-pattern that correlated two parties now correlates three, with a single
-extra CNOT.
+All three qubits become determined and equal: in the computational basis,
+measuring *any one* of the three tells you with certainty what the other two
+will read. The same H-plus-CNOT pattern that correlated two parties now
+correlates three, with a single extra CNOT.
+
+## What does the third qubit change?
+
+Apply $H$ to all three qubits of the GHZ state and then measure, which reads
+each qubit in the X basis. The three Hadamards turn $|000\rangle$ into an
+equal sum of all eight basis states, and $|111\rangle$ into the same sum with
+a minus sign on every string that has an odd number of 1s. Those strings
+cancel:
+
+$$
+\begin{aligned}
+&(H\otimes H\otimes H)\,\frac{|000\rangle+|111\rangle}{\sqrt2} \\
+&\qquad= \frac{|000\rangle+|011\rangle+|101\rangle+|110\rangle}{2}
+\end{aligned}
+$$
+
+The three X readings always contain an even number of 1s, so any two of them
+fix the third. Yet any two taken alone are 00, 01, 10 or 11 with probability
+$\frac14$ each, like two separate coins. In the Bell pair $|\Phi^+\rangle$ two X
+readings already agree; here the link appears only when all three are compared.
 
 ## Two common mistakes: gate order and copying
 
@@ -305,7 +325,8 @@ These five questions draw on the lessons so far. Work each one by hand first, th
    \frac{|010\rangle - |101\rangle}{\sqrt2}
    $$
 
-   Measuring any single qubit determines the other two with certainty,
+   Measuring any single qubit in the computational basis determines the other
+   two with certainty,
    because the state has only two branches and every qubit takes a different
    value in one branch than in the other. Outcome $0$ on qubit 0 leaves
    $|010\rangle$, so qubits 1 and 2 are $1$ and $0$. Outcome $1$ on qubit 0

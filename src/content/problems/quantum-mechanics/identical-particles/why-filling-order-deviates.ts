@@ -19,16 +19,18 @@ export const whyFillingOrderDeviates: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    // "higher l is more" must not be read inside "higher l has more penetration".
+    asWritten: ["higher"],
     requiredConceptGroups: [
       {
-        phrases: ["electron-electron repulsion", "screen", "shield", "sheild", "electrons block"],
+        phrases: ["electron-electron repulsion", "screen", "shield", "sheild", "electrons block", "repulsion between electrons", "repulsion between the electrons"],
         missingFeedback:
           "Name the physical effect. It is something that exists only because there is more than one electron in the atom.",
       },
       {
         // Tied to s or low l where a direction is named, so that "higher l
         // penetrates closer to the nucleus" does not count.
-        phrases: ["centrifugal", "penetration", "penetrate differently", "penetrate the core differently", "s penetrat", "s orbital penetrat", "s electron penetrat", "4s penetrat", "low l penetrat", "lower l penetrat", "s closer to the nucleus", "s electrons closer to the nucleus", "s orbital closer to the nucleus", "4s closer to the nucleus", "low l closer to the nucleus", "4s near the nucleus", "s near the nucleus", "s at the nucleus", "s orbitals at the nucleus", "d electrons further out", "d electrons stay further", "how much the electron dips", "how close to the nucleus", "shape changes how much"],
+        phrases: ["centrifugal", "penetration depends on l", "higher l is more", "d penetrates less", "different l because of penetration","3d farther than 4s", "3d further than 4s", "penetrate differently", "penetrate the core differently", "s penetrat", "s orbital penetrat", "s electron penetrat", "4s penetrat", "low l penetrat", "lower l penetrat", "s closer to the nucleus", "s electrons closer to the nucleus", "s orbital closer to the nucleus", "4s closer to the nucleus", "low l closer to the nucleus", "4s near the nucleus", "s near the nucleus", "s at the nucleus", "s orbitals at the nucleus", "d electrons further out", "d electrons stay further", "how much the electron dips", "how close to the nucleus", "shape changes how much", "sneaks in closer", "small l near the nucleus", "small l closer to the nucleus", "high l pushed away", "low l states inside the core", "low l states have greater", "s closer", "4s closer", "low l closer", "small l closer", "lower l closer", "closer to the middle", "closer to the centre", "closer to the center", "near the centre", "near the middle", "4s dips", "4s dives", "4s sneaks", "4s inside", "low l inside", "small l near", "low l near", "s near", "close to the centre", "close to the center", "how deeply", "go inside", "penetration of the core", "low l penetrates", "the s orbital gets closer", "s orbital is more near"],
         missingFeedback:
           "You have named the effect. Now say why it treats two orbitals with the same n but different shapes differently: what does the shape change about where the electron spends its time?",
       },

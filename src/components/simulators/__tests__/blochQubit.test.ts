@@ -1,10 +1,12 @@
 /** The Bloch simulator's qubit: the amplitudes it prints and the sentences it says. */
 import { describe, expect, it } from "vitest";
+import { percent } from "@/components/figure/Bloch";
 import { blochStateFromAngles } from "@/lib/quantum/bloch";
 import { applySingleQubitGate } from "@/lib/quantum/gates";
 import { StateVector } from "@/lib/quantum/state";
 import { FIXED_GATES, rotationGate } from "../bloch-sphere/gateDefinitions";
 import {
+  anglesOf,
   beforeMeasurement,
   measureCopies,
   narrate,
@@ -117,5 +119,29 @@ describe("the circuit", () => {
     expect(counted.tally).toBe(75);
     expectState(stateAt(counted, counted.pos), stateAt(q, q.pos));
     expect(narrate(counted).sentence).toContain("75 gave 0 and 25 gave 1");
+  });
+});
+
+describe("what is printed is true of the state", () => {
+  it("calls only the poles poles: at 1 degree the slider for φ still moves the arrow", () => {
+    const pole = (theta: number) => anglesOf(at((theta * Math.PI) / 180, 1)).pole;
+    expect([0, 1, 90, 179, 180].map(pole)).toEqual([true, false, false, false, true]);
+  });
+
+  it("prints two chances that add to 100% at an exact half", () => {
+    // 15 degrees from |0⟩, then 75 about x: z = cos 15° cos 75° = 1/4.
+    const q = done(pressGate(at(Math.PI / 12, 0), rotationGate("x", (75 * Math.PI) / 180)));
+    const z = vectorOf(stateAt(q, q.pos))[2];
+    expect(z).toBeCloseTo(0.25, 12);
+    expect([percent((1 + z) / 2), percent((1 - z) / 2)]).toEqual(["62%", "38%"]);
+    expect([0.005, 0.995].map(percent)).toEqual(["under 1%", "over 99%"]);
+  });
+
+  it("does not say that a chance went from a number to the same number", () => {
+    const q = done(pressGate(at(Math.PI / 12, 0), rotationGate("x", Math.PI / 36)));
+    expect(narrate(q).sentence).toContain("To the nearest percent, the chance of 0 is still 98%.");
+    // From 1 degree, 5 more about x leaves the chance between 99.5% and 100%.
+    const near = done(pressGate(at(Math.PI / 180, 0), rotationGate("x", Math.PI / 36)));
+    expect(narrate(near).sentence).toContain(". The chance of 0 is still over 99%.");
   });
 });

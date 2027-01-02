@@ -42,6 +42,6 @@ export const productStateNotEigenstate: NumericProblem = {
   explanation: {
     correctIdea: "A distance of $\\sqrt{2}$ is neither the 0 of a +1 eigenstate nor the 2 of a −1 eigenstate, so the product state is not an exchange eigenstate.",
     whyCorrect: "Exchanging the two labels sends $|0\\rangle\\otimes|1\\rangle$ to the orthogonal vector $|1\\rangle\\otimes|0\\rangle$, so the difference has norm $\\sqrt{2}$.",
-    whyWrong: ["A result of 0 here would mean the product state is an eigenstate, contradicting the lesson's worked example. It would mean the two single-particle states were the same."],
+    whyWrong: ["A result of 0 would mean the product state is an eigenstate of exchange with eigenvalue +1, which for a product happens only when the two single-particle states are the same."],
   },
 };

@@ -6,8 +6,8 @@ export const wallheightDtProduct: NumericProblem = {
     title: "Checking a Numerical Wall Height Against the Time Step",
     course: "wave-mechanics",
     lesson: "quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states",
-    difficulty: "intermediate",
-    estimatedMinutes: 6,
+    difficulty: "beginner",
+    estimatedMinutes: 3,
     problemType: "numeric",
     tags: ["split-operator", "numerical-methods", "infinite-square-well"],
     prerequisites: ["quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states"],
@@ -25,7 +25,8 @@ export const wallheightDtProduct: NumericProblem = {
     nearMisses: [
       { value: 0.4, tolerance: 0.005, feedback: "A decimal place slipped. $0.0002$ is two ten-thousandths, not two thousandths." },
       { value: 0.004, tolerance: 0.00005, feedback: "A decimal place slipped the other way. $0.0002$ is two ten-thousandths, not two hundred-thousandths." },
-      { value: 200.0002, tolerance: 0.001, feedback: "That is the sum of the two values. The quantity that governs accuracy is their product: a potential and a step length multiply to give a phase." },
+      { value: 200.0002, tolerance: 0.0001, feedback: "That is the sum of the two values. The quantity that governs accuracy is their product: a potential and a step length multiply to give a phase." },
+      { value: 200, tolerance: 0.0001, feedback: "That is the wall height alone. Multiply it by $dt$." },
     ],
   },
   hints: [

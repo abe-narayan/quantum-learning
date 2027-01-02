@@ -83,7 +83,9 @@ Every entry of the first vector multiplies every entry of the second.
 That is what makes the result 4-dimensional from two
 2-dimensional inputs ($2\times2=4$), rather than 4-dimensional from
 "stacking" them ($2+2=4$ would give the wrong structure entirely; stacking
-loses the ability to represent correlations).
+loses the ability to represent correlations). The two counts agree only for two
+qubits: three give $2\times2\times2=8$ against $2+2+2=6$. For columns and
+matrices this product is also called the Kronecker product.
 
 Set the two qubits below and follow the four amplitudes of the product. Its
 bars come in two pairs, and each pair is qubit B again, scaled by one
@@ -171,8 +173,8 @@ vector: each additional qubit *doubles* the dimension rather than adding a
 fixed amount to it. Three qubits need 8 amplitudes, ten need 1024.
 
 Memory shows what that doubling costs. A double-precision state vector needs
-$16\cdot 2^n$ bytes for $n$ qubits. On a logarithmic axis, where equal steps
-are equal factors, that is a straight line.
+$16\cdot 2^n$ bytes for $n$ qubits, two 8-byte numbers per amplitude. On a
+logarithmic axis, where equal steps are equal factors, that is a straight line.
 
 <StateMemoryPlot />
 
@@ -180,7 +182,8 @@ Ten more qubits multiply the memory by $2^{10}$, a little over a thousand.
 The cost is exponential in the qubit count all the way up,
 with no bend where it eases off. Thirty qubits fit in a large workstation's
 memory. Forty need a serious cluster. Fifty need
-about 18 petabytes, and nobody has found a general way around that. This is
+about 18 petabytes. Memory can be traded for running time, but no known
+general method avoids an exponential cost. This is
 why "just simulate it classically" stops being an answer at a few dozen
 qubits. The same $2^n$ is the raw resource multi-qubit algorithms will
 later try to exploit.
@@ -189,7 +192,27 @@ One convention needs to be fixed and used consistently everywhere from
 here on: **qubit 0 is the leftmost (most significant) label in a
 multi-qubit ket.** For three qubits, $|q_0q_1q_2\rangle$, so
 $|100\rangle$ has qubit 0 equal to 1 and qubits 1, 2 equal to 0. The circuit
-diagrams and the two-qubit simulator number qubits the same way.
+diagrams and the two-qubit simulator number qubits the same way. Qiskit does the
+opposite: there, qubit 0 is the rightmost label.
+
+## Gates on two qubits
+
+Gates combine by the same product. With $A$ on qubit 0 and $B$ on qubit 1, the
+two-qubit gate $A\otimes B$ acts on each factor separately:
+
+$$
+(A\otimes B)(|a\rangle\otimes|b\rangle) = (A|a\rangle)\otimes(B|b\rangle)
+$$
+
+Its $4\times4$ matrix has four blocks, each entry of $A$ multiplying the whole
+of $B$:
+
+$$
+A\otimes B = \begin{pmatrix}A_{00}B & A_{01}B \\ A_{10}B & A_{11}B\end{pmatrix}
+$$
+
+A qubit that no gate touches gets the identity $I$. So $I\otimes X$ flips qubit 1
+alone and takes $|10\rangle$ to $|11\rangle$.
 
 ## The composite-system postulate
 
@@ -399,7 +422,7 @@ track which ket is qubit 0.
    A bra times a ket is a *number*, an overlap; a ket times a bra would be a
    $4\times4$ matrix. The second is forgetting the complex conjugate in the
    bra. It makes no difference in this example and all the difference for
-   the state in question 2: $\langle {+i}0|({+i}\otimes 0)$ comes out to
+   the state in question 2: $\langle {+i}\,0|\,(|{+i}\rangle\otimes|0\rangle)$ comes out to
    $\overline{(1/\sqrt2)}\cdot(1/\sqrt2) + \overline{(i/\sqrt2)}\cdot(i/\sqrt2) = \tfrac12+\tfrac12 = 1$
    only because the conjugate turns $i \cdot i$ into $(-i)\cdot i = +1$.
    Without it you would get $\tfrac12 - \tfrac12 = 0$ and conclude that a
@@ -414,7 +437,8 @@ track which ket is qubit 0.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   No to both. Preparing $|0\rangle^{\otimes 20}$ takes 20 resets, one per
+   No to both. Preparing $|0\rangle^{\otimes 20}$, the tensor product of twenty
+   copies of $|0\rangle$, takes 20 resets, one per
    qubit, and measuring every qubit returns 20 bits. A 20-bit register also has
    $2^{20}$ possible settings. The difference is that the qubit state can give
    all of them an amplitude at once.

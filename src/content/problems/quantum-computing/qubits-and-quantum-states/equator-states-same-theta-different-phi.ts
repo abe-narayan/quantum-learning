@@ -20,19 +20,18 @@ export const equatorStatesSameThetaDifferentPhi: ConceptualProblem = {
   },
   answer: {
     type: "conceptual",
+    // "No relative phase difference" must not read as "a different phase".
+    asWritten: ["phase"],
     requiredConceptGroups: [
       {
-        phrases: ["equal probability", "50/50", "same probability", "p(0)=p(1)", "same probabilities", "equally likely", "same measurement statistics", "same statistics", "same measurement probabilities", "same measurement outcomes", "even split", "50 percent", "half the time", "same chance", "same odds", "equal odds", "equal chance", "one half for both", "look identical", "looks identical", "same probabilties", "amplitudes is the same"],
+        phrases: ["equal probability", "50/50", "same probability", "p(0)=p(1)", "same probabilities", "equally likely", "same measurement statistics", "same statistics", "same measurement probabilities", "same measurement outcomes", "even split", "50 percent", "half the time", "same chance", "same odds", "equal odds", "equal chance", "one half for both", "look identical", "looks identical", "same probabilties", "amplitudes is the same", "50 50", "half and half", "share the odds", "agree on the z", "z probabilities", "z measurement", "same populations", "populations are equal", "half each", "half chance", "half zero half one", "coin flip", "|alpha|^2=|beta|^2", "equal for both", "same size", "same probability to", "same is probability", "identical computational", "chances so those match"],
         missingFeedback:
           "The question asks for two things. Say what every equator state has in common, in terms of what a computational-basis measurement would give.",
       },
       {
-        phrases: ["relative phase", "phase difference", "phase angle", "differ in phase", "differs in phase", "differ in their phase", "the phase between", "azimuthal angle", "phase of the second amplitude", "longitude", "azimuth", "φ", "varphi", "different phase", "angle around the equator"],
+        phrases: ["relative phase", "relative phase difference", "a phase difference", "phase angle", "differ in phase", "differs in phase", "differ in their phase", "the phase between", "azimuthal angle", "phase of the second amplitude", "longitude", "azimuth", "different phi", "phi is different", "differ in phi", "the angle phi", "phi differs", "phi is free", "varphi","different phase", "angle around the equator", "not the phase", "only the phase", "differ by a phase", "what changes is the angle", "rotated compared", "around the equator", "around the middle", "different directions", "different spots", "different places around"],
         missingFeedback:
           "You have said what they share. Now say what actually distinguishes two equator points, given that latitude is the same for both.",
-        anchors: {
-          "φ": "The bare angle symbol is what a student writes who names the coordinate rather than the concept. It strips to nothing, so the raw glyph is the test.",
-        },
       },
     ],
     incorrectFeedback:

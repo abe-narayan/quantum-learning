@@ -16,7 +16,7 @@ export const lessonMeta = {
   module: "time-dependent-perturbation-theory",
   order: 1,
   difficulty: "advanced",
-  estimatedMinutes: 25,
+  estimatedMinutes: 30,
   prerequisites: ["quantum-mechanics/approximation-methods/the-wkb-approximation"],
   objectives: [
     "State the first-order transition probability formula for a constant perturbation switched on at $t=0$",
@@ -34,6 +34,21 @@ export const lessonMeta = {
 <LessonHook>
 A system sits in state $|i\rangle$. At $t=0$ a perturbation $V$ switches on, coupling it to a nearby state $|f\rangle$. What is the probability of finding it in $|f\rangle$ at time $t$?
 </LessonHook>
+
+## What is time-dependent perturbation theory?
+
+It is a way to estimate the probability that a weak term $V(t)$, added to a
+solved Hamiltonian $H_0$, moves a system from one energy level of $H_0$ to
+another. To first order, for a system that starts in $|i\rangle$ and for
+$f\neq i$,
+
+$$
+P_{i\to f}(t)=\frac{1}{\hbar^2}\left|\int_0^t V_{fi}(t')\,e^{i\omega_{fi}t'}\,dt'\right|^2
+$$
+
+where $V_{fi}(t)=\langle f|V(t)|i\rangle$ and
+$\omega_{fi}=(E_f-E_i)/\hbar$. The estimate can be trusted only while it is
+much smaller than $1$.
 
 ## The transition problem
 
@@ -95,16 +110,17 @@ where it does, you can see the approximation failing.
 $|V_{fi}|^2$ sets the overall strength: with no coupling there is no
 transition, whatever else is true. The $\sin^2(\omega_{fi}t/2)$ makes the
 probability oscillate instead of climbing toward a plateau, so a system can
-cross to $|f\rangle$ and then cross back.
-<Term id="unitary-operator">Unitary</Term> evolution requires this: nothing
-is lost, so nothing accumulates.
+cross to $|f\rangle$ and then cross back. With only two levels and a constant
+coupling, <Term id="unitary-operator">unitary</Term> evolution requires this:
+nothing is lost, so nothing accumulates.
 
 The $1/\omega_{fi}^2$ out front says
 the transition is easiest between levels that are close in energy, and it
 is why the formula's ceiling $4|V_{fi}|^2/\hbar^2\omega_{fi}^2$ blows up
-as the levels approach degeneracy. A ceiling above $1$ means the
-approximation has left its range of validity, and the strongest coupling in
-the worked example below sits right at that edge.
+as the levels approach degeneracy. A ceiling above $1$ means the formula
+cannot hold for a whole oscillation, only at early times, while the
+probability it gives is still small. The strongest coupling in the worked
+example below sits right at that edge.
 
 <PredictBeforeReveal
   question="With $\hbar=\omega_{fi}=1$ and coupling $V=0.5$, the first-order probability peaks at exactly 1. Does the exact probability climb as high?"
@@ -114,7 +130,7 @@ the worked example below sits right at that edge.
     { label: "No: it tops out at only 1/2", value: "half" },
   ]}
   correctValue="half"
-  explanation="Unitarity would allow the exact curve to reach 1, but it never gets there. The exact two-level solution peaks at $4V^2/(\omega_{fi}^2 + 4V^2)$, which at $V = 0.5$ and $\omega_{fi} = 1$ is exactly 1/2. It reaches that at $t \approx 2.22$ and falls back to 0.363 by $t = 3$, while the perturbative curve is still climbing at $t = 3$, where it reads 0.995. The difference is in the denominator: the level splitting $\omega_{fi}$ is a detuning, and a detuned two-level system never transfers its full population however hard it is driven. First order drops the $4V^2$ from that denominator, so it has no way to represent the limit."
+  explanation="Unitarity would allow the exact curve to reach 1, but it never gets there. The exact two-level solution peaks at $4V^2/(\omega_{fi}^2 + 4V^2)$, which at $V = 0.5$ and $\omega_{fi} = 1$ is exactly 1/2. It reaches that at $t \approx 2.22$ and falls back to 0.363 by $t = 3$, while the perturbative curve is still climbing at $t = 3$, where it reads 0.995. The difference is in the denominator: the level splitting $\omega_{fi}$ is a detuning, and under a constant coupling a detuned two-level system never transfers its full population, however strong that coupling is. First order drops the $4V^2$ from that denominator, so it has no way to represent the limit."
 />
 
 ## Weak and strong coupling compared
@@ -181,6 +197,31 @@ Bloch-sphere trajectory drawn live.
 <InteractiveSection title="Watch the exact curve oscillate" description="Set the detuning to 1 to match the level splitting of the curves above. The coupling $\Omega$ here is the $V$ of those curves, so at 0.2, 0.3 or 0.5 the exact curve is the same one, followed to $t = 10$. Raise the coupling and watch the Rabi oscillation, with the Bloch vector sweeping and returning. Now drag the detuning down to zero: the ceiling rises to a full 1, because at zero detuning the two levels are degenerate and even a weak coupling eventually moves the whole population across. The perturbative curve above cannot reproduce that ceiling, $4V^2/(\Delta^2+4V^2)$, at any detuning.">
   <LazyRabiExplorer />
 </InteractiveSection>
+
+## What if the perturbation oscillates?
+
+Light falling on an atom from $t=0$ gives
+$V(t)=Ve^{-i\omega t}+V^\dagger e^{i\omega t}$. Near resonance,
+$\omega\approx\omega_{fi}$, the second term turns fast in the integral and
+nearly cancels itself. Dropping it leaves the constant-perturbation result with
+$\omega_{fi}$ replaced by the detuning $\Delta=\omega_{fi}-\omega$:
+
+$$
+P_{i\to f}(t)=\frac{4|V_{fi}|^2}{\hbar^2\Delta^2}\sin^2\!\left(\frac{\Delta t}{2}\right)
+$$
+
+Suppose the final states form a continuum, with $\rho(E_f)$ states per unit
+energy. As $t$ grows, the peak in $\Delta$ narrows and the area under
+$\sin^2(\Delta t/2)/\Delta^2$ is $\pi t/2$. The total probability then grows
+linearly, at the rate
+
+$$
+W=\frac{2\pi}{\hbar}\,|V_{fi}|^2\,\rho(E_f),\qquad E_f=E_i+\hbar\omega
+$$
+
+This is **Fermi's golden rule**. It needs times long enough for the peak to be
+narrow compared with the range over which $V_{fi}$ and $\rho$ change, and
+short enough that the total probability stays much less than $1$.
 
 ## When first order fails
 
@@ -322,8 +363,8 @@ the approximation has broken down.
    with infinitely many final states rather than one. Each individual mode
    would still like to give the population back, but they return it at
    incommensurate frequencies and the sum never reassembles, so the
-   recurrence time goes to infinity and exponential decay is the correct
-   description. This is where Fermi's golden rule comes from: a constant
+   recurrence time goes to infinity and exponential decay is an excellent
+   approximation. This is where Fermi's golden rule comes from: a constant
    transition *rate*, linear rather than oscillating growth, obtained by
    summing this same $\sin^2$ formula over a dense band of final states.
 
@@ -424,7 +465,7 @@ the approximation has broken down.
 - Against exact 2-level Runge-Kutta integration it is nearly exact for
   weak coupling and badly wrong (off by a factor of $\sim2.7$ in the worked
   example above) for strong coupling and long times.
-- A perturbative ceiling above $P=1$ means the formula has failed, and you
+- A perturbative probability above $1$ means the formula has failed, and you
   can see that without knowing the exact answer.
 - First order is reliable while $|V_{fi}|t/\hbar$ is small. When
   $|V_{fi}|\ll\hbar|\omega_{fi}|$ it lasts much longer, until a slow phase

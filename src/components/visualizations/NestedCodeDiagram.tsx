@@ -184,6 +184,7 @@ export function NestedCodeDiagram() {
         onChange={setPauli}
       />
       <FigureCanvas
+        shrink
         role="group"
         label={`The Shor code: three groups of three qubits, six Z checks inside the groups and two X checks between them. ${verdict}`}
         draw={draw}

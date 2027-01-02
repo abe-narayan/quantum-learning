@@ -1,8 +1,8 @@
 # StudyQuantum
 
 A free course in quantum mechanics and quantum computing that starts from
-school algebra and goes on to research papers: 219 lessons in 32 courses across
-six tracks (Mechanics, Computing, Hardware, Software, Mastery, Apex), 556
+school algebra and goes on to research papers: 225 lessons in 33 courses across
+six tracks (Mechanics, Computing, Hardware, Software, Mastery, Apex), 581
 practice problems with worked solutions, and 15 simulators. The code counts all
 of these (see [Counts](#counts)).
 
@@ -44,7 +44,7 @@ npm run dev
 Then open <http://localhost:3000>.
 
 A development server opens a lesson only after the lesson has a route of its
-own, because compiling all 219 together takes several gigabytes:
+own, because compiling all 225 together takes several gigabytes:
 
 ```bash
 node scripts/audit/dev-lesson.mjs quantum-computing/qubits-and-quantum-states/what-is-a-qubit
@@ -115,7 +115,7 @@ Photographs keep their own licenses, listed under `/credits`.
 Nobody types a count into the site. Lessons, problems and simulators come from
 `src/lib/structuredData.ts`, courses from `curriculum.ts`, glossary terms from
 `GLOSSARY_TERMS` in `glossary.ts`. The numbers at the top of this file were read
-from those on 2026-12-27.
+from those on 2027-01-02.
 
 ## Before you change something
 

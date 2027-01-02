@@ -10,7 +10,7 @@ export function PeriodFindingSchematic({ t = 4 }: { t?: number }) {
   const counting = Array.from({ length: t }, (_, q) => q);
   const wires: Wire[] = [
     ...counting.map((q) => ({ in: "|0⟩", name: `counting qubit ${q}` })),
-    { in: "|0001⟩", name: "the work register" },
+    { in: "|0001⟩", name: "the work register", tag: "work" },
   ];
   const columns: CircuitColumn[] = [
     counting.map((q) => ({ gate: "H", targets: [q] as [number] })),

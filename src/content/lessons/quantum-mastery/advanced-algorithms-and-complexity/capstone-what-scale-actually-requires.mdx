@@ -54,8 +54,8 @@ what would have to be true for that gap to close.
 
 Google's 2019 Sycamore experiment ran a sampling task on 53 qubits that
 was claimed at the time to be beyond practical classical simulation.
-Better classical algorithms have since overtaken that claim: Pan, Chen
-and Zhang reported matching its sampling fidelity on a cluster of $512$
+Better classical algorithms have since overtaken that claim:
+[Pan, Chen and Zhang](https://arxiv.org/abs/2111.03011) reported matching its sampling fidelity on a cluster of $512$
 GPUs in about $15$ hours. Even the original experiment was far short of
 the scale at which a *structured, useful* advantage would have to show
 itself; the walls below say what closing that gap involves, not how wide
@@ -135,6 +135,22 @@ and it is still nowhere near unconditional advantage on a structured problem.
 | Oracle separations | [BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity) | DJ and Simon gaps are oracle-relative (DJ's needs zero error); BBBV bounds unstructured search only | Real advantage on structured problems needs problem-specific structure, not generic query-counting arguments |
 | Simulation cost | [Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization), [Phase Estimation Precision and QFT Depth](/lessons/quantum-mastery/advanced-algorithms-and-complexity/phase-estimation-precision-and-qft-depth) | $\frac{t^2}{2n}\|[A,B]\|$ Trotter error; $O(t^2)$ exact / $O(t\log(t/\epsilon))$ approximate QFT gate counts | Resource costs are quantifiable and scale with system size and target precision, not free |
 | Trainability | [Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability) | Gradient variance $O(2^{-n})$ for deep, expressive ansätze against global cost functions | Naive scaling of a working small ansatz can make it untrainable well before it becomes classically hard to simulate |
+
+### What the three walls leave out: error correction
+
+All three are statements about circuits without errors. Real gates err, so
+circuits of millions of gates need
+[error correction](/lessons/quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead),
+which spends many physical qubits on each logical one and slows every step.
+That hurts quadratic speedups most. Assume $1$ ns per classical check,
+shared over $1000$ processors, and $1$ ms per error-corrected oracle call.
+Searching $N$ items then takes $N\times10^{-12}$ s classically and
+$\tfrac\pi4\sqrt N\times10^{-3}$ s with Grover, which wins only beyond
+$N\approx6\times10^{17}$, after about $7$ days of running.
+[Babbush and coauthors](https://arxiv.org/abs/2011.04149) conclude from
+detailed estimates that quadratic speedups will not give an advantage on
+early fault-tolerant machines unless error correction improves
+significantly.
 
 ## Lower bounds and scaling laws
 
@@ -252,7 +268,8 @@ has to be established separately.
    techniques can separate or collapse complexity classes, and "factoring
    is in $\mathsf{BQP}$" does neither.
 
-   So the two results have
+   Compare Simon's separation, which survives bounded error. The two
+   results have
    opposite logical shapes, and neither is an unconditional separation.
    Simon's is unconditional but relative to an oracle: rigorously proved,
    about a model. Shor's is un-relativized but conditional: it beats every
@@ -336,8 +353,8 @@ has to be established separately.
 
    For a local observable such as $Z_1$, differentiating with respect to a
    parameter $\theta_i$ produces an expression involving only the circuit
-   lying between that gate and the observable. In an architecture with
-   local entangling gates that reverse light cone touches $O(d)$ qubits at
+   lying between that gate and the observable. With entangling gates only
+   between neighbors on a line, that reverse light cone touches $O(d)$ qubits at
    depth $d$, so the effective dimension is $2^{O(d)}$ rather than $2^n$.
    At depth $d=O(\log n)$ that is $\mathrm{poly}(n)$, and the variance
    decays only polynomially, which an optimizer can work with. This is the
@@ -429,3 +446,5 @@ has to be established separately.
   impossible. The query lower bound is absolute inside the black-box
   model; the simulation-cost and trainability limits are scaling laws with
   research programs pushing against them. Each has a stated domain.
+- Error correction adds a cost that none of the three counts, and it hurts
+  quadratic speedups most.

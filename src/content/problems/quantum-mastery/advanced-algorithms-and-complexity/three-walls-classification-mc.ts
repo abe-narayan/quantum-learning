@@ -34,8 +34,8 @@ export const threeWallsClassificationMc: MultipleChoiceProblem = {
   },
   hints: [
     { text: "The capstone explicitly warns against reading any of the three walls as a no-go theorem against quantum advantage." },
-    { text: "Both were numerically verified directly in their respective lessons, not just cited." },
-    { text: "Both describe how a cost (error, or gradient magnitude) scales with a parameter (step count, or qubit count), not whether the task is possible at all." },
+    { text: "Each was also checked numerically in its own lesson, so neither rests on citation alone." },
+    { text: "Ask what each formula tells you as its parameter changes: step count for one, qubit count for the other." },
   ],
   solution: {
     steps: [

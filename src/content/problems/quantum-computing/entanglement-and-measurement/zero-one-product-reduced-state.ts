@@ -24,7 +24,7 @@ export const zeroOneProductReducedState: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "For the product state $|01\\rangle$, what is $\\text{Tr}_A(\\rho)$, the reduced state of qubit 1?",
+    prompt: "For the product state $|01\\rangle$, what is $\\text{Tr}_A(\\rho)$, the reduced state of qubit 1? Here $\\rho=|01\\rangle\\langle01|$, qubits are numbered from the left starting at 0, and $A$ is qubit 0.",
     options: [
       { id: "a", text: "$|1\\rangle\\langle1|$" },
       { id: "b", text: "$|0\\rangle\\langle0|$" },
@@ -36,16 +36,16 @@ export const zeroOneProductReducedState: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "That is qubit 0's state, not qubit 1's: in $|01\\rangle$, qubit 0 is $|0\\rangle$ and qubit 1 is $|1\\rangle$.",
+      b: "That is the state of qubit 0, which $\\text{Tr}_A$ removes. What is left has to describe the qubit that was not traced out.",
       c: "For a pure global state, a maximally mixed $I/2$ reduced state arises only from entanglement with the traced-out partner. $|01\\rangle$ is a product state, so both reduced states stay pure.",
       d: "Nothing in $|01\\rangle$ involves the X basis; both qubits sit in computational-basis eigenstates.",
     },
     defaultIncorrectFeedback: "$|01\\rangle$ is a product state, so its reduced states are the individual factors, unchanged.",
   },
   hints: [
-    { text: "$|01\\rangle = |0\\rangle$ (qubit 0) ⊗ $|1\\rangle$ (qubit 1), a product state." },
-    { text: "For a product state, the partial trace returns the untouched factor exactly." },
-    { text: "Which factor is qubit 1's part of $|01\\rangle$?" },
+    { text: "Write $|01\\rangle$ as a tensor product with one state for each qubit." },
+    { text: "For a product $\\rho=\\rho_A\\otimes\\rho_B$, tracing out $A$ gives $\\text{Tr}(\\rho_A)\\,\\rho_B$, and $\\text{Tr}(\\rho_A)=1$." },
+    { text: "So pick out the factor that belongs to the qubit you keep, and write it as $|\\phi\\rangle\\langle\\phi|$." },
   ],
   solution: {
     steps: [
@@ -56,7 +56,7 @@ export const zeroOneProductReducedState: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "A product state's reduced states are simply its individual factors, unchanged by the partial trace.",
-    whyCorrect: "This is the sanity-check property partial trace must satisfy, verified directly in this lesson.",
+    whyCorrect: "The two qubits are not correlated at all, so qubit 1 on its own is in a definite state, whatever is done with qubit 0.",
     whyWrong: [
       { optionId: "b", text: "Reports qubit 0's factor. In $|01\\rangle$, qubit 0 is $|0\\rangle$ and qubit 1 is $|1\\rangle$." },
       { optionId: "c", text: "A maximally mixed reduced state only arises when the traced-out partner was entangled, and $|01\\rangle$ is a product." },

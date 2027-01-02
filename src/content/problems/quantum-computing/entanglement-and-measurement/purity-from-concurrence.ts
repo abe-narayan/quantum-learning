@@ -18,7 +18,7 @@ export const purityFromConcurrence: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Using the identity $\\text{Tr}(\\rho_A^2)=1-C^2/2$, find $\\text{Tr}(\\rho_A^2)$ for a pure 2-qubit state with concurrence $C=0.6$.",
+      "Using the identity $\\text{Tr}(\\rho_A^2)=1-C^2/2$, find $\\text{Tr}(\\rho_A^2)$ for a pure 2-qubit state with concurrence $C=0.6$, where $\\rho_A$ is the reduced state of one of the qubits.",
     inputHint: "as a decimal",
   },
   answer: {
@@ -45,7 +45,7 @@ export const purityFromConcurrence: NumericProblem = {
     finalAnswer: "$\\mathrm{Tr}(\\rho_A^2) = 0.82$",
   },
   explanation: {
-    correctIdea: "Higher concurrence corresponds directly to lower reduced purity, via the exact identity derived in this course.",
+    correctIdea: "A larger $C$ means a more entangled pure pair. Each qubit on its own is then more mixed, so its purity is lower.",
     whyCorrect: "0.82 sits between 1 (product state, $C = 0$) and 0.5 (Bell state, $C = 1$), consistent with $C = 0.6$ being partial entanglement.",
     whyWrong: ["Computing 1-C (without squaring) uses the wrong identity: the relationship is quadratic in C, not linear."],
   },

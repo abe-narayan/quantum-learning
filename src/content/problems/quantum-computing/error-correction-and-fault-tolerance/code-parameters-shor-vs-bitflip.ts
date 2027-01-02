@@ -15,7 +15,7 @@ export const codeParametersShorVsBitflip: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "Quote the [[n,k,d]] parameters of the 3-qubit bit-flip code and of the Shor code against the full Pauli error model, where an error may be X, Y or Z on any qubit. Which pair is right?",
+      "Quote the [[n,k,d]] parameters of the 3-qubit bit-flip code and of the Shor code against the full Pauli error model, where an error may be X, Y or Z on any qubit. Here $n$ counts physical qubits, $k$ logical qubits, and $d$ is the distance. Which pair is right?",
     options: [
       { id: "a", text: "[[3,1,3]] and [[9,1,3]]: both codes reach distance 3, at different qubit costs" },
       { id: "b", text: "[[3,1,1]] and [[9,1,3]]: a single Z slips past the bit-flip code undetected, so its distance collapses to 1" },
@@ -27,23 +27,23 @@ export const codeParametersShorVsBitflip: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "b",
     optionFeedback: {
-      a: "[[3,1,3]] is the bit-flip code's distance against X errors alone, which is the qualifier this question removes. Z on any single qubit commutes with both stabilizers, so it leaves the syndrome at (0,0) while flipping the sign of the $|111\\rangle$ branch: an undetectable weight-1 error that changes the logical state.",
+      a: "[[3,1,3]] is the bit-flip code's distance against X errors alone, which is the qualifier this question removes. Test a single $Z$ on that code: does either parity check, $Z_0Z_1$ or $Z_1Z_2$, respond to it, and what does it do to $\\alpha|000\\rangle+\\beta|111\\rangle$?",
       c: "Distance and qubit count are separate axes. The Shor code's six extra qubits buy coverage of a second error type, not a distance of 9.",
-      d: "The Shor code does survive an arbitrary single-qubit error: its inner blocks catch X errors and its outer block catches the phase, which is exactly what distance 3 means. Only the bare bit-flip code drops to distance 1.",
+      d: "The Shor code does survive an arbitrary single-qubit error: its inner blocks catch X errors and its outer layer catches Z errors. A code that corrects every single-qubit error cannot have distance 1.",
     },
     defaultIncorrectFeedback:
       "Distance is the weight of the lightest error that both escapes detection and changes the logical state, and it has to be quoted against a stated error model. Ask which single-qubit Pauli each code fails to see.",
   },
   hints: [
-    { text: "Both codes protect exactly 1 logical qubit, so $k = 1$ in both. The bit-flip code uses 3 physical qubits and the Shor code uses 9." },
+    { text: "Both codes protect 1 logical qubit, with 3 and 9 physical qubits, so only $d$ is in question. It is the number of qubits touched by the smallest error that goes undetected and still changes the encoded state." },
     { text: "For the distance, hunt for the lightest error that escapes detection and still changes the logical state. Try a single Z on one qubit of the bit-flip code and work out its syndrome." },
-    { text: "That $Z$ commutes with both $Z_0Z_1$ and $Z_1Z_2$, so the syndrome never fires, yet it takes $\\alpha|000\\rangle +\\beta|111\\rangle$ to $\\alpha|000\\rangle -\\beta|111\\rangle$. Weigh that error and compare it against the Shor code, which has no such blind spot." },
+    { text: "Compare the syndrome you found, and what that $Z$ does to $\\alpha|000\\rangle +\\beta|111\\rangle$, with the definition of distance. Then ask whether one $Z$ can do the same to the Shor code, which also checks the signs of its three blocks against each other." },
   ],
   solution: {
     steps: [
       { description: "Both codes encode one logical qubit, so $k = 1$ for both, and $n$ is 3 and 9 respectively. Only $d$ is in question." },
       { description: "In the bit-flip code, $Z$ on any single qubit commutes with both stabilizers $Z_0Z_1$ and $Z_1Z_2$, so the syndrome stays (0,0). It nonetheless sends $\\alpha|000\\rangle +\\beta|111\\rangle$ to $\\alpha|000\\rangle -\\beta|111\\rangle$, which is a logical $Z$. That is an undetectable weight-1 error that changes the encoded state, so $d = 1$ against the full Pauli model." },
-      { description: "The Shor code has no such blind spot: its three inner repetition blocks catch X errors and its outer block catches the phase, and the lightest undetectable logical error has weight 3. So it is a true [[9,1,3]]." },
+      { description: "The Shor code has no such blind spot: its three inner repetition blocks catch X errors and its outer block catches the phase, and the lightest undetectable logical error has weight 3: no error on one or two qubits is both unnoticed and harmful, while $X_0X_1X_2$, a flip of the whole first block, trips no check and flips the sign of one encoded basis state. So it is a true [[9,1,3]]." },
     ],
     finalAnswer: "[[3,1,1]] and [[9,1,3]] against the full Pauli model. The bit-flip code's familiar distance 3 holds only against X errors.",
   },

@@ -46,6 +46,15 @@ export const lessonMeta = {
 
 ## When should you believe a quantum advantage claim?
 
+Quantum supremacy means a quantum device doing some task, useful or not, that
+no classical computer can do in practice. Quantum advantage often means the
+same, and sometimes covers only tasks of practical value, so check which is
+meant.
+
+Of the two numbers above, the $200$ seconds was measured. The $10{,}000$ years
+is an estimate for a run that never happened, using one classical method on
+about a million processor cores.
+
 You already have two tools for judging a headline like that. The lesson
 [Distinguishing Theorem from
 Heuristic](/lessons/apex/research-methods-and-synthesis/distinguishing-theorem-from-heuristic)
@@ -206,7 +215,7 @@ it.
 <ResearchConnection
   title="The 2019 random-circuit-sampling experiment"
   source="Arute et al., Nature 574, 505 (2019)"
-  url="https://arxiv.org/abs/1910.11333"
+  url="https://www.nature.com/articles/s41586-019-1666-5"
 >
   Google's Sycamore result. It answers Question 1 and Question 2 itself: the
   task is specified as sampling from a fixed random-circuit family at 53
@@ -243,6 +252,14 @@ it.
   conjecture looks like when it succeeds.
 </ResearchConnection>
 
+The fidelity here is the linear cross-entropy score,
+$F = 2^n \langle P(x) \rangle - 1$, where $P(x)$ is the ideal probability of a
+sampled $n$-bit string $x$ and the average runs over the samples. Uniformly
+random strings score $0$, and an error-free device running a deep random
+circuit scores close to $1$. Sycamore's own score on this task was estimated at
+about $0.0022$. A classical method has only to match that, so $0.0037$ counts
+as doing the task.
+
 <DerivationSteps>
 <DerivationStep annotation="A deliberately chosen sampling problem and no useful computation, stated as precisely as Question 1 demands.">
 **Question 1, the specific task.** Sampling from the output distribution of one particular family of random quantum circuits on a fixed number of qubits and circuit depth.
@@ -278,7 +295,8 @@ unreliable?** No, for three reasons.
 - A narrowed margin does not by itself erase an advantage, though it can
   go on narrowing until it does. Going from "10,000 classical years" to
   about 15 hours on a 512-GPU cluster was a massive change in the
-  classical-hardness margin, and in 2024 a
+  classical-hardness margin, though 15 hours is still about 270 times the
+  processor's 200 seconds. In 2024 a
   [1,432-GPU simulation](https://arxiv.org/abs/2406.18889) reported
   running the same 53-qubit task about seven times faster than Sycamore
   had, which removes the speed advantage for that instance. Each later

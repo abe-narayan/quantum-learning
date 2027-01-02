@@ -191,6 +191,11 @@ value. The curve shows that it is still there, because after a change of
 basis the same $\delta$ swings a probability across its entire range. A
 global phase would leave *both* curves flat.
 
+The X basis does not catch every case: $|{+i}\rangle$ and $|{-i}\rangle$ differ
+by a relative phase of $\pi$, yet each has $P(+)=\tfrac12$. But two different
+points on the Bloch sphere differ in at least one of $x$, $y$ and $z$, so one of
+the X, Y and Z bases always separates them.
+
 ### The two puzzles: $Y|0\rangle$ and $R_z(2\pi)$
 
 **$Y|0\rangle=i|1\rangle$ vs. $X|0\rangle=|1\rangle$:** here $\alpha=0$ for
@@ -216,7 +221,7 @@ depends on, and it is what every phase gate in this course was built to
 manipulate. Conflating the two by dismissing *any* phase as "just a global
 phase, ignore it" is a common and expensive mistake: algorithms like
 Deutsch-Jozsa and Grover depend on the very phases that get dismissed.
-Check whether the factor multiplies every amplitude or only some of them.
+Check whether one and the same factor multiplies every amplitude.
 
 ## The S gate on one amplitude and on two
 
@@ -240,6 +245,12 @@ $e^{i\pi}=-1$), not a global one, consistent with $|\psi_1\rangle=|+\rangle$
 and $|\psi_2\rangle=|-\rangle$ sitting at opposite, physically distinct
 points on the equator.
 
+When no coefficient is zero, one test settles any pair: divide each coefficient
+of the second state by the matching one of the first. One common ratio means a
+global phase, as from $(1,i)/\sqrt2$ to $(i,-1)/\sqrt2$, where both are $i$.
+Different ratios of modulus $1$ mean a relative phase. Any other modulus means
+neither, because $P(0)$ and $P(1)$ have changed.
+
 ## Common mistakes
 
 <Callout type="mistake">
@@ -251,8 +262,9 @@ change one completely. Work out which kind you have before dismissing it.
 <Callout type="mistake">
 **Judging global vs. relative by whether a $-1$ or $i$ "looks small."**
 The size or simplicity of a phase factor has nothing to do with whether
-it's global or relative. Only whether it multiplies *every* amplitude
-equally (global) or only *some* of them (relative) determines that.
+it's global or relative. What decides it is whether *every* amplitude gets
+the same phase factor (global) or different amplitudes get *different* ones
+(relative).
 </Callout>
 
 ## Practice questions
@@ -280,8 +292,8 @@ equally (global) or only *some* of them (relative) determines that.
 
    Confirm it on the sphere: both states have Bloch vector
    $(0.96,\ 0,\ -0.28)$, the same point, because every Bloch coordinate is an
-   expectation value $\langle\psi|P|\psi\rangle$ and the two factors of $e^{i\pi}$
-   meet as $e^{-i\pi}e^{i\pi} = 1$.
+   expectation value such as $\langle\psi|X|\psi\rangle$, where the two factors
+   of $e^{i\pi}$ meet as $e^{-i\pi}e^{i\pi} = 1$.
 
    A common mistake is treating "there are minus signs here" as
    evidence of a relative phase. Two minus signs on two amplitudes make one

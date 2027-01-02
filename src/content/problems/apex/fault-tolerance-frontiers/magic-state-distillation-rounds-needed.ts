@@ -40,7 +40,7 @@ export const magicStateDistillationRoundsNeeded: NumericProblem = {
       {
         value: 3,
         feedback:
-          "Round 2 already lands at ≈$1.5\\times 10^{-12}$, below the target. Check $\\epsilon_2$ before assuming a third round is needed: cubic suppression moves fast once $\\epsilon$ is small.",
+          "Three rounds do get below the target, but the question asks for the smallest number. Compare the output of each earlier round with $10^{-10}$ before adding another: cubing a small number shrinks it very fast.",
       },
     ],
   },

@@ -160,6 +160,35 @@ as long as you compute $k\tan(ka)$ and $\kappa=\sqrt{-2E}$ from the
 rounding in the truncated decimals above would spoil a check done by
 hand.
 
+Far fewer steps give six decimal places. The bracket starts $0.5$ wide and
+every step halves it, so it is below $10^{-6}$ from the nineteenth step on.
+
+<details className="answer-reveal">
+<summary>The same bisection in Python</summary>
+
+```python
+from math import sqrt, tan
+
+V0, a = 5.0, 1.0
+
+def g(k):
+    return k * tan(k * a) - sqrt(2 * V0 - k * k)
+
+lo, hi = 1.0, 1.5   # g(lo) < 0 < g(hi), no pole in between
+for step in range(40):
+    mid = (lo + hi) / 2
+    if g(mid) < 0:
+        lo = mid
+    else:
+        hi = mid
+
+k = (lo + hi) / 2
+print(f"k = {k:.6f}, E = {k*k/2 - V0:.6f}")
+# k = 1.186261, E = -4.296393
+```
+
+</details>
+
 ### Comparing to the infinite well
 
 For the *same width* ($2a=2$), the infinite well's ground state is
@@ -217,6 +246,11 @@ $\lceil2.0132\rceil=3$. Whether the third state exists at all turns on
 comparing $3.1416$ with $3.1623$, and a sketch can't settle a margin that
 thin. The number of bound states is always finite, and you find it by
 arithmetic.
+
+The formula counts branches. Even and odd ones take turns, one starting at each
+multiple of $\pi/2$ in $ka$, from $0$ on. Each one that starts before the arc
+ends, at $ka=a\sqrt{2V_0}$, climbs from zero while the arc falls to zero, so
+the two cross exactly once.
 
 ## Common mistakes
 

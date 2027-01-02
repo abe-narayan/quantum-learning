@@ -39,7 +39,7 @@ export const secondResonantWidth: NumericProblem = {
     finalAnswer: "$L_2 \\approx 2.5651$",
   },
   explanation: {
-    correctIdea: "Resonant widths form an evenly-spaced sequence, exactly like the nodes of a standing wave.",
+    correctIdea: "Transmission is perfect when the barrier holds a whole number of half wavelengths, because the reflections from its two faces then cancel. Each further half wavelength adds the same width.",
     whyCorrect: "Direct consequence of the resonance condition $k_2L = n\\pi$ being linear in $n$.",
     whyWrong: ["Recomputing $k_{2}$ differently for $n = 2$, as if $k_{2}$ depended on $n$, misunderstands that $k_{2}$ is fixed by E and $V_{0}$ alone. Only L changes between resonances."],
   },

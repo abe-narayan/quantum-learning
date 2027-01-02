@@ -69,6 +69,7 @@ export function WellAndHydrogenLevels() {
       caption="The infinite well (a = 1) has discrete levels n²π²/8 climbing without limit, and they are all of its spectrum. Hydrogen's bound levels −1/(2n²), in atomic units, crowd toward zero (twelve are drawn), and a continuum fills E ≥ 0. The two energy scales differ."
     >
       <FigureCanvas
+        shrink
         label="Two energy level diagrams. Left: the infinite well, levels n equals one to five spreading further apart upward, with an arrow toward infinity. Right: hydrogen, levels piling up just below zero energy from minus one half, under a shaded continuum starting at zero."
         draw={draw}
       />
