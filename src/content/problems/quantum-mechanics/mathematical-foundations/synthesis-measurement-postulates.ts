@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const synthesisMeasurementPostulates: ConceptualProblem = {
   meta: {
     slug: "synthesis-measurement-postulates",
-    title: "Synthesis: How the Postulates Fit Together",
+    title: "How the Postulates Fit Together",
     course: "mathematical-foundations",
     lesson: "quantum-mechanics/mathematical-foundations/mathematical-foundations-challenge",
     difficulty: "advanced",
@@ -18,7 +18,7 @@ export const synthesisMeasurementPostulates: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "In two or three sentences, explain how these ideas (unit vectors, Hermitian operators, eigenvalues, and the Born rule) fit together to predict the outcome of a quantum measurement.",
+      "In two or three sentences, explain how unit vectors, Hermitian operators, eigenvalues and the Born rule fit together to predict the outcome of a quantum measurement. Say what each contributes, including why the state must have length 1.",
     placeholder: "Explain how these pieces connect...",
   },
   answer: {
@@ -28,17 +28,17 @@ export const synthesisMeasurementPostulates: ConceptualProblem = {
       // prompt lists all four by name, so groups that merely named them back
       // meant the question graded itself.
       {
-        phrases: ["probabilities sum to 1", "probabilities add to 1", "sum to 1", "add to 1", "sum to one", "add to one", "add up to 1", "add up to one", "sums to 1", "sums to one", "total probability is 1", "normalization guarantees", "unit length guarantees", "norm 1 ensures", "normalized so that"],
+        phrases: ["probabilities sum to 1", "probabilities add to 1", "sum to 1", "add to 1", "sum to one", "add to one", "add up to 1", "add up to one", "sums to 1", "sums to one", "total probability is 1", "normalization guarantees", "unit length guarantees", "norm 1 ensures", "normalized so that", "total probability is 100", "probabilities total 1", "they total 1", "sum is 1"],
         missingFeedback:
           "One of the four ideas is what lets these numbers behave like probabilities at all. Say what unit length buys you about the numbers you end up with.",
       },
       {
-        phrases: ["eigenvalues are the possible outcomes", "possible outcomes are the eigenvalues", "possible results are the eigenvalues", "real eigenvalues", "eigenvalues are real", "hermitian guarantees real", "measured value is an eigenvalue", "outcome is one of the eigenvalues", "outcomes are its eigenvalues", "outcomes are the eigenvalues", "results are the eigenvalues", "outcome is an eigenvalue", "result is an eigenvalue", "measurement returns an eigenvalue", "measurement gives an eigenvalue"],
+        phrases: ["eigenvalues are the possible outcomes", "possible outcomes are the eigenvalues", "possible results are the eigenvalues", "real eigenvalues", "eigenvalues are real", "hermitian guarantees real", "measured value is an eigenvalue", "outcome is one of the eigenvalues", "outcomes are its eigenvalues", "outcomes are the eigenvalues", "results are the eigenvalues", "outcome is an eigenvalue", "result is an eigenvalue", "measurement returns an eigenvalue", "measurement gives an eigenvalue", "eigenvalues are the possible", "eigenvalues possible answers", "eigenvalues are what you", "eigenvalue is what you", "eigenvalue is the reading", "outcomes are eigenvalues", "measure an eigenvalue", "eigenvalues are the measured"],
         missingFeedback:
           "The numbers behaving like probabilities is one link. The next is what they are attached to: what set of values can a measurement actually return, and what makes them real?",
       },
       {
-        phrases: ["amplitude squared", "squared overlap", "overlap squared", "modulus squared", "squared magnitude", "magnitude squared", "square of the overlap", "squaring the overlap", "inner product squared", "squared inner product", "squared overlaps", "square of the inner product", "squared absolute value", "absolute value squared", "squared amplitude", "norm squared"],
+        phrases: ["amplitude squared", "squared overlap", "overlap squared", "modulus squared", "squared magnitude", "magnitude squared", "square of the overlap", "squaring the overlap", "inner product squared", "squared inner product", "squared overlaps", "square of the inner product", "squared absolute value", "absolute value squared", "squared amplitude", "norm squared", "square of the dot product", "dot product squared", "squares the amplitude", "squaring the amplitude", "square the amplitude", "square the coefficient", "coefficient squared", "coefficient and square it", "inner product|^2", "|<e|psi>|^2"],
         missingFeedback:
           "You have the possible results and you have said the total comes to one. Now supply the rule that assigns a number to each result: say exactly what you compute from the state and the eigenvector.",
       },

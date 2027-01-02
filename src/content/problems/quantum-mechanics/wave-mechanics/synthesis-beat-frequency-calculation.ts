@@ -3,7 +3,7 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const synthesisBeatFrequencyCalculation: NumericProblem = {
   meta: {
     slug: "synthesis-beat-frequency-calculation",
-    title: "Synthesis: Beat Frequency of a Superposition",
+    title: "Beat Frequency of a Superposition",
     course: "wave-mechanics",
     lesson: "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
     difficulty: "intermediate",
@@ -41,7 +41,7 @@ export const synthesisBeatFrequencyCalculation: NumericProblem = {
   },
   explanation: {
     correctIdea: "A superposition's probability density oscillates at a frequency set exactly by the energy gap between the two superposed levels.",
-    whyCorrect: "The probability density of the superposition beats at the energy gap, which follows directly from the analytical energy formula.",
+    whyCorrect: "The two terms carry phases $e^{-iE_1t}$ and $e^{-iE_2t}$. In $|\\psi|^2$ their cross term goes as $\\cos((E_2-E_1)t)$, so the density sloshes from side to side at that rate.",
     whyWrong: ["Using the sum $E_1+E_2$ instead of the difference $E_2-E_1$ confuses the average energy with the beat frequency, which depends on the energy gap, not the total."],
   },
 };

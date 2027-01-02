@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const whyGatesAreUnitary: MultipleChoiceProblem = {
   meta: {
     slug: "why-gates-are-unitary",
-    title: "Synthesis: What Constrains a Quantum Gate?",
+    title: "What Constrains a Quantum Gate?",
     course: "classical-to-quantum",
     lesson: "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
     difficulty: "intermediate",

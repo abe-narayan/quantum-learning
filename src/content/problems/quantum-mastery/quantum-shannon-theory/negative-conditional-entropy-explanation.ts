@@ -27,18 +27,18 @@ export const negativeConditionalEntropyExplanation: ConceptualProblem = {
           "The arithmetic alone does not explain the negative sign. The physical resource present here and absent from any classical joint distribution does.",
       },
       {
-        phrases: ["joint entropy smaller", "pure global state", "global state is pure", "globally pure", "joint is more pure", "lower entropy than the marginal", "below its own", "below one of its own", "smaller than the marginal"],
+        phrases: ["joint entropy smaller", "pure global state", "global state is pure", "globally pure", "joint is more pure", "lower entropy than the marginal", "below its own", "below one of its own", "smaller than the marginal", "whole state is pure", "joint state is pure", "whole pair is pure", "more certain than", "less uncertain than", "less entropy than", "whole is pure", "pair is pure", "total state pure", "total state is pure", "perfectly known", "joint entropy 0", "joint entropy is 0", "smaller than the part", "less than s(b)"],
         missingFeedback:
           "The sign is negative because of how the entropy of the pair as a whole sits relative to the entropy of one half.",
       },
       {
-        phrases: ["state merging", "state-merging", "ebits", "epr pairs"],
+        phrases: ["state merging", "state-merging", "ebits", "epr pairs", "gain a bell pair", "one bell pair", "bell pair", "ebit", "one pair"],
         missingFeedback:
           "The question asks for an operational meaning too. Say what protocol the magnitude counts the price of, and in what units.",
       },
     ],
     incorrectFeedback:
-      "Start from the classical inequality $H(AB) \\geq H(B)$ and identify exactly which step of its justification has no quantum counterpart. Then produce the concrete two-qubit example where $S(\\rho_{AB})$ sits below $S(\\rho_B)$, name the property of that example which makes it possible, and give the protocol whose resource count is what $|S(A|B$)| measures.",
+      "Start from the classical inequality $H(AB) \\geq H(B)$ and identify exactly which step of its justification has no quantum counterpart. Then produce the concrete two-qubit example where $S(\\rho_{AB})$ sits below $S(\\rho_B)$, name the property of that example which makes it possible, and give the protocol whose resource count is what $|S(A|B)|$ measures.",
     partialFeedback:
       "A full answer ties the negative sign specifically to entanglement rather than classical correlation, and names what its magnitude costs or saves operationally, in state merging.",
     modelAnswers: [
@@ -55,7 +55,7 @@ export const negativeConditionalEntropyExplanation: ConceptualProblem = {
     steps: [
       { description: "Classically, $H(AB)\\geq H(B)$ always, because a joint distribution's entropy can never fall below either marginal's: averaging in $A$'s uncertainty can only add." },
       { description: "For a pure bipartite quantum state, $S(\\rho_{AB})=0$ exactly, regardless of how mixed $\\rho_B$ is on its own. For the Bell state $S(\\rho_B)=1$ bit (maximally mixed), so $S(\\rho_{AB})=0 < S(\\rho_B)=1$. This gap is possible only because $A$ and $B$ are entangled; a product state's joint entropy is the sum of its parts' entropies and could never undershoot a marginal this way." },
-      { description: "$S(A|B)=S(\\rho_{AB})-S(\\rho_B)=0-1=-1$ bit, and $S(A|B)$ is the number of ebits of entanglement the state-merging protocol consumes to move $A$'s share to whoever holds $B$. Here the sign is negative, so the protocol instead yields $|S(A|B)|=1$ EPR pair as a byproduct rather than consuming any." },
+      { description: "$S(A|B)=S(\\rho_{AB})-S(\\rho_B)=0-1=-1$ bit, and $S(A|B)$ is the number of ebits of entanglement per copy, for many copies, that the state-merging protocol consumes to move $A$'s share to whoever holds $B$. Here the sign is negative, so the protocol instead yields $|S(A|B)|=1$ EPR pair as a byproduct rather than consuming any." },
     ],
     finalAnswer: "Negative $S(A|B)$ is possible because a globally pure entangled state can have $S(\\rho_{AB})$ below one of its own reduced-state entropies, which is impossible classically since $H(AB) \\geq H(B)$ always. Its value is the entanglement state merging consumes (or, when negative, yields), here a surplus of 1 EPR pair rather than a cost.",
   },

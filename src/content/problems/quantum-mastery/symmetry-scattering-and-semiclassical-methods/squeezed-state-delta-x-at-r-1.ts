@@ -17,7 +17,7 @@ export const squeezedStateDeltaXAtR1: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Using $\\Delta x = e^{-r}/\\sqrt{2}$, compute the position uncertainty of a squeezed state with squeeze parameter $r = 1$.",
+    prompt: "Using $\\Delta x = e^{-r}/\\sqrt{2}$ (units with $\\hbar=m=\\omega=1$), compute the position uncertainty of a squeezed state with squeeze parameter $r = 1$.",
     inputHint: "as a decimal",
   },
   answer: {

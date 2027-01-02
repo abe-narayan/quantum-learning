@@ -8,8 +8,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Roadmaps to Fault Tolerance",
+  searchTitle: "Physical Qubits per Logical Qubit",
   description:
-    "How noise sets the number of physical qubits per logical qubit, and how far today's devices are from it.",
+    "With the surface code, one logical qubit is often estimated to take hundreds to thousands of physical qubits. Also what NISQ means.",
   course: "noise-decoherence-and-scaling",
   module: "roadmaps-to-fault-tolerance",
   order: 1,
@@ -36,7 +37,8 @@ A modest 50-logical-qubit algorithm, protected the way the threshold theorem req
 ## How many physical qubits does one logical qubit cost?
 
 Hundreds to thousands, for full fault tolerance at a useful scale.
-Error Correction & Fault Tolerance's threshold theorem says that below a
+The threshold theorem, from the course Error Correction & Fault Tolerance,
+says that below a
 critical physical error rate, encoding a <Term id="logical-qubit">logical qubit</Term>
 redundantly across many <Term id="physical-qubit">physical ones</Term> can suppress the <Term id="logical-error-rate">logical error rate</Term>
 arbitrarily far. The catch, which that course already pointed out, is the
@@ -101,8 +103,8 @@ tolerance, because there is none yet to assume.
   src="/images/photos/iqm-quantum-computer-espoo-finland.webp"
   width={330}
   height={495}
-  alt="A working IQM quantum computer in Espoo, Finland, with its cryostat open: stacked gold-colored plates joined by rods and hung with cables"
-  caption="An operating quantum computer (IQM, Espoo, Finland). This is NISQ-era hardware, orders of magnitude short of the physical-qubit counts a fault-tolerant roadmap targets."
+  alt="An IQM quantum computer in Espoo, Finland, with its cryostat open: stacked gold-colored plates joined by rods and hung with cables"
+  caption="A quantum computer at IQM in Espoo, Finland, photographed with its refrigerator open. It has to be closed and cooled to run. This is NISQ-era hardware, orders of magnitude short of the physical-qubit counts a fault-tolerant roadmap targets."
   title="IQM Quantum Computer Espoo Finland"
   credit="Ragsxl / Wikimedia Commons"
   creditUrl="https://commons.wikimedia.org/wiki/File:IQM_Quantum_Computer_Espoo_Finland.jpg"

@@ -12,6 +12,8 @@ const routes = new Set([
   "/lessons",
   "/current-quantum",
   "/glossary",
+  "/problems",
+  "/credits",
   ...COURSES.map((course) => `/courses/${course.slug}`),
   ...SIMULATORS.map((simulator) => `/simulators/${simulator.id}`),
   ...[...lessons].map((slug) => `/lessons/${slug}`),

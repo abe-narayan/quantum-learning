@@ -1,0 +1,355 @@
+{
+ "why-more-iterations-isnt-always-better": {
+  "right": [
+   "the probability is a sine wave so if you keep going it comes back down again",
+   "you rotate past the answer. each step turns the state a bit more so too many turns it away",
+   "because sin squared goes up and down, after the peak the chance of success gets smaller",
+   "Yes, it can be worse. grover is a rotation and once you reach 90 degrees more rotation takes you away from the target",
+   "sin^2((2k+1)theta) is perodic not always increasing, so after pi/2 it decreases",
+   "the angle keeps growing and sine squared of it falls back toward zero after hitting 1",
+   "No, more is not better. the success chance oscillates with k so past the best k it drops"
+  ],
+  "wrong": [
+   "more iterations always increase the probability until it reaches 1 and stays there",
+   "the probability levels off after the optimal number so extra steps just waste time, it never drops",
+   "because running too many iterations makes it worse",
+   "it has something to do with the sine formula and the number of iterations"
+  ]
+ },
+ "why-phase-estimation-needs-known-eigenstate": {
+  "right": [
+   "an eigenstate only picks up a phase when you apply U. otherwise its a mix of eigenstates and you get different phases",
+   "if its not an eigenstate U changes the state so there is no single phase to read, you get a random one of several",
+   "the input is a superposition of eigenstates and each one has its own phase so the answer is random among them",
+   "U just multiplies an eigenstate by a number so the phase kicks back cleanly. with a general state the registers get entangled",
+   "because you need one eigenvalue. many eigenstates means many phases",
+   "eigenstate means U only gives a phase. arbitary input gives a mix of all the phases weighted by overlap",
+   "a random input splits into eigenvectors and the output shows several phases instead of one",
+   "the phase kickback only works if the target stays the same. a general state changes and gets entangled with the counting qubits"
+  ],
+  "wrong": [
+   "if the input is not an eigenstate the circuit crashes and gives no output at all",
+   "any state works because U has one phase that applies to every state",
+   "because the derivation needs an eigenstate and other inputs would go wrong",
+   "the phases would average out so you just measure the average phase"
+  ]
+ },
+ "why-promise-is-necessary": {
+  "right": [
+   "without the promise the amplitude can be in between so you cant tell for sure from one measurement",
+   "if f is neither, you sometimes get all zeros and sometimes not, so one query proves nothing",
+   "the interference only partly cancels so the result is random",
+   "a function with 3 zeros and 5 ones gives amplitude -1/4, not 0 or 1, so the answer could be either way",
+   "Yes it depends on it. otherwise measuring all zeros has a probability between 0 and 1 and the test is not certain",
+   "the all zeros amplitude is only 0 or plus minus 1 for constant or balanced. for other functions it is something else and the conclusion can be wrong",
+   "you could get 000 even though the function isnt constant so the algorithm would fool you",
+   "its no longer deterministc, you only get a probability of seeing zeros"
+  ],
+  "wrong": [
+   "without the promise the algorithm still gives a certain answer in one query, it just says balanced",
+   "the promise doesnt matter, the amplitude is always exactly 0 or 1",
+   "because the function has to be constant or balanced or it goes wrong",
+   "the circuit would not run for other functions since the oracle is not unitary"
+  ]
+ },
+ "accounting-table-recall": {
+  "right": [
+   "the circuit has to be polynomial size. the simulation just computes every value of a^x mod N classically",
+   "it needs to be efficient. writing the state in means you already worked out all the values one by one, which takes exponential time",
+   "the number of gates must grow slowly with the number of digits, and the simulation calculates each x on a normal computer",
+   "a fast circuit for modular exponentiation. the shortcut does the slow classical work so it shows no speedup",
+   "the circuit must use only polynomially many gates. loading the state directly takes 2^t steps",
+   "the modexp has to be cheap. simulation brute forces all x",
+   "it must be effecient. the sim evaluates the function for every input first so the hard part is hidden",
+   "it needs few gates compared to the size of N. the direct way needs exponentially many classical calculations"
+  ],
+  "wrong": [
+   "the circuit can be any size since grover and shor count queries, and the simulation shows the speedup",
+   "the circuit needs to be exponential and the simulation does it efficiently",
+   "it needs the circuit to compute a^x mod N, which the simulation does not show",
+   "the simulation has no noise so it cannot show the speedup on real hardware"
+  ]
+ },
+ "cost-unitary-is-pure-phase": {
+  "right": [
+   "it only changes phases not the probabilities so the expected cut stays the same",
+   "the cost unitary is diagonal so each bitstring keeps the same chance of being measured",
+   "U_C just adds a phase to each state. phases dont affect measurement in the z basis",
+   "No change, because e^i theta has size 1 and probability is amplitude squared",
+   "every string still has probability 1/2^n, only its phase is different",
+   "multiplying by a phase doesnt change the magnitude of any amplitude so you measure the same thing",
+   "without the mixer the phases never interfere and the odds of each cut stay uniform",
+   "its only a phaze factor on each basis state so probabilities are unchanged"
+  ],
+  "wrong": [
+   "the cost unitary boosts the amplitude of good cuts so the probabilities change",
+   "it only changes phases so the probabilities of good cuts go up",
+   "because there is no mixer the expected cut does not change",
+   "the cost unitary does nothing at all to the state"
+  ]
+ },
+ "eigenvalues-via-trace-and-determinant": {
+  "right": [
+   "lambda^2 - 1 = 0 so lambda = 1 or -1",
+   "the equation becomes lambda squared minus 1 equals zero, so the eigenvalues are plus 1 and minus 1",
+   "plug in 0 and -1: x^2 - 1 = 0, x = +-1",
+   "λ² = 1 so λ = ±1",
+   "eigenvalues are 1 and -1 because the quadratic is lambda^2 - 1",
+   "trace zero kills the middle term so l^2 = 1, giving -1 and 1",
+   "the charactristic equation gives lambda2 = 1, roots 1, -1"
+  ],
+  "wrong": [
+   "lambda^2 + 1 = 0 so the eigenvalues are i and -i",
+   "the eigenvalues are 0.6 and 0.8",
+   "use trace and determinant in the characteristic equation to find the eigenvalues",
+   "lambda^2 - 1 = 0 so lambda = 1 only"
+  ]
+ },
+ "pigeonhole-odd-cycle-argument": {
+  "right": [
+   "colors have to alternate so with an odd number of vertices the last one matches the first",
+   "to cut every edge you switch color each step. after an odd number of steps you are on the other color but youre back at the start, contradiction",
+   "each cut edge flips the color. going all the way round you need an even number of flips to get back",
+   "alternate black and white around the loop. odd length means two neighbours end up the same color",
+   "Yes, in an odd cycle one edge always fails because the first and last vertex get the same colour",
+   "every cut edge changes side, and you must change an even number of times to return, but an odd cycle has an odd number of edges",
+   "if all edges are cut the vertices go A B A B and with 5 you get ABABA so the ends are both A",
+   "its a parity thing, you cant split an odd loop into alternating groups"
+  ],
+  "wrong": [
+   "an odd cycle can have every edge cut if you alternate the colors correctly",
+   "because there are only 2 colors and 3 vertices some edge must match",
+   "odd cycles can never have every edge cut because of parity",
+   "even cycles are the problem since the colors alternate and clash at the end"
+  ]
+ },
+ "variational-principle-equality-case": {
+  "right": [
+   "any weight on a higher state makes the average bigger than E0, so equality only if all the weight is on the ground state",
+   "E0 is the smallest and the weights add to 1, so the sum equals E0 only when c0 has size 1 and the rest are zero",
+   "if some ci with i not 0 is nonzero then since Ei > E0 the sum is bigger than E0. if only c0 it equals E0",
+   "subtract E0: sum |ci|^2 (Ei-E0)=0. every term is positive or zero so ci must be 0 for all i>0",
+   "Yes. if psi is the ground state times a phase you get E0. otherwise some weight sits on excited states which raises the energy above E0",
+   "the other energies are strictly larger so any part of them pushes it up, so psi must be phi0",
+   "equality needs |c0|^2 = 1 and all other c = 0 because every other level is higher"
+  ],
+  "wrong": [
+   "equality holds for any state because the expectation value is always E0",
+   "the expectation is always at least E0 so it equals E0",
+   "it holds if and only if psi is phi0 up to a phase because of the eigenbasis expansion",
+   "if any other coefficient is nonzero the sum goes below E0"
+  ]
+ },
+ "which-step-was-quantum": {
+  "right": [
+   "pick a, check gcd, find the period, compute a^(r/2), take gcds. only period finding is quantum",
+   "the period finding circuit is the only quantum part, the rest is normal maths",
+   "Only the QFT step needs interference. choosing a and the gcds are classical",
+   "order finding is the quantum bit. everything else you can do on a laptop",
+   "steps: choose a, gcd, quantum circuit to find r, read peak, power, gcd. the circuit is the only one needing interferance",
+   "just finding r. the other steps are ordinary calculations",
+   "the quantum fourier transform part, all the others are classical",
+   "finding the periode uses interference, gcd and powers are easy classical things"
+  ],
+  "wrong": [
+   "the gcd step is the quantum one, period finding is classical",
+   "all the steps need quantum interference",
+   "only one step needs quantum interference, the others are classical",
+   "computing a to the r/2 is the quantum step"
+  ]
+ },
+ "why-controlled-modular-exp-not-built": {
+  "right": [
+   "the state is exactly the same as the circuit would make, so the QFT gives the same peaks",
+   "peaks come from the QFT acting on the periodic state, it doesnt matter how the state was made",
+   "the amplitudes are identical either way and the interference afterwards is real",
+   "because the fourier transform only sees the amplitudes, not how you got them",
+   "the peaks are from interference between x values spaced r apart. writing the state directly keeps that spacing",
+   "Yes it still works since the direct state equals what the gates would produce and everything after is simulated properly",
+   "same input to the qft same output",
+   "the shortcut only skips building the state. the peaks come from the period in it and the qft, which are still there"
+  ],
+  "wrong": [
+   "it doesnt really show it because the state is different from what the circuit would make",
+   "the peaks are put in by hand so the QFT does nothing",
+   "because building the controlled modular multiplications is too hard",
+   "the modular multiplications are what create the interference peaks"
+  ]
+ },
+ "why-odd-order-fails": {
+  "right": [
+   "if r is odd then r/2 is not a whole number so you cant split a^r - 1 into two factors",
+   "you need a^(r/2) to write (x-1)(x+1). with odd r its not an integer",
+   "r/2 would be a half, so the difference of squares cant be used",
+   "the trick needs an even r so that a^r is a perfect square (a^(r/2))^2. odd r doesnt give that",
+   "Because half of an odd number isnt an integer so a^(r/2) has no meaning mod N and there are no factors to take a gcd with",
+   "odd r means a^(r/2) is basicaly a square root which is not an integer, so nothing to factor",
+   "no difference of two squares without an integer r/2"
+  ],
+  "wrong": [
+   "if r is odd then a^(r/2) is still an integer so the identity works as usual",
+   "odd r is just less likely so the algorithm is slower",
+   "because the difference of squares identity does not work when r is odd",
+   "if r is odd the gcd always comes out as N"
+  ]
+ },
+ "bb84-mismatch-equals-eve-probability": {
+  "right": [
+   "its the same thing physically: measuring in the wrong basis gives 50/50 no matter who does it",
+   "bob with the wrong basis and eve with the wrong basis do the exact same measurement on the same state",
+   "the born rule only cares about the state and the basis, not whether its bob or eve",
+   "Because physics doesnt know who is measuring. a Z state measured in X is random",
+   "both measure a qubit in the other basis from how it was made, so the maths is identical",
+   "in both cases a Z qubit is read in X (or the other way) so the odds are half and half for anyone",
+   "the qubit doesnt care if eve or bob measures it in the wrong basis, same operation same probabilty"
+  ],
+  "wrong": [
+   "its a coincidence, eve disturbs the qubit differently from bob",
+   "eve gets 50/50 because she is an eavesdropper and adds noise, bob gets it because of the channel",
+   "both are 50/50 because the bar chart shows the same mismatch probability",
+   "the probability depends on who is measuring, but it happens to be half for both"
+  ]
+ },
+ "bb84-why-sampling-detects-eavesdropping": {
+  "right": [
+   "eve doesnt know which bits will be checked so the error rate in the sample tells you the error rate in the rest. the checked bits are thrown away",
+   "the sample is random so its representative. discarding it keeps the rest secret",
+   "checking a random part is enough because errors eve causes would show up there too, and you cant use the ones you announced",
+   "because the positions are picked at random after sending, eve cant avoid them. a big enough sample estimates the errors, then drop those bits",
+   "if you compared everything there would be no key left. a random subset gives a good estimate and eve cant predict it",
+   "Alice and Bob choose random spots. if eve listened about 25% of them will be wrong. then they delete those since they were public",
+   "its like polling: random bits show how much tampering happened overall, and the revealed ones get removed so nothing leaks",
+   "eve cant guess the positons in advance so her mistakes land in the test bits with high probability, and those are never used in the key"
+  ],
+  "wrong": [
+   "checking a sample is faster than checking everything and eve only attacks the sample",
+   "the sample is chosen by eve so it shows her errors, then it is kept as part of the key",
+   "comparing a random public sample detects eavesdropping so they dont need the entire key",
+   "they discard the sample so eve cannot know the sifted key was inspected"
+  ]
+ },
+ "bell-state-separability": {
+  "right": [
+   "if you multiply out two single qubits you need ac and bd nonzero but ad and bc zero, which is impossible",
+   "the product would need a0b1 = 0 so a0 or b1 is zero, but then 00 or 11 disappears",
+   "expanding gives four coefficients. to kill 01 and 10 one of the numbers must be 0 and that also kills 00 or 11",
+   "a product state has ad = bc for its amplitudes but the bell state has determinant 1/2 not 0",
+   "you cant get 00 and 11 without also getting 01 and 10",
+   "No, because any choice that gives both 00 and 11 would also give cross terms 01 and 10",
+   "the schmidt rank is 2 and a product state has rank 1",
+   "there is no solution to the equations: a0b0 and a1b1 are not zero so a0b1 cant be zero"
+  ],
+  "wrong": [
+   "it is a product state, take a = 0+1 and b = 0+1 over root 2",
+   "because it is entangled, so it cant be written as a product state",
+   "it cant be factored because it is a Bell state and Bell states are not product states",
+   "the cross terms do not vanish in the bell state so it is a product state"
+  ]
+ },
+ "ghz-correlation-without-signaling": {
+  "right": [
+   "each person just sees random 0s and 1s. you only see the match when you compare, and that needs a normal message",
+   "nobody can choose their outcome so there is nothing to send. it looks like a coin flip to each one",
+   "Because on your own your results are 50/50 whatever the others do, and comparing is limited by light speed",
+   "the outcomes are random, you cant control them to encode a message",
+   "Alone each qubit looks completely random. the correlation only shows up after they phone each other",
+   "its random for every holder. to notice they agree they have to talk which is slower than light",
+   "no infomation goes across because my own data is a fair coin until i hear from the others through an ordinary channel"
+  ],
+  "wrong": [
+   "they can signal by choosing what outcome they get, the others see it instantly",
+   "they cant signal because the qubits are too far apart for entanglement to work",
+   "because measuring one qubit determines the other two but does not send a signal faster than light",
+   "one holder can tell when the others measured because their own results stop being random"
+  ]
+ },
+ "interference-without-entanglement": {
+  "right": [
+   "H on both gives back the same bell state. here we instead end up on one outcome for sure",
+   "the bell state stays unchanged but in this lesson everything concentrates on a single result",
+   "(HxH) phi+ = phi+ so nothing changes, its still 00 and 11. the product circuit ends in one basis state with certainty",
+   "for the entangled pair you get the same entangled state again, not a single outcome like here",
+   "the bell calculation returned itself, still two outcomes 50/50. this one gives just one outcome",
+   "it showed phi plus is invariant under H on each qubit. the lesson circuit gives a deterministic answer",
+   "Bell state goes to the same bell state. product state goes to a definate single string",
+   "you still have 00 and 11 equally after the hadamards, whereas here all the probability piles on one state"
+  ],
+  "wrong": [
+   "H on both turns the bell state into a single outcome 00, just like this lesson",
+   "the bell state gets destroyed and becomes a uniform mix of all four outcomes",
+   "the calculation showed interference on the bell state and it differs from concentrating onto one outcome",
+   "the bell state shows no interference because entangled states cannot interfere"
+  ]
+ },
+ "no-interaction-means-no-entanglement": {
+  "right": [
+   "yes. single qubit gates act on each qubit separately so the state stays a product. you need cnot to entangle",
+   "Yes, because without a two qubit gate each one evolves on its own",
+   "true, entanglement needs an interaction like CNOT",
+   "Yes the student is right, local gates can only rotate each qubit and never link them",
+   "I agree. only a gate that touches both qubits can entangle them and there was none",
+   "yes its true, starting from 00 single qubit gates keep it factorised",
+   "That is right with these gates. entangelment only comes from two-qubit gates"
+  ],
+  "wrong": [
+   "no, single qubit gates like hadamard can entangle two qubits",
+   "No, they can be entangled without ever interacting because H makes a superposition of both",
+   "yes because they never interacted, meaning no gate connected them",
+   "it is false, a cnot is not needed since separate gates can make a bell state"
+  ]
+ },
+ "superdense-entanglement-free-25-percent-explanation": {
+  "right": [
+   "plus zero is an equal mix of all four bell states so each outcome is 25%. bob learns nothing, which shows you need entanglement",
+   "it overlaps all four bell states equally so bob just gets a random result and no information about the message",
+   "the input is not a bell state, its a superposition of all 4. the answer is random, he loses the two bits. superposition isnt enough",
+   "all four bell states have amplitude 1/2, so its a random guess. without entanglement no message gets through",
+   "Bob finds equal parts of each Bell state. the cost is that the readout tells him nothing about what alice did",
+   "the readout is uniform over the four bell states for any gate alice uses, so the two bits are gone",
+   "its a combo of the four bell states with equal weight so bob cant tell the messages apart",
+   "25 percent each becuase it has the same overlap with every bell state. he gets 0 bits since the qubits are not entangled"
+  ],
+  "wrong": [
+   "the product state is one of the bell states so bob reads the message with 25 percent accuracy and that costs nothing",
+   "bob still gets one of the two bits, because superposition alone carries information",
+   "it finds all four outcomes at 0.25 when pointed at the unentangled state",
+   "the qubits are independent so the probability is 0.5 times 0.5 and bob can still decode by repeating"
+  ]
+ },
+ "superdense-vs-teleportation-shared-resource": {
+  "right": [
+   "both share a bell pair first. teleportation sends an unknown qubit state using 2 classical bits, superdense sends 2 classical bits using 1 qubit",
+   "same thing shared: one entangled pair. then one moves a quantum state and the other moves two bits",
+   "they both start with entanglement. teleport = quantum info via classical channel, dense coding = classical info via quantum channel",
+   "Both use a Bell pair with one half each. teleporting transfers a state alice doesnt need to know, superdense transfers 2 bits she picks",
+   "the shared resource is the same. they are opposites: two bits carry a qubit, or a qubit carries two bits",
+   "each needs an entangled pair beforehand. teleportation is for sending an arbitrary state and superdense coding is for sending two bits of classical information",
+   "alice and bob share a bell pair in both. teleportation transmits a qubits state, superdense coding transmits a 2 bit message",
+   "in both you prepare a bell pair and split it. teleporation is built to send an unknown state, superdense to send 2 bits in one qubit"
+  ],
+  "wrong": [
+   "they share nothing in advance, teleportation sends two bits and superdense sends a qubit",
+   "both share a bell pair. teleportation sends two classical bits of information and superdense coding sends an unknown quantum state",
+   "both protocols share a quantum channel resource before you start and then transmit something later",
+   "teleportation shares a bell pair but superdense coding shares a ghz state, and both send a qubit faster than light"
+  ]
+ },
+ "why-alice-outcomes-are-always-fair": {
+  "right": [
+   "if the odds depended on alpha and beta bob could learn about the state before the classical bits arrive, which is faster than light signaling",
+   "all four coefficients are 1/2 so alice is always random. otherwise bob could get information instantly",
+   "her results cant depend on the message or else bobs qubit would change and you could send signals faster than light",
+   "Yes it has to be. bob must learn nothing until alices bits reach him",
+   "because bob would be able to read something from his half without waiting for alice to call, breaking no signaling",
+   "its 50/50 as the coefficients have equal size. if not, statistics on bobs side would leak the message instantly",
+   "the outcomes are uniform so bobs state is maximally mixed. if biased he could tell alpha from beta before hearing from her, faster than light",
+   "otherwise you could comunicate faster than light since bob would see something about psi with no classical message"
+  ],
+  "wrong": [
+   "alices outcomes depend on alpha and beta but bob cant see them so no signaling is fine",
+   "it is 50/50 because measurement is random, and if not teleportation would not work as well",
+   "because if alice outcome statistics depended on the message it would break no-signaling",
+   "if they were not 50/50 bob could not apply the right correction"
+  ]
+ }
+}

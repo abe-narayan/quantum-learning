@@ -39,7 +39,7 @@ export const confusionMatrixCorrection9590: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A device's calibration gives readout confusion matrix $M=\\begin{pmatrix}0.95&0.10\\\\0.05&0.90\\end{pmatrix}$. A circuit's raw, uncorrected measurement gives $\\vec p_{\\text{meas}}=(0.30,0.70)$. Using $\\vec p_{\\text{true}}=M^{-1}\\vec p_{\\text{meas}}$, what is the readout-corrected estimate of $P(\\text{true }1)$?",
+      "A device's calibration gives readout confusion matrix $M=\\begin{pmatrix}0.95&0.10\\\\0.05&0.90\\end{pmatrix}$ (columns are the true state, rows the reading). A circuit's raw, uncorrected measurement gives $\\vec p_{\\text{meas}}=(0.30,0.70)$. Using $\\vec p_{\\text{true}}=M^{-1}\\vec p_{\\text{meas}}$, what is the readout-corrected estimate of $P(\\text{true }1)$?",
     inputHint: "as a decimal between 0 and 1",
   },
   answer: {
@@ -70,7 +70,7 @@ export const confusionMatrixCorrection9590: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "This applies the lesson's own confusion-matrix-inversion procedure to a different, less severe misread rate (10% of 1→0 instead of 15%) and a different raw measurement.",
+      "The device reports $M$ applied to the true distribution, so applying $M^{-1}$ to the measured frequencies undoes the misreadings. Here that moves $P(1)$ from 0.70 to about 0.765.",
     whyCorrect: "Inverting the 2×2 confusion matrix and applying it to $p_{\\text{meas}}$ undoes the misclassification exactly. Applying M back to the recovered $p_{\\text{true}}$ returns the original $p_{\\text{meas}}$, which is the check that the inversion was set up correctly.",
     whyWrong: [
       "Reporting the raw measured value (0.70) instead of inverting M skips the point of readout correction. The raw number is precisely what the asymmetric misread rate biases.",

@@ -46,7 +46,7 @@ export const hzhEqualsXCheck: NumericProblem = {
     finalAnswer: "1.0",
   },
   explanation: {
-    correctIdea: "This confirms the circuit-as-data representation reproduces a known matrix identity to floating-point precision, since runCircuit just dispatches to the same gate functions in sequence.",
+    correctIdea: "$HZH$ equals $X$, so running the three gates in order takes $|0\\rangle$ to $|1\\rangle$.",
     whyCorrect: "Conjugating $Z$ by Hadamards rotates the axis of rotation: $HZH = X$. Starting from $|0\\rangle$ the circuit therefore ends on $|1\\rangle$ with certainty, which is why the probability is 1, up to floating-point rounding, rather than merely close to it.",
     whyWrong: ["Answering 0 would suggest confusing this with $HH = I$ (which would leave $|0\\rangle$ unchanged) rather than $HZH = X$."],
   },

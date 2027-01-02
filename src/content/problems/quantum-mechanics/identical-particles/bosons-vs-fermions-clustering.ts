@@ -21,7 +21,9 @@ export const bosonsVsFermionsClustering: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["nonzero", "non-zero", "not zero", "valid state", "gives 2", "equals 2", "factor of 2", "twice", "doubl", "survives"],
+        // No bare "survives": "the antisymmetric one survives" is the claim
+        // reversed.
+        phrases: ["nonzero", "non-zero", "not zero", "valid state", "gives 2", "equals 2", "factor of 2", "twice", "doubl", "2aa", "2 a a", "2 times", "plus survives", "first survives"],
         missingFeedback:
           "Do the symmetric case first: say what it actually evaluates to, and whether that is a legitimate state.",
       },
@@ -29,7 +31,9 @@ export const bosonsVsFermionsClustering: ConceptualProblem = {
       // the boson case ("the symmetric one is nonzero, so bosons can share")
       // satisfied the fermion group too and graded as fully correct.
       {
-        phrases: ["is zero", "gives zero", "equals zero", "the zero vector", "zero vector", "vanishes", "vanish", "does not exist", "cannot exist", "gives 0", "antisymmetric: 0"],
+        // "gives zero" is bound to the minus side, so that "the symmetric one
+        // gives zero" does not count.
+        phrases: ["antisymmetric is zero", "antisymmetric gives zero", "antisymmetric one gives zero", "minus gives zero", "second gives zero", "antisymmetric is 0", "antisymmetric one is 0", "antisymmetric gives 0", "antisymmetric 0", "0 for antisymmetric", "zero for antisymmetric", "to 0", "to zero", "the zero vector", "zero vector", "vanishes", "vanish", "gives nothing", "minus cancel", "minus one cancels", "antisymmetric cancel", "antisymmetric one cancels", "fermions cancel", "no state", "does not exist", "cannot exist"],
         missingFeedback:
           "You have the symmetric case. Now do the other one, say what it evaluates to, and say what that means for two fermions in one state.",
       },
@@ -55,7 +59,7 @@ export const bosonsVsFermionsClustering: ConceptualProblem = {
     finalAnswer: "Symmetric: $2|a\\rangle\\otimes|a\\rangle$ (valid, nonzero); antisymmetric: 0 (invalid). So bosons can share a state and fermions cannot.",
   },
   explanation: {
-    correctIdea: "With both cases side by side, the asymmetry between bosons and fermions is explicit, and exclusion is one half of it.",
+    correctIdea: "At $b=a$ the symmetric combination gives $2|a\\rangle\\otimes|a\\rangle$, a nonzero state, and the antisymmetric one gives the zero vector. So bosons can share a state and fermions cannot.",
     whyCorrect: "Agrees with the symmetric and antisymmetric constructions in Bosons & Fermions.",
     whyWrong: ["Describing only the fermion case misses that the same mathematical operation, applied to bosons, gives the opposite, unrestricted conclusion."],
   },

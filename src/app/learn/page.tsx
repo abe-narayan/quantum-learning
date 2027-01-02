@@ -7,7 +7,7 @@ import { WholeWords } from "@/components/curriculum/readingPosition";
 import { SideJump, SideRail } from "@/components/curriculum/SideList";
 import { getCourseHref } from "@/components/curriculum/courseHref";
 import { Today } from "@/components/progress/Today";
-import { COURSES, PILLARS, getCourse, getCoursesByPillar } from "@/lib/content/curriculum";
+import { COURSES, PILLARS, getCourse, getCoursesByPillar, getPillar } from "@/lib/content/curriculum";
 import { getAllLessonsMeta } from "@/lib/content/lessons";
 import { getAllProblemMeta } from "@/lib/problems/metaRegistry";
 import { ENTRY_BAR_MATH } from "@/lib/entryBar";
@@ -18,7 +18,7 @@ import { LESSON_COUNT, buildBreadcrumbSchema, pillarUrl } from "@/lib/structured
 const TRACKS = NUMBER_WORDS[PILLARS.length];
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Courses",
+  title: "Quantum Mechanics and Computing Courses",
   description: `${COURSES.length} courses and ${LESSON_COUNT} lessons in ${TRACKS} tracks, from school algebra to research-level fault tolerance. Free, no account needed.`,
   path: "/learn",
 });
@@ -66,12 +66,13 @@ export default async function LearnPage() {
             <div>
               <h1 className="mt-6 min-[701px]:mt-8 min-[1100px]:mt-13">Courses</h1>
               <p className="lede mt-4">
-                {COURSES.length} courses in {TRACKS} tracks. You need {ENTRY_BAR_MATH}. Later courses,
-                beginning with{" "}
+                {COURSES.length} courses in {TRACKS} tracks. You need {ENTRY_BAR_MATH}. The physics courses after
+                the first, beginning with{" "}
                 <Link href={getCourseHref(calculus.slug)} className="underline">
                   {calculus.title}
                 </Link>
-                , also use calculus, which isn&rsquo;t taught here.
+                , also use calculus, which isn&rsquo;t taught here. The {getPillar("quantum-computing")!.title} track
+                needs no calculus course.
               </p>
               <NextLessonAction courses={allCourses} finished={`You’ve finished all ${order.length} lessons.`}>
                 <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-1">

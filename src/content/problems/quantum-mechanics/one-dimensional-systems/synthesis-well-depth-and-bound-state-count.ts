@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const synthesisWellDepthAndBoundStateCount: ConceptualProblem = {
   meta: {
     slug: "synthesis-well-depth-and-bound-state-count",
-    title: "Synthesis: Well Depth and Bound-State Count",
+    title: "Well Depth and Bound-State Count",
     course: "one-dimensional-systems",
     lesson: "quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge",
     difficulty: "advanced",
@@ -22,7 +22,7 @@ export const synthesisWellDepthAndBoundStateCount: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["more and more branches", "more branches", "more crossings", "additional crossings", "unboundedly many crossings", "number of bound states grows without bound", "grows without bound", "without limit", "unbounded", "arbitrarily many", "more bound states", "keeps growing", "more states", "more levels", "no upper limit", "infinitely many bound states"],
+        phrases: ["more and more branches", "more branches", "more crossings", "additional crossings", "unboundedly many crossings", "number of bound states grows without bound", "grows without bound", "without limit", "unbounded", "arbitrarily many", "more bound states", "keeps growing", "more states", "more levels", "no upper limit", "more intersections", "more and more", "crosses every branch", "keeps adding", "infinitely many bound states", "infinitely many states", "infinitly many", "infinite number", "states goes to infinity", "states go to infinity", "states increase"],
         missingFeedback:
           "Say what happens to the quarter-circle as $V_0$ is increased, and what that does to the number of places it meets the fixed branches.",
       },
@@ -39,6 +39,11 @@ export const synthesisWellDepthAndBoundStateCount: ConceptualProblem = {
           "becomes the infinite well",
           "becomes the infinite square well",
           "infinite square well",
+          "like the infinite well",
+          "get the infinite well",
+          "like infinite well",
+          "into the infinite well",
+          "particle in a box",
         ],
         missingFeedback:
           "You have the growth in count. Now close the loop: name the idealization that V₀ → ∞ turns the well into, and check that its level structure is what an ever-growing count of crossings must reproduce.",

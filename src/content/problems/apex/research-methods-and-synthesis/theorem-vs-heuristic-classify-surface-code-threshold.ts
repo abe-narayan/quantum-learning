@@ -23,19 +23,14 @@ export const theoremVsHeuristicClassifySurfaceCodeThreshold: ConceptualProblem =
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["heuristic", "empirical", "numerical", "simulation-based", "well-supported heuristic"],
+        phrases: ["heuristic", "heurstic", "empirical", "numerical", "simulation-based", "simulations", "simulated", "monte carlo", "computer runs", "not a theorem", "not a proven theorem", "not proven", "unproven", "tier 2"],
         missingFeedback:
-          "You have said what the number is not. Now name what kind of result it actually is, given how it was obtained.",
+          "Name what kind of result the quoted number actually is, given how it was obtained, and whether that is the way a theorem is established.",
       },
       {
-        phrases: ["decoder", "noise model", "depends on the decoder", "decoder- and noise-model-dependent", "specific to a decoder"],
+        phrases: ["decoder", "noise model", "circuit noise", "simple noise", "circuit level", "threshold exists", "existence", "there is a threshold", "not the value", "not the number"],
         missingFeedback:
-          "A threshold figure is not a constant of nature. Say what the quoted number is measured relative to, because that is why it moves.",
-      },
-      {
-        phrases: ["not a proven theorem", "not proven", "no proof of the exact value", "unproven exact value", "the specific number is not proven", "to become a proven theorem"],
-        missingFeedback:
-          "You have said how the figure was obtained and what it depends on. Now say the classification out loud: is the exact value established in the way a theorem is?",
+          "Say why the phase-transition theory does not settle the quoted number: what does the theory establish, and what does the number depend on?",
       },
       {
         phrases: [
@@ -51,6 +46,13 @@ export const theoremVsHeuristicClassifySurfaceCodeThreshold: ConceptualProblem =
           "derive p_th",
           "prove the exact value",
           "rigorous derivation",
+          "rigorous proof",
+          "rigorous bound",
+          "mathematical proof",
+          "need a proof",
+          "proof of the value",
+          "prove a value",
+          "exact calculation",
         ],
         missingFeedback:
           "The classification is right. Question 4 of the checklist is still unanswered: name the specific result that would move the number up a tier. More runs of the same kind will not do it, and neither will the already-settled existence of a threshold. Say what kind of argument would.",

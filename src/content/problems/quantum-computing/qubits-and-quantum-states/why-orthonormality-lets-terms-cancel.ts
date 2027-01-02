@@ -22,7 +22,7 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["orthonormal", "orthogonal", "zero overlap", "perpendicular", "no overlap", "overlap of zero", "inner product of zero", "inner product is zero"],
+        phrases: ["orthonormal", "orthogonal", "zero overlap", "perpendicular", "no overlap", "overlap of zero", "inner product of zero", "inner product is zero", "dont overlap", "do not overlap"],
         missingFeedback:
           "You have identified which terms drop out. Now name the property of the basis that makes their overlaps come out to zero.",
       },
@@ -31,7 +31,7 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
       // every answer to this question. Naming both brackets together keeps the
       // symbolic route open without making the group free.
       {
-        phrases: ["cross term", "cross-term", "mixed term", "off-diagonal term", "⟨0|1⟩ and ⟨1|0⟩", "0|1⟩ and ⟨1|0", "two middle terms", "different basis states", "mismatched basis", "mismatched terms", "terms with different", "unlike basis", "<0|1> and <1|0>", "0|1> and <1|0"],
+        phrases: ["cross term", "cross-term", "mixed term", "off-diagonal term", "⟨0|1⟩ and ⟨1|0⟩", "0|1⟩ and ⟨1|0", "two middle terms", "different basis states", "mismatched basis", "mismatched terms", "terms with different", "unlike basis", "<0|1> and <1|0>", "0|1> and <1|0", "⟨0|1⟩=⟨1|0⟩=0", "<0|1> = 0", "<1|0> and <0|1>", "0 with 1", "two different"],
         missingFeedback:
           "You have named the property of the basis. Now say which of the four terms it actually kills, so it is clear where the zeros land.",
       },
@@ -47,7 +47,7 @@ export const whyOrthonormalityLetsTermsCancel: ConceptualProblem = {
   },
   hints: [
     { text: "Distribute both kets and write all four resulting brackets out, each with its coefficient." },
-    { text: "Two of the four brackets pair $a|0\\rangle$ from one side with $a|1\\rangle$ from the other. Mark those two." },
+    { text: "Two of the four brackets pair a $|0\\rangle$ from one side with a $|1\\rangle$ from the other. Mark those two." },
     { text: "Evaluate those two brackets using the defining property of the computational basis. What number do they give?" },
   ],
   solution: {

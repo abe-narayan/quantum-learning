@@ -24,6 +24,7 @@ export const hydrogenDegeneracyFrames = [1, 2, 3, 4, 5, 6].map((n) => ({
 
 export const lessonMeta = {
   title: "Hydrogen Energy Levels",
+  searchTitle: "Hydrogen Atom Energy Levels: −13.6 eV/n²",
   description:
     "Where Eₙ = −13.6 eV/n² comes from, and why it doesn't depend on l.",
   course: "the-hydrogen-atom",
@@ -35,7 +36,7 @@ export const lessonMeta = {
   objectives: [
     "State the hydrogen energy formula $E_n = -13.6$ eV/$n^2$ and identify where the constant 13.6 eV (one Rydberg) comes from physically",
     "Explain why the energy depends only on n, not on l or m, for the pure Coulomb potential specifically",
-    "Connect the $n = 1$ ground state energy to the reference scales already used in Wave Mechanics and the Bohr model",
+    "Use $E_n$ to find hydrogen's ionization energy and the photon energy of a jump between levels",
   ],
   related: [
     {
@@ -49,7 +50,25 @@ export const lessonMeta = {
 Pass an electric discharge through hydrogen and it doesn't glow across a smooth rainbow. It emits only at particular, sharp wavelengths. In 1885 Balmer found a formula that fitted the data perfectly, and for decades it had no physical justification.
 </LessonHook>
 
+<ExternalFigure
+  src="/images/photos/hydrogen-discharge-tube.webp"
+  width={1280}
+  height={427}
+  alt="A long glass tube glowing against black, pink-violet in the narrow middle and blue toward the two ends"
+  caption="Look at the pink-violet glow in the narrow middle: hydrogen in a discharge tube. Split by wavelength, such light shows separate lines, as in the spectrum below, a separate picture by a different photographer."
+  title="Hydrogen discharge tube"
+  credit="Alchemist-hp / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Hydrogen_discharge_tube.jpg"
+  license="Free Art License"
+  licenseUrl="https://artlibre.org/licence/lal/en/"
+  changes="resized"
+/>
+
 ## Balmer's formula and its explanation
+
+Balmer's formula gives the wavelength of each line in the series pictured below:
+$\lambda = B\,\dfrac{n^2}{n^2-4}$, with $B=364.6$ nm and $n$ a whole number from
+$3$ upward. For $n=3$ it gives $656$ nm, the red line.
 
 <ExternalFigure
   src="/images/photos/visible-spectrum-of-hydrogen.webp"
@@ -73,6 +92,7 @@ potential and two boundary conditions. Solve the radial equation from
 for $V(r)=-e^2/4\pi\epsilon_0r$, with $u(0)=0$ and the bound-state requirement
 that $u(r)\to0$ as $r\to\infty$, and $E$ can only take a discrete, countable
 set of values. That is the discreteness Balmer saw and couldn't explain.
+The lesson
 [Orbitals & Quantum Numbers](/lessons/quantum-mechanics/the-hydrogen-atom/orbitals-and-quantum-numbers)
 uses the radial wavefunctions to look at the states themselves.
 
@@ -163,8 +183,9 @@ drive it:
 </DerivationSteps>
 
 The terminating polynomials $v(\rho)$ are the associated Laguerre polynomials,
-and assembling them into normalized radial wavefunctions $R_{nl}(r)$ takes
-more work; Orbitals & Quantum Numbers quotes the three lowest (1s, 2s and 2p).
+and assembling them into normalized radial wavefunctions $R_{nl}(r)$ takes more work; the lesson Orbitals & Quantum Numbers quotes the three lowest
+(1s, 2s and 2p).
+
 Normalizable solutions exist only for these energies,
 
 $$
@@ -181,6 +202,12 @@ boundary-condition counting argument the
 combination of physical constants comes to $13.6\text{ eV}$, called
 **one Rydberg** ($\text{Ry}$).
 
+You can run the recursion by hand for $n=2$, $l=0$. Then $\rho_0=4$, so
+$c_1=\dfrac{2-4}{1\cdot 2}\,c_0=-c_0$ and $c_2=0$. Here $\kappa=1/2a_0$, where
+$a_0=4\pi\epsilon_0\hbar^2/me^2$ is the Bohr radius, so
+$R=u/r\propto\left(1-\dfrac{r}{2a_0}\right)e^{-r/2a_0}$. That is the 2s
+function.
+
 ### Why the energy doesn't depend on $l$ or $m$
 
 The parameter $l$ appeared explicitly in the effective potential, sat inside
@@ -196,7 +223,7 @@ level $n$ is $n^2$ (summing $2l+1$ over $l=0,\ldots,n-1$).
 
 <InteractiveSection
   title="Degeneracy of level n"
-  description="Each bar is one $l$ shell, with 2l+1 values of $m$. Move $n$ and add the bars up: the total is always $n^2$."
+  description="Each bar is one subshell (one value of $l$), with $2l+1$ values of $m$. Move $n$ and add the bars up: the total is always $n^2$."
 >
   <BarChartExplorer
     xName="orbital quantum number l"
@@ -244,7 +271,24 @@ $$
 \Delta E = E_3 - E_2 \approx -1.51 - (-3.40) = 1.89\text{ eV}
 $$
 
-That $1.89\text{ eV}$ matches the well-known Balmer-alpha transition.
+In wavelength this is $\lambda=hc/\Delta E$, with $hc\approx1240$ eV nm, so
+$\lambda\approx1240/1.89\approx656$ nm: the red line in the spectrum photograph, called
+Balmer-alpha. The same step from any level $n$ down to $n=2$ gives
+
+$$
+\frac{hc}{\lambda}=13.6\text{ eV}\left(\frac14-\frac1{n^2}\right)
+$$
+
+which rearranges to
+
+$$
+\begin{aligned}
+\lambda &= \frac{4hc}{13.6\text{ eV}}\,\frac{n^2}{n^2-4} \\
+&\approx 365\text{ nm}\times\frac{n^2}{n^2-4}
+\end{aligned}
+$$
+
+That is Balmer's formula.
 
 As $n\to\infty$, $E_n\to0^-$: the levels crowd together approaching the
 ionization threshold, the "Rydberg series" pattern seen in hydrogen's real

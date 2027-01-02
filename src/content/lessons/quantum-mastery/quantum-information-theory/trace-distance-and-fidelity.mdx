@@ -130,8 +130,9 @@ running long random Clifford sequences and fitting how a survival
 probability decays, which is an estimate of an average gate fidelity, a
 relative of the square of the $F$ defined below. Google's 2019 "quantum supremacy" claim rested on
 cross-entropy benchmarking, which compares a chip's actual output
-distribution against the ideal circuit's predicted one. Neither result means
-anything without these two quantities.
+distribution against the ideal circuit's predicted one. Both methods are
+used to estimate a fidelity, and both lean on assumptions about the noise,
+so to read either result you need to know which fidelity is meant.
 
 <ResearchConnection
   title="Cross-entropy benchmarking and the 2019 quantum-supremacy claim"
@@ -228,7 +229,20 @@ norm has to be computed from the spectrum.
 Here is that ruler for $|+\rangle$ sent through amplitude damping and through
 dephasing of the same strength. Damping pulls $|+\rangle$ inward *and*
 upward, because it has a preferred direction. Dephasing pulls it straight in
-along the equator, because it has none. At strength 0.3 the two trace
+along the equator, because it has none.
+
+<PredictBeforeReveal
+  question="Amplitude damping and dephasing each act on $|{+}\rangle$ with the same strength, 0.3. Which one leaves the state more mixed (lower purity $\text{Tr}(\rho^2)$)?"
+  options={[
+    { label: "Dephasing", value: "dp" },
+    { label: "Amplitude damping", value: "ad" },
+    { label: "The same for both", value: "same" },
+  ]}
+  correctValue="dp"
+  explanation="Dephasing leaves it more mixed ($\operatorname{Tr}(\rho^2) \approx 0.745$ after dephasing vs ≈ 0.895 after amplitude damping), even though its trace distance from $|+\rangle$ is smaller ($D \approx 0.150$ vs $D \approx 0.171$). $|+\rangle$ is pure coherence in the computational basis, so a channel that attacks coherence directly (dephasing) costs it more purity per unit of strength than one that only partially damps population toward $|0\rangle$. Trace distance and purity measure different things, and here they disagree."
+/>
+
+At strength 0.3 the two trace
 distances are {halfSeparationAD.toFixed(4)} and
 {halfSeparationDP.toFixed(4)}; drag the strength to see how they grow.
 
@@ -386,17 +400,6 @@ $\gamma=$ {gamma} sits at $D=$ {D_AD.toFixed(4)} with the bounds
 either side, so knowing $F$ alone pins $D$ only to within a factor of
 about {(Math.sqrt(1 - F_AD ** 2) / (1 - F_AD)).toFixed(1)}. A datasheet
 that reports only one of the two leaves the other that loose.
-
-<PredictBeforeReveal
-  question="Amplitude damping and dephasing each act on $|{+}\rangle$ with the same strength, 0.3. Which one leaves the state more mixed (lower purity $\text{Tr}(\rho^2)$)?"
-  options={[
-    { label: "Dephasing", value: "dp" },
-    { label: "Amplitude damping", value: "ad" },
-    { label: "The same for both", value: "same" },
-  ]}
-  correctValue="dp"
-  explanation="Dephasing leaves it more mixed ($\operatorname{Tr}(\rho^2) \approx 0.745$ after dephasing vs ≈ 0.895 after amplitude damping), even though its trace distance from $|+\rangle$ is smaller ($D \approx 0.150$ vs $D \approx 0.171$). $|+\rangle$ is pure coherence in the computational basis, so a channel that attacks coherence directly (dephasing) costs it more purity per unit of strength than one that only partially damps population toward $|0\rangle$. Trace distance and purity measure different things, and here they disagree."
-/>
 
 ## Worked example: damping and dephasing acting on the plus state
 

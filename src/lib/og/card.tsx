@@ -60,7 +60,7 @@ function SpectrumBand() {
         >
           <div style={{ width: l.weight === 1 ? 6 : 4, height: 120, background: LINE_COLOR[l.name] }} />
           <div style={{ display: "flex", marginLeft: 8, marginTop: 14, fontSize: 20, color: OG_COLORS.plateInk }}>
-            {Math.round(l.nm)}
+            {`${Math.round(l.nm)} nm`}
           </div>
         </div>
       ))}

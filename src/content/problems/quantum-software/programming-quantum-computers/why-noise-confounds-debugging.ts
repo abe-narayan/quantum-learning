@@ -14,25 +14,34 @@ export const whyNoiseConfoundsDebugging: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "For the worked example's 4-qubit debugging scenario, explain specifically why running on real hardware would make it harder, not easier, to isolate a circuit-logic bug.",
+    prompt: "You are debugging the logic of a new 4-qubit circuit and its results look wrong. Explain why running it on real hardware, rather than on a noiseless simulator, would make it harder to isolate a logic bug.",
     placeholder: "If results look wrong on real hardware, this could be caused by...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["two possible causes", "two explanations", "two causes", "logic bug OR hardware", "bug or noise", "code or noise", "or hardware", "or noise", "can't tell which", "cannot tell", "can't tell", "ambiguous"],
+        phrases: [
+          "hardware noise", "noisy", "from noise", "the noise", "or noise", "noise or", "its noise",
+          "noise can", "noise also", "noise too", "of noise", "errors", "the hardware", "the machine",
+          "physical error",
+        ],
         missingFeedback:
-          "Say what a wrong-looking result on hardware could be blamed on. There is more than one candidate, and that is the difficulty.",
+          "Say what else, besides your own circuit, can make a run on a real chip come out wrong.",
       },
       {
-        phrases: ["simulator", "isolates", "zero physical error", "eliminates one cause"],
+        phrases: [
+          "two possible causes", "two explanations", "two causes", "two possible reasons", "two reasons",
+          "can not tell", "cannot tell", "cant tell", "do not know", "dont know", "would not know",
+          "wouldnt know", "tell apart", "ambiguous", "can not separate", "cant separate", "mixed up",
+          "hides", "confus", "could be", "either one", "can also", "also make", "also cause", "only shows",
+        ],
         missingFeedback:
-          "The ambiguity is half of it. The other half is what running the same circuit locally does to it, in terms of how many of those candidate causes survive.",
+          "Say what that does to your ability to work out where a wrong result came from.",
       },
     ],
     incorrectFeedback: "Two things. First, describe the position a debugger is in when a run on real hardware comes back wrong: how many candidate accounts are on the table, and can the result itself distinguish them? Second, describe what running the identical circuit somewhere with no physical faults does to that set of candidates.",
-    partialFeedback: "A noiseless run buys something specific: it removes one of the candidate accounts by construction, so a wrong answer there can only mean one thing.",
+    partialFeedback: "One piece is still missing: what else can spoil a run on a real chip, and what that does to your reading of a wrong result.",
     modelAnswers: [
       "On hardware a wrong result has two possible causes: a logic bug in your circuit, or hardware noise. You cannot tell which one you are looking at, so the observation is ambiguous. A noiseless simulator has zero physical error, which eliminates one cause entirely and isolates the logic.",
       "If the counts look wrong you can't tell whether it is the code or noise. The simulator removes noise as an explanation, so anything still wrong there has to be a bug.",
@@ -52,7 +61,7 @@ export const whyNoiseConfoundsDebugging: ConceptualProblem = {
     finalAnswer: "Real hardware leaves two possible causes for a wrong result (logic bug or hardware noise); a noiseless simulator eliminates the hardware-noise possibility entirely, isolating logic bugs specifically.",
   },
   explanation: {
-    correctIdea: "This makes the lesson's 'simulator is strictly more useful for debugging logic' claim concrete through a causal mechanism, eliminating an ambiguity, rather than an assertion.",
+    correctIdea: "On hardware a wrong result can come from the logic or from noise. A noiseless simulator leaves only the logic.",
     whyCorrect: "Debugging is elimination, and hardware supplies two live explanations for every wrong result. A noiseless run removes one of them by construction, so a wrong answer there points at the code with no ambiguity left to resolve.",
     whyWrong: ["Saying hardware is 'just less reliable' without identifying the specific ambiguity, that a bug cannot be distinguished from noise, misses the debugging-methodology point."],
   },

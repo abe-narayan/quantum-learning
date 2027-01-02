@@ -15,7 +15,7 @@ export const capstoneTieringNltsAgainstQuantumPcpMc: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "Before 2022, the quantum PCP conjecture sat in the open tier of the three-tier framework (proven, evidenced, open), and the NLTS conjecture (that some local Hamiltonian family has no low-energy state reachable by a constant-depth circuit) was an unproven necessary consequence of it. Anshu, Breuckmann and Nirkhe then proved NLTS, for the Hamiltonians built from constant-rate, linear-distance quantum LDPC codes. Where do the two claims sit afterwards?",
+      "Before 2022, the quantum PCP conjecture sat in the open tier of the three-tier framework (proven, evidenced, open), and the NLTS conjecture (that some local Hamiltonian family has no low-energy state reachable by a constant-depth circuit) was an unproven necessary consequence of it (assuming $\\mathsf{NP}\\neq\\mathsf{QMA}$). Anshu, Breuckmann and Nirkhe then proved NLTS, for the Hamiltonians built from constant-rate, linear-distance quantum LDPC codes. Where do the two claims sit afterwards?",
     options: [
       {
         id: "a",

@@ -5,7 +5,7 @@ import { getLessonMeta } from "@/lib/content/lessons";
 import { buildPageMetadata } from "@/lib/pageMetadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Software",
+  title: "Quantum Software",
   description: "The simulators, compilers, and SDKs used to program, test, and run quantum algorithms.",
   path: "/software",
 });

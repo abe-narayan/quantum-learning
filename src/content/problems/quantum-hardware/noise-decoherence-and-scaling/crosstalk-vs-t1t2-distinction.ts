@@ -21,12 +21,12 @@ export const crosstalkVsT1T2Distinction: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["single qubit", "one qubit and its", "one qubit phenomenon", "one-qubit", "own environment"],
+        phrases: ["single qubit", "one qubit and its", "one qubit phenomenon", "one qubit crosstalk", "one qubit losing", "one vs two", "just 1 qubit", "per qubit", "by itself", "lone qubit", "own environment"],
         missingFeedback:
           "Start with $T_1$ and $T_2$. Say how many qubits you need in order to define and measure them at all.",
       },
       {
-        phrases: ["multi-qubit", "two qubits", "neighboring", "spectator"],
+        phrases: ["multi-qubit", "two qubits", "neighboring", "spectator", "second qubit", "another qubit", "at least two", "between qubits", "2 or more", "multiple qubits", "each other", "neighbour"],
         missingFeedback:
           "Say what crosstalk needs, unlike $T_1$ and $T_2$, before it can even be defined, and name the second party involved.",
       },
@@ -40,20 +40,20 @@ export const crosstalkVsT1T2Distinction: ConceptualProblem = {
   },
   hints: [
     { text: "$T_1/T_2$ describe how a qubit couples to its surroundings, and they stay defined even when nothing else sits on the chip." },
-    { text: "Crosstalk needs a driven qubit and at least one bystander for the drive to leak into." },
+    { text: "In this lesson's case, crosstalk needs a driven qubit and at least one bystander for the drive to leak into." },
     { text: "Ask whether the difference is one of size (how big the numbers come out) or one of kind (whether the quantity exists at all)." },
   ],
   solution: {
     steps: [
       { description: "$T_{1}$ and $T_{2}$ are properties of a single qubit's coupling to its own environment, well-defined and measurable even for one isolated qubit with no other qubits nearby." },
-      { description: "Crosstalk requires at least two qubits: a target qubit being intentionally driven, and a spectator qubit unintentionally disturbed." },
+      { description: "Crosstalk requires at least two qubits. In this lesson they are a target qubit being intentionally driven and a spectator qubit unintentionally disturbed." },
       { description: "A hypothetical single-qubit device would still have meaningful $T_{1}/T_{2}$ values, but the concept of crosstalk would not apply to it at all. That is the structural difference." },
     ],
     finalAnswer: "$T_1/T_2$ are single-qubit properties, measurable even in isolation; crosstalk requires at least two qubits, a target and a spectator. The difference is structural, not just quantitative.",
   },
   explanation: {
     correctIdea: "Crosstalk differs from $T_{1}/T_{2}$ in kind, and you can test that by counting how many qubits are needed to even define each effect.",
-    whyCorrect: "$T_{1}$ and $T_{2}$ are defined by a qubit's coupling to its surroundings, which needs no second qubit. Crosstalk is defined by one qubit's drive reaching another, which cannot even be stated for a lone qubit. The difference is in what each quantity is a property of, not in how large it is.",
+    whyCorrect: "$T_{1}$ and $T_{2}$ are defined by a qubit's coupling to its surroundings, which needs no second qubit. Crosstalk is defined as a disturbance passing between qubits, which cannot even be stated for a lone qubit. The difference is in what each quantity is a property of, not in how large it is.",
     whyWrong: ["Describing crosstalk as 'just a stronger form of decoherence' misses that it isn't reducible to any single-qubit environmental coupling at all."],
   },
 };

@@ -14,19 +14,19 @@ export const whyControlledModularExpNotBuilt: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Explain the distinction the lesson draws between 'the state a real circuit produces' and 'the circuit that produces it,' and why building only the former is still a legitimate modeling choice.",
+    prompt: "A simulation writes the amplitudes of the period-finding state down directly instead of building the controlled modular multiplications gate by gate. Why does it still show correctly where the peaks come from?",
     placeholder: "Think about what's actually being verified downstream of state construction...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["mathematically identical", "mathematically equivalent", "mathematically the same", "identical state", "identical result", "identical amplitudes", "same amplitudes either way", "the same state either way", "same state you would get", "exactly the state", "exact state", "exactly what", "no difference", "indistinguishable", "equivalent"],
+        phrases: ["mathematically identical", "mathematically equivalent", "mathematically the same", "identical state", "identical result", "identical amplitudes", "same amplitudes either way", "the same state either way", "same state you would get", "exactly the state", "exact state", "exactly what", "no difference", "indistinguishable", "equivalent", "exactly the same", "same input", "same as the circuit", "same as what", "equals what", "identical either way", "doesnt matter how", "does not matter how", "not how you got", "only skips", "same spacing", "keeps that spacing"],
         missingFeedback:
           "You have said which part of the mechanism survives. Now say what is true of the object the skipped circuit would have produced, set beside the one the demonstration writes down.",
       },
       {
-        phrases: ["interference", "qft step", "qft", "downstream", "what actually matters", "the mechanism", "real mechanism", "still genuine", "fully real"],
+        phrases: ["interference", "qft step", "qft", "downstream", "what actually matters", "the mechanism", "real mechanism", "still genuine", "fully real", "fourier", "afterwards", "everything after", "after that"],
         missingFeedback:
           "You have said the two agree. Now say what happens after the state is built, and why that later part is where the physics being demonstrated actually lives.",
       },
@@ -53,8 +53,8 @@ export const whyControlledModularExpNotBuilt: ConceptualProblem = {
     finalAnswer: "The state is mathematically identical either way; only the gate-by-gate construction of it (a separate engineering problem) is skipped, while the actual interference mechanism downstream is fully real.",
   },
   explanation: {
-    correctIdea: "Scoping out a hard sub-problem while keeping the actually-relevant mechanism fully real and verified is different from faking the whole thing.",
-    whyCorrect: "The QFT acts on whatever amplitudes the registers hold, and these are the ones controlled modular exponentiation would leave there. For each value of $a^x \\bmod N$ in the work register, the counting register holds only values of $x$ spaced one period $r$ apart. Interference in the QFT turns that spacing into peaks near multiples of $2^t/r$, where $t$ is the number of counting qubits, just as it would after the full circuit.",
+    correctIdea: "The interference that produces the peaks depends only on the state entering the QFT, however that state was made.",
+    whyCorrect: "The QFT acts on whatever amplitudes the registers hold, and these are the ones controlled modular exponentiation would leave there. For each value of $a^x \\bmod N$ in the work register, the counting register holds only values of $x$ spaced one period $r$ apart. Interference in the QFT turns that spacing into peaks near multiples of $2^t/r$, where $t$ is the number of counting qubits, just as it would after the full circuit. What it does not show is any speed-up: to write the amplitudes down, a classical program works out $a^x \\bmod N$ one value at a time, for all $2^t$ values of $x$, and a quantum circuit is meant to avoid exactly that work.",
     whyWrong: ["Claiming this makes the whole demonstration 'fake' ignores that the interference step, the point of the lesson, is computed exactly rather than approximated or hardcoded."],
   },
 };

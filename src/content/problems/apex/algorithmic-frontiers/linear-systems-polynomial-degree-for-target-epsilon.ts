@@ -62,7 +62,7 @@ export const linearSystemsPolynomialDegreeForTargetEpsilon: NumericProblem = {
     finalAnswer: `degree ≈ ${value}`,
   },
   explanation: {
-    correctIdea: "The polynomial degree needed to approximate $1/x$ on a $\\kappa$-dependent truncated interval scales with both $\\kappa$ and the target accuracy: a concrete, computable resource cost, not just a qualitative claim.",
+    correctIdea: "The polynomial degree needed to approximate $1/x$ away from zero grows with both $\\kappa$ and the target accuracy, so a worse-conditioned matrix or a tighter error costs more queries.",
     whyCorrect: "This is exactly the quantitative dependence the lesson's regularization discussion establishes: $\\kappa$ sets how close to the unbounded singularity at $x = 0$ the approximation must remain valid.",
     whyWrong: ["The full bound is $O(\\kappa \\log(\\kappa/\\epsilon))$, which carries an extra $\\log \\kappa$ inside the logarithm; this problem asks for the simplified estimate $\\kappa\\cdot\\ln(1/\\epsilon)$ only. Using log base 10 or log base 2 instead of the natural log, or forgetting to round up, both give a degree that doesn't actually match the lesson's stated $\\ln(1/\\epsilon)$ scaling."],
   },

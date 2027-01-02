@@ -34,11 +34,11 @@ export const simonOracleOutputS10X3: NumericProblem = {
   answer: {
     type: "numeric",
     value: fOfX,
-    tolerance: 0.001,
+    tolerance: 0,
     incorrectFeedback:
       "XOR works bit by bit with no borrowing or carrying: each output bit records whether the two input bits differ. Compute $x\\oplus s$ that way first, convert both candidates to decimal, then take the smaller.",
     nearMisses: [
-      { value: 3, feedback: "3 is $x$ itself. The oracle takes the minimum of the pair {$x$, $x\\oplus s$}, and $x\\oplus s = 1$ is the smaller of the two." },
+      { value: 3, feedback: "3 is $x$ itself. The oracle outputs the smaller of $x$ and $x\\oplus s$, so work out $x\\oplus s$ and compare." },
       { value: 2, feedback: "2 is the hidden string $s$. The oracle's output is $\\min(x, x\\oplus s)$, so XOR $x$ with $s$ first, then compare." },
     ],
   },

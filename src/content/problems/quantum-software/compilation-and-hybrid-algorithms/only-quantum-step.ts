@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const onlyQuantumStep: MultipleChoiceProblem = {
   meta: {
     slug: "only-quantum-step",
-    title: "Which Step of the Hybrid Loop Must Run on a Quantum Device?",
+    title: "Which Step of the Hybrid Loop Needs a Quantum Device?",
     course: "compilation-and-hybrid-algorithms",
     lesson: "quantum-software/compilation-and-hybrid-algorithms/hybrid-workflows",
     difficulty: "intermediate",
@@ -14,7 +14,7 @@ export const onlyQuantumStep: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "In the general hybrid loop, which single step must actually run on a quantum device, and why can't classical hardware perform it efficiently instead?",
+    prompt: "In the general hybrid loop, which single step is given to the quantum device, and why is no efficient classical substitute for it known in general?",
     options: [
       { id: "a", text: "Preparing the ansatz state and measuring it, because no efficient classical sampler is known in general" },
       { id: "b", text: "Proposing the next parameters, because the search space is exponential in the number of angles to tune" },

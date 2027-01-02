@@ -21,7 +21,7 @@ export const oracleReversibilityProof: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["xor", "⊕", "twice", "cancel", "self-inverse", "self inverse", "own inverse", "undoes itself", "involution"],
+        phrases: ["xor", "⊕", "twice", "cancel", "self-inverse", "self inverse", "own inverse", "undoes itself", "involution", "compute f(x) again"],
         missingFeedback:
           "Reversibility has a concrete test. Try running the operation a second time and say what the target register's bit does under that repeat.",
         anchors: {
@@ -29,7 +29,7 @@ export const oracleReversibilityProof: ConceptualProblem = {
         },
       },
       {
-        phrases: ["same value", "returns", "original", "back to", "back where", "recover", "restores", "identity", "get back"],
+        phrases: ["same value", "returns", "original", "back to", "back where", "recover", "restores", "identity", "get back", "y again", "be undone", "getting y back", "is just y"],
         missingFeedback:
           "Now say what state you are left with at the end, compared with the one you started from.",
       },
@@ -54,7 +54,7 @@ export const oracleReversibilityProof: ConceptualProblem = {
     finalAnswer: "$U_f$ applied twice always returns the original state, for any $f$, because XOR-ing the same value twice cancels.",
   },
   explanation: {
-    correctIdea: "The extra output register makes the map injective (different (x,y) pairs never collide), which is exactly what reversibility requires.",
+    correctIdea: "Keeping $x$ and XOR-ing $f(x)$ into a second register means applying $U_f$ twice returns the input, so no two $(x,y)$ pairs can land on the same output.",
     whyCorrect: "This works regardless of whether f itself is injective. The XOR trick is what supplies reversibility.",
     whyWrong: ["Claiming f itself must be invertible misses the point of the oracle construction: it works for AND, OR, or any other non-invertible f."],
   },

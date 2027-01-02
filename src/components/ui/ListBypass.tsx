@@ -23,7 +23,7 @@ import type { ReactNode } from "react";
  * once (see ProblemsCatalog). If these numbers matter again, re-measure; do
  * not hand-type a replacement.
  *
- * Each of them has exactly one skip link (`layout.tsx`'s "Skip to content"),
+ * Each of them has exactly one skip link (`SkipLink`'s "Skip to content"),
  * and it lands *before* the list. So the two things a keyboard-only reader
  * most often wants from a catalog page, the footer and the filter they were
  * just using, are both on the far side of every row. On /glossary that is

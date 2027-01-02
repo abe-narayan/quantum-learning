@@ -21,12 +21,12 @@ export const whySpinHasNoPositionWavefunction: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["no position", "not a function of", "not functions of", "aren't functions of", "are not functions of", "not a function of angle", "no angle dependence", "no angular coordinate", "no dependence on angle", "there is no angle", "no phi", "no spatial wavefunction", "no position-space wavefunction", "not defined on space", "no such wavefunction", "has no wavefunction", "no wavefunction at all", "no wavefunction in space", "not a wavefunction in space", "nothing to rotate through", "no spatial dependence", "no spatial part", "no position dependence", "does not depend on position", "does not depend on angle", "not a function on space", "internal degree of freedom"],
+        phrases: ["no position", "not a function of", "not functions of", "aren't functions of", "are not functions of", "not a function of angle", "no angle dependence", "no angular coordinate", "no dependence on angle", "there is no angle", "no phi", "no spatial wavefunction", "no position-space wavefunction", "not defined on space", "no such wavefunction", "has no wavefunction", "no wavefunction at all", "no wavefunction in space", "not a wavefunction in space", "nothing to rotate through", "no spatial dependence", "no spatial part", "no position dependence", "does not depend on position", "does not depend on angle", "not a function on space", "internal degree of freedom", "not a wave", "not about", "isnt about", "isnt a function", "not a function", "no function", "internal property", "internal quantity", "two component", "not depend on any coordinate", "doesnt depend on any coordinate", "not a position", "no spatial", "no angle"],
         missingFeedback:
           "The argument was about a particular kind of object. Say what spin states are not, in terms of the variable that argument leaned on.",
       },
       {
-        phrases: ["doesn't apply", "argument requires", "nothing to be single-valued", "does not hold", "not relevant", "irrelevant", "no restriction", "nothing to constrain", "nothing to check", "no constraint", "unrestricted", "not applicable", "does not constrain", "cannot be applied", "nothing to apply"],
+        phrases: ["apply", "applies", "argument", "that rule", "condition", "single valued", "single-valued", "come back", "no restriction", "no constraint", "irrelevant", "not relevant", "not constrain", "unrestricted", "not applicable", "does not hold", "is allowed", "is ok", "is fine", "go around", "nothing to be", "nothing to constrain", "nothing to check", "nothing to apply"],
         missingFeedback:
           "Next, finish the sentence about the argument itself: say what it needs in order to bite, and what follows when that thing is absent.",
       },

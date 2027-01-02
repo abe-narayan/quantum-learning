@@ -96,10 +96,12 @@ describe("problem registry integrity", () => {
         expect(next, `${lesson}: ${list[i].meta.slug} ramps down after ${list[i - 1].meta.slug}`).toBeGreaterThanOrEqual(prev);
       }
 
-      // Stable: equal-difficulty problems keep their PROBLEMS relative order.
+      // Stable: equal-difficulty problems keep their PROBLEMS relative order,
+      // except the one `compareInLesson` asks first in the first lesson.
       const registryIndex = new Map(PROBLEMS.map((p, i) => [p.meta.slug, i]));
       for (let i = 1; i < list.length; i++) {
-        if (list[i - 1].meta.difficulty === list[i].meta.difficulty) {
+        const first = list[i - 1].meta.slug === "plus-state-measurement-probability";
+        if (!first && list[i - 1].meta.difficulty === list[i].meta.difficulty) {
           expect(registryIndex.get(list[i - 1].meta.slug)!).toBeLessThan(registryIndex.get(list[i].meta.slug)!);
         }
       }

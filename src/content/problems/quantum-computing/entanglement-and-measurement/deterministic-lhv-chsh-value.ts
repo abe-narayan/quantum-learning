@@ -24,13 +24,13 @@ export const deterministicLhvChshValue: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A deterministic LHV model always gives $A(a,\\lambda) = A(a',\\lambda) = +1$, and $B(b,\\lambda) = +1$, $B(b',\\lambda) = -1$. Compute $S = E(a,b)+E(a,b')+E(a',b)-E(a',b')$.",
+      "A deterministic local hidden-variable (LHV) model always gives $A(a,\\lambda) = A(a',\\lambda) = +1$, and $B(b,\\lambda) = +1$, $B(b',\\lambda) = -1$. Compute $S = E(a,b)+E(a,b')+E(a',b)-E(a',b')$.",
     inputHint: "as an integer",
   },
   answer: {
     type: "numeric",
     value: S,
-    tolerance: 0.01,
+    tolerance: 0,
     incorrectFeedback: "Compute each of the four E terms first (each is just a product of two fixed ±1 outcomes), then combine with the CHSH signs.",
     nearMisses: [
       { value: 4, feedback: "4 adds the four correlators' magnitudes and drops their signs. Two of them are −1 here, and once those signs are carried through the combination the total is capped at 2." },

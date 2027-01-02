@@ -3,7 +3,7 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const synthesisEigenvalueFromTraceDet: NumericProblem = {
   meta: {
     slug: "synthesis-eigenvalue-from-trace-det",
-    title: "Synthesis: Eigenvalues From Trace and Determinant",
+    title: "Eigenvalues From Trace and Determinant",
     course: "mathematical-foundations",
     lesson: "quantum-mechanics/mathematical-foundations/mathematical-foundations-challenge",
     difficulty: "intermediate",
@@ -25,7 +25,7 @@ export const synthesisEigenvalueFromTraceDet: NumericProblem = {
     nearMisses: [
       { value: 1, feedback: "1 is the smaller root. Both roots come from the same factorization; the question asks for the larger." },
       { value: 4, feedback: "4 is the trace, the sum of both eigenvalues rather than one of them." },
-      { value: 2, feedback: "2 is the average of the two eigenvalues, which is where the characteristic parabola's vertex sits. The roots lie one unit either side of it." },
+      { value: 2, feedback: "2 is the average of the two eigenvalues, not either of them. One lies as far above 2 as the other lies below it, and the determinant fixes that distance." },
     ],
   },
   hints: [

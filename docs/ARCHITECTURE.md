@@ -231,9 +231,9 @@ side is route handlers only, and no layout or page calls `cookies()` or
   stored only after an emailed code proves the address. The page keeps the
   password until then; `api/auth/email` is told only that there is one.
 - **Invitations** (`components/account/AccountOffer.tsx`, `AccountPopup.tsx`,
-  `popupRule.ts`): one card after a second lesson or third problem, at most
-  twice ever, and a quiet line on `/progress` and `/review`. One "No thanks"
-  ends them all.
+  `FirstWorkInvite.tsx`, `popupRule.ts`): an offer in the page under the first
+  finished work, one card two finished things later, at most twice ever, and a
+  quiet line on `/progress` and `/review`. One "No thanks" ends them all.
 - **Email** (`lib/email/**`, `app/api/cron/daily`, `vercel.json`): every message
   except sign-in codes and the deletion warning needs a stored yes, and is
   claimed in `email_log` before it is sent.
@@ -290,8 +290,10 @@ answers are computed by the engine when the module loads, not typed.
 **Graders** (`lib/problems/validators/`) are pure functions on the typed string;
 nothing is evaluated as code. They load in the browser when first needed.
 
-- *Numeric*: a tolerance, absolute or relative, and optional `nearMisses` that
-  name a likely mistake.
+- *Numeric*: a decimal, or one fraction of plain numbers, multiples of pi and
+  square roots ("pi/4", "sqrt(2)/2"), which is shown back as the number graded.
+  A tolerance, absolute or relative, and optional `nearMisses` that name a
+  likely mistake.
 - *Conceptual*: phrase matching against groups of ideas, after notation is
   normalized, with guards against echoing the question. The contract is the
   header of `conceptual.ts`, and the tests run it over every problem.

@@ -19,23 +19,22 @@ export const dirichletKernelPeakHeight: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "The truncated momentum-eigenstate overlap $D_L(q)=\\sin(qL)/(\\pi q)$ has peak value $D_L(0)=L/\\pi$ (the removable-singularity limit at $q = 0$). What is $D_L(0)$ for a truncation half-width $L = 50$?",
+      "The truncated momentum-eigenstate overlap $D_L(q)=\\sin(qL)/(\\pi q)$ is written for $q\\neq0$: at $q=0$ it reads $0/0$. What value does $D_L(q)$ approach as $q\\to 0$ when $L=50$?",
     inputHint: "as a decimal",
   },
   answer: {
     type: "numeric",
     value: peakHeight,
     tolerance: 0.05,
-    incorrectFeedback: "Use $D_L(0) = L/\\pi$ directly with $L = 50$.",
+    incorrectFeedback: "Take the limit: near $q=0$, $\\sin(qL)\\approx qL$. Put that into the fraction with $L=50$.",
     nearMisses: [
       { value: 50, tolerance: 0.1, feedback: "50 is L, forgetting the $1/\\pi$. That factor is fixed by the kernel's normalization: its total area stays 1 for every L." },
       { value: 50 * Math.PI, tolerance: 0.2, feedback: "$\\pi$ multiplies rather than divides here: the kernel is $\\sin(qL)/(\\pi q)$, so $\\pi$ sits in the denominator." },
     ],
   },
   hints: [
-    { text: "As $q$→0, $\\sin(qL)/(\\pi q)\\to  L/\\pi$ (L'Hôpital, or the small-angle approximation sin(qL)≈qL)." },
-    { text: "So $D_L(0) = L/\\pi$." },
-    { text: "Compute $50/\\pi$." },
+    { text: "Near $q=0$, what is $\\sin(qL)$ approximately?" },
+    { text: "Put that into the fraction and see what cancels." },
   ],
   solution: {
     steps: [

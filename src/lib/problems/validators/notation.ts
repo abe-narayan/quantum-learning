@@ -85,6 +85,14 @@ export function canonicalizeNotation(text: string): string {
   // what follows it. Before lowercasing, which would turn Σ into σ.
   let out = text.replace(/∑|Σ(?=\s*[|(\[<_])/g, " sum ").toLowerCase().replace(/\$/g, " ");
 
+  // Subscripts typed without an underscore: "E0", "x1x2", "En", "ψ0". Of the
+  // letters only n, and not in a word or a unit ("in", "ln", "mn"). "2e5" is a
+  // number and "2x2" a size.
+  out = out.replace(
+    /(?<![a-zα-ω0-9_^\\])(?:(?:[a-zα-ορ-ω]\d)+|[b-hjkp-tv-zα-ορ-ω]n)(?![a-z0-9])/g,
+    (run) => run.replace(/(.)(.)/g, "$1_$2")
+  );
+
   // LaTeX wrappers first, so what is inside them is read like anything else.
   out = out.replace(/\\(left|right|big|bigg|hat|vec|mathrm|mathbf|mathcal|text|operatorname)(?![a-z])/g, "");
   out = tidy(out.replace(/\\[,;!:]/g, " "));

@@ -24,7 +24,7 @@ export const ionGateBudgetComputation: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 100,
+    tolerance: 0,
     incorrectFeedback: "Divide 2 seconds by 200 microseconds ($200\\times 10^{-6}$ seconds).",
     nearMisses: [
       { value: 0.01, tolerance: 0.0001, feedback: "0.01 divides the bare numbers 2 and 200 with the units ignored. Seconds and microseconds differ by a factor of a million." },

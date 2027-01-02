@@ -26,12 +26,12 @@ export const epistemicVsQuantumProbability: ConceptualProblem = {
       // hidden fact"), so an answer that only described quantum probability
       // satisfied the classical group too.
       {
-        phrases: ["classical ignorance", "epistemic", "ignorance about", "ignorance of a definite", "unknown but definite", "definite but unknown", "lack of knowledge", "don't know", "already has a definite", "incomplete knowledge", "reflects what we know", "what we know about"],
+        phrases: ["classical ignorance", "epistemic", "ignorance about", "ignorance of a definite", "unknown but definite", "definite but unknown", "lack of knowledge", "don't know", "already has a definite", "incomplete knowledge", "reflects what we know", "what we know about", "not knowing", "already decided", "is already", "already heads", "we dont know", "lack of information", "hidden from us", "value exists"],
         missingFeedback:
           "Deal with the ordinary case first. Say what a classical probability is a statement about, given that the coin under the cup has already landed.",
       },
       {
-        phrases: ["no definite state", "genuinely random", "not due to ignorance", "not reducible", "irreducible", "no hidden fact", "not a hidden fact", "indeterminate", "ontological", "amplitudes that interfere", "intrinsic", "fundamental randomness", "cannot be explained by ignorance", "not just ignorance", "interference"],
+        phrases: ["no definite state", "genuinely random", "not due to ignorance", "not reducible", "irreducible", "no hidden fact", "not a hidden fact", "indeterminate", "ontological", "amplitudes that interfere", "intrinsic", "fundamental randomness", "cannot be explained by ignorance", "not just ignorance", "interference", "real randomness", "truly random", "is fundamental", "built into nature", "no definite answer", "not set", "isnt either", "not either", "interfere", "add as amplitudes", "can cancel"],
         missingFeedback:
           "You have the classical side. Now say what is different about the quantum case, and be explicit about whether there is some settled fact underneath for the probability to be about.",
       },
@@ -46,18 +46,18 @@ export const epistemicVsQuantumProbability: ConceptualProblem = {
   },
   hints: [
     { text: "Ask what a classical probability is a statement about. If you could see further into the system, would the probability survive?" },
-    { text: "Now run that same test on the double-slit case: assume there is a definite fact about which slit the particle took, and compare what that assumption predicts against what the lesson computed." },
+    { text: "Now run that same test on the double slit: suppose each particle went through one definite slit and was unaffected by whether the other was open. The two one-slit probabilities would then add. The next lesson, From Classical to Quantum Probability, shows that they do not." },
     { text: "State the contrast as two claims about what each probability is a statement about, rather than as a claim about how complicated the system is." },
   ],
   solution: {
     steps: [
       { description: "Classical (epistemic) probability always describes ignorance about one definite, if unknown, underlying state." },
-      { description: "The double-slit numbers rule out one specific hidden fact, a definite which-slit path for each particle, because the classical sum of path probabilities fails. Quantum probability requires amplitudes that interfere." },
+      { description: "Suppose each particle goes through one definite slit and behaves the same there whether or not the other slit is open. Then the one-slit probabilities would add. The double-slit data show that they do not, so that picture is ruled out. Quantum probability comes from amplitudes that interfere." },
     ],
-    finalAnswer: "Epistemic probability = ignorance about a definite fact; quantum probability is not reducible to ignorance about a definite fact that is independent of the setup, such as a definite which-slit path.",
+    finalAnswer: "Epistemic probability is ignorance about a definite fact. Quantum probability comes from amplitudes that interfere, so it cannot be ignorance about which slit each particle used while the other slit has no effect on that particle.",
   },
   explanation: {
-    correctIdea: "Classical probability is always epistemic; quantum probability cannot be, at least for the which-path facts the double-slit data tests (Bell-type arguments extend this to local hidden variables).",
+    correctIdea: "Classical probability is ignorance about a definite fact. The double slit shows that quantum probability is not just ignorance about which slit: a definite-slit account survives only if both slits affect the particle, as in Bohmian mechanics, where a guiding wave passes through both. Bell-type experiments go further and rule out local hidden variables.",
     whyCorrect: "From Classical to Quantum Probability makes this distinction rigorous with a numerical contradiction.",
     whyWrong: ["Saying quantum probability is 'just more complicated ignorance' misses the point: it is a different kind of probability, not a harder version of the same kind."],
   },

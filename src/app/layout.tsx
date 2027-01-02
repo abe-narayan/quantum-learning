@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CountStay } from "@/components/layout/CountStay";
 import { KeepHistoryState } from "@/components/layout/KeepHistoryState";
 import { ScrollToHash } from "@/components/layout/ScrollToHash";
+import { SkipLink } from "@/components/layout/SkipLink";
 import { accountsEnabled } from "@/lib/accounts/config";
 import { AD_ADDRESS_SCRIPT } from "@/lib/adAddresses";
 import {
@@ -174,14 +175,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           data-exclude-hash="true"
           data-before-send="sqAd"
         />
-        {/* A page with a loading.tsx arrives as its loading line, with the page
-            itself hidden after the footer until React's inline script swaps the
-            two (B: and S: are React's own ids). Without JavaScript this shows the
-            page. In the first layer, because Tailwind hides [hidden] with
-            !important, and there the earliest layer wins. */}
-        <noscript>
-          <style>{'@layer theme{body>[id^="S:"]{display:block!important}template[id^="B:"]+*{display:none!important}main:has(>template[id^="B:"]){flex:none!important}footer{order:1}}'}</style>
-        </noscript>
         {/* Written here and not in `metadata.alternates`: a page that sets its
             own canonical URL replaces that whole object. */}
         <link rel="alternate" type="application/rss+xml" title="StudyQuantum changes" href="/feed.xml" />
@@ -191,13 +184,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
         />
-        {/* Above the nav (z-50), or the nav paints over it when focused. */}
-        <a
-          href="#main-content"
-          className="btn sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-60 focus:px-5 focus:py-4"
-        >
-          Skip to content
-        </a>
+        <SkipLink />
         <Navbar accounts={accountsEnabled()} />
         {/* `tabIndex={-1}` is what makes the skip link above actually skip.
             A fragment link to a non-focusable element only moves the scroll

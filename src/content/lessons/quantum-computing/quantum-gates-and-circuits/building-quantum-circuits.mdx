@@ -13,8 +13,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Building Quantum Circuits",
+  searchTitle: "GHZ State Circuit: Three Entangled Qubits",
   description:
-    "Composing the course's tools into a 3-qubit entangled circuit, built and analyzed from scratch.",
+    "A GHZ state is an equal superposition of 000 and 111. Build it with H and two CNOTs, then see what measuring one qubit does.",
   course: "quantum-gates-and-circuits",
   module: "building-quantum-circuits",
   order: 1,
@@ -44,7 +45,7 @@ Take the Bell-pair circuit, $H$ then CNOT, and add one more CNOT from qubit 0 to
 
 ## Building a three-qubit entangled state
 
-You make this state, called a GHZ state, with the Bell recipe plus one more CNOT. You check it one gate at a time, the way [Controlled Gates and CNOT](/lessons/quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot) checked SWAP.
+You make this state, called a GHZ state, with the Bell recipe plus one more CNOT. You check it one gate at a time, the way SWAP was checked in the lesson [Controlled Gates and CNOT](/lessons/quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot).
 
 ### The circuit
 
@@ -141,9 +142,9 @@ comes out is one *entangled* 3-qubit state, a long way from three
 independent copies of $|\psi\rangle$.
 </Callout>
 
-## Practice: the course challenge
+## Practice: a challenge on the lessons so far
 
-These five questions draw on nearly every lesson in this course. Work each one by hand first, then check it in the circuit builder below them.
+These five questions draw on the lessons so far. Work each one by hand first, then check it in the circuit builder below them.
 
 1. Starting from $|00\rangle$, design a circuit (a sequence of gates)
    that prepares $|\Psi^-\rangle=\frac{1}{\sqrt2}(|01\rangle-|10\rangle)$.
@@ -189,7 +190,7 @@ These five questions draw on nearly every lesson in this course. Work each one b
    $\tfrac{1}{\sqrt2}(|01\rangle+|10\rangle)$ and calls the minus sign
    "just a phase". It is not a global phase. $|\Psi^+\rangle$ and
    $|\Psi^-\rangle$ are orthogonal states, distinguishable with certainty by
-   Bob's superdense decode circuit, and they behave differently under
+   undoing the Bell circuit (CNOT, then H) and measuring, and they behave differently under
    $H\otimes H$. Global phase means an overall factor multiplying the
    *entire* state; a sign on one of two branches is a relative phase, and
    relative phases are physical. Say which qubit gets the $Z$, too. $Z$ on

@@ -21,12 +21,13 @@ export const whyGroundStateSecondOrderIsNegative: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["every other", "all m", "greater", "higher", "above the ground", "excited", "lowest energy"],
+        phrases: ["every other", "all m", "greater", "higher", "above the ground", "excited", "lowest energy", "lowest level", "is the lowest", "is lowest", "is the smallest", "smallest energy", "smallest level", "nothing below", "below all", "none below", "e0 - em", "all above"],
         missingFeedback:
           "Look at the levels being summed over. For this particular state, say where each of the remaining unperturbed energies sits relative to it.",
       },
       {
-        phrases: ["denominator", "negative", "each term"],
+        phrases: ["below zero", "less than zero", "non-positive", "nonpositive", "no term is positive", "no term of the sum is positive", "<= 0", "≤ 0", "negative or zero", "zero or negative", "negative in every", "negative denominator", "always negative", "strictly negative", "by a negative", "over a negative", "bottom is negative", "denominators are negative", "denominators are all negative", "denominators are all negitive", "term is negative", "terms are negative", "em is negative", "at most zero"],
+        anchors: { "<= 0": "The inequality typed in symbols is the sign of the sum.", "≤ 0": "The inequality typed in symbols is the sign of the sum." },
         missingFeedback:
           "You have the ordering of the levels. Now push it into the formula: say what sign the top and the bottom of one summand carry, and therefore what sign the whole sum has.",
       },
@@ -47,12 +48,12 @@ export const whyGroundStateSecondOrderIsNegative: ConceptualProblem = {
     steps: [
       { description: "Since 0 labels the ground state, $E_0^{(0)} < E_m^{(0)}$ for every other $m$, so the denominator $E_0^{(0)}-E_m^{(0)}$ is strictly negative in every term of the sum." },
       { description: "The numerator $|H'_{m0}|^2$ is a squared magnitude, always ≥0." },
-      { description: "Each term is therefore $(non-\\text{negative})/(\\text{negative}) \\le 0$, so the whole sum $E_0^{(2)} \\leq 0$." },
+      { description: "Each term is therefore a number $\\ge 0$ divided by a number $< 0$, so it is $\\le 0$, and so is the whole sum: $E_0^{(2)} \\leq 0$." },
     ],
     finalAnswer: "Every term in the sum has a negative denominator (since $E_0$ is the lowest energy) and a non-negative numerator, so $E_0^{(2)} \\leq 0$ always.",
   },
   explanation: {
-    correctIdea: "This is a general structural fact about second-order perturbation theory applied to the ground state, not something that needs checking case by case.",
+    correctIdea: "Every other level is higher than the ground level, so each denominator is negative and no term of the sum is positive, whatever $H'$ is.",
     whyCorrect: "Every other level lies above the ground level, which makes each denominator $E_0^{(0)}-E_m^{(0)}$ negative, and each numerator $|H'_{m0}|^2$ is at least zero. A sum of terms that are all zero or negative can't be positive.",
     whyWrong: ["This sign argument does not generalize to excited states. For $n > 0$, some $E_m^{(0)}$ lie below $E_n^{(0)}$ and some above, so $E_n^{(2)}$ can have either sign."],
   },

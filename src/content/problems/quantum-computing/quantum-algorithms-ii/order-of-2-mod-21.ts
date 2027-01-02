@@ -23,7 +23,7 @@ export const orderOf2Mod21: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     nearMisses: [
       { value: 3, feedback: "$2^3$ is 8 mod 21, not 1. The search has to continue past this exponent." },
       { value: 4, feedback: "$2^4$ is 16 mod 21. Still not back to 1, so keep multiplying." },
@@ -43,7 +43,7 @@ export const orderOf2Mod21: NumericProblem = {
   },
   explanation: {
     correctIdea: "Order-finding is direct trial multiplication for small N. The quantum speedup only matters once N is too large for this to be practical.",
-    whyCorrect: "Matches a direct trial-multiplication check exactly.",
+    whyCorrect: "The remainders run 2, 4, 8, 16, 11, 1, so the sixth power is the first to return to 1.",
     whyWrong: ["Stopping early (e.g. at $2^4 = 16\\bmod  21 = 16 \\ne 1$) and guessing $r = 4$ skips checking that the sequence hasn't actually returned to 1 yet."],
   },
 };

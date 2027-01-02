@@ -174,7 +174,7 @@ export function DensityMatrixExplorer() {
     ) : (
       <>
         The solid pair {psi(1)}, {psi(2)} and the dashed pair {chi(1)}, {chi(2)} use different states, and both give this{" "}
-        <i>ρ</i>.
+        <i>ρ</i>, so no measurement on the qubit can tell which pair was used.
       </>
     )
   ) : radius < 1e-6 ? (
@@ -183,8 +183,9 @@ export function DensityMatrixExplorer() {
     </>
   ) : (
     <>
-      <i>ρ</i> is the balance point of {psi(1)}, with weight {weight.toFixed(2)}, and {psi(2)}, with weight{" "}
-      {(1 - weight).toFixed(2)}. It lies {radius.toFixed(2)} of the way from the center to the rim.
+      The weight is the chance that a state was prepared: here {psi(1)} with {weight.toFixed(2)}, otherwise {psi(2)}.{" "}
+      <i>ρ</i> describes the qubit when you aren’t told which. It is their balance point, {radius.toFixed(2)} of the way
+      from the center to the rim.
     </>
   );
 

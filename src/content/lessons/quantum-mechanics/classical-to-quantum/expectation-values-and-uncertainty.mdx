@@ -10,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Expectation Values and Uncertainty",
+  searchTitle: "Quantum Expectation Values and Uncertainty",
   description:
-    "Averages, spreads, and a proof that ΔA ΔB is at least half the size of the average commutator.",
+    "The expectation value is the average of many measurements, the uncertainty their standard deviation. The uncertainty relation is proved.",
   course: "classical-to-quantum",
   module: "expectation-values-and-uncertainty",
   order: 1,
@@ -88,6 +89,10 @@ the state from $|0\rangle$ to $|1\rangle$ and watch both change.
 <SpinOutcomes />
 
 ### Setting up the derivation
+
+Two pieces of notation: the commutator $[A,B]=AB-BA$ is zero when the order
+of $A$ and $B$ does not matter, and the anticommutator $\{A,B\}=AB+BA$ is the
+same with a plus sign.
 
 Let $A,B$ be Hermitian, and define the *shifted* operators
 $\tilde A = A - \langle A\rangle I$, $\tilde B = B - \langle B\rangle I$
@@ -180,7 +185,7 @@ and the inequality places no restriction at all. Both observables *can*
 be made simultaneously as sharp as you like (and in finite dimensions, or
 whenever the spectra are purely discrete, simultaneous eigenstates of both
 exist; with continuous spectra the eigenstates can fail to live in the
-Hilbert space at all, which
+Hilbert space at all, which the lesson
 [Continuous Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space)
 takes up properly). Uncertainty trade-offs come from **non-commuting**
 observables, so not every pair has one.
@@ -188,8 +193,10 @@ observables, so not every pair has one.
 ## The position-momentum uncertainty relation
 
 The familiar position-momentum uncertainty principle, $\Delta x\,\Delta p
-\ge \hbar/2$, is this relation with $[x,p]=i\hbar$ substituted in (the
-commutator is introduced properly in the Position and Momentum lesson).
+\ge \hbar/2$, is this relation with $[x,p]=i\hbar$ substituted in (that
+commutator is the subject of the Position and Momentum lesson). Here $\hbar$
+(“h-bar”) is Planck's constant divided by $2\pi$, about
+$1.055\times10^{-34}$ J s.
 Substituting gives $\Delta x\,\Delta p \ge \tfrac12|i\hbar| = \hbar/2$,
 with no further physics required.
 

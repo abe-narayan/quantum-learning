@@ -12,6 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Quantum Circuit Notation",
+  searchTitle: "How to Read Quantum Circuit Diagrams",
   description:
     "How to read and draw circuit diagrams, and how each one turns into a product of matrices.",
   course: "quantum-gates-and-circuits",
@@ -84,7 +85,7 @@ The three-wire circuit below has one of each kind of symbol.
 ### From diagram to operator expression
 
 A circuit is read left to right, but the corresponding operator product,
-as established in [Building Qubit Circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits), is written
+as established in [the lesson on building qubit circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits), is written
 and multiplied **right to left**: the leftmost box in the diagram is the
 rightmost (first-applied) operator in the product. If qubit 0 gets an $H$
 while qubit 1 does nothing, that single column is the operator
@@ -96,7 +97,7 @@ $$
 \text{full circuit} = \text{CNOT} \cdot (H\otimes I)
 $$
 
-This is the right-to-left composition rule from [Building Qubit Circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits). The operators combine as they did there, and the new
+This is the right-to-left composition rule from [the lesson on building qubit circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits). The operators combine as they did there, and the new
 step is reading them off a picture.
 
 ### Following a circuit step by step
@@ -127,7 +128,7 @@ leaves behind.
 <QuantumStateDisplay state={afterH} label="After column 1: $H$ on qubit 0" />
 <QuantumStateDisplay state={afterCnot} label="After column 2: CNOT(0, 1)" />
 
-That final state is the one [Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors) showed can't be factored. You'll meet it by name in [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement).
+The lesson [Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors) showed that this final state can't be factored. You'll meet it by name in [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement).
 
 ## What a circuit determines
 
@@ -317,7 +318,7 @@ product, needed to keep the dimensions consistent.
    Run the identical circuit on $|00\rangle$ and you get
    $\tfrac{1}{\sqrt2}(|00\rangle+|11\rangle)$. Feeding this one circuit the
    four basis inputs gives four different Bell states, and the input alone
-   decides which. That is why [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) can call this circuit
+   decides which. That is why the lesson [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) can call this circuit
    "the Bell state preparation circuit" without ambiguity while still
    producing all four.
 
@@ -339,6 +340,6 @@ product, needed to keep the dimensions consistent.
   gates; a dot-to-$\oplus$ connection is a controlled operation; blank
   space means an implicit identity.
 - A circuit's diagram order (left to right) and its operator-product order
-  (right to left) are inverses of each other, the same rule from [Building Qubit Circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits), just applied to pictures.
+  (right to left) are inverses of each other, the same rule from [the lesson on building qubit circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits), just applied to pictures.
 - Each column of simultaneous single-qubit gates is a tensor product of
   those gates (with identity filling in untouched wires).

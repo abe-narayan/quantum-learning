@@ -10,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "The Schrödinger Equation in Position Space",
+  searchTitle: "Time-Dependent Schrödinger Equation in 1D",
   description:
-    "From the abstract equation for |ψ⟩ to a differential equation for ψ(x).",
+    "The Schrödinger equation for a particle on a line says how ψ(x,t) changes in time. Derived here, with the time-independent form.",
   course: "wave-mechanics",
   module: "the-schrodinger-equation-in-position-space",
   order: 1,
@@ -101,7 +102,7 @@ unitarity, given the choice $H=\hat p^2/2m+V$.
 
 ### Stationary states in position space
 
-[Stationary States](/lessons/quantum-mechanics/classical-to-quantum/stationary-states) showed that energy
+The lesson [Stationary States](/lessons/quantum-mechanics/classical-to-quantum/stationary-states) showed that energy
 eigenstates evolve by a pure phase, $|\psi(t)\rangle =
 e^{-iEt/\hbar}|\psi(0)\rangle$, with $|\psi(t)\rangle$'s *probabilities*
 exactly constant in time. In position space, this means: if $\psi_n(x)$
@@ -118,11 +119,23 @@ equation, and $|\psi(x,t)|^2=|\psi_n(x)|^2$ for all $t$. The Infinite
 Square Well and Harmonic Oscillator lessons check this stationarity
 numerically and build on it.
 
+<ExternalFigure
+  src="/images/photos/co-ellipse.webp"
+  width={841}
+  height={524}
+  alt="A blue surface seen at a slant, with an oval ring of tall pointed cones, one cone off center inside it, a few outside, and low ring-shaped ripples"
+  caption="Look for the ripples inside the ring of tall cones. The cones are cobalt atoms on copper; the ripples are electron waves. A false-color 3D drawing of scanning tunneling microscope data. The fence leaks, so this is not a single eigenstate."
+  title="Co ellipse"
+  credit="J. A. Stroscio, R. J. Celotta, S. R. Blankenship and F. M. Hess / NIST"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Co_ellipse.png"
+  license="Public domain (U.S. federal government work)"
+/>
+
 ## Curvature and kinetic energy
 
 The kinetic term $-\frac{\hbar^2}{2m}\psi''$ measures curvature: a
 sharply-curving <Term id="wavefunction">wavefunction</Term> (large $|\psi''|$) carries large kinetic
-energy. [Momentum Space and the Fourier Transform](/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform) showed that a tightly localized
+energy. The lesson [Momentum Space and the Fourier Transform](/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform) showed that a tightly localized
 wavefunction has broad, high-momentum Fourier content, and here the same fact
 appears in the equation. The potential term is simpler: it weights each
 position by the potential energy a classical

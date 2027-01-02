@@ -46,7 +46,7 @@ export const balmerAlphaTransitionEnergy: NumericProblem = {
     finalAnswer: "≈1.89 eV",
   },
   explanation: {
-    correctIdea: "This is the well-known Balmer-alpha line (visible red light, 656 nm), computed directly from $E_{3} - E_{2}$ rather than looked up.",
+    correctIdea: "This is the Balmer-alpha line, red light of wavelength 656 nm.",
     whyCorrect: "The photon carries off the energy the atom loses, $E_3 - E_2$. With $E_n = -13.6\\,\\text{eV}/n^2$ that is $13.6\\,(1/4 - 1/9) \\approx 1.89$ eV.",
     whyWrong: ["Subtracting in the wrong order $(E_{2}-E_{3})$ gives a negative number, which isn't a physical emitted-photon energy."],
   },

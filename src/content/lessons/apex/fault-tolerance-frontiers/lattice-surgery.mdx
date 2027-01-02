@@ -8,6 +8,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Lattice Surgery",
+  searchTitle: "Lattice Surgery: CNOT on Surface Codes",
   description:
     "How merging and splitting two surface-code patches gives a logical CNOT.",
   course: "fault-tolerance-frontiers",
@@ -45,8 +46,8 @@ fault-tolerant logical gate is a **transversal** one: apply the identical
 physical gate to each corresponding physical qubit of one or more code
 blocks, so that a single physical fault touches only one physical qubit of
 the operation and can never spread uncontrollably across it. Within *one*
-patch the logical operators of Surface Codes in Depth already work this
-way for *single*-qubit gates. $X_L$ and $Z_L$ are physical Pauli strings,
+patch the logical operators in the lesson Surface Codes in Depth already
+work this way for *single*-qubit gates. $X_L$ and $Z_L$ are physical Pauli strings,
 applied qubit by qubit along a path between two opposite boundaries of the
 patch, and a single physical error still hits the string in only one
 place.
@@ -101,7 +102,7 @@ each vertical strings running top-to-bottom through their own patch.
 
 <Callout type="note">
 A naming difference from the literature is the single most common source
-of confusion here. Surface Codes in Depth put $Z$-type stabilizers
+of confusion here. The lesson Surface Codes in Depth put $Z$-type stabilizers
 on vertices and $X$-type on faces; much of the published work
 (Kitaev's original toric code, and Horsman et al. on surgery) runs the
 dual assignment, $X$ on vertices and $Z$ on faces. Nothing physical
@@ -363,7 +364,8 @@ Merges and splits take time and chip area.
 Surgery is still the right mechanism, but logical two-qubit gates are not
 free once you have patches. Surgery reaches every Clifford gate, but that
 is not every gate.
-[Magic States and Distillation](/lessons/apex/fault-tolerance-frontiers/magic-states-and-distillation)
+The next lesson,
+[Magic States and Distillation](/lessons/apex/fault-tolerance-frontiers/magic-states-and-distillation),
 takes up the one surgery can't reach, a non-Clifford gate like $T$, and the
 distillation protocol that manufactures it fault-tolerantly from many noisy
 copies.
@@ -561,7 +563,7 @@ definite beforehand is never randomized by the merge.
 
    </details>
 
-4. Surface Codes in Depth argued that surface codes are hardware-friendly
+4. The lesson Surface Codes in Depth argued that surface codes are hardware-friendly
    because every stabilizer is local. Explain precisely why lattice
    surgery inherits that same property, and does not reintroduce a
    long-range requirement through the back door.

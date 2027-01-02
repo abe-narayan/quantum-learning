@@ -55,9 +55,12 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "superposition",
     title: "Superposition",
     definition:
-      "A quantum system's state can be a weighted combination of basis states, written with complex amplitudes rather than classical probabilities. That is what lets contributions cancel as well as add, and most of quantum theory builds on it.",
+      "A quantum system's state can be a weighted combination of basis states, written with complex amplitudes rather than classical probabilities. That is what lets contributions cancel as well as add, and most of quantum theory builds on it. For example, measuring $(|0\\rangle + |1\\rangle)/\\sqrt{2}$ gives 0 half the time and 1 half the time. It is still not the same as a qubit already set to 0 or 1 that you have not looked at. Apply a Hadamard gate (a standard one-qubit operation) before measuring: this state then gives 0 every time, while the unseen 0 or 1 still gives half and half.",
     pillar: "quantum-mechanics",
-    lessonSlugs: ["quantum-mechanics/classical-to-quantum/superposition-interference-and-phase"],
+    lessonSlugs: [
+      "quantum-computing/qubits-and-quantum-states/what-is-a-qubit",
+      "quantum-mechanics/classical-to-quantum/superposition-interference-and-phase",
+    ],
     prerequisiteIds: [],
   },
   {
@@ -66,14 +69,17 @@ export const CONCEPT_NODES: ConceptNode[] = [
     definition:
       "Measurement returns exactly one outcome from a state that held several, with probability given by the squared magnitude of that outcome's amplitude (the Born rule). An ideal projective measurement also leaves the system in the state matching what was seen, so an immediate repeat returns the same answer.",
     pillar: "quantum-mechanics",
-    lessonSlugs: ["quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized"],
+    lessonSlugs: [
+      "quantum-computing/qubits-and-quantum-states/measurement-and-probability",
+      "quantum-mechanics/operators-observables-measurement/the-measurement-postulate-generalized",
+    ],
     prerequisiteIds: ["superposition"],
   },
   {
     id: "phase-interference",
     title: "Phase & Interference",
     definition:
-      "Complex amplitudes carry a phase, so contributions to the same outcome can reinforce or cancel before the Born rule squares them, leaving that outcome more or less likely than either contribution alone. It is the mechanism nearly every quantum algorithm exploits for advantage.",
+      "A complex amplitude has a size and an angle, called its phase, so contributions to the same outcome can reinforce or cancel before the Born rule squares them, leaving that outcome more or less likely than either contribution alone. It is the mechanism nearly every quantum algorithm exploits for advantage.",
     pillar: "quantum-mechanics",
     lessonSlugs: [
       "quantum-mechanics/classical-to-quantum/why-complex-amplitudes",
@@ -283,7 +289,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "noise-decoherence",
     title: "Noise & Decoherence",
     definition:
-      "No qubit is ever isolated. It leaks what it holds into its surroundings, over a timescale $T_1$ for energy and $T_2$ for phase. Both are described by Kraus-operator channels acting on its Bloch vector: dephasing pulls it in toward the vertical axis, and relaxation pulls it toward the $|0\\rangle$ pole.",
+      "No qubit is ever isolated. It leaks what it holds into its surroundings, over a timescale $T_1$ for energy and $T_2$ for phase. On the Bloch sphere, dephasing pulls the qubit's arrow in toward the vertical axis and relaxation pulls it toward the $|0\\rangle$ pole; both are written with Kraus operators.",
     pillar: "quantum-hardware",
     lessonSlugs: [
       "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
@@ -572,7 +578,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "magic-state-distillation",
     title: "Magic-State Distillation",
     definition:
-      "The Eastin-Knill theorem rules out a universal transversal gate set on any error-detecting code, and on a 2D topological code like the surface code the Bravyi-König theorem confines every locality-preserving logical gate to the Clifford group. Universal fault-tolerant computation therefore injects a non-Clifford 'magic state' via a Clifford-only teleportation-style circuit; distillation protocols (e.g. 15-to-1) consume many noisy copies to output fewer copies at cubically suppressed error, making the injected resource affordable.",
+      "A magic state is a specially prepared qubit state that a circuit uses up to perform a gate the code cannot do directly. Distillation makes clean ones from many noisy ones. The Eastin-Knill theorem rules out a universal transversal gate set on any error-detecting code, and on a 2D topological code like the surface code the Bravyi-König theorem confines every locality-preserving logical gate to the Clifford group. Universal fault-tolerant computation therefore injects a non-Clifford 'magic state' via a Clifford-only teleportation-style circuit; distillation protocols (e.g. 15-to-1) consume many noisy copies to output fewer copies at cubically suppressed error, making the injected resource affordable.",
     pillar: "apex",
     lessonSlugs: [
       "quantum-computing/quantum-gates-and-circuits/universal-quantum-computation",
@@ -601,7 +607,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "qma-quantum-verification",
     title: "QMA & Quantum Verification",
     definition:
-      "QMA (Quantum Merlin-Arthur) is the quantum analogue of NP: a language is in QMA if YES instances have some polynomial-size quantum witness accepted with probability $\\ge 2/3$ by a polynomial-time verifier circuit, while every possible witness for a NO instance is accepted with probability $\\le 1/3$. The obvious way to amplify that gap is to send several independent copies of the witness, because no-cloning means a quantum witness cannot be duplicated the way a classical certificate can; Marriott and Watrous later showed the gap can in fact be amplified from a single copy.",
+      "QMA (Quantum Merlin-Arthur) is the quantum analogue of NP: a language is in QMA if YES instances have some polynomial-size quantum witness accepted with probability $\\ge 2/3$ by a polynomial-time verifier circuit, while every possible witness for a NO instance is accepted with probability $\\le 1/3$. A verifier cannot copy a quantum witness the way it can copy a classical certificate (no-cloning), so the obvious way to widen that gap is to ask for several independent copies of the witness; Marriott and Watrous later showed the gap can in fact be widened from a single copy.",
     pillar: "apex",
     lessonSlugs: ["apex/quantum-complexity-theory/qma-and-quantum-verification"],
     prerequisiteIds: ["bqp-oracle-complexity"],
@@ -663,7 +669,7 @@ export const CONCEPT_NODES: ConceptNode[] = [
     id: "noise-aware-resource-estimation",
     title: "Noise-Aware Compilation & Resource Estimation",
     definition:
-      "Compiling a circuit for real hardware layers two costs onto its logical gate count: SWAP-network routing overhead from limited qubit connectivity, and a choice among equal-SWAP-count mappings that routes the heaviest gate load through a device's best-calibrated qubits and couplers. That second choice alone can shift overall circuit success probability by several percentage points without changing the gate count.",
+      "Compiling a circuit for real hardware layers two costs onto its logical gate count: SWAP-network routing overhead from limited qubit connectivity, and a choice of mapping that routes the heaviest gate load through a device's best-calibrated qubits and couplers. That second choice alone can shift overall circuit success probability by several percentage points without changing the gate count.",
     pillar: "apex",
     lessonSlugs: ["apex/simulation-and-compilation-frontiers/noise-aware-compilation-and-resource-estimation"],
     prerequisiteIds: ["clifford-t-synthesis", "qubit-control", "noise-decoherence"],

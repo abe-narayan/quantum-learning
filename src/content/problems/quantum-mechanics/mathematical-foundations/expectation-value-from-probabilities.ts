@@ -15,7 +15,7 @@ export const expectationValueFromProbabilities: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Using the same setup as the Born rule problem (eigenvalues $+1,-1$, with $P(+1)=0.36$ and $P(-1)=0.64$), compute the expectation value $\\langle A\\rangle$.",
+      "An observable $A$ has eigenvalues $+1$ and $-1$. In a certain state they occur with probabilities $P(+1)=0.36$ and $P(-1)=0.64$. Compute the expectation value $\\langle A\\rangle$.",
     inputHint: "as a decimal",
   },
   answer: {

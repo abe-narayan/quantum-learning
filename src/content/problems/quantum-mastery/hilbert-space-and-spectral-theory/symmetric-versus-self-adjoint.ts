@@ -23,17 +23,6 @@ export const symmetricVersusSelfAdjoint: ConceptualProblem = {
     requiredConceptGroups: [
       {
         phrases: [
-          "domain of the adjoint",
-          "adjoint's domain",
-          "domain of A dagger",
-          "adjoint has its own domain",
-          "where the adjoint lives",
-        ],
-        missingFeedback:
-          "Symmetry is checked on the vectors $A$ itself is defined on, and nothing more. Self-adjointness compares that collection with a second one belonging to $A^{\\dagger}$. Name the standard word for such a collection; it is the word your answer is missing.",
-      },
-      {
-        phrases: [
           "domains are equal",
           "domains must be equal",
           "domains coincide",
@@ -43,12 +32,27 @@ export const symmetricVersusSelfAdjoint: ConceptualProblem = {
           "both domains",
           "domains agree",
           "the same set of vectors",
+          ")=D(A)",
+          "adjoint must have the same",
+          "adjoint has the same",
+          "must equal the domain",
+          "domain must equal",
+          "equality of domains",
+          "equality including domains",
+          "domains to be identical",
+          "needs them to be identical",
+          "identical domain",
+          "match exactly",
+          "not be defined on more vectors",
+          "cant be defined on more vectors",
+          "=D(A*)",
+          "=D(A†)",
         ],
         missingFeedback:
-          "You have named the two collections but not the relation required between them. Containment one way round is what symmetry already gives you. Self-adjointness demands more than that; say exactly how much more.",
+          "Symmetry is checked on the vectors $A$ itself is defined on, and nothing more. Self-adjointness compares that collection with a second one belonging to $A^{\\dagger}$. Name the standard word for such a collection, and say exactly what relation the two must have.",
       },
       {
-        phrases: ["finite", "matrix", "automatic", "whole space", "entire space"],
+        phrases: ["finite", "matrix", "matrices", "automatic", "whole space", "entire space", "full space", "everywhere", "all vectors", "every vector", "all of c"],
         missingFeedback:
           "You have the extra condition. Now say why nobody ever meets it in a linear algebra course: on what set of vectors is an operator in n dimensions defined, and on what set is its adjoint?",
       },
@@ -83,7 +87,7 @@ export const symmetricVersusSelfAdjoint: ConceptualProblem = {
   },
   explanation: {
     correctIdea:
-      "The lesson's central distinction: symmetry is a one-domain boundary-term calculation, self-adjointness is a two-domain equality, and only the latter guarantees the physics (real spectrum, unitary time evolution) that Hermitian Operators proved for matrices.",
+      "Symmetry is a boundary-term calculation on one domain, and self-adjointness is an equality of two domains. Only the second guarantees the physics (real spectrum, unitary time evolution) that the lesson Hermitian Operators proved for matrices.",
     whyCorrect:
       "Symmetry constrains $A$ only on the vectors it is defined for; self-adjointness additionally pins down where $A^{\\dagger}$ is defined, and containment one way round is not enough. The half-line momentum operator shows the gap is real: it is symmetric, its deficiency indices are unequal, and no choice of domain repairs it.",
     whyWrong: [

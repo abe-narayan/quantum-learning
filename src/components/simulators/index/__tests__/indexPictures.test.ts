@@ -33,6 +33,8 @@ describe("the simulators index", () => {
   it("shows every registered simulator once, three to a group", () => {
     expect(items.map((item) => item.id).sort()).toEqual(SIMULATORS.map((s) => s.id).sort());
     for (const group of PLATE) expect(group.items).toHaveLength(3);
+    // "Next:" on a simulator page follows the registry, so the two orders are one.
+    expect(items.map((item) => item.id)).toEqual(SIMULATORS.map((s) => s.id));
   });
 
   it("keeps an anchor for every registry group", () => {

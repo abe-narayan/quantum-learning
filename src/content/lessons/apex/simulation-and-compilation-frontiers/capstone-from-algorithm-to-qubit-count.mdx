@@ -60,8 +60,9 @@ export const factoryShareOfTotal = factoryQubits / totalPhysicalQubits;
 
 export const lessonMeta = {
   title: "Capstone: From Algorithm to Qubit Count",
+  searchTitle: "From Algorithm to Physical Qubit Count",
   description:
-    "One toy molecular simulation, taken from its circuit to a physical-qubit estimate.",
+    "An algorithm's physical qubits, estimated in four stages: classical check, T gates, routing, error correction. Done for a toy circuit.",
   course: "simulation-and-compilation-frontiers",
   module: "capstone-from-algorithm-to-qubit-count",
   order: 6,
@@ -137,14 +138,14 @@ chosen small enough to work by hand while still using every stage.
 
 ### Stage 1: is this classically simulable at all?
 
-Before compiling anything, ask the first and often skipped question from When
-Classical Simulation Works: *can a classical computer already do this?* A state vector
+Before compiling anything, ask the first and often skipped question from the lesson
+When Classical Simulation Works: *can a classical computer already do this?* A state vector
 for **{toyQubitCount}** qubits has
 **{hilbertSpaceDimension}** complex amplitudes.
 That is trivially simulable, well within what a laptop does
 in microseconds for any circuit depth. **A quantum computer would be the
-wrong tool for this toy circuit.** The published estimates in Quantum
-Simulation of Molecules, for active spaces of dozens to hundreds of qubits,
+wrong tool for this toy circuit.** The published estimates in the lesson
+Quantum Simulation of Molecules, for active spaces of dozens to hundreds of qubits,
 are the ones that cross this boundary. This circuit stays on the trivial side
 so that every later number can be checked by hand.
 
@@ -176,7 +177,7 @@ With **{totalTwoQubitGates}** two-qubit gates, the circuit has
 
 ### Stage 3: routing overhead
 
-Noise-Aware Compilation and Resource Estimation showed that a device's
+The lesson [Noise-Aware Compilation and Resource Estimation](/lessons/apex/simulation-and-compilation-frontiers/noise-aware-compilation-and-resource-estimation) showed that a device's
 limited connectivity, not an idealized fully-connected graph, forces a
 compiler to insert extra SWAP gates before a logical two-qubit gate
 between non-adjacent qubits can execute. Two qubits that share a coupler
@@ -208,17 +209,6 @@ $$
 Routing alone nearly doubled the count, from {rawTotalGateCount} to
 **{routedTotalGateCount}**, before any fault tolerance.
 
-<PredictBeforeReveal
-  question="Stage 4 turns those 3100 routed gates into a physical-qubit count. The algorithm itself needs only 2 logical qubits. Before working through the four steps, predict how many physical qubits the fault-tolerant version demands once code distance and the magic-state factory are both accounted for."
-  options={[
-    { label: "A few dozen", value: "few-dozen" },
-    { label: "A few hundred", value: "few-hundred" },
-    { label: "Thousands", value: "thousands-factory" },
-  ]}
-  correctValue="thousands-factory"
-  explanation="The 2 logical qubits themselves need only a few hundred physical data-plus-ancilla qubits, two surface-code patches at the distance Step (b) will select. But keeping a T-gate-hungry circuit supplied with magic states needs a separate distillation factory built from many more patches than that, and Step (d) below shows that factory alone dominating the final total: thousands of qubits where the 'algorithm' asked for 2."
-/>
-
 ### Stage 4: fault-tolerance overhead
 
 The fault-tolerance capstone derived a four-step pipeline from "$N_T$ T gates, $N_2$
@@ -232,13 +222,13 @@ there:
 **Step (a), per-gate error budget (union bound):**
 
 $$
-p_L^{\text{target}} = \frac{0.01}{3100} \approx 3.226\times10^{-6},
+p_L^{\text{target}} = \frac{0.01}{3100} \approx 3.226\times10^{-6}.
 $$
 
 This budget is tighter than the fault-tolerance capstone's
 $1.667\times10^{-5}$, because more gates all have to succeed.
 
-**Step (b), code distance from the threshold scaling law.** At the
+**Step (b), code distance from the distance-scaling law.** At the
 same operating point that capstone used, $p = p_{\mathrm{th}}/10$ so
 $p/p_{\mathrm{th}} = 0.1$:
 
@@ -254,8 +244,8 @@ Checking: the achieved logical error rate is
 **{formatPower(achievedLogicalErrorRate, 4)}**, comfortably under the
 {formatPower(perGateBudget, 4)} target.
 
-**Step (c), magic-state factory sizing.** Magic States and
-Distillation's $35\,p_{\text{in}}^3$ formula, applied at
+**Step (c), magic-state factory sizing.** The $35\,p_{\text{in}}^3$ formula
+of the lesson Magic States and Distillation, applied at
 $p_{\text{in}} = p = 0.001$ exactly as before:
 
 $$
@@ -290,6 +280,11 @@ $$
 \text{factory} = 15\times241 = 3615.
 $$
 
+This is the fault-tolerance capstone's simplifying choice, one full-distance
+patch for each of the $15$ input states. Real designs run parts of a factory
+at smaller distances, so the factory's share of the total depends on this
+simple model.
+
 Summing all three gives the pipeline's output:
 
 $$
@@ -318,6 +313,17 @@ $15/(15+L)$ relationship derived there, evaluated at a smaller $L$.
 The factory is about {(factoryQubits / computeQubits).toFixed(1)} times the
 data and ancilla qubits put together. Every qubit in it exists to
 manufacture $600$ T states, and none holds the algorithm's data.
+
+<PredictBeforeReveal
+  question="A better router cuts the overhead from 2.5× to 1.5×, so 3100 gates become 2100. How many of the 4097 physical qubits does that save?"
+  options={[
+    { label: "About 1,400, a third", value: "third" },
+    { label: "A few hundred", value: "few-hundred" },
+    { label: "None", value: "none" },
+  ]}
+  correctValue="none"
+  explanation="The code distance comes from the logarithm of the gate count and moves in odd steps. 2100 gates need $d\ge 9.64$, so $d$ is still 11, and every patch and the factory stay as they were."
+/>
 
 The distance, and with it every patch, moves in whole steps. Routing that
 costs less leaves it where it is:
@@ -424,7 +430,7 @@ the qubit budget lives, and most of the uncertainty flagged above.
 **Skipping Stage 1 and jumping straight to compiling.** A circuit that is
 already classically simulable, like the $2$-qubit toy here, gains nothing
 from the remaining
-three stages except pedagogical value. When Classical Simulation
+three stages except pedagogical value. The lesson When Classical Simulation
 Works exists precisely so this check happens *first*, before any
 compilation effort is spent on a circuit that never needed a quantum
 computer at all.

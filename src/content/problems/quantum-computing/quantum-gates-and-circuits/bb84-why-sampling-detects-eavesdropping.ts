@@ -22,39 +22,20 @@ export const bb84WhySamplingDetectsEavesdropping: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["random sample", "random subset", "random positions", "chosen at random", "picked at random", "selected at random", "randomly chosen", "randomly picked", "randomly selected", "random choice", "unpredictab", "cannot predict", "cannot know which", "cannot know in advance", "can not predict", "does not know which", "could not know", "no way to know which", "after transmission", "after the qubits"],
+        phrases: ["random subset", "random positions", "chosen at random", "picked at random", "selected at random", "randomly chosen", "randomly picked", "randomly selected", "random choice", "unpredictab", "cannot predict", "cannot know which", "cannot know in advance", "can not predict", "does not know which", "could not know", "no way to know which", "after transmission", "after the qubits", "cant predict", "cant guess", "cannot guess", "cant avoid", "cannot avoid", "doesnt know which", "cant know which", "no way to target", "sample is random", "positions are random", "random spots", "random part", "random bits", "choose random", "chooses random", "after sending"],
         missingFeedback:
           "Eve may attack some qubits and leave others alone. Say how Alice and Bob pick the positions they compare, and why she cannot steer her errors around them.",
       },
       {
-        phrases: ["representative sample", "representative", "statistically reflect", "statistic", "estimate the error rate", "estimate the error", "estimate", "with high confidence", "confidence", "a large enough sample", "law of large numbers"],
+        phrases: ["representative sample", "representative", "statistically reflect", "statistic", "estimate the error rate", "estimate the error", "estimate", "with high confidence", "confidence", "a large enough sample", "law of large numbers", "gives the error rate", "give the error rate", "tells them the error rate", "match the error rate", "matches the error rate", "show up there", "show up in the sample", "show up in the test", "land in the test", "with high probability", "in the rest", "about the rest", "tells you the error", "will be wrong", "overall"],
         missingFeedback:
           "You have said how the positions are chosen. Now say what the sample buys them: what can they work out about the bits they never checked, and how sure can they be of it?",
       },
-      {
-        phrases: [
-          "discard the sample",
-          "discard",
-          "sacrificed bits",
-          "sacrific",
-          "thrown away",
-          "throw away",
-          "never used",
-          "not used as key",
-          "remaining key stays secret",
-          "rest of the key",
-          "remaining bits",
-          "unused portion stays private",
-          "never revealed",
-        ],
-        missingFeedback:
-          "You have explained why a sample tracks the true error rate. The other half is why it costs nothing: say what happens to the positions Alice and Bob read out over the public channel, and whether any of them survives into the final key.",
-      },
     ],
     incorrectFeedback:
-      "'Checking some bits is faster' is a cost argument rather than a correctness one. Three things have to hold: an eavesdropper cannot know beforehand which positions will be checked, so the checked ones tell you about the rest, and the bits compared in public are harmless afterwards.",
+      "'Checking some bits is faster' is a cost argument rather than a correctness one. Two things have to hold: an eavesdropper cannot know beforehand which positions will be checked, and what is found there has to tell you about the positions nobody checked.",
     partialFeedback:
-      "Some of it is there. Check all three: how the compared positions are picked, what they therefore tell you about the rest, and what becomes of the positions you compared in public.",
+      "Some of it is there. Check both: how the compared positions are picked, and what they therefore tell you about the rest.",
     modelAnswers: [
       "The positions to compare are chosen at random after the qubits have arrived, so Eve cannot arrange for her disturbance to fall outside them. The error rate in the sample is then a reliable estimate of the error rate in the rest of the key, and the sampled bits are discarded, so revealing them costs no secrecy.",
       "Eve cannot know which positions will be compared, so a large enough random sample statistically reflects the whole key even if she attacked only some of the qubits, and since those bits are thrown away afterwards the rest of the key stays secret.",

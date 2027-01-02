@@ -25,7 +25,7 @@ export const oxygen2pElectronCount: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "8 total, minus 2 (1s) minus 2 (2s), leaves the 2p count.",
     nearMisses: [
       { value: 6, feedback: "6 is the 2p subshell's full capacity, not oxygen's occupancy of it. Only 4 electrons are left once 1s and 2s are filled." },
@@ -46,7 +46,7 @@ export const oxygen2pElectronCount: NumericProblem = {
     finalAnswer: "4 (configuration $1s^{2}2s^{2}2p^{4}$, matching oxygen's known configuration)",
   },
   explanation: {
-    correctIdea: "This applies the worked example's carbon method to a different atom, using only the shell-filling logic (no lookup table needed).",
+    correctIdea: "Oxygen's eight electrons fill $1s$ and $2s$ with two each, which leaves four for $2p$.",
     whyCorrect: "$1s^{2}2s^{2}2p^{4}$ is oxygen's standard electron configuration, reproduced here purely from the fill-lowest-shells-first method.",
     whyWrong: ["Forgetting that 1s and 2s are already full before 2p starts filling would misallocate the remaining electron count."],
   },

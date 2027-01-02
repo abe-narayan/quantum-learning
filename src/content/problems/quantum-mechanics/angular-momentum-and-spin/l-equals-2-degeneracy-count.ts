@@ -25,7 +25,7 @@ export const lEquals2DegeneracyCount: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback:
       "One of the two steps went missing. The algebra fixes how many states sit at a single l; the Coulomb potential's l-independence is what licenses adding those counts across every l the shell contains. Do both, in that order.",
     nearMisses: [

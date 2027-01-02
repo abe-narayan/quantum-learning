@@ -37,7 +37,7 @@ export const stinespringEnvironmentOutcomeProbability: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "$K_1\\rho K_1^\\dagger$ has Kraus operator $K_1=\\begin{pmatrix}0&\\sqrt\\gamma\\\\0&0\\end{pmatrix}$." },
+      { description: "The Kraus operator for the decay branch is $K_1=\\begin{pmatrix}0&\\sqrt\\gamma\\\\0&0\\end{pmatrix}$." },
       { description: "Multiplying out, $K_1\\rho K_1^\\dagger$ has a single nonzero entry: $(K_1\\rho K_1^\\dagger)_{00} = \\gamma\\,\\rho_{11}$." },
       { description: "For $\\rho=|+\\rangle\\langle+|$, $\\rho_{11}=0.5$, so the probability is $\\text{Tr}[K_1\\rho K_1^\\dagger] = 0.4\\times0.5 = 0.2$." },
     ],

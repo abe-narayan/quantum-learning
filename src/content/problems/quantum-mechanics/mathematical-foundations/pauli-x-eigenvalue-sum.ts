@@ -41,7 +41,7 @@ export const pauliXEigenvalueSum: NumericProblem = {
     finalAnswer: "$0$ (consistent with the actual eigenvalues $+1$ and $-1$, which do sum to $0$.)",
   },
   explanation: {
-    correctIdea: "The trace/eigenvalue-sum shortcut avoids solving the characteristic equation entirely.",
+    correctIdea: "The eigenvalues of a matrix add up to its trace, so their sum needs no characteristic equation.",
     whyCorrect: "X's diagonal entries are both 0, so its trace, and hence the eigenvalue sum, is 0.",
     whyWrong: ["Solving the full characteristic equation (eigenvalues ±1) and adding them gives the same answer, just with more work."],
   },

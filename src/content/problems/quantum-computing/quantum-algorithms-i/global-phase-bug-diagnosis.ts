@@ -21,12 +21,12 @@ export const globalPhaseBugDiagnosis: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["born rule", "|amplitude|", "magnitude squared", "squared magnitude", "amplitude squared", "squared amplitude", "square of the amplitude", "modulus", "absolute value", "mod squared", "probability depends on", "probabilities depend on"],
+        phrases: ["born rule", "|amplitude|", "magnitude squared", "squared magnitude", "amplitude squared", "squared amplitude", "square of the amplitude", "modulus", "absolute value", "mod squared", "probability depends on", "probabilities depend on", "you square", "squaring the", "|amp|^2", "=|a|^2", "sees magnitude"],
         missingFeedback:
           "Now say why the probabilities come out the same, in terms of the rule that turns an amplitude into a number a test can check.",
       },
       {
-        phrases: ["same magnitude", "-1 squared", "minus one squared", "sign squares", "squares away", "squares to 1", "squares to one", "identical probabilities", "equal probabilities", "same probabilities", "unchanged", "unaffected", "doesn't change", "does not change", "no change", "cancels", "drops out", "disappears", "vanishes", "same size"],
+        phrases: ["same magnitude", "-1 squared", "minus one squared", "sign squares", "squares away", "squares to 1", "squares to one", "identical probabilities", "equal probabilities", "same probabilities", "unchanged", "unaffected", "doesn't change", "does not change", "no change", "cancels", "drops out", "disappears", "vanishes", "same size", "doesnt change", "probabilities are the same", "identical numbers", "removes the sign", "size 1", "nothing changes"],
         missingFeedback:
           "Now finish the arithmetic: say what the rule does to an overall minus sign, and what that means for every number the test compares.",
       },
@@ -41,7 +41,7 @@ export const globalPhaseBugDiagnosis: ConceptualProblem = {
   hints: [
     { text: "Start from how a measurement probability is computed from a complex coefficient. What operation is applied to it?" },
     { text: "Take any complex number z and negate it. What happens to the quantity that operation produces?" },
-    { text: "The buggy circuit's output differs from the correct one by an overall factor of −1 on every term. Combine that with your answers to the two previous rungs." },
+    { text: "The buggy circuit's output differs from the correct one by an overall factor of −1 on every term. Combine that with your answers to the two earlier hints." },
   ],
   solution: {
     steps: [

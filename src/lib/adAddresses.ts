@@ -11,7 +11,7 @@ export const AD_ADDRESSES: Readonly<Record<string, string>> = {
   "/go/google-learn": "/",
   "/go/reddit-story": "/simulators/hydrogen-orbital-explorer",
   "/go/reddit-wall": "/simulators/wavefunction-explorer",
-  "/go/reddit-courses": "/learn",
+  "/go/reddit-courses": "/mechanics",
   "/go/reddit-problem": "/problems/balmer-alpha-transition-energy",
   "/go/reddit-question": "/try",
   "/go/youtube": "/simulators/wavefunction-explorer",

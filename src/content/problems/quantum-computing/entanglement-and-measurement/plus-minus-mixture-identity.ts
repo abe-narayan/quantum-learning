@@ -61,7 +61,7 @@ export const plusMinusMixtureIdentity: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "The off-diagonal terms of $|+\\rangle\\langle +|$ and $|-\\rangle\\langle -|$ are opposite in sign and cancel under averaging.",
-    whyCorrect: "This matches Convex Combinations and Physical Mixtures' general result: any orthonormal basis, mixed 50/50, gives I/2.",
+    whyCorrect: "This matches the general result in the lesson Convex Combinations and Physical Mixtures: any orthonormal basis, mixed 50/50, gives I/2.",
     whyWrong: [
       { optionId: "b", text: "Keeps the result pure. Mixing two distinct pure states, each with nonzero probability, gives a mixed state." },
       { optionId: "c", text: "Is $|-\\rangle\\langle -|$ written out, dropping $|+\\rangle\\langle +|$'s positive off-diagonal contribution, so the coherences never cancel." },

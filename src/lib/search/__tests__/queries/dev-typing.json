@@ -57,6 +57,6 @@
   { "q": "furier transfrom", "best": ["/lessons/quantum-computing/quantum-algorithms-i/the-quantum-fourier-transform", "/glossary#fourier-transform", "/glossary#quantum-fourier-transform", "/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform"], "why": "two errors in two words" },
   { "q": "string theory", "best": [], "why": "not covered", "none": true },
   { "q": "quantum gravity", "best": [], "why": "not covered; quantum alone must not count as a match", "none": true },
-  { "q": "photoelectric effect", "best": [], "why": "familiar school topic the site lacks", "none": true },
+  { "q": "photoelectric effect", "best": ["/glossary#photoelectric-effect"], "why": "familiar school topic with a glossary entry only" },
   { "q": "quantum biology", "best": [], "why": "not covered", "none": true }
 ]

@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const provablyOptimalVsBestKnown: MultipleChoiceProblem = {
   meta: {
     slug: "provably-optimal-vs-best-known",
-    title: "Grover's Optimality vs. Deutsch-Jozsa's Separation",
+    title: "What Is Proven About Grover and About Deutsch-Jozsa",
     course: "quantum-algorithms-i",
     lesson: "quantum-computing/quantum-algorithms-i/capstone-comparing-quantum-advantage",
     difficulty: "advanced",
@@ -14,7 +14,7 @@ export const provablyOptimalVsBestKnown: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Which statement correctly distinguishes Grover's optimality result from Deutsch-Jozsa's exponential separation?",
+    prompt: "Which statement is right about what has been proven for Grover's search and for the Deutsch-Jozsa problem?",
     options: [
       { id: "a", text: "Grover's $\\Omega(\\sqrt{N})$ bound is proven against every quantum algorithm; Deutsch-Jozsa's gap needs its promise and exists only against deterministic classical algorithms" },
       { id: "b", text: "Deutsch-Jozsa's speedup is the proven optimal one; Grover's $\\Omega(\\sqrt{N})$ is only the best bound found so far" },

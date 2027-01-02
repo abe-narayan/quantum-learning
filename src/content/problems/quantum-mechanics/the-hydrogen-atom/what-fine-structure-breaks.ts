@@ -21,12 +21,12 @@ export const whatFineStructureBreaks: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["l-independence", "independent of l", "same energy regardless of l", "doesn't depend on l", "degeneracy in l", "l degeneracy", "same energy for all l", "same energy for every l"],
+        phrases: ["l-independence", "independent of l", "same energy regardless of l", "doesn't depend on l", "degeneracy in l", "l degeneracy", "same energy for all l", "same energy for every l", "old result depends only on n", "earlier result depends only on n", "no longer depends only on n", "no longer depends on n alone", "not only on n", "not just on n", "not just n", "e only depends on n", "e depends only on n", "energy only depends on n", "bohr formula", "13.6", "just on the principal", "only on the principal", "same for all l", "same for every l"],
         missingFeedback:
           "Name the specific earlier result that gets modified. It is a statement about what $E_n$ does and does not vary with.",
       },
       {
-        phrases: ["spin-orbit", "spin orbit", "l dot s", "spin couples", "couples the spin", "coupling of spin", "total angular momentum", "quantum number j", "depends on j"],
+        phrases: ["spin-orbit", "spin orbit", "l dot s", "spin couples to", "couples the spin", "coupling of spin", "total angular momentum", "quantum number j", "depends on j"],
         missingFeedback:
           "You have the result that breaks. Now say what including spin introduces, and what quantity the energy comes to depend on instead.",
       },
@@ -52,7 +52,7 @@ export const whatFineStructureBreaks: ConceptualProblem = {
     finalAnswer: "Fine structure breaks the exact $l$-independence of $E_n$, because spin-orbit coupling $(\\propto L\\cdot S)$ makes the energy depend on total angular momentum $j$, not just $n$.",
   },
   explanation: {
-    correctIdea: "This connects the lesson's abstract 'fine structure breaks something' claim to the one specific, previously-derived numerical result it actually modifies.",
+    correctIdea: "Fine structure breaks the exact $l$-independence of $E_n$. Spin-orbit coupling adds a term in $\\vec L\\cdot\\vec S$, and the energy then depends on $j$ as well as $n$.",
     whyCorrect: "Spin-orbit coupling introduces $L\\cdot S$, which is not diagonal in the separate $m_l$ and $m_s$ basis but is diagonal in $j$. So the energy stops being a function of $n$ alone: it now depends on $j$. Spin-orbit coupling by itself still depends on $l$ as well, and once the relativistic kinetic and Darwin terms are added the sum is a function of $n$ and $j$. Either way the pure $l$-independence is lost.",
     whyWrong: ["Vaguely stating 'fine structure changes the energy levels' without naming the specific $l$-independence result or the $L\\cdot S$ mechanism misses the lesson's actual point."],
   },

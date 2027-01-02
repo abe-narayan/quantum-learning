@@ -27,6 +27,7 @@ export function RelatedCurrentQuantum({ lessonSlug }: { lessonSlug: string }) {
             Source:
             <a href={entry.source.url} target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>
               {entry.source.name}
+              <span className="sr-only">, for {entry.title}</span>
             </a>
           </p>
         </article>

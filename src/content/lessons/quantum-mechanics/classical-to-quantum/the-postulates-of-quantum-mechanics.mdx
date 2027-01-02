@@ -39,8 +39,9 @@ export const postulatesFrames = Array.from({ length: 19 }, (_, i) => postulatesF
 
 export const lessonMeta = {
   title: "The Postulates of Quantum Mechanics",
+  searchTitle: "The Four Postulates of Quantum Mechanics",
   description:
-    "States, observables, measurement and dynamics: the rules of quantum theory in one place.",
+    "The four postulates of quantum mechanics: states, observables, measurement and time evolution, each explained, with a worked example.",
   course: "classical-to-quantum",
   module: "the-postulates-of-quantum-mechanics",
   order: 1,
@@ -112,7 +113,7 @@ Classical to Quantum Probability) requires combining multiple contributions, $|\
 c_2|{\rm path}_2\rangle+\cdots$, and that is a linear combination, the
 defining operation of a vector space. The coefficients are complex
 because a complex number carries the continuously adjustable phase that
-Why Complex Amplitudes? showed the data requires. The Probability and Quantum States
+the lesson Why Complex Amplitudes? showed the data requires. The Probability and Quantum States
 lesson derived both normalization and the phase-invariance clause, so
 neither is a new assumption here.
 
@@ -155,7 +156,7 @@ $$
 
 and the state becomes $|e_i\rangle$ immediately afterward.
 
-*Why this rule specifically:* it is the amplitude-squared rule that From
+*Why this rule specifically:* it is the amplitude-squared rule that the lessons From
 Classical to Quantum Probability and Why Complex Amplitudes? showed
 experiment requires, generalized from two interfering paths
 to a full <Term id="basis">basis</Term> of possible outcomes. The Probability and Quantum
@@ -188,7 +189,7 @@ from $1$ just from time passing), and unitarity is the necessary
 and sufficient condition for that. This course's Time Evolution and the
 Schrödinger Equation lesson makes $U(t)$ fully explicit.
 
-<InteractiveSection title="Watch $U(t)$ act, one step at a time" description="Choose a start state and apply gates one after another. Watch where the point goes relative to the sphere's surface, and after each gate add the two percentages beside $|0\rangle$ and $|1\rangle$, which are $|\alpha|^2$ and $|\beta|^2$. What that sum does under every gate is the property that makes an operator unitary, and so valid time evolution under Postulate 4.">
+<InteractiveSection title="Watch $U(t)$ act, one step at a time" description="The figure is the Bloch sphere, a map of the states $\alpha|0\rangle+\beta|1\rangle$ of a two-level system such as a qubit: $|0\rangle$ is at the top, $|1\rangle$ at the bottom, and equal superpositions of the two are on the equator. The buttons $X$, $H$ and the rest are gates, and each applies one unitary $U$. Press a few. Watch whether the point ever leaves the surface, and after each gate add the two percentages beside $|0\rangle$ and $|1\rangle$, which are $|\alpha|^2$ and $|\beta|^2$. Keeping that total at 100% for every state is what makes an operator unitary, and so a valid time evolution under Postulate 4.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 
@@ -221,7 +222,7 @@ their spectra are continuous, and $\hat x$ has no normalizable
 eigenvector at all, so the sum over $i$ becomes an integral and
 $P(\lambda_i)$ becomes a probability *density*. The physical content of
 the postulate survives that translation intact, though the formula does
-not, and
+not, and the lesson
 [What Is a Wavefunction?](/lessons/quantum-mechanics/wave-mechanics/what-is-a-wavefunction)
 in the Wave Mechanics course carries it out step by step. Later lessons in
 this course apply the postulates to position and momentum; the Quantum

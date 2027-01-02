@@ -87,12 +87,24 @@ describe("words that no page holds together", () => {
     );
   });
 
-  it.each(["quantum gravity", "quantum biology", "string theory", "photoelectric effect", "time travel", "asdfgh"])(
+  it.each(["quantum gravity", "quantum biology", "string theory", "time travel", "asdfgh"])(
     "still finds nothing for %s",
     (query) => {
       expect(search(query).groups).toEqual([]);
     }
   );
+
+  it.each([
+    ["photoelectric effect", "/glossary#photoelectric-effect"],
+    ["blackbody radiation", "/glossary#blackbody-radiation"],
+  ])("%s is answered by its glossary entry", (query, href) => {
+    expect(first(query)).toBe(href);
+  });
+
+  it.each(["planks constant", "plank constant"])("%s leads where planck constant does", (typed) => {
+    expect(search(typed).how).toBe("corrected");
+    expect(hrefs(typed)).toEqual(hrefs("planck constant"));
+  });
 });
 
 describe("a bare topic", () => {

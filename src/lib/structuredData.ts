@@ -97,7 +97,7 @@ export { SIMULATOR_COUNT };
  *  than restating it: the same claim reaches a reader three times, as the
  *  search-result snippet, as JSON-LD and as an installed shortcut's blurb, and
  *  a crawler that finds them disagreeing trusts neither. */
-export const SITE_DESCRIPTION = `A free course in quantum mechanics and quantum computing: ${LESSON_COUNT} lessons, ${SIMULATOR_COUNT} simulators and ${PROBLEM_COUNT} problems with worked solutions. Starts from school algebra. No account needed.`;
+export const SITE_DESCRIPTION = `A free quantum mechanics and computing course from school algebra up: ${LESSON_COUNT} lessons, ${SIMULATOR_COUNT} simulators and ${PROBLEM_COUNT} problems with worked solutions. No account needed.`;
 
 /** What /terms says about the lessons, for search engines. */
 const FREE_WITH_CREDIT = { isAccessibleForFree: true, license: `${BASE_URL}/terms#content` };
@@ -135,6 +135,7 @@ export function buildOrganizationSchema(): JsonLd {
     "@id": `${BASE_URL}/#organization`,
     name: SITE_NAME,
     url: BASE_URL,
+    logo: `${BASE_URL}/icons/icon-512.png`,
     description: SITE_DESCRIPTION,
   };
 }
@@ -146,6 +147,7 @@ export function buildWebSiteSchema(): JsonLd {
     "@type": "WebSite",
     "@id": `${BASE_URL}/#website`,
     name: SITE_NAME,
+    alternateName: ["Study Quantum", "studyquantum.org"],
     url: BASE_URL,
     description: SITE_DESCRIPTION,
     publisher: { "@id": `${BASE_URL}/#organization` },
@@ -243,7 +245,7 @@ export function buildProblemSchema(opts: {
   };
 }
 
-/** A single `Course` schema entry. `url` should point at a real page that represents this course (e.g. its pillar page, or its first lesson). */
+/** A single `Course` schema entry. `url` is the course's own page, /courses/<slug>. */
 export function buildCourseSchema(course: Course, url: string): JsonLd {
   return {
     "@context": "https://schema.org",
@@ -295,17 +297,16 @@ function buildCoursePrerequisites(course: Course): JsonLd {
   };
 }
 
-/** An `ItemList` of `Course` entries, for a pillar/listing page. */
-export function buildCourseListSchema(
-  entries: { course: Course; url: string }[]
-): JsonLd {
+/** An `ItemList` of a track's courses. Each item is the address alone, and the
+ *  course's own page says the rest (Google's "summary page" form). */
+export function buildCourseListSchema(courses: readonly Course[]): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    itemListElement: entries.map(({ course, url }, index) => ({
+    itemListElement: courses.map((course, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: buildCourseSchema(course, url),
+      url: `${BASE_URL}/courses/${course.slug}`,
     })),
   };
 }

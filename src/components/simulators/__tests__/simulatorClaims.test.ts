@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { GroverExplorer } from "../grover-explorer/GroverExplorer";
 import { PeriodFindingExplorer } from "../period-finding-explorer/PeriodFindingExplorer";
 import { CircuitBuilder } from "../circuit-builder/CircuitBuilder";
+import { parseLink as parseCircuit, run as runCircuit } from "../circuit-builder/model";
 import { SyndromeExplorer } from "../syndrome-explorer/SyndromeExplorer";
 import { ThreeComponentMixtureExplorer } from "../density-matrix-explorer/ThreeComponentMixtureExplorer";
 import { NoiseExplorer } from "../noise-explorer/NoiseExplorer";
@@ -945,5 +946,77 @@ describe("Retest of the circuit and protocol simulators' sentences", () => {
     const text = screenText(NoiseExplorer, "noise_preset=1&noise_channel=amplitude-damping&noise_strength=0.15&noise_steps=4");
     expect(text).not.toContain("exact center");
     expect(text).not.toMatch(/decay toward the channel.s fixed point/);
+  });
+});
+
+describe("What the simulators say about why", () => {
+  it("finishes Shor's algorithm only where the period gives factors", () => {
+    const at = (a: number, N: number, k: number) =>
+      screenText(PeriodFindingExplorer, `pf_n=${N}&pf_a=${a}&pf_t=6&pf_k=${k}`);
+    const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
+    // The four setups, each read at the first peak above zero.
+    for (const [a, N, k] of [[7, 15, 16], [8, 35, 16], [2, 21, 11], [2, 35, 5]]) {
+      const half = a ** (classicalOrder(a, N) / 2) % N;
+      const [p, q] = [gcd(half - 1, N), gcd(half + 1, N)];
+      expect(p * q).toBe(N);
+      expect(at(a, N, k)).toContain(`gcd(${half} − 1, ${N}) = ${p}, gcd(${half} + 1, ${N}) = ${q}.`);
+    }
+    // An odd period (4 mod 21), and a^(r/2) = −1 (14 mod 15).
+    for (const [a, N, k] of [[4, 21, 21], [14, 15, 32]]) {
+      expect(at(a, N, k)).toContain("That is the period");
+      expect(at(a, N, k)).toContain("This base gives no factors");
+    }
+  });
+
+  it("explains a fall in Grover's chance, and only a fall", () => {
+    const at = (round: number) => screenText(GroverExplorer, `grover_n=3&grover_m=5&grover_i=${round}`);
+    expect(at(3)).toContain("it can turn past |101⟩ and away again");
+    expect(at(5)).not.toContain("turn past");
+  });
+
+  it("offers the two H gates that show what a Z did to the Bell pair", () => {
+    const chances = (gates: string) => {
+      const circuit = parseCircuit(new URLSearchParams(`qc_n=2&qc=${gates}`))!;
+      const { states } = runCircuit(2, circuit.gates);
+      return states[states.length - 1].probabilities().map((p) => Math.round(100 * p));
+    };
+    expect(chances("H-0_CNOT-0-1_H-0_H-1")).toEqual([50, 0, 0, 50]);
+    expect(chances("H-0_CNOT-0-1_Z-0_H-0_H-1")).toEqual([0, 50, 50, 0]);
+
+    const said = (gates: string) => screenText(CircuitBuilder, `qc_n=2&qc=${gates}`);
+    expect(said("H-0_CNOT-0-1_Z-0")).toContain("Now add H on q0 and on q1.");
+    expect(said("H-0_CNOT-0-1_Z-1_H-1")).toContain("Now add H on q0.");
+    expect(said("H-0_CNOT-0-1_Z-0_H-0_H-1")).not.toContain("Now add H");
+  });
+
+  it("names the errors each three-qubit code cannot see", () => {
+    const [a, b] = [new Complex(0.6), new Complex(0.8)];
+    for (const qubit of [0, 1, 2]) {
+      expect(runBitFlipCorrectionCycle(applyPhaseFlipErrors(encodeBitFlipCode(a, b), [qubit]), [0.5, 0.5]).syndrome).toEqual([0, 0]);
+      expect(runPhaseFlipCorrectionCycle(applyBitFlipErrors(encodePhaseFlipCode(a, b), [qubit]), [0.5, 0.5]).syndrome).toEqual([0, 0]);
+    }
+    expect(screenText(SyndromeExplorer)).toContain("catches X errors only: a Z error would pass both checks unseen");
+    expect(screenText(SyndromeExplorer, "", { mode: "phase-flip" as const })).toContain(
+      "catches Z errors only: an X error would pass both checks unseen"
+    );
+  });
+
+  it("compares a run past 2 with settled answers only where the prediction is past 2 too", () => {
+    const run = { value: 2.71, error: 0.07 };
+    expect(chshSentence(2.828, 400, run)).toContain("would average no more than 2");
+    // A negative S is under 2 already, so the bound named is the lower one.
+    expect(chshSentence(-2.828, 400, { value: -2.71, error: 0.07 })).toContain("would average no less than −2");
+    expect(chshSentence(2, 400, run)).not.toContain("settled at the source");
+  });
+
+  it("has two tall momentum peaks at every excited level of the well", () => {
+    for (const n of [2, 3, 4]) {
+      const { points } = momentumSpectrum(waveAt("infinite-well-excited", 0, { n }).psi, true);
+      const top = Math.max(...points.map(([, p]) => p));
+      const tall = points.filter(
+        ([, p], i) => p > top / 2 && p > (points[i - 1]?.[1] ?? 0) && p >= (points[i + 1]?.[1] ?? 0)
+      );
+      expect(tall.map(([k]) => Math.sign(k)), `n=${n}`).toEqual([-1, 1]);
+    }
   });
 });

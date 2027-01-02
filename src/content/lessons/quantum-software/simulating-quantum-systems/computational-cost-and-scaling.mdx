@@ -8,8 +8,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Computational Cost & Scaling",
+  searchTitle: "How Many Qubits Can a Computer Simulate?",
   description:
-    "Why simulating n qubits takes 16 × 2ⁿ bytes, which is 18 petabytes at 50 qubits.",
+    "With a state vector, 30 to 40 qubits is practical on a computing cluster and beyond about 50 is not. n qubits take 16 × 2ⁿ bytes.",
   course: "simulating-quantum-systems",
   module: "computational-cost-and-scaling",
   order: 1,
@@ -135,9 +136,11 @@ The line passes 1 GB near 26 qubits and 1 PB near 46.
 
 Every gate application in a state-vector simulator, one qubit or two,
 touches every amplitude, an $O(2^n)$ operation. A full circuit with $N$
-sequential gates costs roughly $N\times2^n$ total floating-point operations
-(counting one operation per amplitude update and ignoring the constant work
-per update). Combined with Scaling Challenges' compounding-fidelity-error result, this is a second, independent reason deep circuits are expensive: the classical simulation cost accumulates gate by gate, alongside the physical error that accumulates on real hardware.
+sequential gates costs roughly $N\times2^n$ amplitude updates, each a few
+floating-point operations. So depth is expensive for two separate reasons: the
+simulation's work grows with every gate, and on real hardware the error does
+too, as [Scaling Challenges](/lessons/quantum-hardware/noise-decoherence-and-scaling/scaling-challenges)
+shows.
 
 ### How many qubits can be simulated?
 
@@ -191,8 +194,8 @@ then the same doubling resumes.
 
 ## Worked example: 500 gates on 35 qubits
 
-**A circuit runs 500 gates on 35 qubits. Roughly how many floating-point
-operations does exact state-vector simulation require?**
+**A circuit runs 500 gates on 35 qubits. Roughly how many amplitude
+updates does exact state-vector simulation require?**
 
 $$
 \begin{aligned}
@@ -201,9 +204,10 @@ $$
 \end{aligned}
 $$
 
-About 17 trillion operations. On hardware performing $\sim10^{12}$
-operations per second (a fast modern system), this circuit alone would
-take roughly 17 seconds, for only 35 qubits and a modest 500 gates.
+About 17 trillion amplitude updates. For a state this large the time is set
+mostly by memory speed: each update reads 16 bytes and writes 16 back, so with
+one pass per gate that is about 550 TB of traffic. A machine that moves 1 TB per
+second needs about 9 minutes, for only 35 qubits and a modest 500 gates.
 
 ## Do memory and time run out at the same qubit count?
 
@@ -260,7 +264,7 @@ solution to it.
    </details>
 
 2. Using the worked example's methodology, estimate the total
-   floating-point operations for a 1000-gate circuit on 30 qubits. Set it
+   amplitude updates for a 1000-gate circuit on 30 qubits. Set it
    against the worked example itself (500 gates on 35 qubits) and say
    which of the two inputs, gate count or qubit count, accounts for most
    of the difference.
@@ -276,12 +280,11 @@ solution to it.
    \end{aligned}
    $$
 
-   That is about a trillion floating-point operations.
+   That is about a trillion amplitude updates.
 
-   At roughly $10^{12}$ operations per second on a fast modern system,
-   that is on the order of a second of compute. Compare the lesson's
-   worked example, 500 gates on 35 qubits, which came to
-   $1.72\times10^{13}$ and roughly 17 seconds. Double the gates and five
+   At 32 bytes moved per update and 1 TB per second, that is about 34
+   seconds. Compare the lesson's worked example, 500 gates on 35 qubits,
+   which came to $1.72\times10^{13}$ updates and about 9 minutes. Double the gates and five
    fewer qubits, and the cost still dropped by a factor of sixteen: the
    extra gates multiplied the work by two, and the five fewer qubits
    divided it by $2^5=32$.
@@ -300,11 +303,9 @@ solution to it.
    be zero, as the 3-qubit Hadamard in [State-Vector Simulation](/lessons/quantum-software/simulating-quantum-systems/state-vector-simulation)
    showed: one gate on one qubit, and all eight slots were touched.
 
-   Do not read the number as a running-time prediction to compare against
-   a real profile. It is a leading-order operation
-   count, and a real simulator's wall-clock time is usually dominated by
-   memory bandwidth rather than arithmetic, since it is streaming
-   gigabytes through a pipeline that does two multiplies per element. The
+   Do not read the time as a prediction to compare against a real
+   profile. It comes from an update count and an assumed memory speed, and
+   a simulator that merges several gates into one pass does better. The
    scaling is right; the constant is not something to bet on.
 
    </details>
@@ -412,7 +413,7 @@ solution to it.
 ## Summary
 
 - Memory cost is exactly $16\times2^n$ bytes; time cost per circuit is
-  roughly $\text{numGates}\times2^n$ operations.
+  roughly $\text{numGates}\times2^n$ amplitude updates.
 - The practical wall sits around 30–40 qubits (serious clusters) to ~50 qubits (more memory than almost any supercomputer of the mid-2020s has), a narrow 20-qubit span
   covering "easy" to "impossible."
 - This cost is fundamental, coming from the $2^n$ complex amplitudes in

@@ -17,7 +17,7 @@ export const gaussianPacketFrames = Array.from({ length: 21 }, (_, i) => gaussia
 export const lessonMeta = {
   title: "Momentum Space and the Fourier Transform",
   description:
-    "The same state written in terms of momentum, reached by a Fourier transform.",
+    "The momentum-space wavefunction φ(k) is the Fourier transform of ψ(x): the same state, written in terms of momentum.",
   course: "wave-mechanics",
   module: "momentum-space-and-the-fourier-transform",
   order: 1,
@@ -143,6 +143,63 @@ $(\Delta p)^2 = \langle p^2\rangle - \langle p\rangle^2$ is computed from
 $|\phi(k)|^2$ by the same recipe that produced $(\Delta x)^2$ from
 $|\psi(x)|^2$. Numerical codes get $\langle p\rangle$ and the kinetic energy
 this way too, by transforming and then averaging.
+
+### The position operator in momentum space
+
+In position space $\hat x$ multiplies $\psi(x)$ by $x$. To find what it does to
+$\phi(k)$, differentiate the integral for $\phi(k)$ with respect to $k$. Only
+$e^{-ikx}$ depends on $k$, and its derivative is $-ix\,e^{-ikx}$:
+
+$$
+\frac{d\phi}{dk} = \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty} (-ix)\,\psi(x)\,e^{-ikx}\,dx
+$$
+
+Multiply both sides by $i$:
+
+$$
+i\,\frac{d\phi}{dk} = \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty} x\,\psi(x)\,e^{-ikx}\,dx
+$$
+
+The right side is the Fourier transform of $x\,\psi(x)$. (This needs $\psi(x)$
+to fall off fast enough at large $|x|$ for the integral to converge, as a wave
+packet does.) So multiplying $\psi(x)$ by $x$ is the same as acting on $\phi(k)$
+with $i\,d/dk$:
+
+$$
+\hat x\,\phi(k) = i\,\frac{d\phi}{dk}
+$$
+
+To write this with momentum and $\hbar$, put $p=\hbar k$, so that
+$d/dk=\hbar\,d/dp$. The position operator in momentum space is
+
+$$
+\hat x = i\hbar\,\frac{d}{dp}
+$$
+
+The sign is opposite to the one in $\hat p=-i\hbar\,d/dx$, because the integral
+for $\phi(k)$ contains $e^{-ikx}$ and the one for $\psi(x)$ contains $e^{ikx}$.
+In momentum space $\hat p$ multiplies by $p$, and the commutator comes out the
+same as in position space:
+
+$$
+\begin{aligned}
+[\hat x,\hat p]\,\phi &= i\hbar\,\frac{d}{dp}(p\,\phi) - p\left(i\hbar\,\frac{d\phi}{dp}\right) \\
+&= i\hbar\,\phi
+\end{aligned}
+$$
+
+As a check, move a state along the line by a distance $x_0$, so that $\psi(x)$
+becomes $\psi(x-x_0)$. Its transform becomes $e^{-ikx_0}\phi(k)$. The momentum
+density $|\phi(k)|^2$ does not change, so the new position has to show in the
+phase, and the derivative finds it there:
+
+$$
+i\,\frac{d}{dk}\left(e^{-ikx_0}\phi\right) = e^{-ikx_0}\left(x_0\,\phi + i\,\frac{d\phi}{dk}\right)
+$$
+
+In $\langle x\rangle$ the two phase factors cancel, and since $\phi$ is
+normalized the first term adds exactly $x_0$ to the mean position.
+
 
 ## The two widths, in x and in k
 
@@ -336,6 +393,16 @@ identical, but the constants only match once conventions are pinned down.
 <ChallengePrompt prompt="The worked example's Gaussian saturates Δx·Δp = ħ/2 exactly, the minimum the uncertainty principle allows. For a non-Gaussian wavefunction (say, a flat top-hat), would you expect Δx·Δp to still equal exactly ħ/2, or something larger?">
   The Gaussian is called "the minimum-uncertainty state." Think
   about what that label implies for every other shape.
+
+  <details className="answer-reveal">
+  <summary>Answer</summary>
+
+  Larger. For the top-hat the product is in fact infinite. For a top-hat of
+  width $L$, $|\phi(k)|^2$ is proportional to $\sin^2(kL/2)/k^2$, so
+  $\int k^2|\phi(k)|^2\,dk$ diverges and $\Delta p$ is infinite. The sharp
+  edges are what call for arbitrarily large momenta.
+
+  </details>
 </ChallengePrompt>
 
 <PracticeLinks problems={practiceProblems} />

@@ -8,7 +8,8 @@ import type { CurrentQuantumSlug } from "./metaRegistry";
  *
  * To add an entry, open the primary source, check every number and date
  * against it, then add the meta and the body and move
- * `CURRENT_QUANTUM_CHECKED` in `registry.ts`.
+ * `CURRENT_QUANTUM_CHECKED` in `registry.ts`. An entry changed from a source
+ * after that day gets `updated`.
  *
  * The page shows the first two sentences of a summary and folds the rest, so
  * those two carry the result. `whyThisMatters` also appears under its lesson,
@@ -55,8 +56,9 @@ export const CURRENT_QUANTUM_BODIES: Record<CurrentQuantumSlug, CurrentQuantumEn
   },
   // F. Arute et al., Nature 574, 505 (2019); F. Pan et al., PRL 129, 090502 (2022).
   "google-sycamore-quantum-supremacy-2019": {
+    updated: "2027-01-02",
     summary:
-      "Google’s 53-qubit Sycamore chip drew a million samples from a pseudo-random quantum circuit in about 200 seconds, and Google estimated that the best supercomputer of the day would need about 10,000 years for the same job. IBM disputed the figure at the time and argued that a better classical method could do it in days. In 2022, Feng Pan, Keyang Chen and Pan Zhang reported a tensor-network method that produced a million uncorrelated samples from the same circuit in about 15 hours on 512 GPUs, with a fidelity of about 0.0037, higher than Sycamore’s of about 0.002 (Phys. Rev. Lett. 129, 090502). Sycamore did sample from its circuit. The claim that no classical computer could keep up did not survive.",
+      "Google’s 53-qubit Sycamore chip drew a million samples from a pseudo-random quantum circuit in about 200 seconds, and Google estimated that the best supercomputer of the day would need about 10,000 years for the same job. IBM argued at the time that a better classical method could do it in days, and in 2022 one did it in about 15\u00a0hours on 512 GPUs. It was a tensor-network method by Feng Pan, Keyang Chen and Pan Zhang, which produced a million uncorrelated samples from the same circuit with a fidelity of about 0.0037, higher than Sycamore’s of about 0.002 (Phys. Rev. Lett. 129, 090502). Sycamore did sample from its circuit. The claim that no classical computer could keep up did not survive.",
     source: { name: "Nature", url: "https://www.nature.com/articles/s41586-019-1666-5" },
     whyThisMatters:
       "Sycamore’s claim of advantage rested on an estimate of what the job would cost a classical computer. A better classical algorithm can lower such an estimate, as happened here.",
@@ -96,7 +98,7 @@ export const CURRENT_QUANTUM_BODIES: Record<CurrentQuantumSlug, CurrentQuantumEn
   // 041021 (30 Oct. 2023). L. McCuller led the earlier work, not this paper.
   "ligo-squeezed-light-quantum-sensing-2023": {
     summary:
-      "Before their fourth observing run, both LIGO detectors got a 300-meter filter cavity that makes frequency-dependent squeezed light. Injected into the interferometer, it lowers quantum noise from tens of hertz to several kilohertz, where earlier squeezing helped only at high frequencies. The low-frequency gain raised the detectors’ range by 15–18% compared with no squeezing, which corresponds to up to 65% more astrophysical detections.",
+      "Before their fourth observing run, both LIGO gravitational-wave detectors got a 300-meter filter cavity that makes frequency-dependent squeezed light. Injected into the interferometer, it lowers quantum noise from tens of hertz to several kilohertz, where earlier squeezing helped only at high frequencies. The low-frequency gain raised the detectors’ range by 15–18% compared with no squeezing, which corresponds to up to 65% more astrophysical detections.",
     source: { name: "Physical Review X", url: "https://doi.org/10.1103/PhysRevX.13.041021" },
     whyThisMatters:
       "A squeezed state is narrower in one quadrature and wider in the other, with the product still at the Heisenberg minimum, as Δx and Δp can be. LIGO rotates the squeezing with frequency so that the narrow side faces whichever noise dominates.",
@@ -130,11 +132,12 @@ export const CURRENT_QUANTUM_BODIES: Record<CurrentQuantumSlug, CurrentQuantumEn
   },
   // J. M. Thomas et al., Optica 11, 1700 (20 Dec. 2024); arXiv:2404.10738.
   "northwestern-teleportation-over-internet-fiber-2024": {
+    updated: "2027-01-02",
     summary:
-      "Prem Kumar’s group at Northwestern teleported the state of a photonic qubit over 30.2\u00a0km of fiber that was also carrying 400\u00a0Gbps of ordinary data traffic. They put the quantum photons in a different wavelength band from the data and filtered hard to keep out scattered light. The authors report it as the first teleportation over fiber carrying conventional traffic.",
+      "Prem Kumar’s group at Northwestern teleported the state of a photonic qubit over 30.2\u00a0km of fiber, wound on spools in their laboratory, while the same fiber carried a 400\u00a0Gbps signal from a data transceiver. They put the quantum photons in a different wavelength band from the data and filtered hard to keep out scattered light. The authors report it as the first teleportation over fiber carrying conventional traffic.",
     source: { name: "Optica", url: "https://doi.org/10.1364/OPTICA.540362" },
     whyThisMatters:
-      "Photons are the qubits you send somewhere. This experiment sent one down a fiber that was already in use.",
+      "Photons are the qubits a quantum internet would send. This experiment showed that they can share a fiber with a busy data signal.",
   },
   // IBM Newsroom, 12 Nov. 2025; six-way connectivity and couplers,
   // ibm.com/quantum/blog/path-to-ibm-quantum-starling.
@@ -223,8 +226,9 @@ export const CURRENT_QUANTUM_BODIES: Record<CurrentQuantumSlug, CurrentQuantumEn
   },
   // C. M. Knaut et al., Nature 629, 573 (15 May 2024), abstract via PMC11096112.
   "harvard-telecom-quantum-memory-network-2024": {
+    updated: "2027-01-02",
     summary:
-      "A team at Harvard, with MIT and AWS, built two network nodes, each a silicon-vacancy center in a diamond nanocavity that holds an electron spin and a nuclear spin. After converting the photons to a telecom wavelength, they entangled the nodes through 40\u00a0km spools of fiber and through a 35\u00a0km loop laid under the Boston area. The nuclear spins stored the entanglement for about a second.",
+      "A team at Harvard, with MIT and AWS, built two network nodes, each a silicon-vacancy center in a diamond nanocavity that holds an electron spin and a nuclear spin. After converting the photons to a telecom wavelength, they entangled the nodes through 40\u00a0km spools of fiber and through a 35\u00a0km loop laid under the Boston area. The two nodes themselves sat in separate laboratories 6\u00a0m apart, so the 35\u00a0km is the length of the loop, not a distance between them. The nuclear spins stored the entanglement for about a second.",
     source: { name: "Nature", url: "https://www.nature.com/articles/s41586-024-07252-z" },
     whyThisMatters:
       "Two gates on one chip can make the Bell state (|00⟩ + |11⟩)/√2. Here the qubits that share the entanglement sit in separate devices, which is what a quantum repeater needs.",
@@ -265,8 +269,9 @@ export const CURRENT_QUANTUM_BODIES: Record<CurrentQuantumSlug, CurrentQuantumEn
   },
   // D. Main et al., Nature 638, 383 (online 5 Feb. 2025), abstract via PMC11821536.
   "oxford-distributed-quantum-computing-2025": {
+    updated: "2027-01-02",
     summary:
-      "An Oxford team linked two trapped-ion modules about 2\u00a0m apart with an optical fiber and used entanglement between them to teleport a controlled-Z gate from one module to the other, with 86% fidelity. They then ran Grover’s algorithm across both modules and got the right answer 71% of the time. The idea for scaling up is to join many small modules with light and let teleportation carry the gates.",
+      "An Oxford team linked two trapped-ion modules about 2\u00a0m apart with an optical fiber and used entanglement between them to teleport a controlled-Z gate from one module to the other, with 86% fidelity. They then ran Grover’s search over four items across both modules and found the marked one 71% of the time; an ordinary search allowed one look manages 50%. The idea for scaling up is to join many small modules with light and let teleportation carry the gates.",
     source: { name: "Nature", url: "https://www.nature.com/articles/s41586-024-08404-x" },
     whyThisMatters:
       "State teleportation moves one qubit’s state with shared entanglement, a Bell measurement and two classical bits. Oxford used the same ingredients to move a gate.",
@@ -325,15 +330,20 @@ export const CURRENT_QUANTUM_BODIES: Record<CurrentQuantumSlug, CurrentQuantumEn
       "Hardware drifts and has to be recalibrated. Here the recalibration feeds on the error-correction data itself. The experiments restart the memory on every shot, and steering one long computation is still to be done.",
   },
   // IBM Quantum blog on the July 2026 results; arXiv:2607.25941v3 (the blog
-  // still has v1's qubit counts), 2607.24937 and 2607.25998.
+  // still has v1's qubit counts), 2607.24937 and 2607.25998. Classical
+  // simulations: arXiv:2611.32757, 2612.04039 and 2612.25068.
   "ibm-quantum-advantage-claims-2026": {
+    updated: "2027-01-02",
     summary:
-      "IBM and its partners reported three experiments on Heron processors that they say go beyond the classical methods they tried. Qedma, with RIKEN and BlueQubit, followed the magnetization of a driven Ising magnet on up to 74 qubits. Algorithmiq and IBM estimated the operator Loschmidt echo, a measure of how much a small disturbance changes an observable that has spread through the system, on 56 qubits, where classical methods disagreed with one another. Researchers at IBM and the University of Chicago sampled a circuit encoded so that errors can be detected. The latest version of their preprint, revised in September, gives the circuit 64 qubits, held in 76 physical ones, and a fidelity of at least 0.349 at 95% confidence. IBM’s announcement, from July, quotes figures from the first version. All three are preprints, and IBM invites classical groups to challenge them through a public Quantum Advantage Tracker.",
+      "IBM and its partners reported three experiments on Heron processors that they say go beyond the classical methods they tried. By mid December, preprints had appeared reporting classical simulations of all three. Qedma, with RIKEN and BlueQubit, followed the magnetization of a driven Ising magnet on up to 74 qubits. Algorithmiq and IBM estimated the operator Loschmidt echo, a measure of how much a small disturbance changes an observable that has spread through the system, on 56 qubits, where classical methods disagreed with one another. Researchers at IBM and the University of Chicago sampled a circuit encoded so that errors can be detected. The latest version of their preprint, revised in September, gives the circuit 64 qubits, held in 76 physical ones, and a fidelity of at least 0.349 at 95% confidence. IBM’s announcement, from July, quotes figures from the first version. All three are preprints, and IBM invites classical groups to challenge them through a public Quantum Advantage Tracker.",
     source: { name: "IBM Quantum blog", url: "https://www.ibm.com/quantum/blog/quantum-advantage" },
     preprints: [
       { name: "Qedma", url: "https://arxiv.org/abs/2607.24937" },
       { name: "Algorithmiq", url: "https://arxiv.org/abs/2607.25998" },
       { name: "UChicago", url: "https://arxiv.org/abs/2607.25941" },
+      { name: "Qedma, classical simulation", url: "https://arxiv.org/abs/2612.04039" },
+      { name: "Algorithmiq, classical simulation", url: "https://arxiv.org/abs/2612.25068" },
+      { name: "UChicago, classical simulation", url: "https://arxiv.org/abs/2611.32757" },
     ],
     whyThisMatters:
       "Claims like these can shrink when classical methods improve, as Sycamore’s did. A fair comparison has to say what is faster, than which classical method, and under what assumptions.",
@@ -352,26 +362,30 @@ export const CURRENT_QUANTUM_BODIES: Record<CurrentQuantumSlug, CurrentQuantumEn
   },
   // L. Toscani De Col et al., Nature 658, 897 (online 7 Oct. 2026),
   // arXiv:2606.04997; B. Huang et al., Nature 658, 903 (same day),
-  // doi:10.1038/s41586-026-11122-1.
+  // doi:10.1038/s41586-026-11122-1. Atomic clocks: M. C. Marshall et al.,
+  // PRL 135, 033201 (2025), arXiv:2504.13071 (3.5e-16 per root second).
   "thorium-229-nuclear-clock-2026": {
+    updated: "2027-01-02",
     summary:
-      "Atomic clocks count the oscillations of a transition between electron states. A team at TU Wien and Germany’s national metrology institute, PTB, built a clock on a transition inside the thorium-229 nucleus: an ultraviolet laser at 148\u00a0nm is held on the resonance of nuclei in a room-temperature calcium fluoride crystal. Over long averaging times its instability falls as 3\u00a0×\u00a010⁻¹² divided by the square root of the time in seconds, reaching the low 10⁻¹⁴ range in a continuous run, and the authors expect later devices to do several orders of magnitude better. They have already used it to limit some models of dark matter. A second group, in China, published its own thorium clock in the same issue of Nature.",
+      "Atomic clocks count the oscillations of a transition between electron states. A team at TU Wien and Germany’s national metrology institute, PTB, built a clock on a transition inside the thorium-229 nucleus: an ultraviolet laser at 148\u00a0nm is held on the resonance of nuclei in a room-temperature calcium fluoride crystal. Over long averaging times its instability falls as 3\u00a0×\u00a010⁻¹² divided by the square root of the time in seconds, reaching the low 10⁻¹⁴ range in a continuous run, and the authors expect later devices to do several orders of magnitude better. They have already used it to limit some models of dark matter. For now the best atomic clocks are still thousands of times steadier than this one. A second group, in China, published its own thorium clock in the same issue of Nature.",
     source: { name: "Nature", url: "https://doi.org/10.1038/s41586-026-11084-4" },
     whyThisMatters:
       "Holding a laser on resonance is a two-level problem. A drive near the transition frequency moves population between the two levels, and the response peaks at resonance.",
   },
   // A. Pappalardo et al., arXiv:2610.37839 (v2).
   "cat-qubit-rsa-2048-estimate-2026": {
+    updated: "2027-01-02",
     summary:
-      "A preprint compiles Shor’s algorithm all the way down to a chip layout of superconducting cat qubits. Assuming a 1\u00a0μs correction cycle, a phase-flip probability of 5\u00a0×\u00a010⁻⁴ and no bit flips at all, factoring a 2048-bit RSA key takes about 23,000 cat qubits and 3.14 days. If instead each cat qubit flips about once an hour, an added distance-3 code against bit flips raises the count to about 45,000. These are design estimates for a machine that has not been built.",
+      "A preprint compiles Shor’s algorithm all the way down to a chip layout of cat qubits, superconducting oscillators built so that bit flips are very rare. Assuming a 1\u00a0μs correction cycle, a phase-flip probability of 5\u00a0×\u00a010⁻⁴ and no bit flips at all, factoring a 2048-bit RSA key takes about 23,000 cat qubits and 3.14 days. If instead each cat qubit flips about once an hour, an added distance-3 code against bit flips raises the count to about 45,000. These are design estimates for a machine that has not been built.",
     source: { name: "arXiv", url: "https://arxiv.org/abs/2610.37839" },
     whyThisMatters:
       "Factoring reduces to period finding, and this estimate counts the physical qubits and hours that circuit needs.",
   },
   // Google Quantum AI, Science 394, 870 (19 Nov. 2026); arXiv:2512.02284 (v2).
   "google-magic-square-contextuality-2026": {
+    updated: "2027-01-02",
     summary:
-      "On a Willow processor, two players sharing two Bell pairs won 98.3% of 900,000 rounds of the magic square game, which classical strategies win at most 8 times in 9. In each round a referee picks a row of a 3\u00a0×\u00a03 table for Alice and a column for Bob at random, without telling either what the other got. Without communicating, they fill their three cells with +1 and −1, so that Alice’s row multiplies to +1 and Bob’s column to −1, and they win if they put the same number where the two cross. On an ideal machine the shared Bell pairs let them win every time. The same Google Quantum AI paper combined measured row and column products in a Bell-Kochen-Specker test and got 5.590\u00a0±\u00a00.008, where values fixed in advance allow at most 4 and quantum mechanics predicts 6. It also ran related tasks on up to 105 qubits.",
+      "On a Willow processor, two players sharing two Bell pairs won 98.3% of 900,000 rounds of the magic square game, which classical strategies win at most 8 times in 9. In each round Alice fills a row of a 3\u00a0×\u00a03 table with +1 and −1 and Bob fills a column, and they win if her row multiplies to +1, his column to −1 and both put the same number where the two cross. A referee picks the row and the column at random and tells neither player what the other got, and the two may not communicate. On an ideal machine the shared Bell pairs let them win every time. Here Alice and Bob were neighbors on one chip, two qubits each. The run shows what the processor can do, but unlike a Bell test with distant detectors it does not rule out signals between them. The same Google Quantum AI paper combined measured row and column products in a Bell-Kochen-Specker test and got 5.590\u00a0±\u00a00.008, where values fixed in advance allow at most 4 and quantum mechanics predicts 6. It also ran related tasks on up to 105 qubits.",
     source: { name: "Science", url: "https://doi.org/10.1126/science.aec3042" },
     whyThisMatters:
       "The game is a relative of a Bell test. No list of answers written in advance can do what measuring a shared entangled state does.",

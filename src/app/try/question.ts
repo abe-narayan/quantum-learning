@@ -4,7 +4,7 @@
  * the explanation to the lesson.
  */
 export const ATOMS = {
-  setup: "Silver atoms go through three magnets. Keep only the ups, then only the lefts.",
+  setup: "Silver atoms go through three magnets. The first splits them into up and down: keep the ups. The second splits those into left and right: keep the lefts.",
   question: "The last magnet measures up or down again. What comes out?",
   options: [
     { label: "All up", value: "allup", up: 1 },

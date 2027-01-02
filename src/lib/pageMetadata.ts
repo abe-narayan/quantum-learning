@@ -41,6 +41,15 @@ export function clampDescription(text: string): string {
   return `${head.replace(/[\s,;:([-]+$/, "")}…`;
 }
 
+/**
+ * A page's <title>. The layout's template adds the site's name, and it is left
+ * off where the two would pass 60 characters, about what a search result shows,
+ * so that the end of the title is not what gets cut.
+ */
+export function titleTag(title: string): string | { absolute: string } {
+  return `${title} · ${SITE_NAME}`.length <= 60 ? title : { absolute: title };
+}
+
 /** Absolute canonical URL for a site-root-relative path (e.g. "/about"). */
 export function canonicalUrl(path: string): string {
   return `${BASE_URL}${path}`;
@@ -125,7 +134,7 @@ export function buildPageMetadata(opts: {
   const fullTitle = `${title} · ${SITE_NAME}`;
 
   return {
-    title,
+    title: titleTag(title),
     description,
     alternates: { canonical: url },
     openGraph: pageOpenGraph({ title: fullTitle, description, url, type: "website" }),

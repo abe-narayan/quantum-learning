@@ -70,7 +70,7 @@ export const eOfLambdaFrames = [
 export const lessonMeta = {
   title: "The Spectral Theorem for Unbounded Operators",
   description:
-    "How the sum over eigenvalues becomes an integral when an operator has a continuous spectrum.",
+    "The spectral theorem writes a self-adjoint operator as an integral over its spectrum. For a finite matrix it is a sum over eigenvalues.",
   course: "hilbert-space-and-spectral-theory",
   module: "the-spectral-theorem-for-unbounded-operators",
   order: 2,
@@ -104,7 +104,9 @@ export const lessonMeta = {
 
 ## When does the sum over eigenprojectors apply?
 
-Spectral Decomposition and Degeneracy wrote $A=\sum_i\lambda_iP_i$ and
+The lesson
+[Spectral Decomposition and Degeneracy](/lessons/quantum-mechanics/operators-observables-measurement/spectral-decomposition-and-degeneracy)
+wrote $A=\sum_i\lambda_iP_i$ and
 called it "the spectral decomposition," full stop. That is correct when
 $A$'s spectrum is discrete. For an operator like $\hat x$, a sum over
 discrete $\lambda_i$ cannot be the right statement. The
@@ -119,7 +121,8 @@ number $\lambda$ gets an infinitesimal projector $dE(\lambda)$," and
 replace the sum $\sum_i\lambda_iP_i$ by an integral $\int\lambda\,dE(\lambda)$.
 The object $E(\lambda)$, a <Term id="projector">projector</Term> for *each* real number $\lambda$,
 built to project onto "the part of the space with spectral value $\le
-\lambda$", is called a **projection-valued measure** (PVM), and it's
+\lambda$", is how a **projection-valued measure** (PVM) is usually
+written, and it's
 the single object that makes both the discrete and continuous cases
 literal instances of one formula, the same way a Riemann–Stieltjes
 integral $\int f\,dG$ unifies a sum (when $G$ is a staircase function)
@@ -182,7 +185,8 @@ meaning for an unbounded $H$, and it is the half of Stone's theorem cited in
 Bounded case: Hilbert (1906). Unbounded case: von Neumann (1929).
 Reed–Simon, *Methods of Modern Mathematical Physics* I, §VIII.3.
 
-The theorem is stated here and not proved, just as Hermitian Operators
+The theorem is stated here and not proved, just as the lesson
+[Hermitian Operators](/lessons/quantum-mechanics/mathematical-foundations/hermitian-operators)
 stated the existence half of the finite-dimensional spectral theorem
 without fully proving it. Below we derive how it reproduces the
 finite-dimensional result you already know.
@@ -200,8 +204,8 @@ gives outcome probabilities, but it lies outside this theorem.
 
 Suppose $A$'s spectrum is purely discrete: eigenvalues $\lambda_1<
 \lambda_2<\cdots$ with orthogonal projectors $P_1,P_2,\ldots$ onto their
-(possibly degenerate) eigenspaces, $\sum_iP_i=I$, the setup Spectral
-Decomposition and Degeneracy established.
+(possibly degenerate) eigenspaces, $\sum_iP_i=I$, the setup of
+[Spectral Decomposition and Degeneracy](/lessons/quantum-mechanics/operators-observables-measurement/spectral-decomposition-and-degeneracy).
 
 That sentence carries two hypotheses, both automatic in finite
 dimensions. First, $\sum_iP_i=I$ can hold only in the *strong*
@@ -210,16 +214,17 @@ converge on each vector, never in operator norm, since
 $\|I-\sum_{i\le n}P_i\|=1$ for every $n$ as long as anything is left
 over. Second, the $\lambda_i$ are assumed to have no finite accumulation
 point, so that each bounded interval contains finitely many of them.
-That is what lets the integral below be read as an elementary
-Riemann–Stieltjes sum over jumps rather than a Lebesgue–Stieltjes
-integral against a measure with infinitely many atoms in a compact set.
+That keeps the integral below an elementary sum over jumps, with only
+finitely many of them in any bounded interval.
 
 Both hold for the harmonic oscillator, where $\lambda_n=(n+\tfrac12)
 \hbar\omega$ marches off to infinity in even steps. Neither holds for the
-hydrogen Hamiltonian's bound states, where $E_n=-13.6\,\text{eV}/n^2$
-accumulates at $0$: the sum over jumps still converges, but only as a
-Lebesgue–Stieltjes integral, and $0$ itself sits at the seam where the
-discrete part meets the continuum. Define
+hydrogen Hamiltonian. Its bound energies $E_n=-13.6\,\text{eV}/n^2$
+accumulate at $0$, and their projectors do not add up to $I$, because the
+scattering states are left over. The sum $\sum_nE_nP_n$ over the bound states
+still converges, since what remains after $N$ terms has norm $|E_{N+1}|$, but
+it is only the bound-state part of $H$, and $0$ is where that part meets the
+continuum. Define
 
 $$
 E(\lambda)\equiv\sum_{i:\,\lambda_i\le\lambda}P_i
@@ -254,7 +259,7 @@ for this staircase measure directly:
 \end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="This holds for every $\psi$, so the operators themselves agree. That recovers Spectral Decomposition and Degeneracy's formula, now derived as the special case where the spectral measure happens to be a staircase.">
+  <DerivationStep annotation="This holds for every $\psi$, so the operators themselves agree. That recovers the formula of the lesson Spectral Decomposition and Degeneracy, now derived as the special case where the spectral measure happens to be a staircase.">
     $$
     A=\int\lambda\,dE(\lambda)=\sum_i\lambda_iP_i
     $$
@@ -559,9 +564,11 @@ measurement postulate above.
 
 ## Summary
 
-- A projection-valued measure (PVM) $E(\lambda)$ assigns a projector to
-  every real number, satisfying completeness ($E(\mathbb R)=I$) and
-  consistency ($E(\Delta_1\cap\Delta_2)=E(\Delta_1)E(\Delta_2)$).
+- A projection-valued measure (PVM) assigns a projector $E(\Delta)$ to every
+  (Borel) set $\Delta$ of real numbers, satisfying completeness
+  ($E(\mathbb R)=I$) and consistency
+  ($E(\Delta_1\cap\Delta_2)=E(\Delta_1)E(\Delta_2)$). $E(\lambda)$ is short
+  for $E((-\infty,\lambda])$.
 - The spectral theorem states every self-adjoint $A$ equals
   $\int\lambda\,dE(\lambda)$ for a unique PVM (cited, not fully proved).
 - For a discrete spectrum, $E(\lambda)=\sum_{\lambda_i\le\lambda}P_i$ is

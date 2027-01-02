@@ -224,8 +224,9 @@ export function NoiseExplorer() {
       tryThis={words.tryThis}
       units={
         <p>
-          One step is one use of the channel, so time is counted in steps. Purity is 1 for a pure state and 0.5 for a
-          fully mixed one. {timesInWords(channel)}
+          One step is one use of the channel, so time is counted in steps. Purity is 1 while the arrow reaches the
+          surface of the ball, and 0.5 when it has shrunk to the center, the fully mixed state, where a measurement along
+          any axis is 50:50. {timesInWords(channel)}
         </p>
       }
     />

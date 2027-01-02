@@ -23,6 +23,7 @@ export const xzCommutatorEntry: NumericProblem = {
     tolerance: 0.001,
     incorrectFeedback: "Compute the two products $XZ$ and $ZX$ in full first, then subtract entry by entry, and only then take the magnitude. If you got a magnitude of one, you probably stopped at a single product instead of subtracting.",
     nearMisses: [
+      { value: -2, feedback: "-2 is the entry itself. The question asks for its magnitude, which drops the sign." },
       { value: 1, feedback: "1 is the magnitude of that entry in $XZ$ or in $ZX$ alone. The commutator subtracts them, and since they carry opposite signs there, the difference doubles rather than canceling." },
       { value: 0, feedback: "A vanishing commutator would mean $X$ and $Z$ share an eigenbasis. They do not: $XZ$ and $ZX$ differ in every off-diagonal entry." },
     ],

@@ -19,7 +19,7 @@ export const evaluatingAWorstCaseNpCompleteClaimMc: MultipleChoiceProblem = {
     options: [
       {
         id: "a",
-        text: "If true as stated it would be evidence toward NP ⊆ BQP, an open question widely believed false, so the instance class and the proof need scrutiny",
+        text: "If true as stated it would prove NP ⊆ BQP, an open question widely believed false, so the proof needs close checking before anyone accepts it",
       },
       {
         id: "b",
@@ -57,11 +57,11 @@ export const evaluatingAWorstCaseNpCompleteClaimMc: MultipleChoiceProblem = {
       { description: "NP ⊆ BQP is open and widely believed false (on black-box evidence), so a result of this shape would be a landmark, field-shaking result." },
       { description: "Because the implication is enormous and the field has failed to find such an algorithm for decades, the claim is not proven impossible but is highly unlikely on current evidence. It calls for careful scrutiny of what was proven, rather than either dismissal or uncritical acceptance." },
     ],
-    finalAnswer: "It would be direct evidence toward NP ⊆ BQP, an open and widely disbelieved question, so the claim warrants scrutiny proportional to that implication.",
+    finalAnswer: "If correct, it would prove NP ⊆ BQP, an open and widely disbelieved question, so the claim warrants scrutiny proportional to that implication.",
   },
   explanation: {
     correctIdea:
-      "Precise complexity-theoretic language turns a vague 'quantum advantage' claim into something checkable. This claim, if true as stated, would resolve an open and widely disbelieved question, which is why it warrants intense scrutiny rather than a flat yes-or-no reaction.",
+      "A polynomial-time quantum algorithm for every instance of an NP-complete problem would put all of NP inside BQP, which is open and widely believed false. A claim with that consequence needs its proof checked closely.",
     whyCorrect:
       "Naming the open question at stake (NP ⊆ BQP), stating the current belief (widely disbelieved but not proven false), and prescribing scrutiny proportional to the claim's implications is the habit the lesson presents as the payoff of precise complexity theory.",
     whyWrong: [

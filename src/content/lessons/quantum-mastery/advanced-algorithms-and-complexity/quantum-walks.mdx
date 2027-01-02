@@ -108,8 +108,9 @@ export const velocityFrames = [
 
 export const lessonMeta = {
   title: "Quantum Walks",
+  searchTitle: "Quantum Walk vs Random Walk",
   description:
-    "Why a quantum walk spreads in proportion to t while a random walk spreads like √t.",
+    "After t steps a quantum walk has spread in proportion to t, a random walk only like √t. Derived, then checked by simulating a coined walk.",
   course: "advanced-algorithms-and-complexity",
   module: "quantum-walks",
   order: 3,
@@ -479,8 +480,8 @@ overall pattern fades.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Both checks are immediate, and the feature is the center's persistent
-   but *locally minimal* probability: $0.125$ at $x=0$, a dip between the
+   Both checks are immediate, and the feature is the center's *locally
+   minimal* but nonzero probability: $0.125$ at $x=0$, a dip between the
    horns yet twice the $0.0625$ sitting at the extreme edges $x=\pm4$.
 
    **The dispersion value.** $\sin(\pi/2)=1$, so
@@ -490,13 +491,18 @@ overall pattern fades.
    $v(k)=-\cos k/\big(\sqrt2\sin\omega(k)\big)$, the numerator is
    $\cos(\pi/2)=0$ while the denominator is
    $\sqrt2\sin(\pi/4)=\sqrt2\cdot\tfrac1{\sqrt2}=1$, safely nonzero. So
-   $v(\pi/2)=0/1=0$ exactly. The mode is stationary: whatever amplitude the
-   walker carries at $k=\pi/2$ stays where it started, forever. The same
+   $v(\pi/2)=0/1=0$ exactly. The mode is stationary: a wave packet
+   built from momenta close to $\pi/2$ does not drift, although it still
+   spreads. The same
    holds at $k=-\pi/2$, where $\cos\omega=-1/\sqrt2$ and $\omega=3\pi/4$.
 
    **What it produces.** Stationary-phase reasoning places mode $k$ near
    $x\approx v(k)T$, so the $k=\pm\pi/2$ modes deposit weight near the
-   origin at every $T$. That is why the center never empties out. The full
+   origin at every $T$. That is why the middle of the distribution does not
+   empty out: in the scaled variable $y=x/T$, the density at $y=0$ settles at
+   $1/\pi$, not at zero. The probability of the single site $x=0$ still falls,
+   roughly as $2/(\pi T)$ for even $T$: $0.125$ at $T=4$, $0.0155$ at $T=40$,
+   $0.0016$ at $T=400$. The full
    distribution after four steps is
 
    $$

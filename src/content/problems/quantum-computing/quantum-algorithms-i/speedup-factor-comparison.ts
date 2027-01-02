@@ -24,8 +24,8 @@ export const speedupFactorComparison: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
-    incorrectFeedback: "Compute $2^{15} + 1$ directly.",
+    tolerance: 0,
+    incorrectFeedback: "In the worst case every answer so far is the same. Count how many identical answers a balanced function on $2^{16}$ inputs can give. One more query settles it.",
     nearMisses: [
       { value: 2 ** (n - 1), feedback: "$2^{15}$ is the number of inputs that can still leave the answer ambiguous. One more query is needed to settle it, hence the +1." },
       { value: 2 ** n, feedback: "$2^{16}$ is the full input count. The classical worst case only needs to check just over half of them, $2^{n-1} + 1$." },
@@ -33,7 +33,7 @@ export const speedupFactorComparison: NumericProblem = {
     ],
   },
   hints: [
-    { text: "The formula is $2^{n-1}+1$ with $n = 16$." },
+    { text: "Picture the unluckiest run: every query returns the same value. How long can that go on if $f$ is balanced?" },
     { text: "Powers of two double each step: $2^{10} = 1024$, so $2^{15} = 1024 \\times 32$." },
     { text: "Add the +1. The worst case is one query past the halfway point, not the halfway point itself." },
   ],

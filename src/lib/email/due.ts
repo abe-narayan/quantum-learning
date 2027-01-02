@@ -87,7 +87,7 @@ export function planEmail(candidate: Candidate, changes: readonly Change[]): Pla
         ),
       );
       const items = changes.filter(
-        (change) => change.kind !== "correction" && change.date > from && change.date <= dayString(today),
+        (change) => change.kind.startsWith("new ") && change.date > from && change.date <= dayString(today),
       );
       if (items.length > 0) return { kind: "lessons", period: month, items };
     }

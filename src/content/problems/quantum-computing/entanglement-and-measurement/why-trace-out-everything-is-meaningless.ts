@@ -22,12 +22,12 @@ export const whyTraceOutEverythingIsMeaningless: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["equals 1", "is 1", "is just 1", "always 1", "always one", "equal to 1", "equals one", "number 1", "number one", "value 1", "value of 1", "tr(rho) = 1", "trace of rho", "full trace"],
+        phrases: ["equals 1", "is 1", "is just 1", "always 1", "always one", "equal to 1", "equals one", "number 1", "number one", "value 1", "value of 1", "tr(rho) = 1", "trace of rho", "full trace", "get 1", "namely one", "namely 1", "just one", "equal to one"],
         missingFeedback:
           "Say what the value is. With no qubit kept, the only observables left are plain numbers, so which reduced state matches their expectation values?",
       },
       {
-        phrases: ["every state", "any state", "all states", "every input", "any input", "same answer", "same value", "same number", "same result", "same for", "no information", "independent of the state", "does not depend", "cannot distinguish", "cannot tell"],
+        phrases: ["every state", "any state", "all states", "every input", "any input", "same answer", "same value", "same number", "same result", "same for", "no information", "independent of the state", "does not depend", "cannot distinguish", "cannot tell", "doesnt depend", "cant tell", "cant distinguish", "no info", "whatever the state", "look identical", "all look the same"],
         missingFeedback:
           "The value is covered. Now say why it is uninformative: compare what two different input states give.",
       },

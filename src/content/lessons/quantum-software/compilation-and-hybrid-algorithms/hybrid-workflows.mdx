@@ -8,6 +8,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Hybrid Quantum-Classical Workflows",
+  searchTitle: "Hybrid Quantum-Classical Loop: VQE and QAOA",
   description:
     "The loop behind VQE and QAOA: a circuit gives a number, and an ordinary computer picks the next parameters.",
   course: "compilation-and-hybrid-algorithms",
@@ -77,19 +78,18 @@ Every variational algorithm follows the same repeated pattern:
 4. **Repeat** until convergence.
 
 This is the structure of the VQE and QAOA runs in Quantum Algorithms II, and
-the one
-[Quantum SDKs Overview](/lessons/quantum-software/programming-quantum-computers/quantum-sdks-overview)
-named as PennyLane's specific area of strength. Only one of the four steps
+the one named as PennyLane's specific area of strength in the lesson
+[Quantum SDKs Overview](/lessons/quantum-software/programming-quantum-computers/quantum-sdks-overview).
+Only one of the four steps
 runs on a quantum device:
 
 <PipelineDiagram
   ariaLabel="The hybrid quantum-classical optimization loop"
-  loop
   steps={[
     { label: <>Propose <var>θ</var></>, detail: "classical" },
-    { label: "Run ansatz circuit", detail: "quantum" },
-    { label: "Compute cost", detail: "classical" },
-    { label: <>Update <var>θ</var></>, detail: "classical optimizer", highlight: true },
+    { label: "Run ansatz circuit", detail: "quantum", highlight: true },
+    { label: <>Compute cost, choose next <var>θ</var></>, detail: "classical" },
+    { label: "Repeat until convergence", detail: "classical" },
   ]}
 />
 
@@ -275,9 +275,10 @@ optimization run needs.
    routed circuit, so the executed SWAP count is
    $5{,}000{,}000\times4=20{,}000{,}000$, not 2,000.
 
-   Four SWAPs is not negligible. Every quantity in a hybrid algorithm's cost
-   is small per iteration; that is what makes it a NISQ algorithm. The costs are
-   multiplied by the iteration count, and the iteration count is set by
+   Four SWAPs is not negligible. Each circuit is short enough to run on a
+   noisy device without error correction, which is what makes this a NISQ
+   algorithm. The cost of a whole run is another matter: every per-circuit
+   cost is multiplied by the iteration count, and the iteration count is set by
    how hard the optimization is, not by anything the circuit designer
    controls. Which is why connectivity-aware ansatz design is
    high leverage here specifically: shaving the four to two removes 1,000
@@ -315,9 +316,9 @@ optimization run needs.
    parameterized quantum circuit's output, and there are
    complexity-theoretic reasons to believe none exists. What is not
    established is that the *specific* ansätze used in practice are hard.
-   Low-depth circuits on sparse interaction graphs are often exactly the
-   states tensor networks handle well, which is why classical simulation
-   has repeatedly caught up with variational demonstrations, and why no
+   For low-depth circuits on sparse interaction graphs, tensor networks can
+   often compute the average cost the loop needs, which is why classical
+   simulation has repeatedly caught up with variational demonstrations, and why no
    NISQ variational advantage has been demonstrated. So step 2 is the only
    step with any *prospect* of being classically hard, and whether a given
    ansatz realizes that prospect is a live question.

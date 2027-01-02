@@ -7,6 +7,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Capstone: What Scale Actually Requires",
+  searchTitle: "Limits on Scaling Up Quantum Algorithms",
   description:
     "Oracle separations, Trotter errors and barren plateaus: what lies between a toy result and a useful one.",
   course: "advanced-algorithms-and-complexity",
@@ -48,7 +49,7 @@ None of those checks, by itself, proves anything about whether the
 same algorithms deliver a real advantage at the scale where it would
 matter: millions of gates, hundreds of qubits, cryptographically
 or scientifically relevant problem sizes. Three
-results derived earlier in this course say why, and
+results from earlier in this course say why, and
 what would have to be true for that gap to close.
 
 Google's 2019 Sycamore experiment ran a sampling task on 53 qubits that
@@ -129,7 +130,7 @@ number, and $3$ is small enough for that rounding to show. That is
 the gap Wall 1 says is provable,
 and it is still nowhere near unconditional advantage on a structured problem.
 
-| Wall | Derived in | What this course derived | What it implies about scale |
+| Wall | Lesson | What this course showed | What it implies about scale |
 |---|---|---|---|
 | Oracle separations | [BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity) | DJ and Simon gaps are oracle-relative (DJ's needs zero error); BBBV bounds unstructured search only | Real advantage on structured problems needs problem-specific structure, not generic query-counting arguments |
 | Simulation cost | [Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization), [Phase Estimation Precision and QFT Depth](/lessons/quantum-mastery/advanced-algorithms-and-complexity/phase-estimation-precision-and-qft-depth) | $\frac{t^2}{2n}\|[A,B]\|$ Trotter error; $O(t^2)$ exact / $O(t\log(t/\epsilon))$ approximate QFT gate counts | Resource costs are quantifiable and scale with system size and target precision, not free |
@@ -159,7 +160,7 @@ with smarter algorithms, better error bounds, and better-designed ansätze.
 
 ## Research directions for each limit
 
-Each wall has a line of research aimed at it, and what this course derived
+Each wall has a line of research aimed at it, and what this course showed
 is enough to say why that line helps.
 
 *Wall 1 (structure over black boxes):* Shor's algorithm is the standing
@@ -346,9 +347,10 @@ has to be established separately.
 
    Two conclusions are easy to slide into, and both are wrong.
 
-   Locality alone is not the fix; locality *plus shallowness* is. Push a
-   local-cost circuit past logarithmic depth and the light cone grows to
-   cover every qubit, the circuit approaches a unitary $2$-design, and the
+   Locality alone is not the fix; locality *plus shallowness* is. Let a
+   local-cost circuit's depth grow past logarithmic and the guarantee is gone.
+   Let it grow in proportion to the number of qubits and the light cone covers
+   every qubit, the circuit approaches a unitary $2$-design, and the
    plateau returns exactly as before. If the state really is Haar-random
    over the full space, $Z_1$ concentrates just as hard as
    $Z^{\otimes n}$, since its $\pm1$ eigenspaces are the same size.
@@ -416,7 +418,7 @@ has to be established separately.
 
 ## Summary
 
-- Three derived walls separate the exactly-verified toy results on the
+- Three walls separate the exactly-verified toy results on the
   way here from at-scale quantum advantage: separations that are
   oracle-relative and not unconditional, quantifiable simulation-cost
   scaling, and exponentially vanishing trainability for

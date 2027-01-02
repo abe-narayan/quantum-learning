@@ -4,6 +4,7 @@ import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { LazyWavefunctionExplorer } from "@/components/simulators/wavefunction-explorer/LazyWavefunctionExplorer";
 import { LazyTunnelingIntroVisual } from "@/components/visualizations/tunneling-intro/LazyTunnelingIntroVisual";
 import { BarrierWave } from "@/components/visualizations/lazy";
+import { TipOverAtoms } from "@/components/visualizations/TipOverAtoms";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier"
@@ -11,8 +12,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Tunneling and the Finite Barrier",
+  searchTitle: "Quantum Tunneling Through a Barrier",
   description:
-    "Why a wavefunction decays inside a barrier without reaching zero, so some of it gets through.",
+    "In quantum tunneling a wavefunction decays inside a barrier without reaching zero, so a particle with too little energy can get through.",
   course: "wave-mechanics",
   module: "tunneling-and-the-finite-barrier",
   order: 1,
@@ -28,6 +30,9 @@ export const lessonMeta = {
 
 <LessonHook eyebrow="Through a hill it could never climb">
 Picture a ball rolled at a hill it doesn't have enough energy to climb. Classically the outcome is never in doubt: it rises partway, stalls, and rolls back down, every time. Give a quantum particle the same hill and the same shortfall in energy, and every so often it turns up on the far side anyway, having never had the energy to get over the top.
+
+This is called quantum tunneling.
+
 </LessonHook>
 
 ## What happens to a wavefunction at a barrier?
@@ -199,6 +204,20 @@ exponential more than it needs a probe sharpened to atomic
 dimensions: whichever atom on the tip is closest to the surface carries
 almost all the current, so the instrument images with a single atom
 whether or not it was built to.
+
+<TipOverAtoms />
+
+<ExternalFigure
+  src="/images/photos/graphite-ambient-stm.webp"
+  width={457}
+  height={353}
+  alt="A gray pattern of evenly spaced bright blobs on a darker ground in slanting rows, with a scale bar marked 0.5 nm in one corner"
+  caption="Look at the regular rows of bright spots; the bar is 0.5 nm. This is a graphite surface imaged by a scanning tunneling microscope in air. Only atoms with no neighbor directly beneath show, so the spots are not every atom."
+  title="Graphite ambient STM"
+  credit="Frank Trixler, LMU / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Graphite_ambient_STM.jpg"
+  license="Public domain"
+/>
 
 ## Common mistakes about tunneling
 
@@ -378,7 +397,8 @@ parts are. It would split without any spread.
    A sum of $1$ also says nothing
    about whether $T$ itself is *correct*: a method could conserve
    probability perfectly while splitting it between the two sides in the
-   wrong proportion. That is the same distinction [Numerically Evolving Quantum States](/lessons/quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states) draws
+   wrong proportion. That is the same distinction the lesson
+   [Numerically Evolving Quantum States](/lessons/quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states) draws
    between norm conservation and accuracy.
 
    Testing $T$ itself needs an independent calculation of the same packet,

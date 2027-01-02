@@ -28,11 +28,11 @@ export const zeroVectorIsExact: NumericProblem = {
       { value: 1.4142135623730951, tolerance: 0.01, feedback: "$\\sqrt{2}$ adds the two norms in quadrature, as though the terms were orthogonal. They are the same vector, so they cancel component by component instead." },
       { value: 2, tolerance: 0.01, feedback: "2 is what the two copies would give if they were added. The expression subtracts, which is what makes antisymmetrizing a state with itself return nothing." },
     ],
-    incorrectFeedback: "Subtracting any vector from itself gives the zero vector, term by term, and the zero vector's norm carries no floating-point ambiguity. If you got something tiny but nonzero, you computed a difference of two different vectors.",
+    incorrectFeedback: "Look at the two terms being subtracted: do they differ at all? Work out the difference first, then take its norm.",
   },
   hints: [
     { text: "$|a\\rangle\\otimes|a\\rangle$ minus itself is the zero vector, term by term." },
-    { text: "The norm of the zero vector is exact, with no floating-point ambiguity." },
+    { text: "A norm is the square root of the sum of the squared sizes of the components. Apply that to the vector you are left with." },
     { text: "This is why antisymmetrizing a state with itself cannot be normalized: the norm is exactly zero, not approximately zero." },
   ],
   solution: {
@@ -40,8 +40,8 @@ export const zeroVectorIsExact: NumericProblem = {
     finalAnswer: "0",
   },
   explanation: {
-    correctIdea: "The vanishing behind Pauli exclusion is an exact algebraic identity that holds for any choice of $|a\\rangle$, with no numerical fragility.",
-    whyCorrect: "Subtracting any vector from itself is always exactly the zero vector, term by term, with no rounding involved.",
-    whyWrong: ["A nonzero answer would only occur from floating-point error in a different (non-exact) subtraction, which is not the case here, since it's the same vector both times."],
+    correctIdea: "Antisymmetrizing a state with itself gives the zero vector. It cannot be normalized, so no two identical fermions can both be in $|a\\rangle$: the Pauli principle.",
+    whyCorrect: "Subtracting any vector from itself gives exactly the zero vector, term by term, whatever $|a\\rangle$ is.",
+    whyWrong: ["A nonzero answer treats the two terms as different vectors. They are the same vector both times."],
   },
 };

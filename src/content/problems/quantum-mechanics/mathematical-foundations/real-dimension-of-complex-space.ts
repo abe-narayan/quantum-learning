@@ -20,7 +20,7 @@ export const realDimensionOfComplexSpace: NumericProblem = {
   answer: {
     type: "numeric",
     value: 6,
-    tolerance: 0.001,
+    tolerance: 0,
     incorrectFeedback: "Each complex coordinate needs two independent real numbers (real and imaginary parts), so the real dimension is not the number of complex coordinates.",
     nearMisses: [
       { value: 3, feedback: "3 is the complex dimension. Over the reals, each coordinate splits into a real and an imaginary part, doubling the count." },

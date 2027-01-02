@@ -54,7 +54,7 @@ export const lzL2CommutatorNumerically: NumericProblem = {
     finalAnswer: "0",
   },
   explanation: {
-    correctIdea: "This is the same commuting-operator fact Central Potentials uses to argue that energy eigenstates can be simultaneous $L^{2}$ and $L_z$ eigenstates, here checked directly against the matrices.",
+    correctIdea: "For $j=1$, $L^2=2\\hbar^2 I$, a multiple of the identity, and the identity commutes with every matrix. So every $L_z$ eigenstate here is also an $L^2$ eigenstate.",
     whyCorrect: "Building the commutator from the explicit $j = 1$ matrices for $J_x$, $J_y$ and $J_z$ gives the zero matrix.",
     whyWrong: ["A nonzero answer means an arithmetic slip in building the ladder operators or in the commutator."],
   },

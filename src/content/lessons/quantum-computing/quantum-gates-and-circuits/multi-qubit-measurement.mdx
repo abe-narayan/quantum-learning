@@ -15,8 +15,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Multi-Qubit Measurement",
+  searchTitle: "Partial Measurement of Multi-Qubit States",
   description:
-    "Measuring one qubit of an entangled pair while leaving the others alone: the exact mechanism behind Bell-state correlation.",
+    "What happens to the second qubit of an entangled pair when you measure only the first.",
   course: "quantum-gates-and-circuits",
   module: "multi-qubit-measurement",
   order: 1,
@@ -36,7 +37,8 @@ export const plusZero = new StateVector([new Complex(Math.SQRT1_2), new Complex(
 );
 
 <LessonHook eyebrow="From a probability claim to a derivation">
-Prepare two qubits in $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$, measure only the first, and read a 0. [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) says the second will then read 0 as well, because the two outcomes of this state always match.
+Prepare two qubits in $\frac{1}{\sqrt2}(|00\rangle+|11\rangle)$, measure only the first, and read a 0. The lesson [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) says
+the second will then read 0 as well, because the two outcomes of this state always match.
 </LessonHook>
 
 ## Why measure one qubit at a time?

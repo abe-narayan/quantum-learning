@@ -42,7 +42,7 @@ export const singletMatchesBellState: MultipleChoiceProblem = {
     finalAnswer: "$|\\Psi^{-}\\rangle$",
   },
   explanation: {
-    correctIdea: "This is a vector identity, not an approximation, verified directly via the $J^{2} = 0$ eigenstate computation.",
+    correctIdea: "With spin up written as 0 and spin down as 1, the singlet is Ψ⁻: total spin zero, and the two spins come out opposite when both are measured along the same axis, whichever axis that is.",
     whyCorrect: "Relabel the spin arrows as computational basis states and the singlet's coefficients are already the Bell state's: an equal superposition of the two anti-aligned terms with a relative minus sign. The minus sign is what picks out this Bell state rather than any of the other three.",
     whyWrong: [
       { optionId: "b", text: "$|\\Psi^{+}\\rangle$ carries the plus sign, matching the triplet's $m = 0$ state rather than the singlet." },

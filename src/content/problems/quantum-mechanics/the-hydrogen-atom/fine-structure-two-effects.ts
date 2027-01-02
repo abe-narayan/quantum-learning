@@ -33,9 +33,8 @@ export const fineStructureTwoEffects: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "Fine structure's two main effects are spin-orbit coupling and the leading relativistic kinetic-energy correction.",
   },
   hints: [
-    { text: "One effect involves the electron's spin interacting with its own orbital motion." },
-    { text: "The other comes from replacing $p^{2}/2m$ with the true relativistic kinetic energy expression." },
-    { text: "Neither requires more than one electron or an external field." },
+    { text: "Hydrogen has one electron, and fine structure is there with no magnet switched on. Which options does that rule out?" },
+    { text: "The plain hydrogen solution already has the centrifugal barrier and $u(0)=0$. What does it assume about the electron's speed, and what property of the electron does it leave out?" },
   ],
   solution: {
     steps: [{ description: "The two main effects in fine structure are spin-orbit coupling, the $L\\cdot S$ term, and the leading relativistic correction to the kinetic energy. Both are intrinsic to a single electron moving in the Coulomb field. A complete calculation also includes the Darwin term, of the same order, which affects only $s$ states." }],

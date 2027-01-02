@@ -39,7 +39,7 @@ export const maxT2ForGivenT1: NumericProblem = {
     finalAnswer: "160 μs",
   },
   explanation: {
-    correctIdea: "The bound $T_{2} \\le 2T_{1}$ applied to the worked example's device, where $T_{1}$ = 80 μs caps $T_{2}$ at 160 μs.",
+    correctIdea: "With $T_{1}$ = 80 μs, the bound $T_{2} \\le 2T_{1}$ caps $T_{2}$ at 160 μs.",
     whyCorrect: "Energy relaxation destroys phase coherence at half the rate it destroys population, so relaxation on its own already caps $T_{2}$ at $2T_{1}$. Any pure dephasing on top only lowers it, which makes 160 μs a ceiling rather than a prediction.",
     whyWrong: ["Answering $T_{1}$ itself (80) or an unrelated value confuses the bound's factor of 2, which comes from coherence decaying at half the rate of the population under relaxation."],
   },

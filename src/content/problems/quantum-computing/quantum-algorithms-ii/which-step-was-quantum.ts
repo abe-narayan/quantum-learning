@@ -21,17 +21,17 @@ export const whichStepWasQuantum: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["period-finding", "period finding", "order-finding", "finding the period", "quantum circuit", "qft", "measurement distribution"],
+        phrases: ["period-finding", "period finding", "order-finding", "finding the period", "quantum circuit", "qft", "measurement distribution", "finding r", "find r", "find the period", "fourier transform"],
         missingFeedback:
           "You have listed the classical steps. Now name the single step that cannot be done that way, and say what it uses that pen and paper does not have.",
       },
       {
-        phrases: ["gcd", "greatest common divisor", "everything else", "every other step", "all the other steps", "the rest of the steps", "ordinary arithmetic", "ordinary computer", "normal computer", "done by hand"],
+        phrases: ["everything else", "every other step", "all the other steps", "the rest of the steps", "ordinary arithmetic", "ordinary computer", "normal computer", "done by hand", "others are classical", "rest are classical", "gcds are classical", "gcd are classical", "easy classical", "rest is", "rest are", "normal math", "normal maths", "classical math", "ordinary calculation", "laptop", "only period", "only the period", "only order", "only one needing", "only quantum part"],
         missingFeedback:
-          "You have identified the quantum step. Now be explicit about the remainder: list the operations in the worked example that a laptop could do unaided, so the contrast is visible.",
+          "You have identified the quantum step. Now be explicit about the remainder: list the operations in the worked example that a laptop could still do quickly for a number hundreds of digits long, so the contrast is visible.",
       },
     ],
-    incorrectFeedback: "'Shor's algorithm' names the whole pipeline, not one step in it. Enumerate the steps and test each one against a plain laptop.",
+    incorrectFeedback: "'Shor's algorithm' names the whole pipeline, not one step in it. Enumerate the steps and ask which would stay quick for a number hundreds of digits long.",
     partialFeedback: "You have named the quantum step. Now characterize the rest of the pipeline: what kind of machine would each remaining step need?",
     modelAnswers: [
       "Choosing a, taking the gcd, reading the peak, computing a^(r/2) and the two final gcds are all ordinary arithmetic you could do by hand. The only step that needs the machine is period finding, because that is where the QFT interferes the register into a peaked distribution.",
@@ -40,8 +40,8 @@ export const whichStepWasQuantum: ConceptualProblem = {
   },
   hints: [
     { text: "List the steps of the worked example in order, from choosing a to reading off the factors." },
-    { text: "For each step in turn, ask whether an ordinary laptop could do it in a fraction of a second." },
-    { text: "Exactly one step fails that test. Say which, and what physical effect it needs that arithmetic cannot supply." },
+    { text: "For each step, ask whether it would still be quick if N had hundreds of digits." },
+    { text: "One step has no known fast classical method at that size. Say which, and what it uses that arithmetic does not." },
   ],
   solution: {
     steps: [
@@ -52,7 +52,7 @@ export const whichStepWasQuantum: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "Shor's algorithm's quantum speedup is concentrated in exactly one narrow subroutine, not spread across the whole pipeline.",
-    whyCorrect: "Each of the other steps is something a classical machine does in polynomial time already: a gcd, a modular exponentiation on one input, a continued-fraction expansion. Only the step that needs every input evaluated at once and then interfered has no classical counterpart of the same cost.",
+    whyCorrect: "Each of the other steps is something a classical machine does in polynomial time already: a gcd, a modular exponentiation on one input, a continued-fraction expansion. For period finding no fast classical method is known once $N$ is large: the circuit puts the inputs in superposition and the QFT makes their amplitudes interfere, so that one measurement can reveal something about the period.",
     whyWrong: ["Claiming multiple steps are quantum overstates the algorithm's reliance on quantum hardware. The scope of that reliance is the point of the question."],
   },
 };

@@ -42,8 +42,8 @@ export const connectingBackToShorsAlgorithm: MultipleChoiceProblem = {
     finalAnswer: "Shor's period-finding circuit must succeed in one long coherent run, with no outer optimizer to absorb its errors.",
   },
   explanation: {
-    correctIdea: "This is the same circuit-depth/error-tolerance distinction Quantum Algorithms II's capstone drew, now explained by the actual threshold mechanism.",
-    whyCorrect: "Ties this course's final lesson directly back to the previous course's own capstone conclusion.",
+    correctIdea: "Shor's algorithm needs one long circuit to finish without a logical error, while VQE repeats short circuits and works with noisy averages.",
+    whyCorrect: "Errors build up along a long circuit. Below threshold, a large enough code can hold them down for as long as Shor's algorithm needs.",
     whyWrong: [
       { optionId: "b", text: "Shor's algorithm is a quantum circuit built from qubits and gates, so error correction bears on it directly." },
       { optionId: "c", text: "No quantum algorithm is immune to physical errors. VQE is more structurally tolerant of them, not exempt." },

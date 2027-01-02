@@ -48,8 +48,9 @@ export const toolboxGroverDegree = 2 * optimalGroverIterations(toolboxGroverN) +
 
 export const lessonMeta = {
   title: "Capstone: The Toolbox That Ate Quantum Algorithms",
+  searchTitle: "Unifying Quantum Algorithms with QSVT",
   description:
-    "Grover's algorithm, amplitude estimation, Hamiltonian simulation and linear systems, written with one construction.",
+    "QSVT writes Grover search, amplitude estimation, Hamiltonian simulation and linear systems as one kind of circuit. What is still hard.",
   course: "algorithmic-frontiers",
   module: "capstone-the-toolbox-that-ate-quantum-algorithms",
   order: 6,
@@ -77,7 +78,8 @@ export const lessonMeta = {
   Lloyd their linear-systems solver in 2009. Amplitude estimation came in
   between, and product formulas for simulating Hamiltonians are older than
   all of them. Each of these four tasks now has a construction built from one
-  circuit template, with a different polynomial for each.
+  circuit template. Three polynomial families cover all four, because
+  amplitude estimation reuses Grover's.
 </LessonHook>
 
 ## What does "it is all QSVT" mean?
@@ -596,5 +598,5 @@ instance's cost becomes the same.
   an application you've never seen before.
 
 [How to Read a Quantum Computing Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper),
-the first lesson of a later APEX course, asks which block encoding and which
-polynomial of published claims.
+the first lesson of a later Apex course, shows how to pin down a published
+paper's precise claim and the assumptions it rests on.

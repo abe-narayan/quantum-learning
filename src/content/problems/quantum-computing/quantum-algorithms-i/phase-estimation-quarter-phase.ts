@@ -32,7 +32,7 @@ export const phaseEstimationQuarterPhase: NumericProblem = {
     incorrectFeedback: "Check whether this phase is exactly representable with two precision bits: a quarter in binary needs only two places. When a phase is exactly representable, the derivation promises no spread at all in the measurement outcome. If your answer has spread in it, revisit that guarantee.",
     nearMisses: [
       { value: 0.25, feedback: "0.25 is $1/2^t$, the probability of any one outcome from a uniform precision register. Interference is what collapses that spread onto the single correct value here." },
-      { value: 0.5, feedback: "Half would mean the outcome is split between two values. That happens when $\\varphi\\cdot 2^t$ falls between integers; here it lands on one, so there is no spread at all." },
+      { value: 0.5, feedback: "A half would mean that half of the probability goes to other outcomes. Here $\\varphi\\cdot 2^t = 1$ is a whole number, so one outcome takes it all. When the product is not whole, the probability spreads over every outcome, most of it on the two nearest ones." },
       { value: 0.405, tolerance: 0.02, feedback: "About 0.405 is the familiar $4/\\pi^2$ worst-case bound for a phase that is not exactly representable. This $\\varphi$ is exactly representable, so the bound is not the binding constraint." },
     ],
   },

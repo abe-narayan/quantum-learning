@@ -25,23 +25,18 @@ export const noInteractionMeansNoEntanglement: ConceptualProblem = {
       // "incorrect", so an answer arguing the opposite verdict used to satisfy
       // this group. These phrases only appear in an answer that actually agrees.
       {
-        phrases: ["the claim holds", "the claim is true", "the claim is correct", "this is true", "that is true", "it is true", "the student is right", "the student is correct", "student is right", "student is correct", "agree with the student", "yes the claim", "yes the student", "yes this is", "yes it is true", "stays a product", "stay a product", "remains a product", "remain a product", "still a product", "never entangle", "cannot entangle", "can not entangle", "no way to entangle"],
+        phrases: ["stay unentangled", "stays unentangled", "remain unentangled", "remains unentangled", "the claim holds", "the claim is true", "the claim is correct", "this is true", "that is true", "it is true", "the student is right", "the student is correct", "student is right", "student is correct", "agree with the student", "yes the claim", "yes the student", "yes this is", "yes it is true", "stays a product", "stay a product", "remains a product", "remain a product", "still a product", "never entangle", "cannot entangle", "can not entangle", "no way to entangle", "yes because", "yes single qubit", "keep it a product", "agree", "true entanglement", "yes its true", "right with these"],
         missingFeedback:
           "The question asks for a verdict first. Say plainly whether it survives with the gates this course has given you, and what kind of state the pair is left in.",
       },
       {
-        phrases: ["single-qubit gate", "independently", "separately", "own qubit", "one qubit at a time", "tensor product of", "local gate", "local operation", "each qubit on its own"],
+        phrases: ["single-qubit gate", "independently", "separately", "own qubit", "one qubit at a time", "tensor product of", "local gate", "local operation", "each qubit on its own", "two-qubit gate", "cnot", "entangling gate", "controlled gate", "multi-qubit gate", "joint gate", "on its own", "touches both"],
         missingFeedback:
-          "You have the verdict. Now justify it from the gate side: say what a gate acting on one wire alone can and cannot do to the pair.",
-      },
-      {
-        phrases: ["two-qubit gate", "cnot", "interaction", "connecting", "entangling gate", "controlled gate", "multi-qubit gate", "joint gate"],
-        missingFeedback:
-          "You have said what one-wire gates cannot do. Now name the kind of gate that can, and say what makes it different.",
+          "You have the verdict. Now justify it from the gate side: say what a gate acting on one wire alone can and cannot do to the pair, or which kind of gate it would take to change that.",
       },
     ],
     incorrectFeedback:
-      "A verdict without the mechanism is not enough. Take a product input, apply an arbitrary gate to each wire on its own, and check by hand whether the output still factors. Then say which kind of gate is missing from that picture.",
+      "Check your verdict and give the mechanism. Take a product input, apply an arbitrary gate to each wire on its own, and check by hand whether the output still factors. Then say which kind of gate is missing from that picture.",
     partialFeedback: "Say whether the claim is true, and name the kind of gate required to break it.",
     modelAnswers: [
       "Yes, the claim is true with these tools. Single-qubit gates each act independently on their own qubit, so they map a product state to another product state. You need a two-qubit gate like CNOT connecting the wires to create entanglement at all.",

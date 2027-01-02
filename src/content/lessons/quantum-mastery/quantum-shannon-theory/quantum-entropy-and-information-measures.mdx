@@ -12,6 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Quantum Entropy and Information Measures",
+  searchTitle: "Quantum Mutual Information and Conditional Entropy",
   description:
     "Mutual information and conditional entropy for quantum states, and how a conditional entropy can be negative.",
   course: "quantum-shannon-theory",
@@ -152,7 +153,7 @@ export const wernerFrames = [
 ## Why one entropy is not enough for two systems
 
 [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information) built $S(\rho)$ as the
-quantum generalization of Shannon entropy, and
+quantum generalization of Shannon entropy, and the lesson
 [Relative Entropy and Mixed-State Entanglement](/lessons/quantum-mastery/quantum-information-theory/relative-entropy-and-mixed-state-entanglement) proved $S(\rho\|\sigma)\geq0$. Both ask how
 mixed or how distinguishable *one* state is. Classical Shannon theory
 uses mutual information and conditional entropy to answer a different
@@ -336,19 +337,20 @@ does.
 ### Coherent information
 
 $$
-I(A{>}B) \equiv -S(A|B) = S(\rho_B) - S(\rho_{AB})
+I(A\rangle B) \equiv -S(A|B) = S(\rho_B) - S(\rho_{AB})
 $$
 
-defined for a channel $\mathcal N$ that takes some input system to
+the coherent information from $A$ to $B$, defined for a channel
+$\mathcal N$ that takes some input system to
 output $B$ (with $A$ standing in for a reference system purifying the
-input, the purification construction Schmidt Decomposition and
-Purification built). $I(A{>}B)>0$ exactly when $S(A|B)<0$, and a
+input, the purification construction built in the lesson Schmidt
+Decomposition and Purification). $I(A\rangle B)>0$ exactly when $S(A|B)<0$, and a
 positive value guarantees that the channel preserves enough quantum
 correlation with the reference to make quantum information recoverable on
 the other side. The converse fails for a single use: a channel can show
 nothing positive on one use and still send quantum information when many
 uses are coded together. Its regularized version,
-$Q(\mathcal N)=\lim_{n\to\infty}\tfrac1n\max I(A{>}B)$ over $n$ uses of
+$Q(\mathcal N)=\lim_{n\to\infty}\tfrac1n\max I(A\rangle B)$ over $n$ uses of
 the channel, *is* the channel's quantum capacity (the LSD theorem,
 Lloyd-Shor-Devetak), stated here, not proved. The capstone uses it to ask
 how much quantum information a noisy channel can carry.
@@ -371,11 +373,12 @@ suggest. That "missing" information is entanglement, and it has an
 operational meaning. In the **quantum state merging** protocol
 (Horodecki-Oppenheim-Winter 2005), transferring $A$ to whoever already
 holds $B$, so that they can reconstruct the full joint state, consumes
-$S(A|B)$ ebits of entanglement when $S(A|B)>0$. When $S(A|B)<0$, merging
+$S(A|B)$ ebits of entanglement when $S(A|B)>0$, per copy when many copies
+are merged and classical messages are free. When $S(A|B)<0$, merging
 instead *yields* $|S(A|B)|$ ebits as a byproduct. So a negative
 conditional entropy counts entanglement you gain, and that is why
 questions about how much can be learned or sent are stated with $S(A|B)$
-and $I(A{>}B)$ and not by loose analogy with the classical case.
+and $I(A\rangle B)$ and not by loose analogy with the classical case.
 
 <ResearchConnection
   title="Quantum state merging"
@@ -406,8 +409,8 @@ already diagonal in the Bell basis (eigenvalue 1 on $|\Psi^-\rangle$, 0
 on the other three Bell vectors), so $\rho(p)$ is diagonal in the Bell
 basis too, with eigenvalues $\lambda_{\Psi^-}=\tfrac{1+3p}{4}$ and
 $\lambda_{\text{other}}=\tfrac{1-p}{4}$ (each of the other three Bell
-vectors). Relative Entropy and Mixed-State Entanglement diagonalized this
-state family the same way. Putting those eigenvalues into
+vectors). The lesson Relative Entropy and Mixed-State Entanglement
+diagonalized this state family the same way. Putting those eigenvalues into
 $-\sum\lambda\log_2\lambda$ gives $S(\rho_{AB})$ at every $p$, hence
 
 $$
@@ -435,8 +438,8 @@ have). Between the two, both quantities move continuously.
 
 Solving $S(\rho_{AB})=1$ numerically, $S(A|B)$ crosses zero at
 $p\approx$ {wernerCrossingP.toFixed(4)}. The *entanglement* threshold is
-lower: Relative Entropy and Mixed-State Entanglement's Werner-state
-concurrence $C(p)=\max(0,(3p-1)/2)$
+lower: the Werner-state concurrence from the lesson Relative Entropy and
+Mixed-State Entanglement, $C(p)=\max(0,(3p-1)/2)$,
 is already positive for any $p>1/3\approx0.333$. **The two thresholds
 are not the same.** Every Werner state with $p>1/3$ is entangled, but
 $S(A|B)$ turns negative only much later. Negative conditional entropy is
@@ -567,7 +570,7 @@ crossing.
    entanglement, and the other quantities confirm it:
    $S(A|B)=0.721928-0.721928=0$, non-negative and so consistent with the
    classical floor, and the coherent information
-   $I(A{>}B)=-S(A|B)=0$, so no quantum information is on offer. The state
+   $I(A\rangle B)=-S(A|B)=0$, so no quantum information is on offer. The state
    is separable, its concurrence is zero, and mutual information is
    nonetheless positive.
 
@@ -582,8 +585,8 @@ crossing.
 
    </details>
 
-3. Using $S(A|B)=S(\rho_{AB})-S(\rho_B)$ and $I(A{>}B)=-S(A|B)$, compute
-   $I(A{>}B)$ at $p=0.5$ on the Werner sweep above (from
+3. Using $S(A|B)=S(\rho_{AB})-S(\rho_B)$ and $I(A\rangle B)=-S(A|B)$, compute
+   $I(A\rangle B)$ at $p=0.5$ on the Werner sweep above (from
    $S(\rho_{AB})\approx1.549$ bits) and state whether a channel
    producing this state could be used to reliably send quantum
    information at that noise level.
@@ -591,7 +594,7 @@ crossing.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $I(A{>}B)=-0.549$ bits, negative. By itself that says only that the
+   $I(A\rangle B)=-0.549$ bits, negative. By itself that says only that the
    straightforward coding scheme sends nothing. For this particular family
    a stronger statement happens to be true: the channel cannot send quantum
    information unaided, although it can with two-way classical
@@ -609,7 +612,7 @@ crossing.
    $$
 
    $$
-   I(A{>}B)=-S(A|B)=-0.548795\ \text{bits}.
+   I(A\rangle B)=-S(A|B)=-0.548795\ \text{bits}.
    $$
 
    Positive conditional entropy, negative coherent information: at
@@ -619,12 +622,12 @@ crossing.
 
    The direct reading is that the one-shot
    Lloyd-Shor-Devetak lower bound on the quantum capacity is
-   $\max(0,I(A{>}B))=0$ here, so the hashing protocol at a single copy
+   $\max(0,I(A\rangle B))=0$ here, so the hashing protocol at a single copy
    transmits zero qubits. That much is solid.
 
    What does *not* follow is that the capacity is zero. The LSD theorem
    gives the capacity as the **regularized** quantity
-   $Q=\lim_{n\to\infty}\tfrac1n\max I(A{>}B)$ over $n$ channel uses, and
+   $Q=\lim_{n\to\infty}\tfrac1n\max I(A\rangle B)$ over $n$ channel uses, and
    coherent information is superadditive: many copies can give a positive
    rate where one copy gives none. This is not a hypothetical loophole.
    Smith and Yard's superactivation result exhibits two channels each with
@@ -645,7 +648,7 @@ crossing.
    Bell pairs using *two-way* classical communication and then teleport,
    achieving a positive rate of quantum communication.
 
-   In summary: $I(A{>}B)<0$ at one copy proves nothing by itself, since the
+   In summary: $I(A\rangle B)<0$ at one copy proves nothing by itself, since the
    capacity is a limit over many uses. Here a separate no-cloning argument
    settles it: the unassisted capacity is zero, while the two-way assisted
    capacity is positive. "This channel carries no quantum information"
@@ -666,7 +669,7 @@ crossing.
   counterpart's floor $H(A|B)\geq0$. The
   magnitude of a negative $S(A|B)$ is the number of ebits quantum state
   merging yields (EPR pairs generated, not spent).
-- Coherent information $I(A{>}B)=-S(A|B)$, when positive, guarantees
+- Coherent information $I(A\rangle B)=-S(A|B)$, when positive, guarantees
   that a channel can carry quantum information; maximized and regularized
   over many uses it is the channel's quantum capacity (LSD theorem),
   picked up again in this course's capstone.

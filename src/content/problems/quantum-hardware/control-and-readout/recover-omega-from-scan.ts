@@ -33,7 +33,7 @@ export const recoverOmegaFromScan: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "A Rabi calibration scan finds its first population peak at $t \\approx 13.89$ ns. What Rabi frequency (in MHz, i.e. $\\Omega/(2\\pi)$) does this recover?",
+    prompt: "On resonance, with $P_1(t)=\\sin^2(\\Omega t)$, a Rabi calibration scan finds its first population peak at $t \\approx 13.89$ ns. What Rabi frequency (in MHz, i.e. $\\Omega/(2\\pi)$) does this recover?",
     inputHint: "in MHz",
   },
   answer: {
@@ -65,12 +65,12 @@ export const recoverOmegaFromScan: NumericProblem = {
     { text: "Convert to MHz. As a check on your arithmetic, in this track's convention $\\Omega/(2\\pi)$ comes out equal to $1/(4t_\\pi)$." },
   ],
   solution: {
-    steps: [{ description: "$\\Omega = \\pi/(2\\times 13.89\\ \\text{ns})$ $\\approx 2\\pi\\times 18.0$ MHz: the calibration recovers the true hidden frequency to within scan resolution." }],
+    steps: [{ description: "$\\Omega = \\pi/(2\\times 13.89\\ \\text{ns})$ $\\approx 2\\pi\\times 18.0$ MHz: the calibration gives the drive strength to within scan resolution." }],
     finalAnswer: "≈18.0 MHz",
   },
   explanation: {
-    correctIdea: "This is the standard Rabi calibration procedure, and the recovered value matches the true (otherwise hidden) $\\Omega$.",
-    whyCorrect: "The first population maximum sits where $\\Omega t = \\pi/2$, so one inversion turns a measured peak time into a drive strength: $\\Omega = \\pi/(2t)$ with $t = 13.89$ ns gives $2\\pi \\times  18.0$ MHz, recovering the hidden value. A numerical scan of the exact two-level solution finds the same peak.",
+    correctIdea: "$1/(4\\times13.89\\ \\text{ns}) = 18.0$ MHz: one measured peak time fixes how strong the drive really is at the qubit.",
+    whyCorrect: "The first population maximum sits where $\\Omega t = \\pi/2$, so one inversion turns a measured peak time into a drive strength: $\\Omega = \\pi/(2t)$ with $t = 13.89$ ns gives $2\\pi \\times  18.0$ MHz. A numerical scan of the exact two-level solution finds the same peak.",
     whyWrong: ["A recovered value far from 18 MHz would indicate either a scan-range or peak-finding error, which a properly scoped scan does not produce."],
   },
 };

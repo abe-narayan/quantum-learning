@@ -23,7 +23,7 @@ export const memoryFor25Qubits: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 1000,
+    tolerance: 0,
     incorrectFeedback: "Compute $16 \\times 2^{25}$.",
     nearMisses: [
       { value: 2 ** 25, tolerance: 1000, feedback: "That is the amplitude count. Each complex amplitude takes 16 bytes, two double-precision floats." },
@@ -40,8 +40,8 @@ export const memoryFor25Qubits: NumericProblem = {
     finalAnswer: "536,870,912 bytes (512 MiB, ≈537 MB)",
   },
   explanation: {
-    correctIdea: "Half a gigabyte still fits on a laptop, far below the lesson's 'serious research cluster' mark at 40 qubits, which illustrates where the exponential growth actually bites.",
-    whyCorrect: "Each of the $2^{25}$ amplitudes is a complex double, so 16 bytes apiece: 16 × 33,554,432 = 536,870,912. The doubling per qubit is what sets the cost, which is why 25 qubits fits in half a gigabyte and 45 needs more than half a petabyte. stateVectorMemoryBytes(25) agrees.",
+    correctIdea: "Half a gigabyte still fits on a laptop. At 40 qubits the same formula gives about 17.6 TB, which takes a research cluster.",
+    whyCorrect: "Each of the $2^{25}$ amplitudes is a complex double, so 16 bytes apiece: 16 × 33,554,432 = 536,870,912. The doubling per qubit is what sets the cost, which is why 25 qubits fits in half a gigabyte and 45 needs more than half a petabyte.",
     whyWrong: ["Forgetting the factor of 16 bytes per amplitude (using just $2^{25}$ as the answer) would understate the true memory requirement by 16×."],
   },
 };

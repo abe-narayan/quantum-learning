@@ -45,8 +45,9 @@ export const deficiencyFrames = [
 
 export const lessonMeta = {
   title: "Hilbert Spaces and Self-Adjointness",
+  searchTitle: "Hermitian vs Self-Adjoint Operators",
   description:
-    "Why a symmetric operator need not be self-adjoint, shown by momentum on a half-line.",
+    "In infinite dimensions, a Hermitian operator is self-adjoint only if its domain is right. Checked for momentum on a line and a half-line.",
   course: "hilbert-space-and-spectral-theory",
   module: "hilbert-spaces-and-self-adjointness",
   order: 1,
@@ -72,13 +73,15 @@ export const lessonMeta = {
 <LessonHook>
   Confine a particle to $x>0$ with a hard wall at $x=0$, and check its
   momentum operator $\hat p=-i\,d/dx$ for Hermiticity by integrating by
-  parts. It passes. The operator still has no self-adjoint version at all,
+  parts, with $\psi(0)=0$ at the wall. It passes. The operator still has no self-adjoint version at all,
   not with this boundary condition and not with any other.
 </LessonHook>
 
 ## Why is A = A† not enough in infinite dimensions?
 
-Hermitian Operators proved that $A=A^\dagger$ forces real eigenvalues and
+The lesson
+[Hermitian Operators](/lessons/quantum-mechanics/mathematical-foundations/hermitian-operators)
+proved that $A=A^\dagger$ forces real eigenvalues and
 orthogonal eigenvectors, for a **matrix**. Every later course reused that
 same check on operators like $\hat p=-i\hbar\,d/dx$ acting on functions,
 with integration by parts in place of a finite sum, and it always worked.
@@ -151,8 +154,8 @@ dimensions supply automatically. $A$ is
 **self-adjoint** only if $D(A)=D(A^\dagger)$ *exactly*, not merely
 $D(A)\subseteq D(A^\dagger)$, which is all "symmetric" guarantees. In
 finite dimensions $D(A)=D(A^\dagger)=\mathbb C^n$ automatically for any
-matrix, so this distinction is invisible; that is why Hermitian
-Operators never needed to make it.
+matrix, so this distinction is invisible; that is why the lesson
+Hermitian Operators never needed to make it.
 
 Think of $D(A)$ and $D(A^\dagger)$ as two sets of functions. Symmetry
 puts the first inside the second, $D(A)\subseteq D(A^\dagger)$, and may

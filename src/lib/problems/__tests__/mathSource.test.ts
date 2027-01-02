@@ -42,6 +42,7 @@ const FIELDS: Record<string, "math" | "plain" | "tex" | "hidden"> = {
   "meta.lesson": "hidden",
   "meta.difficulty": "hidden",
   "meta.problemType": "hidden",
+  figure: "hidden",
   "meta.prerequisites[]": "hidden",
   "relatedConcepts[]": "hidden",
   "question.type": "hidden",

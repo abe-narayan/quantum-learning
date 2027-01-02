@@ -10,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "QAOA and Combinatorial Optimization",
+  searchTitle: "QAOA Explained: Max-Cut as a Hamiltonian",
   description:
-    "Max-Cut as an energy to minimize, and the layered circuit that searches for a large cut.",
+    "QAOA is a circuit tuned by a classical computer. Built here for Max-Cut: split a graph's points in two so that the most edges cross.",
   course: "quantum-algorithms-ii",
   module: "qaoa-and-combinatorial-optimization",
   order: 1,
@@ -137,7 +138,7 @@ is exactly $R_x(2\beta)$ on qubit $i$. The whole mixer is therefore one
 $R_x(2\beta)$ rotation on every qubit. Alternating $U_C$ and
 $U_B$ for $p$ layers, starting from the uniform superposition,
 is the full QAOA circuit; $p=1$ is the smallest
-nontrivial case, and the one [QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example) works through.
+nontrivial case, and the one the lesson [QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example) works through.
 
 For the triangle with $p=1$, the whole circuit is below. Each edge's factor
 $e^{-i\gamma(1-Z_iZ_j)/2}$ is made of two CNOTs with an $R_z(-\gamma)$ between
@@ -182,7 +183,7 @@ colorings, so the uniform-superposition baseline is $|E|/2$ for any graph
 
 <Callout type="mistake">
 **Assuming QAOA always finds the exact maximum cut.** It is a heuristic,
-approximate algorithm with no optimality guarantee.
+approximate algorithm with no optimality guarantee. The lesson
 [QAOA: A Worked Max-Cut Example](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example) shows grid-searched $p=1$ QAOA landing close to but not on the true
 maximum, and adding layers ($p>1$) usually helps without promising to.
 </Callout>

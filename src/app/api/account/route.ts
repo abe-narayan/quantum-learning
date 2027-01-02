@@ -5,7 +5,7 @@ import { authAdmin } from "@/lib/accounts/supabase";
 
 // The page adds what happened to the browser's own copy.
 const DELETED = [
-  "Your account is deleted, with its email address, progress, email choices and their history, and send log.",
+  "Your account is deleted, with its email address, progress, email choices and their history, and the record of emails sent to it.",
   "Our providers may keep copies in their logs and backups for a while, and the service that sends our email keeps a record of past messages.",
 ].join(" ");
 

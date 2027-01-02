@@ -27,8 +27,9 @@ export const toyLandscapeBestCell = toyLandscapeGrid.flat().reduce((best, cell) 
 
 export const lessonMeta = {
   title: "VQE: A Worked Toy Example",
+  searchTitle: "VQE Example: Ground Energy of One Qubit",
   description:
-    "Running VQE on H=0.6Z+0.8X: the cost falls to the true ground energy and matches the exact eigenvalue to 6 decimal places.",
+    "VQE, the variational quantum eigensolver, searches for the lowest energy with a circuit and an optimizer. Worked here for $H=0.6Z+0.8X$.",
   course: "quantum-algorithms-ii",
   module: "vqe-a-worked-toy-example",
   order: 1,
@@ -38,7 +39,7 @@ export const lessonMeta = {
   objectives: [
     "Run VQE on a specific Hamiltonian and interpret the resulting optimization history",
     "Compute a Hamiltonian's exact ground energy in closed form and compare it to VQE's result",
-    "Explain what the pattern-search optimizer's shrinking step size represents physically",
+    "Say what the optimizer's shrinking step size tells you about the search",
   ],
   related: [
     {
@@ -54,7 +55,7 @@ The ground energy of $H=0.6Z+0.8X$ is exactly $-1$. Start an optimizer at an ene
 
 ## Does VQE reach the ground energy?
 
-[The Variational Principle and Ansatz Circuits](/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits) showed that <Term id="vqe">VQE</Term>'s cost function cannot dip below the true
+The lesson [The Variational Principle and Ansatz Circuits](/lessons/quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits) showed that <Term id="vqe">VQE</Term>'s cost function cannot dip below the true
 ground energy. That alone doesn't make the algorithm useful, since
 a program that always returns $+1000$ also never falls below the floor.
 The test is whether the optimizer gets close, on a <Term id="hamiltonians-time-evolution">Hamiltonian</Term> whose
@@ -122,7 +123,7 @@ Here is the cost at each iteration:
 />
 
 Every step either strictly improves the cost or shrinks the search step,
-and the curve never dips below $E_0=-1$, the bottom edge of the plot, which
+and the curve never dips below $E_0=-1$, the dashed line, which
 is what the variational principle guarantees.
 
 ### The cost landscape
@@ -167,9 +168,9 @@ near the same floor.
 The optimizer's step size started at $0.5$ radians and halved every time
 no candidate direction improved the cost, a sign that it is
 approaching a local minimum (here the global one, because $\langle H\rangle$
-has only one minimum on the Bloch sphere): a smooth cost function's gradient shrinks toward zero
-near a minimum, so smaller and smaller steps are needed before any
-direction shows further improvement.
+has only one minimum on the Bloch sphere). A step helps only while
+the minimum is more than half a step away, so as the search closes in, the
+step has to shrink before any direction improves the cost again.
 
 ## What carries over to larger systems
 
@@ -403,7 +404,7 @@ with different starting points.
 - Shrinking step sizes usually signal that the search is closing in on a
   minimum (here, the global one) of a smooth cost landscape.
 
-[Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability),
+The lesson [Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability),
 later in the Quantum Mastery track, scales this single-qubit ansatz up to
 several qubits and shows numerically why training gets exponentially harder as
 it does.

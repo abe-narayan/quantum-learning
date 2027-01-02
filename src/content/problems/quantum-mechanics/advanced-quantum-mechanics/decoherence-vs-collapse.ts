@@ -21,12 +21,12 @@ export const decoherenceVsCollapse: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["mixture", "probabilistic", "both possibilities", "odds over", "unresolved", "statistical mixture", "weighted list", "classical probabilities", "not yet decided", "still both open"],
+        phrases: ["mixture", "probabilistic", "both possibilities", "odds over", "unresolved", "statistical mixture", "weighted list", "classical probabilities", "not yet decided", "still both open", "gives probabilities", "only probabilities", "just probabilities", "lists probabilities", "mixed state", "mixture of", "probabilities", "possibilities", "possibilites", "still possible", "chances", "odds", "ensemble", "both outcomes", "interference but"],
         missingFeedback:
           "Say what kind of object the decohered state actually is. Its diagonal entries are odds, so what is the state a description of?",
       },
       {
-        phrases: ["single outcome", "one specific result", "not yet realized", "one realized", "realized result", "actually happened", "has occurred", "one branch has occurred", "a fact of the matter", "definite result", "definite outcome has"],
+        phrases: ["single outcome", "one specific result", "not yet realized", "one realized", "realized result", "actually happened", "has occurred", "one branch has occurred", "a fact of the matter", "definite result", "definite outcome has", "does not say which", "does not pick", "one specific outcome", "one outcome", "one result", "single result", "has happened", "not pick", "doesnt pick", "doesnt say which", "not say which", "selected", "says up or down", "up or down happened", "one is real", "means one of them", "one of them being", "which one happened", "which one you got"],
         missingFeedback:
           "The mixture describes odds. The other claim asserts something on top of that, and a list of odds never amounts to it.",
       },
@@ -52,7 +52,7 @@ export const decoherenceVsCollapse: ConceptualProblem = {
     finalAnswer: "A probabilistic mixture describes odds over unresolved possibilities; a measurement outcome is one realized, definite result. Decoherence produces the former, not the latter.",
   },
   explanation: {
-    correctIdea: "This is the precise version of the lesson's central Common Mistakes point, stated as an explicit logical distinction rather than a vague caveat.",
+    correctIdea: "A diagonal density matrix is a statistical mixture: it gives the odds of each outcome. A measurement result says that one of them actually happened, and decoherence supplies no such step.",
     whyCorrect: "Decoherence kills the off-diagonal terms, and that is all it does. A diagonal density matrix is still a statement about odds, so nothing in it says which of the two possibilities is the one that happened.",
     whyWrong: ["Claiming decoherence 'causes' a specific outcome to occur smuggles in an additional assumption (some collapse mechanism) that the Kraus-channel math itself does not contain."],
   },

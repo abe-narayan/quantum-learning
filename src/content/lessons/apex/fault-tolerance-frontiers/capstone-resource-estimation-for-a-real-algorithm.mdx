@@ -73,8 +73,9 @@ export const resourceBars = [
 
 export const lessonMeta = {
   title: "Capstone: Resource Estimation for a Real Algorithm",
+  searchTitle: "Quantum Resource Estimation, Step by Step",
   description:
-    "From code distance, magic states and lattice surgery to a physical-qubit count for one small circuit.",
+    "Resource estimation counts the physical qubits a circuit needs to run reliably. Done for one small circuit, from error budget to total.",
   course: "fault-tolerance-frontiers",
   module: "capstone-resource-estimation-for-a-real-algorithm",
   order: 6,
@@ -109,20 +110,21 @@ export const lessonMeta = {
 ## Estimating the qubits an algorithm needs
 
 Each of the earlier lessons in this course answers one question about the
-machine. **Surface Codes in Depth** gave the 2D lattice and its logical
-$X$/$Z$ operators, **Decoding Surface Codes** gave the
-exponential-in-distance suppression law that makes a bigger lattice pay
-for itself below threshold, **Lattice Surgery** gave the mechanism for a
-logical two-qubit gate, **Magic States and Distillation** gave the
-unavoidable, non-Clifford cost of a universal gate set, and **The
-Threshold Theorem** proved that all of this composes into an arbitrarily
-low logical error rate, provided the physical error rate sits below
-$p_{\mathrm{th}}$. A hardware program has to answer all five at once
+machine. In order, the answers are the 2D lattice and its logical $X$/$Z$
+operators (**Surface Codes in Depth**), the exponential-in-distance
+suppression law that makes a bigger lattice pay for itself below
+threshold (**Decoding Surface Codes**), the mechanism for a logical
+two-qubit gate (**Lattice Surgery**), the unavoidable, non-Clifford cost
+of a universal gate set (**Magic States and Distillation**), and the
+proof that all of this composes into an arbitrarily low logical error
+rate, provided the physical error rate sits below $p_{\mathrm{th}}$
+(**The Threshold Theorem**). A hardware program has to answer all five at once
 before it can say what a given algorithm costs.
 
-**The toy algorithm** is a circuit requiring $N_T = 100$ T gates and
-$N_2 = 500$ two-qubit Clifford gates, which must complete with overall
-success probability at least $99\%$. The two counts are made up for
+**The toy algorithm** is a circuit on {logicalQubitCount} logical qubits
+with $N_T = 100$ T gates and $N_2 = 500$ two-qubit Clifford gates, which
+must complete with overall success probability at least $99\%$. The three
+counts are made up for
 illustration and come from no published or compiled circuit. They are
 small enough to work through by hand and still use every step the course
 built.
@@ -165,7 +167,7 @@ constant prefactor.
 
 **Everything below takes $A=1$.** This is the conservative end, because
 $A=1$ makes the predicted $p_L$ larger and so pushes the required
-distance up. Decoding Surface Codes plots the same law at $A=0.1$, and
+distance up. The lesson Decoding Surface Codes plots the same law at $A=0.1$, and
 the note after the derivation reruns the estimate with that value.
 
 Take the threshold value
@@ -273,7 +275,7 @@ This step adds the compute register's physical qubits to the magic-state
 factory's, for one distillation round, all at the same code distance.
 
 <PredictBeforeReveal
-  question="What share of the total qubits is the factory?"
+  question="The 6 logical qubits take one patch each, and the factory takes 15 patches of the same size. What share of all the qubits is the factory?"
   options={[
     { label: "About 25%", value: "25" },
     { label: "About 50%", value: "50" },
@@ -291,8 +293,8 @@ unrotated lattice instead). At $d=9$: **{dataQubitsPerPatch}** data qubits and
 **{ancillaQubitsPerPatch}** ancilla qubits, so one logical patch costs
 **{qubitsPerLogicalPatch}** physical qubits.
 
-Assume the toy algorithm needs **{logicalQubitCount}** logical qubits.
-The compute register then costs:
+For the **{logicalQubitCount}** logical qubits, the compute register
+costs:
 
 $$
 \begin{aligned}
@@ -314,7 +316,7 @@ N_{\text{physical}} = 486 + 480 + 2415 = 3381.
 $$
 
 The factory alone is **{(factoryShareOfTotal * 100).toFixed(1)}%** of that
-total, and the share does not depend on these particular numbers.
+total, and the share does not depend on the code distance.
 Because both the compute register's qubit cost ($6$ patches)
 and the factory's qubit cost ($15$ patches) scale with the *same*
 per-patch factor $2d^2-1$, the ratio collapses to
@@ -634,7 +636,7 @@ published estimates.
 - A four-step pipeline turns a compiled circuit's gate counts into a
   physical qubit count: (1) a union bound converts a target overall
   success probability into a per-gate logical error budget,
-  (2) the surface code's threshold-theorem scaling law is solved for
+  (2) the surface code's distance-scaling law is solved for
   the minimum code distance that budget requires, (3) the magic-state
   distillation error-suppression formula determines how many
   distillation rounds are needed to supply enough T gates at that
@@ -643,7 +645,9 @@ published estimates.
 - For the toy circuit ($N_T=100$, $N_2=500$, $99\%$ overall
   success, $6$ logical qubits, $p=p_{\mathrm{th}}/10$): a per-gate
   budget of $1.667\times10^{-5}$ requires code distance $d=9$, one
-  round of $15$-to-$1$ distillation suffices with $476\times$ headroom,
+  round of $15$-to-$1$ distillation suffices (the error left over from
+  the noisy input states is $476$ times under budget; the factory's own
+  gates at $d=9$ add errors that this margin does not count),
   and the total physical-qubit estimate is $3381$, of which the
   magic-state factory alone is $2415$ qubits: $71.4\%$, exactly
   $5/7$, of the total.

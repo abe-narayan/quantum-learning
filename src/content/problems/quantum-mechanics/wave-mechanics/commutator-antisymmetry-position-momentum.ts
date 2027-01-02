@@ -24,13 +24,13 @@ export const commutatorAntisymmetryPositionMomentum: ConceptualProblem = {
       // The mechanism: the definition's two products are the same pair either
       // way round, and only which of them is subtracted changes.
       {
-        phrases: ["AB - BA", "AB-BA", "same two products", "same two terms", "same pair of products", "exchang", "swapping", "swaps the two", "swap the two", "swapped", "trades places", "trade places", "reverses the order", "reversing the order", "reverse the order", "which product is subtracted", "which one is subtracted", "change places"],
+        phrases: ["AB - BA", "AB-BA", "same two products", "same two terms", "same pair of products", "exchang", "swapping", "swaps the two", "swap the two", "swapped", "trades places", "trade places", "reverses the order", "reversing the order", "reverse the order", "which product is subtracted", "which one is subtracted", "change places", "px - xp", "other way round", "other way around", "reversing them", "switching", "swap the operators", "swaps which"],
         missingFeedback:
           "Write out both brackets from the definition. Say what the two expressions have in common, and what exactly differs between them.",
       },
       // The consequence: the two brackets are negatives of one another.
       {
-        phrases: ["negative of each other", "negatives of each other", "negative of the other", "flips the sign", "flip the sign", "sign flips", "changes sign", "overall minus", "minus sign", "opposite sign", "negat", "antisymmet", "times -1", "factor of -1"],
+        phrases: ["negative of each other", "negatives of each other", "negative of the other", "flips the sign", "flip the sign", "sign flips", "changes sign", "overall minus", "minus sign", "opposite sign", "negat", "antisymmet", "times -1", "factor of -1", "negative one", "minus (xp", "sign changes", "opposite order", "negative of"],
         missingFeedback:
           "You have said what differs between the two. Now say what that difference does to the value, as a relationship between the two brackets.",
       },

@@ -50,7 +50,7 @@ export const tFourthPowerEqualsZ: MultipleChoiceProblem = {
     steps: [
       { description: "$T$ is diagonal, $T=\\text{diag}(1,e^{i\\pi/4})$, so $T^k=\\text{diag}(1,e^{ik\\pi/4})$." },
       { description: "At $k=4$: $e^{i4\\pi/4}=e^{i\\pi}=-1$, so $T^4=\\text{diag}(1,-1)$.", latex: "T^4 = \\text{diag}(1,-1) = Z" },
-      { description: "This matches the lesson's own $T^2=S$, $S^2=Z$ chain: $T^4=(T^2)^2=S^2=Z$, and multiplying the matrices out confirms $T^4$ equals $Z$ exactly (to machine precision), not merely up to phase." },
+      { description: "This matches the lesson's own $T^2=S$, $S^2=Z$ chain: $T^4=(T^2)^2=S^2=Z$, and the two matrices are equal entry for entry, not merely up to phase." },
     ],
     finalAnswer: "Yes: $T^4=\\text{diag}(1,-1)=Z$, matching entry for entry with no phase tolerance needed.",
   },

@@ -21,12 +21,12 @@ export const why4kInsufficient: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["about 16", "around 16", "approximately 16", "16.2", "is 16", "equals 16", "greater than 1", "greater than one", "above 1", "above one", "exceeds 1", "well over 1", "much larger than 1", "mean photon number", "n̄≈16"],
+        phrases: ["about 16", "around 16", "approximately 16", "16.2", "is 16", "equals 16", "greater than 1", "greater than one", "above 1", "above one", "exceeds 1", "well over 1", "much larger than 1", "mean photon number", "n̄≈16", "roughly 16", "like 16", "sixteen", "16 thermal"],
         missingFeedback:
           "Give the value of n̄ at 4K, and say how it compares with the threshold value of one.",
       },
       {
-        phrases: ["thermally populated", "randomized", "not reliably ground state"],
+        phrases: ["thermally populated", "randomized", "not reliably ground state", "not in the ground state", "already excited", "often excited", "thermally excited", "wont start in the ground", "cant trust it to start", "excited by heat", "randomized by heat", "thermaly populated", "random state"],
         missingFeedback:
           "You have the number. Now say what it means physically for the qubit: what state is it actually sitting in when that quantity is that size?",
       },
@@ -52,7 +52,7 @@ export const why4kInsufficient: ConceptualProblem = {
     finalAnswer: "$\\bar{n} \\approx 16$ at 4K means the qubit mode is significantly thermally populated, not reliably in its ground state. 4K is cold, but still far too warm by this particular physical standard.",
   },
   explanation: {
-    correctIdea: "This forces the reader to use the specific numerical threshold, $\\bar{n}$ crossing 1, rather than a vague 'colder is better' intuition.",
+    correctIdea: "At 4 K a 5 GHz mode holds about 16 thermal photons. It is thermally populated, so the qubit does not stay in its ground state.",
     whyCorrect: "$\\bar{n}$ counts how many thermal quanta share the qubit's mode on average. A value near 16 means the qubit is being kicked between its levels constantly before the circuit even starts, so 'cold' has to be judged against $\\hbar\\omega/k_B$ rather than against room temperature.",
     whyWrong: ["Saying '4K just isn't quite cold enough' without citing the specific $\\bar{n} \\approx 16$ value or its implication for ground-state reliability misses the quantitative point."],
   },

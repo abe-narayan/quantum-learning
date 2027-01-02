@@ -12,6 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Entanglement Entropy for Pure Bipartite States",
+  searchTitle: "Entanglement Entropy: Definition and Examples",
   description:
     "How the entropy of one half of a pure state measures its entanglement, and why that fails for mixed states.",
   course: "entanglement-and-measurement",
@@ -46,8 +47,8 @@ Look at one qubit of a Bell pair on its own and it is completely random: its red
 
 ## From mixedness to an entanglement measure
 
-[Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) proved that a reduced state's mixedness is equivalent to
-entanglement for 2-qubit pure states, and [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information) built von Neumann
+The lesson [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) proved that a reduced state's mixedness is equivalent to
+entanglement for 2-qubit pure states, and the lesson [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information) built von Neumann
 entropy to quantify mixedness. Putting the two together gives **entanglement
 entropy**: a single number, in bits, saying how entangled a pure
 bipartite state is.
@@ -105,7 +106,7 @@ Product states give 0 (the theorem from [Why Entangled Subsystems Are Mixed](/le
 entropy). Bell states give 1 bit (maximally mixed reduced state). The
 partially entangled family
 $|\psi(\theta)\rangle=\cos\theta|00\rangle+\sin\theta|11\rangle$
-interpolates continuously between the two, since [Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states) already found
+interpolates continuously between the two, since the lesson [Partial Trace and Reduced States](/lessons/quantum-computing/entanglement-and-measurement/partial-trace-and-reduced-states) already found
 $\rho_A(\theta)=\text{diag}(\cos^2\theta,\sin^2\theta)$. The measure is
 therefore graded: it increases monotonically as $\theta$ moves from $0$
 toward $\pi/4$ and falls back to $0$ by $\pi/2$, as the plot shows.
@@ -248,7 +249,7 @@ not "entangled, like any other entangled state."
    why the four are interconvertible by single-qubit gates.
 
    One bit is not an arbitrary scale marker. It is the largest entropy a
-   single qubit's density matrix can have, as [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information) showed, so
+   single qubit's density matrix can have, as the lesson [Purity, von Neumann Entropy, and Information](/lessons/quantum-computing/entanglement-and-measurement/purity-entropy-and-information) showed, so
    "maximally entangled pair" and "one ebit of entanglement" are the same
    statement. Expecting a two-qubit maximally entangled state to carry
    $2$ bits, one per qubit, is a mistake. $E$ is defined as the entropy of
@@ -405,7 +406,7 @@ not "entangled, like any other entangled state."
    $S(\rho_A)$ that distinguishes the two sources, since $\rho_A$ is
    literally the same matrix in both cases: $I/2$ from a Bell state and
    $I/2$ from $I/4$ are indistinguishable, by the result
-   [Convex Combinations and Physical Mixtures](/lessons/quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures) proved. Any measure that tells them apart has
+   the lesson [Convex Combinations and Physical Mixtures](/lessons/quantum-computing/entanglement-and-measurement/convex-combinations-and-physical-mixtures) proved. Any measure that tells them apart has
    to look at $\rho_{AB}$, not only at $\rho_A$, which is why mixed-state
    entanglement measures are a harder subject.
 

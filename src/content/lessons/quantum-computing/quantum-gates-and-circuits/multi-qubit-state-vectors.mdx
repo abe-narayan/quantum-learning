@@ -12,8 +12,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Multi-Qubit State Vectors",
+  searchTitle: "Product States vs Entangled States",
   description:
-    "Why some multi-qubit states can't be built from a tensor product at all, a dimension-counting argument for entanglement.",
+    "In a product state, each qubit has its own state; an entangled state can't be split like that. Why most two-qubit states are entangled.",
   course: "quantum-gates-and-circuits",
   module: "multi-qubit-state-vectors",
   order: 1,
@@ -138,7 +139,7 @@ $a_0b_0=0\neq\frac{1}{\sqrt2}$, a contradiction. If $b_1=0$, then
 $a_1b_1=0\neq\frac{1}{\sqrt2}$, also a contradiction. Either way, no choice
 of $a_0,a_1,b_0,b_1$ works. The state cannot be factored, and this covers
 every possible choice at once, with no need to rule out guesses one by
-one. [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) works through the proof again for this same state.
+one. The lesson [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) works through the proof again for this same state.
 
 <QuantumStateDisplay state={bellNumerator} label="Cannot be factored as $|a\rangle\otimes|b\rangle$" />
 

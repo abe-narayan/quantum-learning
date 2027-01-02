@@ -163,6 +163,10 @@
   }
   /* The lesson's page: three edges show, the fourth is off the screen. */
   .sheet {
+    /* Its own stacking context, so the stretched link cannot lie over the
+       search suggestions beside it. */
+    position: relative;
+    z-index: 0;
     --panel-pad: 1.25rem;
     --gap-figure: 0.875rem;
     margin-top: 0.5rem;
@@ -193,6 +197,21 @@
   /* A 44 px target without moving the line. */
   .sheetLink {
     padding-block: 0.4375rem;
+  }
+  /* A press anywhere on the sheet opens the lesson; the figure's source link
+     stays above it. */
+  .sheetOpen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .sheet figcaption a {
+    position: relative;
+    z-index: 2;
+  }
+  .guess {
+    margin-top: 0.875rem;
   }
 
   /* ---------------------------------------------------------------- courses */
@@ -337,6 +356,10 @@
     .sheet figcaption,
     .sheetText {
       padding-right: 0;
+    }
+    /* The sheet runs from edge to edge here; the line under it does not. */
+    .guess {
+      padding-right: var(--margin);
     }
   }
 

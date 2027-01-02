@@ -15,19 +15,19 @@ export const amplitudeDensityVsProbability: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "In two or three sentences, explain why $\\psi(x)$ itself cannot be interpreted as a probability, and what role the continuum-limit scaling $c_i = \\psi(x_i)\\sqrt{dx}$ plays in forcing this.",
+      "In two or three sentences, explain why $\\psi(x)$ itself cannot be interpreted as a probability, and what role the continuum-limit scaling $c_i = \\psi(x_i)\\sqrt{dx}$ plays in forcing this. Here $c_i$ is the amplitude for the small cell of width $dx$ at $x_i$.",
     placeholder: "Explain why ψ(x) is a density, not a probability...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["density", "per unit length", "amplitude density", "not a probability itself"],
+        phrases: ["density", "per unit length", "amplitude density", "not a probability itself", "per length", "its not a probability", "is not a probability", "per square root of length", "only an amplitude", "zero width", "has units"],
         missingFeedback:
           "Say what kind of object $\\psi(x)$ is, if it is not a probability. Its units are the clue.",
       },
       {
-        phrases: ["dx", "interval", "|psi|^2 dx", "requires multiplying by dx", "needs a width", "times a width", "over a range", "multiplied by a length", "integrate", "integral", "width of the interval", "small region", "length element"],
+        phrases: ["dx", "interval", "|psi|^2 dx", "requires multiplying by dx", "needs a width", "times a width", "over a range", "multiplied by a length", "integrate", "integral", "width of the interval", "small region", "length element", "by a width", "cell size", "over a region"],
         missingFeedback:
           "You have named the kind of object. Now say what has to be supplied alongside it before you get an actual probability, and point to where the scaling puts that in.",
       },
@@ -53,7 +53,7 @@ export const amplitudeDensityVsProbability: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "The continuum limit forces $\\psi(x)$ to carry units of $(\\text{probability per unit length})^{1/2}$, not probability itself.",
-    whyCorrect: "This is the lesson's derivation: $c_i = \\psi(x_i)\\sqrt{dx}$ is the scaling that keeps the sum-to-integral normalization finite.",
+    whyCorrect: "In the continuum limit, $c_i = \\psi(x_i)\\sqrt{dx}$ is the scaling that keeps the sum-to-integral normalization finite.",
     whyWrong: ["Saying '$\\psi(x)$ is always between 0 and 1' is wrong on two counts: $\\psi$ can be negative or complex, and even $|\\psi(x)|^2$ alone can exceed 1 for a tightly localized wavefunction."],
   },
 };

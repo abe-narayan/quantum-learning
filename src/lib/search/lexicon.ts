@@ -66,9 +66,10 @@ export type Lexicon = {
 
 const spaced = (words: string[]) => ` ${words.join(" ")} `;
 
-/** The spellings by which a misspelt word is compared. */
+/** The spellings by which a misspelt word is compared. The c of "ck" is not
+ *  heard, so "planks" is as near to "Planck's" as it can be. */
 export function soundsOf(raw: string, normal: string): string[] {
-  return [...new Set([normal, raw])].map((word) => word.replaceAll("ph", "f"));
+  return [...new Set([normal, raw])].map((word) => word.replaceAll("ph", "f").replaceAll("ck", "k"));
 }
 
 function build(index: SearchableEntry[]): Lexicon {

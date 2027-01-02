@@ -5,7 +5,7 @@ import { getLessonMeta } from "@/lib/content/lessons";
 import { buildPageMetadata } from "@/lib/pageMetadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Hardware",
+  title: "Quantum Hardware",
   description: "How qubits are physically built, controlled, read out, and scaled into real devices.",
   path: "/hardware",
 });

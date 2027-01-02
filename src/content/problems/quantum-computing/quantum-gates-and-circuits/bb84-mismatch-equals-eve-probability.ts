@@ -15,38 +15,19 @@ export const bb84MismatchEqualsEveProbability: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "The Interactive Experiment shows exactly $50/50$ probabilities for both mismatch cases (Alice Z/Bob X and Alice X/Bob Z). Explain why this is exactly the same probability Eve gets when she guesses the wrong interception basis, and why that's not a coincidence.",
+      "The lesson's bar chart shows exactly $50/50$ probabilities for both mismatch cases (Alice Z/Bob X and Alice X/Bob Z). Explain why this is exactly the same probability Eve gets when she guesses the wrong interception basis, and why that's not a coincidence.",
     placeholder: "Think about what mathematical operation Bob's mismatched measurement and Eve's wrong-basis measurement both actually perform on the qubit...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["same mismatch case", "identical mismatch scenario", "exact same operation", "same operation", "same computation", "same calculation", "same measurement", "same scenario", "same situation", "same physical setup", "literally the same", "identical"],
+        phrases: ["same mismatch case", "identical mismatch scenario", "exact same operation", "same operation", "same computation", "same calculation", "same measurement", "same scenario", "same situation", "same physical setup", "literally the same", "identical", "same thing", "same physical", "both measure", "in both cases", "different name", "not whether its", "no matter who", "regardless of who", "not about who", "not on who", "doesnt care who", "does not care who", "doesnt know who", "does not know who", "for anyone"],
         missingFeedback:
           "You have said the probabilities agree. Now say why the two cases are not merely similar: compare what physically happens to the qubit in each of them.",
       },
       {
-        phrases: [
-          "not about who is measuring",
-          "regardless of who measures",
-          "who is measuring",
-          "who measures",
-          "who does the",
-          "who is holding",
-          "property of the qubit itself",
-          "doesn't depend on the observer",
-          "observer",
-          "doesn't care who",
-          "does not care who",
-          "no label",
-          "whose measurement",
-        ],
-        missingFeedback:
-          "You have already matched the two cases step for step. Say why that settles it: list the ingredients a Born-rule probability is computed from, and note that the person operating the apparatus is not among them.",
-      },
-      {
-        phrases: ["conjugate basis", "wrong basis measurement", "wrong basis", "other basis", "different basis", "mismatched basis", "non-commuting", "noncommuting", "incompatible bas", "measuring in the other basis", "x basis", "z basis"],
+        phrases: ["conjugate basis", "wrong basis measurement", "wrong basis", "other basis", "different basis", "mismatched basis", "non-commuting", "noncommuting", "incompatible bas", "measuring in the other basis", "x basis", "z basis", "measured in x", "read in x", "state and the basis", "state and basis", "only on the state", "depends on the state", "same state and", "property of the qubit itself"],
         missingFeedback:
           "You have said the two cases are one and the same operation. Now name that operation precisely: which basis is the qubit encoded in, and which one is it read out in?",
       },

@@ -52,7 +52,7 @@ export const sameAxisPerfectCorrelation: NumericProblem = {
   },
   explanation: {
     correctIdea: "Measuring both qubits of $|\\Phi^{+}\\rangle$ along the same axis in the $x$-$z$ plane (the plane $E(a,b) = \\cos(\\theta_{a}-\\theta_{b})$ describes) always gives perfect correlation.",
-    whyCorrect: "This generalizes the Z-basis and X-basis observations in Bell States and Entanglement to every shared axis in the $x$-$z$ plane at once. Axes with a $y$-component behave differently: for $|\\Phi^{+}\\rangle$ the same-axis correlation along $y$ is −1.",
+    whyCorrect: "This generalizes the Z-basis and X-basis observations in the lesson Bell States and Entanglement to every shared axis in the $x$-$z$ plane at once. Axes with a $y$-component behave differently: for $|\\Phi^{+}\\rangle$ the same-axis correlation along $y$ is −1.",
     whyWrong: ["Assuming the correlation depends on the specific angle 0.9 misses that only the difference $\\theta_a - \\theta_b$ matters, and it's always 0 here."],
   },
 };

@@ -34,7 +34,7 @@ export const identifyingNisqFriendlyAlgorithms: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Compare circuit depth: how long is each algorithm's circuit, and how many times is it run?" },
-    { text: "Each Shor attempt must run one long circuit end to end, with no mid-circuit fix." },
+    { text: "Each Shor attempt must run one long circuit end to end, and without error correction nothing repairs it on the way." },
     { text: "QAOA's shallow circuit is run and re-optimized many times." },
   ],
   solution: {

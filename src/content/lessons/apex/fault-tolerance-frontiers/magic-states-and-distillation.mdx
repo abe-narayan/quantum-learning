@@ -17,6 +17,7 @@ export const acceptanceAtTenPercent = distillationAcceptanceProbability(0.1);
 
 export const lessonMeta = {
   title: "Magic States and Distillation",
+  searchTitle: "Magic State Distillation and the T Gate",
   description:
     "Why fault-tolerant T gates need specially prepared states, and the 15-to-1 protocol that cleans them up.",
   course: "fault-tolerance-frontiers",
@@ -26,7 +27,7 @@ export const lessonMeta = {
   estimatedMinutes: 65,
   prerequisites: ["quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead", "apex/fault-tolerance-frontiers/surface-codes-in-depth", "apex/fault-tolerance-frontiers/lattice-surgery"],
   objectives: [
-    "State the Gottesman-Knill theorem precisely: circuits built only from Clifford gates (H, S, CNOT) and Pauli measurements can be efficiently simulated classically, so Clifford gates alone are not universal for quantum computation, however fault-tolerantly you implement them",
+    "State the Gottesman-Knill theorem precisely: circuits that start from computational-basis states and use only Clifford gates (H, S, CNOT) and Pauli measurements can be efficiently simulated classically, so Clifford gates alone are not universal for quantum computation, however fault-tolerantly you implement them",
     "Explain why the surface code admits fault-tolerant Clifford operations (CNOT via lattice surgery, S and H by less direct routes) but not a fault-tolerant transversal T gate, and state precisely what the Eastin-Knill no-go theorem does and does not forbid",
     "Describe magic-state injection and distillation: preparing many noisy copies of a 'magic state' (e.g. the $T$-state $|T\\rangle = (|0\\rangle + e^{i\\pi/4}|1\\rangle)/\\sqrt{2}$) and using a Clifford-only circuit plus post-selection to purify fewer, higher-fidelity copies, exponentially suppressing error with each distillation round",
   ],
@@ -39,9 +40,9 @@ export const lessonMeta = {
 };
 
 <LessonHook>
-  A fault-tolerant processor that runs only $H$, $S$, CNOT and Pauli
-  measurements, however perfectly, can be simulated efficiently by an
-  ordinary computer. To do more it needs a further gate, usually $T$,
+  A fault-tolerant processor that starts its qubits in $|0\rangle$ and
+  runs only $H$, $S$, CNOT and Pauli measurements, however perfectly, can
+  be simulated efficiently by an ordinary computer. To do more it needs a further gate, usually $T$,
   which the surface code cannot run transversally, and supplying that
   gate is expensive enough to shape the resource budget of the whole
   computation.
@@ -50,6 +51,7 @@ export const lessonMeta = {
 ## Why CNOT is not enough for universality
 
 A fault-tolerant CNOT does not finish a universal gate set.
+The lesson
 [Lattice Surgery](/lessons/apex/fault-tolerance-frontiers/lattice-surgery)
 built its CNOT without a transversal shortcut: it ruled out
 a transversal two-patch gate on a 2D nearest-neighbor layout, where the
@@ -628,9 +630,9 @@ to this protocol.
 
 ## Summary
 
-- **Gottesman-Knill**: stabilizer circuits (Clifford gates + Pauli
-  measurements) are efficiently classically simulable; Clifford gates
-  alone can never be universal, however fault-tolerant.
+- **Gottesman-Knill**: stabilizer circuits (computational-basis
+  preparation, Clifford gates and Pauli measurements) are efficiently
+  classically simulable; Clifford gates alone can never be universal, however fault-tolerant.
 - **Eastin-Knill**: no code can have both a universal transversal gate set
   and full single-qubit error correction. On the surface code the whole
   Clifford group is reachable fault-tolerantly (CNOT via lattice surgery,

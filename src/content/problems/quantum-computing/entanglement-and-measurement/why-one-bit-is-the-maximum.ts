@@ -22,12 +22,12 @@ export const whyOneBitIsTheMaximum: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["0.5 and 0.5", "both 0.5", "both equal", "equal eigenvalues", "equal split", "evenly split", "even split", "50/50", "50-50", "half and half", "p=0.5", "p = 0.5", "1/2 and 1/2", "both one half", "each one half", "balanced", "fair coin", "unbiased coin", "uniform", "equally likely", "equal probabilities", "both equal"],
+        phrases: ["0.5 and 0.5", "both 0.5", "both equal", "equal eigenvalues", "equal split", "evenly split", "even split", "50/50", "50-50", "half and half", "p=0.5", "p = 0.5", "1/2 and 1/2", "both one half", "each one half", "balanced", "fair coin", "unbiased coin", "uniform", "equally likely", "equal probabilities", "eigenvalues are equal", "they are equal", "are equal 1/2", "p is 1/2", "p is a half", "p is .5", "1/2 each", "a half each", "at a half", "half half", "both .5", "both are .5", "50 50"],
         missingFeedback:
           "Where the entropy peaks in general is covered. Now say what the two eigenvalues have to be at that peak, given that they are nonnegative and add to one.",
       },
       {
-        phrases: ["entropy is largest", "largest when", "largest at", "maximized when", "maximised when", "maximum when", "maximum at", "maximum of shannon", "maximum of the shannon", "peaks when", "peaks at", "top of the curve", "most uncertain", "most mixed", "hardest to predict", "least predictable", "highest at", "greatest when", "highest when", "maximal when", "maximizes the entropy", "maximises the entropy", "maximizes entropy", "maximises entropy"],
+        phrases: ["entropy is largest", "largest when", "largest at", "maximized when", "maximised when", "maximum when", "maximum at", "maximum of shannon", "maximum of the shannon", "peaks when", "peaks at", "top of the curve", "most uncertain", "most mixed", "hardest to predict", "least predictable", "highest at", "greatest when", "highest when", "maximal when", "maximizes the entropy", "maximises the entropy", "maximizes entropy", "maximises entropy", "max", "maximum", "maximised", "maximized", "biggest", "largest", "highest", "greatest", "peaks", "most random", "most unpredictable", "know nothing"],
         missingFeedback:
           "The even case is named. Now say why that case is the answer: what is it about a two-outcome distribution's entropy that makes that point special?",
       },
@@ -41,7 +41,7 @@ export const whyOneBitIsTheMaximum: ConceptualProblem = {
   },
   hints: [
     { text: "The two numbers on the diagonal after diagonalizing are nonnegative and add up to 1. What familiar classical object is that?" },
-    { text: "Treat p as a dial. Where along its range from 0 to 1 does the classical entropy function reach its top?" },
+    { text: "Call one eigenvalue $p$, so the other is $1-p$. Where between 0 and 1 does the entropy reach its top?" },
     { text: "Evaluate the entropy formula at that value of p. How many bits come out?" },
   ],
   solution: {

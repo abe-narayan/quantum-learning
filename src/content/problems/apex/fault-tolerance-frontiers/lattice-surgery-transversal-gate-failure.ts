@@ -31,7 +31,7 @@ export const latticeSurgeryTransversalGateFailure: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "Acting only on the boundary pairs is a real operation, and it is what lattice surgery does, but it is a stabilizer measurement rather than a transversal gate. Transversal means every data qubit acts with a partner of its own, and away from the boundary there is no partner to be had.",
-      c: "Speed is not the obstruction. A two-qubit gate on a 2D chip can only act between physically adjacent qubits, so a pairing that exists on paper but not on the lattice cannot be executed at all, however long the gate is allowed to take.",
+      c: "Speed is not the obstruction. A two-qubit gate on a 2D chip can only act between physically adjacent qubits, so a pairing that exists on paper but not on the lattice cannot be run as one layer of gates, and carrying qubits across with chains of SWAPs is no longer a transversal gate.",
       d: "Confining a fault to one qubit per block is what transversality achieves, not what defeats it. The obstruction here is geometric: away from the shared boundary there is no partner qubit to act on.",
     },
     defaultIncorrectFeedback:
@@ -57,7 +57,7 @@ export const latticeSurgeryTransversalGateFailure: MultipleChoiceProblem = {
       "The lack of physical adjacency between corresponding qubits of two separate 2D patches, not a general impossibility of transversal or two-qubit logical gates, is why lattice surgery, a boundary-only operation, is needed instead.",
     whyWrong: [
       { optionId: "b", text: "Mistakes a boundary-only stabilizer measurement, which is lattice surgery, for a transversal gate. Transversality is a condition on every qubit, not on the ones that happen to be adjacent." },
-      { optionId: "c", text: "Treats an abstract index pairing as executable. On a 2D chip a two-qubit gate acts only between neighbors, so a pairing the lattice does not realise is not slow, it is unavailable." },
+      { optionId: "c", text: "Treats an abstract index pairing as executable as it stands. On a 2D chip a two-qubit gate acts only between neighbors, so a pairing the lattice does not realise cannot be run transversally, however much time it is given." },
       { optionId: "d", text: "Inverts the property. A transversal gate is precisely the kind that does not spread a fault within a block; that is why one would be wanted here if the geometry allowed it." },
     ],
   },

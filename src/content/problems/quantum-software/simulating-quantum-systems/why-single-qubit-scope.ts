@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const whySingleQubitScope: MultipleChoiceProblem = {
   meta: {
     slug: "why-single-qubit-scope",
-    title: "Why runNoisyCircuit Is Scoped to a Single Qubit",
+    title: "How Big Is the State of a Noisy Simulator?",
     course: "simulating-quantum-systems",
     lesson: "quantum-software/simulating-quantum-systems/noise-simulation",
     difficulty: "intermediate",
@@ -14,40 +14,40 @@ export const whySingleQubitScope: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Why is runNoisyCircuit scoped to single-qubit circuits in this course?",
+    prompt: "A noisy simulator holds the density matrix of $n$ qubits. How many complex numbers is that?",
     options: [
-      { id: "a", text: "Extending it means expanding every gate to a $2^{n}\\times 2^{n}$ unitary, standard machinery that nothing here needs yet" },
-      { id: "b", text: "Kraus channels are defined for a single system, so a two-qubit channel needs a different formalism" },
-      { id: "c", text: "A multi-qubit density matrix has $4^{n}$ entries, which makes even two qubits impractical in a browser tab" },
-      { id: "d", text: "Correlated noise across qubits has no agreed model, so a multi-qubit simulator would have to guess at the physics" },
+      { id: "a", text: "$4^{n}$" },
+      { id: "b", text: "$2^{n}$" },
+      { id: "c", text: "$2n$" },
+      { id: "d", text: "$4n$" },
     ],
   },
   answer: {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "The Kraus formalism is defined for a system of any dimension: the operators just become larger matrices satisfying the same completeness condition. Nothing about it is single-qubit.",
-      c: "A two-qubit density matrix is 4×4, sixteen complex numbers. Cost is a reason to stop somewhere eventually, and it is not the reason to stop at one qubit.",
-      d: "Correlated-noise models exist and are standard; no lesson in this course needs one. An unbuilt feature is not an unsettled one.",
+      b: "That is the size of a state vector. A density matrix is a square table with one row and one column for each basis state.",
+      c: "That counts two numbers per qubit, which could only describe qubits with no entanglement and no mixing between them.",
+      d: "Four entries describe one qubit. For several qubits the dimensions multiply, so the counts do not simply add.",
     },
-    defaultIncorrectFeedback: "Separate what is impossible from what is merely unbuilt. The lesson names what a multi-qubit version would take, which is the sign of a scope decision rather than a limitation.",
+    defaultIncorrectFeedback: "A density matrix is square. Find the length of one side for $n$ qubits first.",
   },
   hints: [
-    { text: "Ask whether the lesson describes something that cannot be done, or something that has not been done here." },
-    { text: "A lesson that names what the extension would require is describing a scope decision, not a wall." },
-    { text: "The requirement it names is about how single-qubit gates and channels are lifted onto a larger register." },
+    { text: "A noise channel turns a pure state into a mixed one, so the simulator stores a matrix rather than a vector." },
+    { text: "The matrix has one row and one column for each basis state of the $n$ qubits." },
+    { text: "There are $2^{n}$ basis states. Count the entries of a square matrix with that many rows." },
   ],
   solution: {
-    steps: [{ description: "The single-qubit scope is a deliberate choice. Lifting the implementation to $n$ qubits means expanding each gate and each Kraus operator to act on the full $2^{n}$-dimensional space via tensor products, which is standard machinery, just machinery nothing in this course calls for." }],
-    finalAnswer: "Extending it needs tensor-product gate expansion: understood machinery that nothing in this course requires.",
+    steps: [{ description: "$n$ qubits have $2^{n}$ basis states, so the density matrix is $2^{n}\\times 2^{n}$ and has $4^{n}$ entries." }],
+    finalAnswer: "$4^{n}$",
   },
   explanation: {
-    correctIdea: "A deliberate scope decision and a theoretical limitation look alike from outside. The tell is that the lesson can name what the extension would take.",
-    whyCorrect: "Nothing in the physics blocks a multi-qubit version: Kraus operators lift to n qubits by tensoring each one up to the full space. The limit here is scope rather than formalism, and saying so is different from claiming the extension would be hard.",
+    correctIdea: "A density matrix on $n$ qubits has $4^{n}$ entries, as many as a state vector on $2n$ qubits.",
+    whyCorrect: "The matrix is $2^{n}$ by $2^{n}$. This is why simulating noise exactly reaches only about half as many qubits as an ideal state-vector simulation on the same memory.",
     whyWrong: [
-      { optionId: "b", text: "Restricts the Kraus formalism to one qubit. It is dimension-agnostic." },
-      { optionId: "c", text: "Cites a cost that does not bite until far past two qubits." },
-      { optionId: "d", text: "Turns an unbuilt feature into an unsettled question. Correlated-noise models are standard." },
+      { optionId: "b", text: "Counts the amplitudes of a pure state, which cannot represent a mixed one." },
+      { optionId: "c", text: "Grows linearly in $n$, while the state space grows exponentially." },
+      { optionId: "d", text: "Adds one-qubit counts where the dimensions multiply." },
     ],
   },
 };

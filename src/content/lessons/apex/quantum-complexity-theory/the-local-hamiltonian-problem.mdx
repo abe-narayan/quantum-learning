@@ -124,6 +124,7 @@ export const toyPropagationEnergyOnWrongSlice = dot(
 
 export const lessonMeta = {
   title: "The Local Hamiltonian Problem",
+  searchTitle: "The Local Hamiltonian Problem Is QMA-Complete",
   description:
     "Finding a ground-state energy as a decision problem, and why it is as hard as anything in QMA.",
   course: "quantum-complexity-theory",
@@ -461,7 +462,13 @@ $U_2 = H$ (the Hadamard). There is no witness or ancilla, so this is not a
 verification circuit, only the bookkeeping of $|\eta\rangle$. Starting from
 $|0\rangle$, the three slices of the history state are
 
-$$t=0:\ |0\rangle \qquad t=1:\ U_1|0\rangle = |1\rangle \qquad t=2:\ U_2U_1|0\rangle = \tfrac{1}{\sqrt2}\big(|0\rangle - |1\rangle\big),$$
+$$
+\begin{aligned}
+t=0:&\ |0\rangle \\
+t=1:&\ U_1|0\rangle = |1\rangle \\
+t=2:&\ U_2U_1|0\rangle = \tfrac{1}{\sqrt2}\big(|0\rangle - |1\rangle\big)
+\end{aligned}
+$$
 
 Each slice is a normalized one-qubit state (norm exactly $1$, since $X$
 and $H$ are unitary), so the full history state
@@ -523,7 +530,7 @@ membership for 3-SAT says a satisfying assignment is easy to check, not
 easy to find. Nothing in the membership argument above produces
 $|\psi_0\rangle$; it only estimates $\langle\psi_0|H|\psi_0\rangle$ given
 $|\psi_0\rangle$ already in hand. Whether $\mathsf{QMA}$-complete problems
-have efficient quantum algorithms at all is exactly as open as whether
+have efficient quantum algorithms is an open question, as is whether
 $\mathsf{NP}$-complete problems have efficient classical ones.
 </Callout>
 

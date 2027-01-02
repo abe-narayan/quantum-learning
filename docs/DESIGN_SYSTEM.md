@@ -142,9 +142,9 @@ does by itself. `motion.test.ts` holds these.
 | --- | --- | --- |
 | Buttons, setups | A solid button turns `--ink-2` under the pointer, a setup gets an ink outline, and both drop 1 px when pressed. Handles show a resize or grab cursor | `globals.css` |
 | Rows that are links | The name underlines and the two hairlines turn ink | `.rows` |
-| A slow click | After 400 ms, the loading mark after the row's name, or a `--rule` bar under the nav link. Menus stay open until the page is there | `ui/Pending` |
+| A slow click | After 400 ms, the loading mark after the row's name, or a `--rule` bar under the nav link. After any other link, and Back, a line under the bar after 300 ms. Menus stay open until the page is there | `ui/Pending`, `layout/PageWait` |
 | Prefetch | Nav links and long lists of rows fetch on hover, focus or touch | `ui/IntentLink` |
-| Loading | Hydrogen's four lines at true spacing, after 300 ms, with words; after 10 s "Still loading. Reload the page." Still under reduced motion. No splash screen: pages are prerendered, and one would only hide them | `ui/LoadingMark` |
+| Loading | Hydrogen's four lines at true spacing, after 300 ms, with words; after 10 s "Still loading. Reload the page." Still under reduced motion. No splash screen: pages are prerendered, and one would only hide them. No `loading.tsx`: it puts its line first in the HTML and the page after the footer (`readingOrder.test.ts`) | `ui/LoadingMark` |
 | Forms | While sending, the button is `aria-disabled` (keeps focus), says "Sending…" and keeps its width. An error sits under its field with a drawn cross. Success replaces the form with a sentence | `ui/FieldError` |
 | Confirmations | In place, in words, in a `role="status"`: "Copied" for 2 s, "Copy failed". No toasts | |
 | Links to sections | "Copy link" after each `##` and `###` heading | `lessons/SectionLink` |

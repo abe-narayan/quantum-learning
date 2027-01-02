@@ -2,10 +2,11 @@ import type { NumericAnswer } from "../types";
 import type { ValidationResult } from "./types";
 
 /**
- * `rawAnswer` is parsed by an explicit decimal grammar, never `eval` and never
- * a bare `Number(...)`. A submission that isn't a plain decimal or scientific
- * literal ("1/2", "sqrt(2)", "1+1") is rejected as unparseable rather than
- * executed. `Number` alone was too generous in both directions: it accepts
+ * `rawAnswer` is parsed by two explicit grammars, never `eval` and never a bare
+ * `Number(...)`: a decimal (`parseNumericSubmission`), or one fraction of plain
+ * numbers, multiples of pi and square roots (`parseExactForm`). Anything else
+ * ("1+1", "2^3") is rejected as unparseable rather than executed. `Number`
+ * alone was too generous in both directions: it accepts
  * "0x1f" (31), "0b101" (5) and "Infinity", none of which a student answering a
  * physics question means, and it rejects "−0.5" written with a real minus sign
  * (U+2212) — which is exactly what you get from copying a value off a rendered
@@ -22,23 +23,34 @@ import type { ValidationResult } from "./types";
  * rounding of binary fractions. `toleranceType: "relative"` scales the window by
  * `|value|`; a relative tolerance of 1 or more would make the window reach zero
  * and the opposite sign, which `numeric.test.ts` forbids across the corpus.
+ *
+ * `inputHint` is the question's own format line. Where it asks for a multiple of
+ * pi, "pi/2" means 0.5 and not 1.57, so the reader is told what to enter.
  */
-export function validateNumeric(answer: NumericAnswer, rawAnswer: string): ValidationResult {
-  if (rawAnswer.trim() === "") {
+export function validateNumeric(answer: NumericAnswer, rawAnswer: string, inputHint = ""): ValidationResult {
+  const typed = rawAnswer.trim();
+  if (typed === "") {
     return { status: "incorrect", message: "Enter a number first.", unread: true };
   }
 
-  const parsed = parseNumericSubmission(rawAnswer);
+  const decimal = parseNumericSubmission(rawAnswer);
+  const parsed = decimal ?? parseExactForm(rawAnswer);
   if (parsed === null) {
     return { status: "incorrect", message: unparseableMessage(rawAnswer), unread: true };
   }
+  if (decimal === null && /multiple of π/.test(inputHint) && /π|pi/i.test(typed)) {
+    const message = `Enter only the number that multiplies π: ${typed} goes in as ${asDecimal(parsed / Math.PI)}.`;
+    return { status: "incorrect", message, unread: true };
+  }
+  // A fraction or a multiple of pi is shown back as the number that was graded.
+  const readAs = decimal === null ? `${typed} was read as ${asDecimal(parsed)}.` : undefined;
 
   const toleranceType = answer.toleranceType ?? "absolute";
   const allowedError = toleranceType === "relative" ? Math.abs(answer.value) * answer.tolerance : answer.tolerance;
   const error = Math.abs(parsed - answer.value);
 
   if (within(error, allowedError, answer.value)) {
-    return { status: "correct", message: CORRECT_FALLBACK, note: exactValueNote(answer.value, parsed) };
+    return { status: "correct", message: CORRECT_FALLBACK, note: readAs ?? exactValueNote(answer.value, parsed) };
   }
 
   for (const nearMiss of answer.nearMisses ?? []) {
@@ -46,11 +58,11 @@ export function validateNumeric(answer: NumericAnswer, rawAnswer: string): Valid
     const nearMissAllowedError =
       toleranceType === "relative" ? Math.abs(nearMiss.value) * nearMissTolerance : nearMissTolerance;
     if (within(Math.abs(parsed - nearMiss.value), nearMissAllowedError, nearMiss.value)) {
-      return { status: "incorrect", message: nearMiss.feedback };
+      return { status: "incorrect", message: nearMiss.feedback, note: readAs };
     }
   }
 
-  return { status: "incorrect", message: answer.incorrectFeedback };
+  return { status: "incorrect", message: answer.incorrectFeedback, note: readAs };
 }
 
 /** `error <= allowed`, with room for the rounding of binary fractions: 0.5 -
@@ -96,14 +108,20 @@ const CORRECT_FALLBACK = "That is the value the problem asks for.";
  * `AnswerInput.formatNumberForHint` does it: an answer computed from the
  * quantum engine is a float, and printing 0.9216000000000001 to someone who
  * just got it right would be a worse message than none.
+ *
+ * A value with more than five figures is rounded and not called exact:
+ * 1.88888888889 eV is neither exact nor worth twelve figures.
  */
 function exactValueNote(value: number, parsed: number): string | undefined {
   if (parsed === value) return undefined;
-  const exact = String(Number(value.toPrecision(12)));
+  const full = Number(value.toPrecision(12));
+  const shown = Number(value.toPrecision(5));
   // Also silent when the reader's own text rounds to the same digits we would
   // print: "the exact value is 0.92" under an answer of 0.92 reads as a
   // correction that corrects nothing.
-  return String(Number(parsed.toPrecision(12))) === exact ? undefined : `The exact value is ${exact}.`;
+  const typed = Number(parsed.toPrecision(12));
+  if (typed === full || typed === shown) return undefined;
+  return shown === full ? `The exact value is ${full}.` : `To five figures, the value is ${shown}.`;
 }
 
 /**
@@ -115,12 +133,12 @@ function exactValueNote(value: number, parsed: number): string | undefined {
  * format spec says "type a plain number", and each of them is a *correct*
  * value expressed in a form the parser does not read — a unit the prompt asked
  * for ("3.35 eV"), an expression it deliberately refuses to evaluate
- * ("1/sqrt(2)"), a percentage ("50%"). Telling someone their right answer does
+ * ("2^-3"), a percentage ("50%"). Telling someone their right answer does
  * not look like a number, when the fix is to delete two characters, is the
  * numeric grader's version of marking a correct student wrong.
  *
- * A percentage or a plain fraction is shown back as the decimal to type, so
- * the example is always the reader's own number. The fixed examples use 2.75
+ * A percentage is shown back as the decimal to type, so the example is always
+ * the reader's own number. The fixed examples use 2.75
  * because a small value such as 0.5 or 0.707 is often the answer to the
  * problem being asked, or its most common wrong one.
  *
@@ -136,13 +154,20 @@ function unparseableMessage(rawAnswer: string): string {
     const example = percent === null ? "" : `: ${trimmed} goes in as ${Number((percent / 100).toPrecision(12))}`;
     return `Enter the value itself rather than a percentage${example}.`;
   }
-  if (/^[-+−–—－]?[\d.,\s]*\d\s*[^\d\s.,]+$/.test(trimmed)) {
+  // "hbar^2" and "ħ²" are units alike. "pi^2" and "2e^3" are expressions.
+  const unitless = trimmed.replace(/(?<=[a-zħℏ])(?<!pi|\de)\^[({]?[-−]?\d+[)}]?$/i, "");
+  if (/^[-+−–—－]?[\d.,\s]*\d\s*[^\d\s.,]+$/.test(unitless)) {
+    return "Enter the number on its own, without the unit.";
+  }
+  // "π/4 rad" and "3/4ħ". Not "1/2 pi", where the last word is part of the number.
+  const beforeUnit = /^(.*\S)(?:\s+|(?<=\d)(?=[a-zħℏ]))(?!(?:pi|π)$)[^\d\s%]+$/i.exec(
+    unitless.slice(0, MAX_EXACT_LENGTH)
+  )?.[1];
+  if (beforeUnit !== undefined && parseExactForm(beforeUnit) !== null) {
     return "Enter the number on its own, without the unit.";
   }
   if (/[/^√½¼¾]|\bsqrt\b|\bpi\b|π/i.test(trimmed)) {
-    const decimal = fractionAsDecimal(trimmed);
-    const example = decimal === null ? "" : `: ${trimmed} goes in as ${decimal}`;
-    return `Expressions are not evaluated here. Work the value out and enter it as a decimal${example}.`;
+    return "This expression is not evaluated here. Work the value out and enter it as a decimal.";
   }
   if (/^[-+−–—－]?\d+,\d+$/.test(trimmed)) {
     return "Use a point, not a comma: 2,75 goes in as 2.75.";
@@ -150,14 +175,56 @@ function unparseableMessage(rawAnswer: string): string {
   return "That does not look like a number. Enter a decimal value, for example 2.75.";
 }
 
-/** "3/4" of two plain numbers, as the decimal to type. `null` for anything else. */
-function fractionAsDecimal(text: string): string | null {
-  const parts = text.split("/");
-  if (parts.length !== 2) return null;
-  const [top, bottom] = parts.map(parseNumericSubmission);
+/** A value as the reader is shown it, with "about" where digits were dropped. */
+function asDecimal(value: number): string {
+  const full = String(Number(value.toPrecision(12)));
+  return full.length <= 10 ? full : `about ${Number(value.toPrecision(6))}`;
+}
+
+/** Longer than any fraction a reader types, and short enough to match freely. */
+const MAX_EXACT_LENGTH = 60;
+
+/** A plain number, or pi or a square root with an optional number in front:
+ *  "3", "pi", "3*pi", "sqrt(2)", "2√3". */
+const FACTOR =
+  /^(\d+(?:\.\d*)?|\.\d+)?(\*?(?:(pi)|(?:sqrt|√)\((\d+(?:\.\d*)?|\.\d+)\)|√(\d+(?:\.\d*)?|\.\d+)))?$/;
+
+/**
+ * "1/2", "3pi/2", "3*π/2", "sqrt(2)/2" and "1/(2π)" as a number: a sign, one
+ * factor, and at most one factor under it. `null` for anything else.
+ *
+ * What people read in two ways is refused rather than guessed at: "1/2pi" (half
+ * of pi, or one over 2 pi), and "1 1/2", which would close up to 11/2.
+ */
+export function parseExactForm(rawAnswer: string): number | null {
+  const trimmed = rawAnswer.trim();
+  if (trimmed.length > MAX_EXACT_LENGTH || /\d\s+[\d.]/.test(trimmed)) return null;
+  const text = trimmed
+    .toLowerCase()
+    .replace(/[−–—－]/g, "-")
+    .replace(/[×·⋅]/g, "*")
+    .replace(/π/g, "pi")
+    .replace(/\s/g, "")
+    .replace(/[.,;!?]+$/, "");
+  const parts = /^([+-]?)([^/]+)(?:\/([^/]+))?$/.exec(text);
+  if (!parts) return null;
+  const [, sign, over, under = "1"] = parts;
+  if (/^[\d.].*[^\d.]/.test(under)) return null;
+  const top = factorValue(over);
+  const bottom = factorValue(under);
   if (top === null || bottom === null || bottom === 0) return null;
-  const full = String(Number((top / bottom).toPrecision(12)));
-  return full.length <= 10 ? full : `about ${Number((top / bottom).toPrecision(6))}`;
+  const value = ((sign === "-" ? -1 : 1) * top) / bottom;
+  return Number.isFinite(value) ? value : null;
+}
+
+function factorValue(text: string): number | null {
+  const factor = FACTOR.exec(/^\((.*)\)$/.exec(text)?.[1] ?? text);
+  if (!factor) return null;
+  const [whole, times, symbol, pi, root, bareRoot] = factor;
+  if (whole === "" || (times === undefined && symbol.startsWith("*"))) return null;
+  const count = Number(times ?? 1);
+  if (symbol === undefined) return count;
+  return count * (pi ? Math.PI : Math.sqrt(Number(root ?? bareRoot)));
 }
 
 /** Optional decimal, optional exponent. No hex, no octal, no `Infinity`. */

@@ -15,8 +15,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Capstone: Analyzing Quantum Correlations",
+  searchTitle: "Two-Qubit Entanglement: A Worked Example",
   description:
-    "Purity, entropy, concurrence and a CHSH test, applied to one unfamiliar state and then to a noisy copy of it.",
+    "How entangled is one two-qubit state? Purity, entropy, concurrence and CHSH, then which formulas still work once noise is added.",
   course: "entanglement-and-measurement",
   module: "capstone-analyzing-quantum-correlations",
   order: 1,
@@ -223,7 +224,7 @@ But the pure-state entanglement entropy and the pure-state concurrence
 $2|ad-bc|$ **cannot** be applied to $\rho_{\text{noisy}}$ at all: both are
 built from the amplitudes of a state vector, and $\rho_{\text{noisy}}$,
 being a mixture, has no state vector to read amplitudes from.
-[Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
+The lesson [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
 gave the same warning: reduced entropy stops being a valid
 entanglement measure once the global state is mixed.
 
@@ -408,7 +409,7 @@ best over all axes stays at $2\sqrt{1+C^2}$.
 
    Refusing is better because $2|ad-bc|$ applied to a mixed input would
    still return a number, and that number would mean nothing.
-   [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
+   The lesson [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
    showed that reduced entropy stops being an entanglement measure once the
    global state is mixed, and the same failure applies to any pure-state
    formula wrongly extended. A formula that declines

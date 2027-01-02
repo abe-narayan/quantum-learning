@@ -93,8 +93,9 @@ export const linTurnFrames = Array.from({ length: 72 }, (_, i) => {
 
 export const lessonMeta = {
   title: "Applications: Eigenvalues and Linear Systems",
+  searchTitle: "HHL Algorithm: Linear Systems with QSVT",
   description:
-    "How the QSVT inverts a matrix approximately, and what the state it prepares can and can't tell you.",
+    "HHL prepares a quantum state proportional to the solution of a linear system. How QSVT does it, and what you can read from that state.",
   course: "algorithmic-frontiers",
   module: "applications-eigenvalues-and-linear-systems",
   order: 5,
@@ -410,7 +411,7 @@ solution vector shows up in the readout.
     { label: "It stays $|+\\rangle$, and no part of the run can recover the factor", value: "lost" },
   ]}
   correctValue="same"
-  explanation="Nothing changes, and not only at the output. The state-preparation circuit prepares $|b\rangle = b/\Vert b\Vert$, so (2,2) and (1,1) enter the algorithm as literally the same state; the doubling never crosses into the quantum part of the run, and the success probability is unchanged too. The third option fails on a hard bound rather than a detail: $\langle X\rangle$ is the expectation of an operator with eigenvalues ±1, so it can never exceed 1 and has no room anywhere to record a factor of 2. The last option is wrong in the opposite direction. The scale is not lost, it is classical: you know $\Vert b\Vert = 2\sqrt{2}$ without measuring anything, and the post-selection success probability gives you $\Vert A^{-1} b/\Vert b\Vert \Vert$, so $\Vert x\Vert$ is the product of the two. Condition 4 above asks that the thing you want be a small readout. The scale factor shows that some scalars you want are not read from the state at all; they are reconstructed outside the quantum computer."
+  explanation="Nothing changes, and not only at the output. The state-preparation circuit prepares $|b\rangle = b/\Vert b\Vert$, so (2,2) and (1,1) enter the algorithm as literally the same state; the doubling never crosses into the quantum part of the run, and the success probability is unchanged too. The third option fails on a hard bound rather than a detail: $\langle X\rangle$ is the expectation of an operator with eigenvalues ±1, so it can never exceed 1 and has no room anywhere to record a factor of 2. The last option is wrong in the opposite direction. The scale is not lost, it is classical: you know $\Vert b\Vert = 2\sqrt{2}$ without measuring anything, and the square root of the post-selection success probability, divided by the circuit's known constants, gives you $\Vert A^{-1} b/\Vert b\Vert \Vert$, so $\Vert x\Vert$ is the product of the two. Condition 4 above asks that the thing you want be a small readout. The scale factor shows that some scalars you want are not read from the state at all; they are reconstructed outside the quantum computer."
 />
 
 Turn $|b\rangle$ in the plane and watch where the normalized solution

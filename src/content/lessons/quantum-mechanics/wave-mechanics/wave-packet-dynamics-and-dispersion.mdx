@@ -11,8 +11,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Wave Packet Dynamics and Dispersion",
+  searchTitle: "Wave Packet Spreading and Ehrenfest's Theorem",
   description:
-    "Why averages follow Newton's law, and why a free wave packet spreads.",
+    "A free wave packet spreads because it is made of many momenta. The Gaussian width formula, and Ehrenfest's theorem for the mean position.",
   course: "wave-mechanics",
   module: "wave-packet-dynamics-and-dispersion",
   order: 1,
@@ -33,7 +34,7 @@ export const lessonMeta = {
 ## How does the mean position of a packet move?
 
 A packet's *average* position obeys $d\langle x\rangle/dt=\langle p\rangle/m$,
-a claim Free-Particle Wave Packets made without proof. Ehrenfest's theorem
+a claim made without proof in the lesson [Free-Particle Wave Packets](/lessons/quantum-mechanics/wave-mechanics/free-particle-wave-packets). Ehrenfest's theorem
 proves it. The packet also grows wider over time, because the uncertainty
 principle forces a spread of momenta into any localized state. A single
 classical particle has no such spread.
@@ -146,7 +147,8 @@ wider, because the area under $|\psi|^2$ has to stay $1$.
 
 ## Is spreading the same as decoherence?
 
-No. Dispersion is exact, unitary quantum mechanics, with no noise or
+No. <Term id="decoherence">Decoherence</Term> is the loss of a superposition's relative
+phase to the surroundings. Dispersion is exact, unitary quantum mechanics, with no noise or
 numerical error involved. The spreading follows from the same Schrödinger
 equation that moves the average position. (An *energy eigenstate*, like
 those of [The Infinite Square Well](/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well) and [The Harmonic Oscillator in Position Space](/lessons/quantum-mechanics/wave-mechanics/the-harmonic-oscillator-in-position-space), does *not* spread. Its probability density is
@@ -159,20 +161,6 @@ the broadening comes mostly from the electrons' spread of energies and
 their mutual repulsion, not from the quantum $\sigma(t)$ growth derived
 here.) Instrument designers correct for it with RF compression cavities
 that re-bunch the pulse just before it hits the sample.
-
-<ExternalFigure
-  src="/images/photos/professor-vanacore-with-an-ultrafast-tem.webp"
-  width={500}
-  height={554}
-  alt="A man in glasses beside the tall cream-colored column of an electron microscope fitted with ports and cables"
-  caption="An ultrafast transmission electron microscope in a laboratory at EPFL. A pulse of electrons travels down the tall column and broadens on the way."
-  title="Professor Vanacore with an ultrafast TEM"
-  credit="ASapozhnik / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Professor_Vanacore_with_an_ultrafast_TEM.jpg"
-  license="CC BY-SA 4.0"
-  licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/"
-  changes="resized"
-/>
 
 <PredictBeforeReveal
   question="Two free Gaussian packets have the same mass and are left alone. One starts with width $\sigma_0$, the other with half that width. Which one spreads faster at late times?"

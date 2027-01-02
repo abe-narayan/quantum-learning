@@ -48,6 +48,7 @@ export const gateEvolutionFrames = gateEvolutionCases.map(({ name, gate }) => ({
 
 export const lessonMeta = {
   title: "Unitary Evolution and Measurement of Density Matrices",
+  searchTitle: "Density Matrix Evolution and Measurement",
   description:
     "How gates and measurements act on a density matrix, derived from the rules for state vectors.",
   course: "entanglement-and-measurement",
@@ -185,11 +186,11 @@ afterward.
   question="$\rho = I/2$ has no state vector at all: total ignorance about the qubit's basis state. What happens when you measure $P_0 = |0\rangle\langle 0|$?"
   options={[
     { label: "$p_0$ is undefined, since there is no $|\\psi\\rangle$ to apply the Born rule to", value: "undefined" },
-    { label: "$p_0 = 0.5$, but the state stays mixed afterward, because no measurement can remove classical ignorance", value: "half-mixed" },
-    { label: "$p_0 = 0.5$, and the state collapses to the pure $|0\\rangle\\langle 0|$", value: "half-pure" },
+    { label: "$p_0 = 0.5$, but even after outcome 0 the state stays mixed, because no measurement can remove classical ignorance", value: "half-mixed" },
+    { label: "$p_0 = 0.5$, and after outcome 0 the state is the pure $|0\\rangle\\langle 0|$", value: "half-pure" },
   ]}
   correctValue="half-pure"
-  explanation="Both $p = \operatorname{Tr}(\rho P)$ and the collapse formula $\rho ' = P\rho P/p$, rederived through the trace trick above, are defined for any valid density matrix and not only pure ones. $p_0$ comes out to 0.5, and the post-measurement state collapses all the way to the pure state $|0\rangle\langle 0|$, even though the state you began with had no state vector. Measurement can turn a mixed state pure; a unitary on that qubit never can."
+  explanation="Both $p = \operatorname{Tr}(\rho P)$ and the collapse formula $\rho ' = P\rho P/p$, rederived through the trace trick above, are defined for any valid density matrix and not only pure ones. $p_0$ comes out to 0.5, and after outcome 0 the state is the pure $|0\rangle\langle 0|$, even though the state you began with had no state vector. Measurement can turn a mixed state pure; a unitary on that qubit never can."
 />
 
 $$

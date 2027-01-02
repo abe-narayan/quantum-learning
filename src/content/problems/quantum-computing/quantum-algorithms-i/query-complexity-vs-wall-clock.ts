@@ -14,23 +14,22 @@ export const queryComplexityVsWallClock: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Name one additional requirement, beyond a good query-complexity bound, that a real quantum algorithm needs before it can actually outperform a classical computer on a real task.",
+    prompt: "Name one additional requirement, beyond a good query-complexity bound, that a real quantum algorithm needs before it can outperform a classical computer on a real task, and say why the query count does not include it.",
     placeholder: "Think about what 'one query to the oracle' actually costs to build in practice...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
-      // Five phrases ("error correction", "fault toler", "fault-toler",
-      // "overhead", "qubit count") appeared verbatim in both groups, so any
-      // answer containing one of them satisfied both and this two-idea problem
-      // graded on one idea. They belong to the practical-cost group only.
+      // The first group names a requirement and the second says why the query
+      // count leaves it out. No phrase may sit in both, or one idea would
+      // satisfy the two.
       {
-        phrases: ["oracle", "build", "construct", "compil", "implement", "synthesize", "efficient circuit", "data loading", "load the data", "loading data", "loading classical", "state preparation", "qram", "coherence", "circuit depth", "gate count"],
+        phrases: ["oracle", "build", "construct", "compil", "implement", "synthesize", "efficient circuit", "data loading", "load the data", "loading data", "loading the data", "loading classical", "state preparation", "qram", "coherence", "circuit depth", "gate count", "gate speed", "gate time", "error correction", "fault toler", "fault-toler", "overhead", "qubit count", "enough qubits"],
         missingFeedback:
           "A query bound counts calls to something. Name that something, and say what still has to happen before you can make even one such call on a real machine.",
       },
       {
-        phrases: ["real problem", "real function", "real-world", "real world", "actual function", "actual problem", "actual task", "genuine task", "useful problem", "function of interest", "separate requirement", "separate problem", "engineering problem", "assumed to be free", "assumes it is free", "treated as free", "practice", "hardware", "error correction", "fault toler", "fault-toler", "overhead", "qubit count", "enough qubits", "wall-clock", "wall clock", "runtime", "not counted", "doesn't count", "does not count", "ignores", "left out", "leaves out", "isn't included", "not included", "omits"],
+        phrases: ["real problem", "real function", "real-world", "real world", "actual function", "actual problem", "actual task", "genuine task", "useful problem", "function of interest", "separate requirement", "separate problem", "engineering problem", "assumed to be free", "assumes it is free", "treated as free", "practice", "hardware", "isnt counted", "doesnt count", "doesnt include", "does not include", "doesnt measure", "does not measure", "dont measure", "says nothing about", "only counts", "counts calls", "just assumes", "assumes you", "treats it as free", "wall-clock", "wall clock", "runtime", "not counted", "doesn't count", "does not count", "ignores", "left out", "leaves out", "isn't included", "not included", "omits"],
         missingFeedback:
           "Now anchor the missing piece: say for what kind of task it has to be provided, or what else about a physical device the query count leaves out.",
       },

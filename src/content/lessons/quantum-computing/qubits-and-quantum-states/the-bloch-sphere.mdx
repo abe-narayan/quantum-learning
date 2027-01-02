@@ -14,8 +14,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "The Bloch Sphere",
+  searchTitle: "Bloch Sphere Explained: Qubit Angles θ and φ",
   description:
-    "Deriving the geometric picture of a qubit: where θ and φ come from, and what the sphere's surface represents.",
+    "The Bloch sphere shows a qubit's state as a point on a sphere. Where the angles $\\theta$ and $\\varphi$ come from, and what they tell you.",
   course: "qubits-and-quantum-states",
   module: "the-bloch-sphere",
   order: 1,
@@ -42,8 +43,8 @@ $|0\rangle$ sits at the north pole <Sym name="up" /> of a sphere and $|1\rangle$
 
 ## Why a sphere?
 
-A qubit's physical state has two real degrees of freedom, as
-[Quantum States and State Vectors](/lessons/quantum-computing/qubits-and-quantum-states/quantum-states-and-state-vectors) counted, and two real numbers are what it
+A qubit's physical state has two real degrees of freedom, as counted in
+[Quantum States and State Vectors](/lessons/quantum-computing/qubits-and-quantum-states/quantum-states-and-state-vectors), and two real numbers are what it
 takes to locate a point on a sphere. Starting from
 $\alpha|0\rangle+\beta|1\rangle$, we'll turn those two numbers into the angles,
 with nothing left over. After that you can often answer a question by looking
@@ -104,7 +105,8 @@ $$
 The new coefficient of $|0\rangle$, $|\alpha|$, is now real and
 non-negative. (Multiplying a state by an overall phase changes nothing
 physical. We're taking that on trust here, as the parameter count in Quantum
-States and State Vectors did, and Global Phase vs. Relative Phase proves it.)
+States and State Vectors did. The lesson Global Phase vs. Relative Phase
+proves it.)
 Relabel the new coefficients
 $\alpha' = |\alpha| \geq 0$ and $\beta' = \beta e^{-i\gamma}$, so
 $|\psi\rangle$'s *physics* is fully captured by $\alpha'|0\rangle+\beta'|1\rangle$
@@ -112,8 +114,9 @@ with $\alpha'$ real.
 
 **Step 2: parametrize the remaining freedom.** Since $\alpha'$ is real
 and $0 \le \alpha' \le 1$ (from normalization), we can always write
-$\alpha' = \cos(\theta/2)$ for a unique $\theta \in [0,\pi]$: cosine is a
-bijection from $[0,\pi/2]$ onto $[0,1]$ for the half-angle $\theta/2$.
+$\alpha' = \cos(\theta/2)$ for a unique $\theta \in [0,\pi]$: as the
+half-angle $\theta/2$ goes from $0$ to $\pi/2$, its cosine falls from $1$
+to $0$ and takes each value in between exactly once.
 Normalization $(\alpha')^2+|\beta'|^2=1$ then forces
 $|\beta'| = \sin(\theta/2)$ automatically, since
 $\cos^2(\theta/2)+\sin^2(\theta/2)=1$ is guaranteed regardless of $\theta$.

@@ -21,7 +21,7 @@ export const compositeSystemDimension: NumericProblem = {
   answer: {
     type: "numeric",
     value: 12,
-    tolerance: 0.001,
+    tolerance: 0,
     incorrectFeedback: "The tensor product's dimension is the product (not the sum) of the two factors' dimensions.",
     nearMisses: [
       { value: 7, feedback: "7 adds the two dimensions. A basis of the tensor product pairs every basis vector of A with every basis vector of B, so the counts multiply." },

@@ -22,12 +22,12 @@ export const amplitudesVsProbabilitiesMixture: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["add the amplitudes", "amplitudes add", "add amplitudes", "amplitudes are added", "add up the amplitudes", "adding amplitudes", "amplitudes first", "add then square", "square the sum", "squaring the sum", "sum of the amplitudes", "amplitudes can be negative", "negative amplitude", "amplitudes have signs", "amplitudes carry a phase", "complex number", "probabilities add directly", "add probabilities", "adding the probabilities", "probabilities just add", "square before adding", "squared before adding"],
+        phrases: ["mixture cannot", "mixture cant", "amplitudes have a phase", "negative or complex", "probabilities are always positive", "relative phase", "stays random", "add the amplitudes", "amplitudes add first", "amplitudes add then", "add amplitudes", "amplitudes are added", "add up the amplitudes", "adding amplitudes", "amplitudes first", "add then square", "square the sum", "squaring the sum", "sum of the amplitudes", "amplitudes can be negative", "negative amplitude", "amplitudes have signs", "amplitudes carry a phase", "complex number", "probabilities add directly", "add probabilities", "adding the probabilities", "probabilities just add", "square before adding", "squared before adding"],
         missingFeedback:
           "You have named the effect. Now say what is being added together in each of the two cases, and in what order the adding and the squaring happen.",
       },
       {
-        phrases: ["interference", "cancel", "cancellation", "constructive", "destructive"],
+        phrases: ["interference", "interfere", "cancel", "cancellation", "constructive", "destructive"],
         missingFeedback:
           "You have said what gets added in each case. Now say what that difference makes possible in the quantum case that simply cannot happen when probabilities are put together.",
       },
@@ -57,7 +57,7 @@ export const amplitudesVsProbabilitiesMixture: ConceptualProblem = {
       },
       {
         description:
-          "Because $|\\alpha+\\beta|^2 \\neq |\\alpha|^2+|\\beta|^2$ in general, this amplitude-then-square process allows constructive interference (probabilities larger than either part) and destructive interference (probabilities exactly zero even though both parts are individually nonzero). A classical probability mixture can produce neither.",
+          "Because $|\\alpha+\\beta|^2 \\neq |\\alpha|^2+|\\beta|^2$ in general, this amplitude-then-square process allows constructive interference (a probability larger than $|\\alpha|^2+|\\beta|^2$) and destructive interference (probabilities exactly zero even though both parts are individually nonzero). A classical probability mixture can produce neither.",
       },
     ],
     finalAnswer:
@@ -65,7 +65,7 @@ export const amplitudesVsProbabilitiesMixture: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "The order of operations, add-then-square (quantum) versus just add (classical), is where interference comes from.",
-    whyCorrect: "This is the gap the lesson identifies as the origin of the interference that quantum algorithms exploit.",
+    whyCorrect: "Two amplitudes of equal size and opposite sign sum to zero, so an outcome that each one allows on its own has no chance at all. Quantum algorithms use this to cancel wrong answers.",
     whyWrong: [
       "Saying quantum states are 'more random' than classical mixtures misses the mathematical distinction. Both involve randomness at measurement; only one involves amplitudes that can interfere before that point.",
     ],

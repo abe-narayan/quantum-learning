@@ -14,7 +14,7 @@ export const sequentialMeasurementProbability: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Starting from $|0\\rangle$, X is measured (giving some outcome), then $Z$ is measured. What is $P(Z = 0)$ for this final measurement?",
+    prompt: "Starting from $|0\\rangle$, X is measured (giving some outcome), then $Z$ is measured. What is $P(Z=0)$, the chance that this final measurement reads $|0\\rangle$ (eigenvalue $+1$)?",
     inputHint: "a decimal",
   },
   answer: {

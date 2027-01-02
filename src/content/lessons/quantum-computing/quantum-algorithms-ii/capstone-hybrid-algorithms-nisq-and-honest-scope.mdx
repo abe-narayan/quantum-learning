@@ -44,8 +44,9 @@ export const depthFrames = depthParamPairs.map((pair) => ({
 
 export const lessonMeta = {
   title: "Capstone: Hybrid Algorithms, NISQ, and Honest Scope",
+  searchTitle: "NISQ Era: VQE and QAOA vs Shor's Algorithm",
   description:
-    "Shor's algorithm beside VQE and QAOA: circuit depth, tolerance of errors and the hardware each needs.",
+    "NISQ means today's noisy quantum computers without full error correction. Why VQE and QAOA suit them and Shor's algorithm does not.",
   course: "quantum-algorithms-ii",
   module: "capstone-hybrid-algorithms-nisq-and-honest-scope",
   order: 1,
@@ -60,7 +61,7 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Two very different bets on hardware">
-Shor's algorithm needs one long, precise circuit to run from start to finish with no mid-circuit fix. VQE and QAOA run short circuits thousands of times and let a classical loop absorb some of the damage.
+Shor's algorithm needs one long circuit to come out right from start to finish, so at useful sizes it needs error correction working while it runs. VQE and QAOA run short circuits thousands of times and let a classical loop absorb some of the damage.
 </LessonHook>
 
 ## Shor's algorithm compared with variational algorithms
@@ -118,7 +119,7 @@ without a single failure with probability $(1-\varepsilon)^G$.
 ### What NISQ means
 
 **<Term id="nisq">NISQ</Term>** (Noisy Intermediate-Scale Quantum) names the current hardware
-era: tens to a few thousand physical qubits, no error correction, limited
+era: tens to a few thousand physical qubits, no full error correction, limited
 circuit depth before noise dominates the signal. VQE and QAOA are the
 leading NISQ-era algorithm candidates because their hybrid
 structure was designed around these constraints. Shor's algorithm, at
@@ -175,7 +176,7 @@ candidate direction the pattern search evaluates is one execution:
 | Shor's, one attempt | 1 (repeated only if the classical check fails) | The whole attempt |
 | VQE, one optimization run | {capstoneVqeCircuitExecutions} | One energy estimate, not the whole run |
 
-Each Shor attempt must run its whole circuit with no mid-circuit fix. The VQE run needed
+Without error correction, each Shor attempt must run its whole circuit with no fix along the way. The VQE run needed
 {capstoneVqeCircuitExecutions} short executions: one initial evaluation plus four candidate
 directions tried across
 each of the {capstoneVqeAcceptedIterations} pattern-search iterations, and an optimizer built for
@@ -279,9 +280,9 @@ a lasting design pattern that will outlive the NISQ era that prompted it.
    ones to go right on average. Averaging also builds some noise tolerance
    into VQE: a noise process that shifts the
    measured expectation slightly still leaves the optimizer a landscape to
-   descend, whereas a single bit flip mid-circuit in Shor's period-finding
-   can corrupt the measured outcome with nothing in the circuit to catch
-   it. The classical check on the candidate $r$ and the factors rejects a
+   descend, whereas, without error correction, a single bit flip mid-circuit
+   in Shor's period-finding can corrupt the measured outcome with nothing in
+   the circuit to catch it. The classical check on the candidate $r$ and the factors rejects a
    bad answer, but the shot is wasted.
 
    Describing VQE as noise-immune is wrong. Noise
@@ -363,8 +364,9 @@ a lasting design pattern that will outlive the NISQ era that prompted it.
    **Promise-dependent exponential** is one-sided and conditional:
    Deutsch-Jozsa beats every *deterministic* classical algorithm
    exponentially, but only on inputs satisfying a promise nobody
-   encounters, and the gap collapses to nothing once the classical side is
-   allowed randomness and a one-in-a-billion error rate. **Heuristic, no
+   encounters, and the exponential gap disappears once the classical side is
+   allowed randomness and a one-in-a-billion error rate: 31 random queries
+   are then enough, however long the input, against one quantum query. **Heuristic, no
    guarantee** is neither: QAOA has no proof it beats classical methods on
    any problem and no lower bound protecting it. Its proven results are narrow, such as
    the ideal depth-1 ratio of about $0.6924$ on 3-regular graphs, and its quality depends on
@@ -424,9 +426,9 @@ a lasting design pattern that will outlive the NISQ era that prompted it.
   ansätze and a full classical optimizer for QAOA.
 
 Two Quantum Mastery lessons take this further.
-[BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity)
+The lesson [BQP and Oracle Complexity](/lessons/quantum-mastery/advanced-algorithms-and-complexity/bqp-and-oracle-complexity)
 gives formal proofs for statements about what is provably optimal or depends on
-a promise, and
+a promise, and the lesson
 [Barren Plateaus and Variational Trainability](/lessons/quantum-mastery/advanced-algorithms-and-complexity/barren-plateaus-and-variational-trainability)
 shows numerically why VQE's cost-function gradients become hard to find at
 scale.

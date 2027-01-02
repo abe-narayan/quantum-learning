@@ -21,12 +21,12 @@ export const whyMeasurementWouldCollapseSuperposition: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["collapse", "forces a definite", "definite outcome", "definite state", "definite value", "projects", "picks one outcome", "snaps to", "random outcome", "randomly", "single outcome", "one basis state", "basis state"],
+        phrases: ["collapse", "forces a definite", "definite outcome", "definite state", "definite value", "projects", "picks one outcome", "snaps to", "random outcome", "randomly", "single outcome", "one basis state", "basis state", "colaps", "pick a state", "into just 0", "into 0 or 1", "0 or 1"],
         missingFeedback:
           "You have named what gets lost, but not the mechanism. Say what the Born rule actually does to the qubit at the instant you look at it.",
       },
       {
-        phrases: ["destroys the superposition", "destroy the superposition", "destroying the superposition", "kills the superposition", "no longer in superposition", "no longer a superposition", "out of superposition", "destroys the amplitude", "destroying the amplitude", "loses the amplitude", "lose the amplitude", "lost the amplitude", "amplitudes are gone", "wipes out", "erases", "alpha and beta", "the exact values", "the relative weights", "the relative phase", "cannot be recovered", "can not be recovered", "irreversible", "gone for good", "lost for good", "no longer in a superposition", "superposition is lost", "superposition is gone", "phase information", "relative sign", "information is lost", "information is destroyed", "information is gone"],
+        phrases: ["destroys the superposition", "destroy the superposition", "destroying the superposition", "kills the superposition", "no longer in superposition", "no longer a superposition", "out of superposition", "destroys the amplitude", "destroying the amplitude", "loses the amplitude", "lose the amplitude", "lost the amplitude", "amplitudes are gone", "wipes out", "wiped out", "erases", "erasing", "lose alpha", "loses alpha", "destroys alpha", "destroying the exact", "beta are gone", "values are gone", "coefficients you wanted", "values can never", "cant recover", "can not recover", "cant be recovered", "mix is lost", "superposition is destroyed", "cannot be recovered", "can not be recovered", "irreversible", "gone for good", "lost for good", "no longer in a superposition", "superposition is lost", "superposition is gone", "phase information", "relative sign", "information is lost", "information is destroyed", "information is gone"],
         missingFeedback:
           "You have said what measurement does. Now say what that costs: name the quantities that were carrying the protected information, and what is left of them afterwards.",
       },

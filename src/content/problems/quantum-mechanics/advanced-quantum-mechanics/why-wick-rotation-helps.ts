@@ -21,12 +21,12 @@ export const whyWickRotationHelps: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["pure phase", "phase factor", "only a phase", "just a phase", "unit modulus", "modulus 1", "magnitude 1", "oscillat", "does not decay", "never decays", "never decay"],
+        phrases: ["pure phase", "phase factor", "only a phase", "just a phase", "unit modulus", "modulus 1", "magnitude 1", "oscillat", "does not decay", "never decays", "never decay", "just spins", "spins around", "rotates the phase", "phases cancel", "cancel delicately", "equal size", "equal weight", "counts equally", "same size"],
         missingFeedback:
           "Start with the real-time weight. Say what its size is at each point, and how it behaves as the action grows.",
       },
       {
-        phrases: ["real gaussian", "real exponential", "real and positive", "positive real", "real weight", "decays exponentially", "exponentially damped", "damped", "suppress", "falls off", "shrinks with the action", "Gaussian"],
+        phrases: ["real and positive", "positive real", "real positive", "decays exponentially", "exponential decay", "exponential suppression", "exponentially damped", "damped", "damping", "suppress", "falls off", "shrinks with the action", "Gaussian", "euclidean decays", "euclidean one decays", "very small", "gets small", "are tiny", "negligible", "is damped"],
         missingFeedback:
           "The rotation also changes the weight: say what it turns it into, and what that new weight does to paths with large action.",
       },
@@ -52,7 +52,7 @@ export const whyWickRotationHelps: ConceptualProblem = {
     finalAnswer: "$e^{iS/\\hbar}$ never decays in magnitude (pure phase), requiring delicate cancellation to converge; $e^{-S_E/\\hbar}$ decays like a real Gaussian, converging easily under direct numerical integration.",
   },
   explanation: {
-    correctIdea: "This is the precise mathematical reason, not a restatement of 'Euclidean time is easier'. It is the lesson's justification for why this course's worked example is numerically trustworthy.",
+    correctIdea: "$e^{iS/\\hbar}$ is a pure phase, so distant paths cancel only through oscillation. $e^{-S_E/\\hbar}$ is real and positive and damps them, so a finite grid can leave them out.",
     whyCorrect: "A grid sum converges quickly when far-away contributions are small. Under a pure phase they are not small, so convergence relies entirely on neighboring terms canceling, and a coarse grid destroys precisely that cancellation. A real decaying weight makes distant paths negligible term by term, so truncation is safe.",
     whyWrong: ["Saying Euclidean time is 'simpler' without identifying the decaying-vs-oscillating distinction misses the actual numerical mechanism."],
   },

@@ -15,6 +15,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Quantum SDKs Overview",
+  searchTitle: "Qiskit vs Cirq vs PennyLane",
   description:
     "What Qiskit, Cirq and PennyLane have in common, and where they differ.",
   course: "programming-quantum-computers",
@@ -45,7 +46,7 @@ to you than any one library's syntax.
   IBM's own hardware access; strong ecosystem of add-on libraries for
   specific algorithm families.
 - **Cirq** (Google): designed with particular attention to the physical
-  constraints of near-term (NISQ, Noise Decoherence & Scaling) hardware,
+  constraints of near-term (NISQ, noisy intermediate-scale quantum) hardware,
   giving fine-grained control over circuit scheduling and hardware-specific
   details.
 - **PennyLane** (Xanadu): built specifically around hybrid
@@ -185,7 +186,7 @@ back finite-shot counts instead.
     { label: "About 100 shots", value: "hundred" },
   ]}
   correctValue="sixteen"
-  explanation="Each shot is a fair coin between 00 and 11, so the count of 00 has a standard deviation of $\sqrt{1000 \times 0.5 \times 0.5} \approx 16$. The circuit is the same in both runs below; only the backend differs. The sampled one lands near 500 and jitters from run to run, the statistical shot noise that Writing Your First Circuit covers in full."
+  explanation="Each shot is a fair coin between 00 and 11, so the count of 00 has a standard deviation of $\sqrt{1000 \times 0.5 \times 0.5} \approx 16$. The circuit is the same in both runs below; only the backend differs. The sampled one lands near 500 and jitters from run to run, the statistical shot noise that the lesson Writing Your First Circuit covers in full."
 />
 
 <BellTwoBackends
@@ -204,8 +205,9 @@ one of ergonomics, not capability.
 
 One way to get that derivative from a quantum device is the parameter-shift rule.
 Take one qubit, apply the rotation $R_y(\theta)$ to $|0\rangle$, and measure $Z$,
-so that $f(\theta)=\langle Z\rangle=\cos\theta$. The derivative is half the
-difference between two runs at shifted angles:
+which reads $+1$ for outcome 0 and $-1$ for outcome 1. Over many runs the average
+reading tends to $f(\theta)=\langle Z\rangle=\cos\theta$. The derivative is half
+the difference between the values of $f$ at two shifted angles:
 
 $$
 f'(\theta) = \frac{f(\theta+\pi/2)-f(\theta-\pi/2)}{2} = -\sin\theta .

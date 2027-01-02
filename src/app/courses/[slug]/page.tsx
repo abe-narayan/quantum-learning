@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { orderedLessons } from "@/components/curriculum/ContinueLearning";
 import { CourseRows } from "@/components/curriculum/CourseRow";
 import { courseRowData, lessonsOfCourse, rowLessonsOf } from "@/components/curriculum/courseRowData";
@@ -14,7 +15,9 @@ import { COURSES, getCoursesByPillar, getCourse, getPillar } from "@/lib/content
 import { getAllLessonsMeta, getLessonMeta } from "@/lib/content/lessons";
 import { plainMath } from "@/lib/content/plainMath";
 import { DIFFICULTY_LABEL, type Course, type LessonMetaWithSlug } from "@/lib/content/types";
-import { getProblemMetaForCourse } from "@/lib/problems/metaRegistry";
+import { curlQuotes } from "@/lib/mdx/remarkCurlyQuotes.mjs";
+import { ProblemTitles } from "@/components/problems/ProblemTitles";
+import { getProblemMetaForCourse, getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { BASE_URL, buildBreadcrumbSchema, buildCourseSchema, pillarUrl } from "@/lib/structuredData";
 import { buildPageMetadata, clampDescription } from "@/lib/pageMetadata";
 import { Requirement } from "./Requirement";
@@ -46,9 +49,8 @@ const OUTCOMES_SHOWN = 6;
 /** The first objective of lessons spread evenly through the course, so the
  *  list shows where the course ends and not only where it starts. */
 function outcomesOf(lessons: LessonMetaWithSlug[]): string[] {
-  const all = [...new Set(lessons.flatMap((lesson) => lesson.objectives))];
   const firsts = [...new Set(lessons.map((lesson) => lesson.objectives[0]).filter(Boolean))];
-  if (firsts.length <= OUTCOMES_SHOWN) return all.slice(0, OUTCOMES_SHOWN);
+  if (firsts.length <= OUTCOMES_SHOWN) return firsts;
   return Array.from({ length: OUTCOMES_SHOWN }, (_, i) =>
     i === OUTCOMES_SHOWN - 1 ? firsts[firsts.length - 1] : firsts[Math.floor((i * firsts.length) / OUTCOMES_SHOWN)]
   );
@@ -135,7 +137,8 @@ export default async function CoursePage({ params }: CoursePageProps) {
       />
       <SideRail heading={pillar.title} items={sideItems} />
 
-      <div>
+      {/* The skip link leads here, past the list of the track's courses. */}
+      <div data-main-column tabIndex={-1} className="focus:outline-none">
         <nav aria-label="Breadcrumb" className="small mt-3 flex flex-wrap items-center gap-x-2 min-[1100px]:mt-10">
           {/* A phone has room for the track only; the nav still reaches Courses. */}
           <span className="hidden min-[701px]:contents">
@@ -209,6 +212,28 @@ export default async function CoursePage({ params }: CoursePageProps) {
             <LessonRows lessons={rows} />
           </div>
         </section>
+
+        {problemCount > 0 && (
+          <section aria-labelledby="problems-heading" className="mt-(--gap-section)">
+            <h2 id="problems-heading">Problems</h2>
+            <details className="mt-5 border-y border-rule">
+              <summary className="py-3 font-semibold">
+                {problemCount === 1 ? "The problem" : `All ${problemCount} problems`}, by lesson
+              </summary>
+              <div className="pb-4">
+                {lessons.map((lesson) => {
+                  const ofLesson = getProblemMetaForLesson(lesson.slug);
+                  return ofLesson.length > 0 ? (
+                    <Fragment key={lesson.slug}>
+                      <h3 className="mt-5 text-t2">{curlQuotes(lesson.title)}</h3>
+                      <ProblemTitles problems={ofLesson} />
+                    </Fragment>
+                  ) : null;
+                })}
+              </div>
+            </details>
+          </section>
+        )}
 
         <section aria-labelledby="outcomes-heading" className="mt-(--gap-section)">
           <h2 id="outcomes-heading">By the end you can</h2>

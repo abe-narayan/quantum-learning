@@ -21,17 +21,20 @@ export const ancillaUnchangedByKickback: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["eigenstate", "eigenvalue", "-1 eigenstate", "eigenvector", "eigen state", "eigen-state"],
+        phrases: ["eigenstate", "eigenvalue", "-1 eigenstate", "eigenvector", "eigen state", "eigen-state", "flips the sign", "flips its sign", "times -1", "times minus 1", "by -1", "by minus one", "factor of -1", "plus or minus sign", "-|->"],
+        anchors: {
+          "-|->": "Minus the ket, as a student types X acting on the minus state. It is all punctuation, so it is matched raw.",
+        },
         missingFeedback:
           "Now say why the ancilla comes through unaltered: name the relationship between $|-\\rangle$ and the operation that gets conditionally applied to it.",
       },
       {
-        phrases: ["unchanged", "same state", "only phase", "only a phase", "just a phase", "up to a phase", "phase factor", "not the ancilla", "leaves it", "leaves the ancilla", "left alone", "never changes", "doesn't change", "does not change", "remains", "still |-", "stays in", "multiplied by", "scalar multiple"],
+        phrases: ["unchanged", "same state", "only phase", "only a phase", "just a phase", "up to a phase", "phase factor", "not the ancilla", "leaves it", "leaves the ancilla", "left alone", "never changes", "doesn't change", "does not change", "remains", "still |-", "stays in", "multiplied by", "scalar multiple", "doesnt change", "stays the same", "same thing", "nothing happens to it", "global sign", "overall sign", "goes to x", "belongs to", "except a factor"],
         missingFeedback:
           "Now say what that relationship lets the operation do to the ancilla and, crucially, what it does not let it do.",
       },
     ],
-    incorrectFeedback: "Whether the ancilla is measured is beside the point: leaving something unmeasured does not stop the state evolving. Ask instead what X does to $|-\\rangle$ specifically, and what that leaves $U_f$ able to do to the second register.",
+    incorrectFeedback: "Take one value of $x$ at a time. $U_f$ then either does nothing to the second qubit or applies $X$ to it. Work out $X|-\\rangle$ and ask whether that is a different state.",
     partialFeedback: "The special relationship between $|-\\rangle$ and X is the first half. Now say what applying an operator to a state in that relationship can and cannot do to it.",
     modelAnswers: [
       "|-> is an eigenstate of X, which is what U_f conditionally applies, so the most it can do is multiply the ancilla by its eigenvalue. That is only a phase, so the ancilla's state is unchanged and the minus sign shows up on |x> instead.",

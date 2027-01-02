@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseNumericSubmission, validateNumeric } from "../validators/numeric";
+import { validateAnswer } from "../validators";
+import { parseExactForm, parseNumericSubmission, validateNumeric } from "../validators/numeric";
 import { countsAsAttempt } from "../validators/hasContent";
 import type { NumericAnswer } from "../types";
 import { PROBLEMS } from "../registry.generated";
@@ -52,7 +53,7 @@ describe("validateNumeric — absolute tolerance", () => {
  * The three shapes an unparseable submission actually takes, and what the
  * student is told about each. All three are usually a *correct* value written
  * in a form the parser refuses: a unit the prompt itself asked for, an
- * expression it will not evaluate, a percentage. The old reply to all of them
+ * expression past the one fraction it reads, a percentage. The old reply to all of them
  * was "That does not look like a number", which is true, useless, and reads to
  * someone who has done the physics right as being marked wrong for it.
  *
@@ -64,7 +65,7 @@ describe("validateNumeric — telling the student what to change", () => {
   const say = (submission: string) => validateNumeric(absoluteAnswer, submission).message;
 
   it("names the unit when a number is followed by one", () => {
-    for (const submission of ["0.5 eV", "3.35eV", "12 nm", "1.5 J", "-2 keV", "0.5m"]) {
+    for (const submission of ["0.5 eV", "3.35eV", "12 nm", "1.5 J", "-2 keV", "0.5m", "pi/4 rad", "1/2 eV", "2π rad"]) {
       expect(say(submission), submission).toMatch(/without the unit/i);
     }
   });
@@ -76,7 +77,7 @@ describe("validateNumeric — telling the student what to change", () => {
   });
 
   it("names the expression when one is given", () => {
-    for (const submission of ["1/sqrt(2)", "1/2", "pi/4", "π", "√2", "2^3"]) {
+    for (const submission of ["2^3", "½", "1/2pi", "1/2 pi", "1 1/2", "1/0", "1/2/3", "sqrt(1+1)", "pi^2", "1/2%", "1/2 %"]) {
       expect(say(submission), submission).toMatch(/not evaluated/i);
     }
   });
@@ -87,18 +88,16 @@ describe("validateNumeric — telling the student what to change", () => {
     }
   });
 
-  it("shows the reader's own percentage or fraction as the decimal to type", () => {
+  it("shows the reader's own percentage as the decimal to type", () => {
     expect(say("92%")).toMatch(/: 92% goes in as 0\.92\.$/);
     expect(say("12.5 %")).toMatch(/goes in as 0\.125\.$/);
-    expect(say("3/4")).toMatch(/: 3\/4 goes in as 0\.75\.$/);
-    expect(say("1/3")).toMatch(/goes in as about 0\.333333\.$/);
-    for (const submission of ["1/sqrt(2)", "pi/4", "1/0"]) {
+    for (const submission of ["2^3", "1 1/2", "1/0"]) {
       expect(say(submission), submission).not.toMatch(/goes in as/);
     }
   });
 
   it("does not count an answer it could not read as an attempt", () => {
-    for (const submission of ["3/4", "92%", "0.5 eV", "?", ""]) {
+    for (const submission of ["2^3", "1/0", "92%", "0.5 eV", "?", ""]) {
       expect(countsAsAttempt(submission, validateNumeric(absoluteAnswer, submission)), submission).toBe(false);
     }
     expect(countsAsAttempt("0.75", validateNumeric(absoluteAnswer, "0.75"))).toBe(true);
@@ -107,6 +106,121 @@ describe("validateNumeric — telling the student what to change", () => {
   it("says none of this about a submission it could parse", () => {
     expect(validateNumeric(absoluteAnswer, "0.5").status).toBe("correct");
     expect(validateNumeric(absoluteAnswer, "0.5.").status).toBe("correct");
+  });
+});
+
+describe("fractions and multiples of pi", () => {
+  it("reads the forms a student writes", () => {
+    const forms: [string, number][] = [
+      ["1/2", 0.5],
+      ["-3/4", -0.75],
+      ["−1/2", -0.5],
+      [" 2 / 3 ", 2 / 3],
+      ["0.5/2", 0.25],
+      ["pi", Math.PI],
+      ["π", Math.PI],
+      ["-π", -Math.PI],
+      ["Pi/4", Math.PI / 4],
+      ["π/4.", Math.PI / 4],
+      ["2pi", 2 * Math.PI],
+      ["3pi/2", (3 * Math.PI) / 2],
+      ["3*pi/2", (3 * Math.PI) / 2],
+      ["3 π / 2", (3 * Math.PI) / 2],
+      ["3·π/2", (3 * Math.PI) / 2],
+      ["0.25π", 0.25 * Math.PI],
+      ["1/pi", 1 / Math.PI],
+      ["1/(2π)", 1 / (2 * Math.PI)],
+      ["(3pi)/2", (3 * Math.PI) / 2],
+      ["√2", Math.SQRT2],
+      ["sqrt(2)/2", Math.SQRT1_2],
+      ["√2/2", Math.SQRT1_2],
+      ["√(2)/2", Math.SQRT1_2],
+      ["1/sqrt(2)", Math.SQRT1_2],
+      ["-1/√2", -Math.SQRT1_2],
+      ["2sqrt(3)", 2 * Math.sqrt(3)],
+    ];
+    for (const [typed, value] of forms) expect(parseExactForm(typed), typed).toBeCloseTo(value, 12);
+  });
+
+  it("refuses everything outside the grammar, and what reads two ways", () => {
+    for (const typed of [
+      "1/2pi",
+      "1/2*pi",
+      "1/2√3",
+      "1 1/2",
+      "1/2 3",
+      "1/2/3",
+      "1/0",
+      "0/0",
+      "1+1",
+      "1/2+1/2",
+      "2*3",
+      "*pi",
+      "pi2",
+      "pipi",
+      "π²",
+      "pi^2",
+      "2^3",
+      "--1/2",
+      "1/-2",
+      "1/",
+      "/2",
+      "()",
+      "1,5/2",
+      "sqrt(-1)",
+      "sqrt(1+1)",
+      "sqrt2",
+      "sqrt(2",
+      "Math.PI",
+      "pi()",
+      "alert(1)",
+      "½",
+      "50%",
+      "pi/4 rad",
+      "",
+      `1/${"9".repeat(100_000)}`,
+    ]) {
+      expect(parseExactForm(typed), typed.slice(0, 40)).toBeNull();
+    }
+  });
+
+  it("shows the decimal that was read, right or wrong", () => {
+    const quarterTurn: NumericAnswer = {
+      ...absoluteAnswer,
+      value: Math.PI / 4,
+      nearMisses: [{ value: Math.PI / 2, feedback: "Half of that." }],
+    };
+    expect(validateNumeric(quarterTurn, "π/4")).toMatchObject({
+      status: "correct",
+      note: "π/4 was read as about 0.785398.",
+    });
+    expect(validateNumeric(quarterTurn, "pi/2")).toMatchObject({
+      status: "incorrect",
+      message: "Half of that.",
+      note: "pi/2 was read as about 1.5708.",
+    });
+    expect(validateNumeric(quarterTurn, "1/4")).toEqual({
+      status: "incorrect",
+      message: "Not quite.",
+      note: "1/4 was read as 0.25.",
+    });
+    expect(validateNumeric(absoluteAnswer, "1/2")).toMatchObject({ status: "correct", note: "1/2 was read as 0.5." });
+  });
+
+  it("still fails the inverse, the wrong sign and the wrong multiple", () => {
+    for (const typed of ["2/1", "-1/2", "1/3", "pi/2", "π", "sqrt(2)/2"]) {
+      expect(validateNumeric(absoluteAnswer, typed).status, typed).toBe("incorrect");
+    }
+  });
+
+  it("does not misread an angle where the question wants the multiple of pi", () => {
+    const problem = PROBLEMS.find((p) => p.meta.slug === "phase-for-equal-predictions")!;
+    expect(validateAnswer(problem, "1/2").status).toBe("correct");
+    expect(validateAnswer(problem, "π/2")).toEqual({
+      status: "incorrect",
+      message: "Enter only the number that multiplies π: π/2 goes in as 0.5.",
+      unread: true,
+    });
   });
 });
 

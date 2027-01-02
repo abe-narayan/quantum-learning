@@ -22,12 +22,12 @@ export const whatIsActuallyBounded: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["T rather than t", "capital T", "transmission probability", "includes the k2/k1 factor", "(k2/k1)|t|^2", "flux factor", "flux correction", "flux-corrected", "probability current", "current ratio", "R+T=1", "R + T = 1", "reflection plus transmission"],
+        phrases: ["T rather than t", "capital T", "transmission probability", "includes the k2/k1 factor", "(k2/k1)|t|^2", "flux factor", "flux correction", "flux-corrected", "probability current", "current ratio", "R+T=1", "R + T = 1", "reflection plus transmission", "transmission coefficient", "transmitted flux", "includes k2/k1", "has a k2/k1", "T=k2/k1"],
         missingFeedback:
           "You have said what t is not. Now name the quantity that is bounded, write its formula, and point at the extra factor in front that t on its own lacks.",
       },
       {
-        phrases: ["is an amplitude", "is only an amplitude", "is just an amplitude", "amplitude rather than a probability", "amplitude not a probability", "amplitude, not a probability", "amplitude is not a probability", "amplitudes are not probabilities", "not itself a probability", "not a probability", "ratio of wave heights", "ratio of two heights", "wave heights", "t is just a wave amplitude", "t is a wave amplitude", "an amplitude ratio", "ratio of amplitudes", "not bounded by 1", "never bounded by 1"],
+        phrases: ["is an amplitude", "is only an amplitude", "is just an amplitude", "amplitude rather than a probability", "amplitude not a probability", "amplitude, not a probability", "amplitude is not a probability", "amplitudes are not probabilities", "not itself a probability", "not a probability", "ratio of wave heights", "only the height of the wave", "just the height of the wave", "ratio of two heights", "wave heights", "t is just a wave amplitude", "t is a wave amplitude", "an amplitude ratio", "ratio of amplitudes", "not bounded by 1", "never bounded by 1", "wave height", "not probability", "isnt probability", "isnt a probability", "about flux", "about the flux", "flux over incident", "current is conserved", "include the speed", "speed", "velocity", "slower", "faster", "t by itself", "t alone"],
         missingFeedback:
           "Say what kind of object t actually is. That is what settles whether a value above 1 is even surprising.",
       },

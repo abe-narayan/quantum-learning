@@ -21,18 +21,24 @@ export const whatABackendAbstracts: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["which engine", "simulator or hardware", "execution target"],
+        phrases: [
+          "which engine", "execution target", "simulator", "hardware", "device", "machine",
+          "real quantum computer", "anywhere",
+        ],
         missingFeedback:
           "Say what the abstraction sits on top of. Name the kinds of thing it can stand for.",
       },
       {
         phrases: [
-          "same circuit code", "does not need to change", "not have to change", "need not change", "unchanged",
-          "without rewriting", "without changing", "stays identical", "remains identical", "stays the same",
-          "remains the same",
+          "same circuit code", "same code", "code stays", "does not need to change", "not have to change",
+          "need not change", "does not change", "doesnt change", "dont need to change",
+          "doesnt need to change", "dont have to change", "unchanged", "without rewriting", "not rewrite",
+          "without changing", "stays identical", "remains identical", "stays the same", "remains the same",
+          "how it is run", "actually run", "not have to worry", "not need to worry", "not have to care",
+          "dont have to worry", "dont need to worry", "dont have to care", "details",
         ],
         missingFeedback:
-          "What varies underneath is half the picture. The other half is what stays fixed above it, and that fixed side is what the abstraction buys.",
+          "What varies underneath is half the picture. The other half is what you are spared on your own side when it varies.",
       },
     ],
     incorrectFeedback: "Two things are needed here. Name the class of thing a backend stands in for, naming more than one kind of it so the class is visible, and then say what stays fixed on the author's side while that thing varies. Naming one kind on its own is half an answer.",
@@ -56,7 +62,7 @@ export const whatABackendAbstracts: ConceptualProblem = {
     finalAnswer: "A backend abstracts over the execution engine (simulator or hardware); the same circuit code runs unchanged across any of them.",
   },
   explanation: {
-    correctIdea: "This tests understanding of a valuable software-engineering separation of concerns, not just recall of the word 'backend'.",
+    correctIdea: "A backend is the execution target, a simulator or a device. The circuit code does not depend on which one it is.",
     whyCorrect: "The backend is where 'how this runs' is confined. An exact simulator, a noisy simulator and a real device differ enormously on the inside, and the point of naming that seam is that circuit-building code stays identical across all three.",
     whyWrong: ["Describing a backend as just 'a type of hardware' misses that simulators are also valid backends, and misses the key point that circuit code stays unchanged across all of them."],
   },

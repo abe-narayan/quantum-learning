@@ -41,7 +41,7 @@ export const maxAreaDeviationPercent =
 export const lessonMeta = {
   title: "Continuous Spectra and Rigged Hilbert Space",
   description:
-    "What |p⟩ is, given that its norm diverges and it isn't in the Hilbert space.",
+    "The momentum state |p⟩ has infinite length, so it is not in the Hilbert space. A rigged Hilbert space is a larger setting where it belongs.",
   course: "hilbert-space-and-spectral-theory",
   module: "continuous-spectra-and-rigged-hilbert-space",
   order: 3,
@@ -72,7 +72,9 @@ export const lessonMeta = {
 
 ## Why is a plane wave not a state?
 
-Momentum Space and the Fourier Transform used $\phi_p(x)=e^{ipx/\hbar}$
+The lesson
+[Momentum Space and the Fourier Transform](/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform)
+used $\phi_p(x)=e^{ipx/\hbar}$
 as "the momentum eigenstate," expanded arbitrary states in it, and
 relied on completeness, $\int|p\rangle\langle p|\,dp=I$, without a second
 thought, and every physical prediction that came out of it was correct.
@@ -114,8 +116,8 @@ $$
 $$
 
 so $\phi_p\notin L^2(\mathbb R)$. This fails more badly than the
-vanishing-at-infinity issue Hilbert Spaces and Self-Adjointness dealt
-with: $\phi_p$ doesn't even decay, let alone vanish; $|\phi_p|^2$ is a
+vanishing-at-infinity issue in the lesson
+[Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness): $\phi_p$ doesn't even decay, let alone vanish; $|\phi_p|^2$ is a
 nonzero constant everywhere on the line.
 
 So $\hat p$ has no eigenvectors, and yet the PVM of [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)

@@ -33,6 +33,7 @@ export const finiteWellKFrames = finiteWellHalfWidths.map((a) => ({
 
 export const lessonMeta = {
   title: "The Finite Square Well: Setting Up the Equation",
+  searchTitle: "Finite Square Well: Bound State Equation",
   description:
     "How the wavefunction leaks into the walls, and the equation for the energies that follows.",
   course: "one-dimensional-systems",
@@ -58,7 +59,8 @@ No real potential is infinite. Molecular beam epitaxy grows semiconductor struct
 ## From the infinite well to the finite well
 
 Give the walls a finite depth $V_0$ and the wavefunction leaks into them.
-Tunneling and the Finite Barrier showed *why* a classically forbidden
+The lesson [Tunneling and the Finite Barrier](/lessons/quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier)
+showed *why* a classically forbidden
 region allows a nonzero, exponentially decaying wavefunction rather than
 a zero one, and the same mechanism now acts on a *bound* state instead of
 a barrier.
@@ -95,8 +97,8 @@ is no longer forced to zero; it's just small there.
 These bound states, with their separate energies, are the $E<0$ part of the
 answer. For every $E>0$ the same equation also has solutions, which keep
 oscillating out to infinity on both sides, so the energy there is continuous.
-Which kind you have depends on how $E$ compares with $V$ far away, wherever you
-happen to look. A bound state has one energy, inside the well and in its tails.
+Which kind you have depends on how $E$ compares with $V$ far away. The value of
+$V$ where you happen to be looking does not decide it. A bound state has one energy, inside the well and in its tails.
 
 ## Solving the well region by region
 
@@ -409,8 +411,10 @@ odd-parity one has a cotangent instead, with a different sign.
 
    There are two limits on the claim.
 
-   The first is that it is a statement about *one* dimension. The same
-   argument fails in three dimensions, where a sufficiently shallow spherically symmetric
+   The first is that this argument is about *one* dimension. Two dimensions
+   keep the guarantee, though showing it takes a different argument: an
+   attractive well there, however weak, has a bound state. The guarantee
+   fails in three dimensions, where a sufficiently shallow spherically symmetric
    well has no bound state at all: the radial equation's
    effective boundary condition at the origin kills the analogue of the
    branch that starts at zero. That is why the deuteron being only barely

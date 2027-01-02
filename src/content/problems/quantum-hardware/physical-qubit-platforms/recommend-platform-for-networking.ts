@@ -14,7 +14,7 @@ export const recommendPlatformForNetworking: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "An application needs to distribute entanglement between two physically distant quantum computers. Which platform's comparison-table entry is naturally suited to this specific role?",
+    prompt: "An application needs to distribute entanglement between two physically distant quantum computers. Which of these platforms is naturally suited to this role?",
     options: [
       { id: "a", text: "Photonic, because the qubit carrier is light, which already travels between locations" },
       { id: "b", text: "Trapped ions, because a two-second coherence time survives the flight between sites" },
@@ -42,7 +42,7 @@ export const recommendPlatformForNetworking: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Matching a platform to an application means matching the application's binding requirement, here mobility, rather than picking the platform with the best headline number.",
-    whyCorrect: "The task is transport, and only one of these carriers moves on its own. A photon can be launched down a fiber to a second machine, while the other three platforms hold their qubits in place by design, which is what suits them to computing and not to linking. Photons are not a free lunch: fiber loss cuts the arrival probability with distance, so a real link relies on heralded, repeat-until-success attempts.",
+    whyCorrect: "The task is transport, and only one of these carriers moves on its own. A photon can be launched down a fiber to a second machine. The other three hold their qubits in place, so linking two of them takes photons as a go-between, as trapped-ion network experiments do. Photons are not a free lunch: fiber loss cuts the arrival probability with distance, so a real link relies on heralded, repeat-until-success attempts.",
     whyWrong: [
       { optionId: "b", text: "Cites a real trapped-ion strength that applies to a stationary qubit. Coherence does not transport a state." },
       { optionId: "c", text: "Cites density at the endpoints, which is a fabrication property rather than a link property." },

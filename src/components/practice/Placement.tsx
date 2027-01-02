@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useProblemsProgress } from "@/lib/problems/progress";
 import {
@@ -20,6 +20,9 @@ import { sessionStore } from "./sessionStore";
 const SLUGS = [PLACEMENT_PROBLEMS.modulus, PLACEMENT_PROBLEMS.born];
 
 const store = sessionStore("studyquantum:placement");
+
+/** A reason that names this course links to it. */
+const COURSE_NAMED = "Mathematical Foundations";
 
 export type LessonNames = Record<(typeof PLACEMENT_LESSONS)[number], { title: string; minutes: number }>;
 
@@ -86,7 +89,7 @@ export function Placement({ lessons }: { lessons: LessonNames }) {
       <section aria-labelledby="try" className="mt-(--gap-section)">
         <h2 id="try">Try two problems</h2>
         <p className="mt-3.5 max-w-measure font-serif text-t3">
-          Skip either one if it uses something you haven’t met yet.
+          Skip either one if it uses something you haven’t met yet. The four answers above are enough.
         </p>
         <ol className="rows mt-5">
           {SLUGS.map((slug) => (
@@ -111,7 +114,18 @@ export function Placement({ lessons }: { lessons: LessonNames }) {
           <h2 id="result" ref={resultHeading} tabIndex={-1}>
             Start with {lessons[result.lesson].title}
           </h2>
-          <p className="mt-3.5 max-w-measure font-serif text-t3">{result.reason}</p>
+          <p className="mt-3.5 max-w-measure font-serif text-t3">
+            {result.reason.split(COURSE_NAMED).map((part, i) => (
+              <Fragment key={part}>
+                {i > 0 && (
+                  <Link href="/courses/mathematical-foundations" className="underline">
+                    {COURSE_NAMED}
+                  </Link>
+                )}
+                {part}
+              </Fragment>
+            ))}
+          </p>
           <p className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2">
             <Link href={`/lessons/${result.lesson}`} className="btn">
               Open the lesson ({lessons[result.lesson].minutes} min)

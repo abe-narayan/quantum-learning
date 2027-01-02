@@ -21,14 +21,20 @@ export const tensorNetworksNotStrictlyBetter: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["trade generality", "only helps when", "only help", "only helps", "only under", "conditional", "specific structure"],
+        phrases: [
+          "entang", "specific structure", "generic state", "trade generality", "conditional",
+          "small circuit", "few qubits",
+        ],
         missingFeedback:
-          "Say what tensor networks give up in exchange for their speed. Their advantage is not unconditional, so name what it hangs on.",
+          "Say which property of the state or circuit decides whether a tensor network saves anything.",
       },
       {
-        phrases: ["unknown entanglement", "generic state", "no advantage", "simpler"],
+        phrases: [
+          "only work", "only under", "no advantage", "not save", "doesnt save", "not help", "doesnt help",
+          "no benefit", "simpler", "is simple", "safer", "easier", "is easy", "costs even more", "no need",
+        ],
         missingFeedback:
-          "The condition is half of it. The other half is what happens when it fails, and why the plainer method wins there.",
+          "The condition is half of it. The other half is what that means for choosing the plain state vector.",
       },
     ],
     incorrectFeedback: "The claim treats a specialised tool as a general upgrade. Say what condition a tensor network needs before it pays off, then ask what happens when you cannot establish that condition in advance. The answer should end with a recommendation about which method to reach for in that situation, and why.",
@@ -52,7 +58,7 @@ export const tensorNetworksNotStrictlyBetter: ConceptualProblem = {
     finalAnswer: "Tensor networks only help under limited entanglement. For generic states the state vector is smaller as well as simpler, and when the entanglement is unknown it is the safe choice, not merely the more basic one.",
   },
   explanation: {
-    correctIdea: "This resists the natural but wrong assumption that a more sophisticated tool is always preferable, grounding the choice in the actual conditional nature of tensor networks' advantage.",
+    correctIdea: "A tensor network saves memory only when the entanglement is limited. Without that, the plain state vector is the simpler choice and no more expensive.",
     whyCorrect: "The compression is conditional on bounded entanglement, so on a state with no such guarantee the tensor network pays for machinery it cannot use. Where the condition fails, a plain state vector is easier to reason about and no more expensive, which makes it the right tool rather than the fallback.",
     whyWrong: ["Assuming tensor networks are simply 'the upgrade' from state-vector simulation misses that their advantage is strictly conditional, not universal."],
   },

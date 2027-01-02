@@ -98,8 +98,8 @@ export function BlochSphereExplorer() {
     />
   );
 
-  /* Under the sphere on a phone, so that the arrow and both angles share one
-     screen; with the other controls from 560px up. */
+  /* Right under the strip on a phone, with Measure between them and the sphere;
+     with the other controls from 560px up. */
   const angleSliders = (
     <>
       <Slider
@@ -168,11 +168,11 @@ export function BlochSphereExplorer() {
               onPick={q.place}
             />
             <CircuitHistory qubit={qubit} maxRadius={MAX_RADIUS} onSeek={(position) => q.set(seek(qubit, position))} />
-            <div className="flex flex-col gap-3.5 px-2 pt-2 pb-3 @min-[560px]/sim:hidden">{angleSliders}</div>
           </div>
           {copies("hidden w-45 flex-none self-start pt-5 @min-[640px]/sim:block")}
         </div>
       }
+      phoneBelow={<div className="flex flex-col gap-3.5 border-t border-rule px-5 pt-3.5 pb-4">{angleSliders}</div>}
       setups={
         <div role="group" aria-label="Start state" className="seg grid-cols-4">
           {SETUPS.map((setup, i) => (
@@ -290,7 +290,7 @@ export function BlochSphereExplorer() {
         value: at,
         max: Math.max(1, qubit.steps.length),
         disabled: qubit.steps.length === 0,
-        text: `${at} of ${qubit.steps.length}`,
+        text: qubit.steps.length ? `${at} of ${qubit.steps.length}` : "no steps yet",
         onChange: (position) => q.set(seek(qubit, position)),
       }}
       speed={q.speed}

@@ -43,8 +43,8 @@ export const ghzExactProbability: NumericProblem = {
     finalAnswer: "0.5",
   },
   explanation: {
-    correctIdea: "This is the exact result from runCircuit, distinct from the sampled counts sampleMeasurements would produce with statistical noise around this exact value.",
+    correctIdea: "runCircuit gives exactly 0.5. Sampled counts from sampleMeasurements scatter around that value.",
     whyCorrect: "The Hadamard splits the amplitude evenly, and the two CNOTs copy that choice onto the other wires without changing its size. $|000\\rangle$ keeps amplitude $1/\\sqrt{2}$, so its probability is exactly one half, with the other half sitting on $|111\\rangle$.",
-    whyWrong: ["Answering anything other than exactly 0.5 confuses the exact simulation result with a sampled (noisy) result."],
+    whyWrong: ["0.125 shares the probability among all eight outcomes, but six of them have amplitude zero. 0.707 is the amplitude $1/\\sqrt{2}$ before squaring."],
   },
 };

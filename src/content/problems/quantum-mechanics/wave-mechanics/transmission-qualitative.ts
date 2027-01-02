@@ -22,12 +22,12 @@ export const transmissionQualitative: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["decreases exponentially", "falls off exponentially", "shrinks rapidly", "drops exponentially", "drops off exponentially", "decays exponentially", "exponentially suppressed", "exponentially small", "exponentially smaller", "exponential decrease", "exponential decay", "exponential suppression", "exponential falloff"],
+        phrases: ["decreases exponentially", "falls off exponentially", "shrinks rapidly", "drops exponentially", "drops off exponentially", "decays exponentially", "exponentially suppressed", "exponentially small", "exponentially smaller", "exponential decrease", "exponential decay", "exponential suppression", "exponential falloff", "exponentialy", "goes down exponentially", "exponentially less", "very fast exponentially"],
         missingFeedback:
           "Say how the transmission behaves as the width grows, and be specific about the functional form rather than just saying it gets smaller.",
       },
       {
-        phrases: ["macroscopic", "wide barrier", "everyday", "negligible for large a", "thick barrier", "human scale", "large scale", "ordinary objects", "never see", "atomic scale", "tiny scale"],
+        phrases: ["macroscopic", "wide barrier", "everyday", "negligible for large a", "thick barrier", "human scale", "large scale", "ordinary objects", "never see", "atomic scale", "tiny scale", "big objects", "large barriers", "walls", "a wall", "you can see", "thin atomic", "very thin", "astronomically"],
         missingFeedback:
           "You have the trend. Now connect it to experience: say what that trend implies for a barrier of ordinary size, and why the effect is only ever seen at tiny scales.",
       },

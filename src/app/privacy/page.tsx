@@ -97,7 +97,7 @@ export default function PrivacyPage() {
       body: (
         <>
           <p>
-            StudyQuantum is made by Abe, a high school student. When this page says “we”, it means Abe. To ask about your
+            StudyQuantum is an independent project run by Abe. When this page says “we”, it means Abe. To ask about your
             data, to report a problem or to complain:
           </p>
           <Contact />
@@ -217,7 +217,7 @@ export default function PrivacyPage() {
       body: (
         <>
           <p>
-            An account is 100% free, now and always. There is nothing to buy and no card is ever asked for. It keeps your
+            An account is free, and no card is asked for. It keeps your
             progress on every device{email ? ", shows your streak and progress, and sends the emails you choose" : " and shows your streak and progress"}.
             You don’t need one to use the site, and making one needs an email address.
           </p>
@@ -230,7 +230,7 @@ export default function PrivacyPage() {
           </p>
           <h3>What we keep</h3>
           <ul>
-            <li>your email address, how you sign in, and when you last did</li>
+            <li>your email address, how you sign in, when you made the account and when you last signed in</li>
             {byEmail ? (
               <li>
                 your password, if you choose one, stored in a scrambled form (a hash) that nobody can read back, us

@@ -5,7 +5,7 @@ const value = 0;
 export const antisymmetricEigenvalueCheck: NumericProblem = {
   meta: {
     slug: "antisymmetric-eigenvalue-check",
-    title: "Confirming the −1 Eigenvalue by Hand",
+    title: "Exchanging the Two Particles",
     course: "identical-particles",
     lesson: "quantum-mechanics/identical-particles/bosons-and-fermions",
     difficulty: "intermediate",

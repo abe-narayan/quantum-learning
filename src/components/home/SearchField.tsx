@@ -142,9 +142,8 @@ export function SearchField() {
       chosen?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter" && current >= 0) {
       event.preventDefault();
-      const option = options[current];
-      if (option.href) go(option.href);
-      else option.run?.();
+      // A press on the row, so that layout/PageWait sees it too.
+      document.getElementById(`${LIST_ID}-${current}`)?.click();
     } else if (event.key === "Escape" && open) {
       // A second press empties the field, as the browser does by itself.
       event.preventDefault();

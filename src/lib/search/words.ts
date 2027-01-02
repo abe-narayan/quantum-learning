@@ -74,7 +74,7 @@ const FUNCTION_WORDS = new Set(
   (
     "a about above actually after again all almost also always am an and another any anybody anyone " +
     "anything are around as ask at be because been before being between both but by came can cannot cant cause causes " +
-    "certain come could de did didnt do does doesnt doing done dont each either else enough even ever every " +
+    "certain come could de did didnt do does doesnt doing done dont each effect effects either else enough even ever every " +
     "everybody everyone everything exactly explain explained define describe difference different easily " +
     "find for from gave get gets getting give given gives go goes going good got had happen happened happens " +
     "has have having he hear heard hearing help her here him his how human humans i id if im ive in into is isnt it its just keep kind know let " +

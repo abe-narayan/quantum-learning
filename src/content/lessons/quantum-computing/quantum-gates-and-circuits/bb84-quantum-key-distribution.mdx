@@ -35,8 +35,9 @@ export const bb84Frames = bb84Combos.map(([comboLabel, aliceState, bobMeasuresIn
 
 export const lessonMeta = {
   title: "BB84: Quantum Key Distribution",
+  searchTitle: "BB84 Protocol: Quantum Key Distribution",
   description:
-    "How two people share a secret key with single qubits, and why an eavesdropper leaves errors behind.",
+    "How the BB84 protocol gives two people a shared secret key with single qubits, and why an eavesdropper leaves errors behind.",
   course: "quantum-gates-and-circuits",
   module: "bb84-quantum-key-distribution",
   order: 1,
@@ -63,9 +64,10 @@ Can two people agree on a secret string of bits over a channel anyone might be l
 
 ## The idea: two bases and no copying
 
-[The No-Cloning Theorem](/lessons/quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem) proved that an unknown qubit state can't be copied, so
+The lesson [The No-Cloning Theorem](/lessons/quantum-computing/quantum-gates-and-circuits/the-no-cloning-theorem) proved that an unknown qubit state can't be copied, so
 an eavesdropper, Eve, can't keep a copy of each qubit and pass another along
-undisturbed. She has to interact with the only copy there is. BB84, the first <Term id="qkd-bb84">quantum key distribution</Term> protocol, turns that into a
+undisturbed. She has to interact with the only copy there is. BB84, named for Charles Bennett and Gilles Brassard, who published it in
+1984, was the first <Term id="qkd-bb84">quantum key distribution</Term> protocol. It turns that into a
 security guarantee you can put a number on, and it needs nothing beyond
 encoding a bit in a basis, changing basis with $H$, and measuring.
 
@@ -533,8 +535,8 @@ information about whether the underlying bit was $0$ or $1$.
    With $85.4\%$ against $75\%$, the Breidbart attack looks like a free
    upgrade, but higher guess accuracy is not the same as more information. Eve's
    knowledge of a sifted bit is a binary symmetric channel, and its
-   capacity is $1 - H(p)$ where $H$ is the binary entropy and $p$ the error
-   rate. Breidbart gives $1 - H(0.1464) = 1 - 0.601 = 0.399$ bits per
+   capacity is $1 - H(p)$ where $H$ is the binary entropy and $p$ the chance
+   that her guess is wrong. Breidbart gives $1 - H(0.1464) = 1 - 0.601 = 0.399$ bits per
    sifted bit. The random-basis attack gives certainty on half the bits and
    nothing on the other half, which is $\tfrac12 \times 1 + \tfrac12 \times 0 = 0.5$
    bits. So the strategy with the better hit rate carries *less* usable

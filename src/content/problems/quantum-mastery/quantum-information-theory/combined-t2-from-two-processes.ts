@@ -43,6 +43,6 @@ export const combinedT2FromTwoProcesses: NumericProblem = {
   explanation: {
     correctIdea: "Amplitude damping and pure dephasing contribute additively to a coherence's total decay rate, not to $T_2$ directly. Rates add, not time constants.",
     whyCorrect: "Rates add because the generator is a sum of one dissipator per process, so two independent processes contribute their $1/T_2$ terms separately rather than interfering. The combined figure stays inside the $T_2 \\leq 2T_1 = 10$ microsecond ceiling, as any physical answer must.",
-    whyWrong: ["Averaging $T_1$ and $T_2$,pure directly (rather than their rates) would give a different, incorrect number."],
+    whyWrong: ["Averaging $T_1$ and $T_{2,\\text{pure}}$, instead of adding the rates $1/(2T_1)$ and $1/T_{2,\\text{pure}}$, gives a different and wrong number."],
   },
 };

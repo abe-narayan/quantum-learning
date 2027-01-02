@@ -21,7 +21,7 @@ export const whyPhaseEstimationNeedsKnownEigenstate: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["eigenvalue", "eigenphase", "single phase", "one phase", "single number", "phase to pull out", "factors out", "factor out", "e^{2", "e^(2", "overall phase", "just a number", "just multiplies", "scalar"],
+        phrases: ["eigenvalue", "eigenphase", "single phase", "one phase", "single number", "phase to pull out", "factors out", "factor out", "e^{2", "e^(2", "overall phase", "just a number", "just multiplies", "scalar", "picks up a phase", "only gives a phase", "only gives phase", "changes the state", "instead of one", "kickback"],
         missingFeedback:
           "Look at the step where U raised to a power hits the second register. Say what that step needs to be able to pull out of the state, and why an eigenstate is what makes it possible.",
       },
@@ -29,7 +29,7 @@ export const whyPhaseEstimationNeedsKnownEigenstate: ConceptualProblem = {
       // each contain a phrase from the first group, so naming only the failure
       // mode satisfied both groups.
       {
-        phrases: ["superposition of eigenstates", "superposition of several", "superposition over several", "several eigenstates", "multiple eigenstates", "combination of eigenstates", "mixture of phases", "mixture of estimates", "several different phase", "different phases", "own phase", "many phases", "linear combination", "sum of eigenstates", "each eigenstate", "each component", "entangle"],
+        phrases: ["superposition of eigenstates", "superposition of several", "superposition over several", "several eigenstates", "multiple eigenstates", "combination of eigenstates", "mixture of phases", "mixture of estimates", "several different phase", "different phases", "own phase", "many phases", "linear combination", "sum of eigenstates", "each eigenstate", "each component", "entangle", "mix of eigenstates", "mix of eigenvectors", "into eigenvectors", "mix of all the phases", "mix of phases", "several phases", "one of several"],
         missingFeedback:
           "Now say what an arbitrary input is instead, and what the output register does as a result.",
       },

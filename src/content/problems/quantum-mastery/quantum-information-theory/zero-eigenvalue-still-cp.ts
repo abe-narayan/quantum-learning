@@ -15,19 +15,19 @@ export const zeroEigenvalueStillCp: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "For $0 < \\gamma < 1$, amplitude damping's Choi matrix has eigenvalue 0 (not just non-negative, but exactly zero) in two of its four spectral directions. Explain why this is fully consistent with complete positivity, rather than a borderline or problematic case.",
+      "For $0 < \\gamma < 1$, amplitude damping's Choi matrix has eigenvalue 0 (not just non-negative, but exactly zero) in two of its four spectral directions. Explain why this is fully consistent with complete positivity, rather than a borderline or problematic case, and what it means for the number of Kraus operators needed.",
     placeholder: "Recall the exact condition proved in this lesson: complete positivity requires...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["psd", "positive semi-definite", "semi-definite", "semidefinite", "non-negative", "nonnegative", "not strictly positive", "greater than or equal", "at or above zero", "zero is allowed", "zeros are allowed", "zero eigenvalues are allowed", "allows zero", "permits zero", "allowed to be zero"],
+        phrases: ["psd", "positive semi-definite", "semi-definite", "semidefinite", "non-negative", "nonnegative", "not strictly positive", "greater than or equal", "at or above zero", "zero is allowed", "zeros are allowed", "zero eigenvalues are allowed", "allows zero", "permits zero", "allowed to be zero", "no negative", "not negative", "0 is fine", "zero is fine", "can be zero"],
         missingFeedback:
           "Restate the exact condition the lesson proved for complete positivity, in terms of what the Choi matrix's eigenvalues have to satisfy. Be careful about which inequality it is.",
       },
       {
-        phrases: ["rank", "minimal kraus", "fewer kraus operators", "not all eigenvectors needed", "fewer than", "contributes nothing", "no contribution", "drops out"],
+        phrases: ["rank", "minimal kraus", "two kraus", "2 kraus", "operators is two", "operators is 2", "fewer kraus operators", "not all eigenvectors needed", "fewer than", "contributes nothing", "no contribution", "drops out", "only 2", "only two", "zero kraus", "drop them", "have two"],
         missingFeedback:
           "The condition is stated correctly. What is still missing is the consequence for the channel. Rebuild the Kraus operators from the eigendecomposition and ask what the one attached to a vanishing eigenvalue gets multiplied by, and therefore how many operators the channel truly needs.",
       },

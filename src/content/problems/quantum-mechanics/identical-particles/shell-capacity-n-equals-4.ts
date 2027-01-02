@@ -23,7 +23,7 @@ export const shellCapacityNEquals4: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "If you got 16, you counted the orbitals but forgot that each one holds two electrons of opposite spin. Also check the order of operations: square n first, then multiply by 2.",
     nearMisses: [
       { value: 16, feedback: "16 is $n^{2}$, the orbital count. Each orbital takes two electrons of opposite spin." },

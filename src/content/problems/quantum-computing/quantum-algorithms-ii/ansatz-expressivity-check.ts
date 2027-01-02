@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const ansatzExpressivityCheck: MultipleChoiceProblem = {
   meta: {
     slug: "ansatz-expressivity-check",
-    title: "Why Rz(φ)Ry(θ)|0⟩ Reaches Every Point on the Bloch Sphere",
+    title: "What a Two-Angle Qubit Ansatz Can Reach",
     course: "quantum-algorithms-ii",
     lesson: "quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits",
     difficulty: "intermediate",

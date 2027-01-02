@@ -6,6 +6,8 @@ import { SIMULATORS, getSimulator } from "@/lib/simulators";
 import { simulatorPath } from "@/lib/simulatorLinks";
 import { SIMULATOR_LOADERS } from "./loaders";
 import { curlQuotes } from "@/lib/mdx/remarkCurlyQuotes.mjs";
+import { ProblemTitles } from "@/components/problems/ProblemTitles";
+import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { ReportLink } from "@/components/report/ReportLink";
 import { accountsEnabled } from "@/lib/accounts/config";
 import { buildPageMetadata, clampDescription, BASE_URL } from "@/lib/pageMetadata";
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: SimulatorPageProps): Promise<
   const simulator = getSimulator(id);
   if (!simulator) return {};
   return buildPageMetadata({
-    title: `${simulator.name} simulator`,
+    title: simulator.searchTitle,
     description: clampDescription(simulator.description),
     path: simulatorPath(simulator.id),
   });
@@ -39,6 +41,12 @@ export default async function SimulatorPage({ params }: SimulatorPageProps) {
 
   const Instrument = await SIMULATOR_LOADERS[simulator.id]();
   const next = SIMULATORS[SIMULATORS.indexOf(simulator) + 1];
+  // The easiest of the lesson's own problems.
+  const problems = simulator.lesson
+    ? getProblemMetaForLesson(simulator.lesson.href.slice("/lessons/".length)).slice(0, 3)
+    : [];
+  // Under reduced motion the Play and Run buttons read "Advance".
+  const stillIntro = simulator.intro.replace(/([Pp]ress) (Play|Run)/, "$1 Advance");
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", url: BASE_URL },
     { name: "Simulators", url: `${BASE_URL}/simulators` },
@@ -55,12 +63,17 @@ export default async function SimulatorPage({ params }: SimulatorPageProps) {
       {/* The lesson link sits at the right where it fits beside the lede, and drops below where not. */}
       <header className="mb-5 flex flex-wrap items-baseline-last justify-between gap-x-10">
         <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="small">
+          {/* Not on a phone, where its height goes to the line under the title; "All simulators" is at the foot. */}
+          <nav aria-label="Breadcrumb" className="small max-[700px]:hidden">
             <Link href="/simulators" className="inline-flex min-h-11 items-center underline">
               Simulators
             </Link>
           </nav>
           <h1 className="text-t5 leading-[1.12] wrap-break-word hyphens-auto [hyphenate-limit-chars:12]">{simulator.name}</h1>
+          <p className="mt-1 font-serif text-t2 leading-snug min-[700px]:hidden">
+            <span className="motion-reduce:hidden">{curlQuotes(simulator.intro)}</span>
+            <span className="hidden motion-reduce:inline">{curlQuotes(stillIntro)}</span>
+          </p>
           <p className="lede mt-2 max-[700px]:hidden">{curlQuotes(simulator.why)}</p>
         </div>
         {simulator.lesson ? (
@@ -89,6 +102,15 @@ export default async function SimulatorPage({ params }: SimulatorPageProps) {
         ) : null}
       </div>
 
+      {problems.length > 0 ? (
+        <section aria-labelledby="problems-to-try" className="mt-9 max-w-measure">
+          <h2 id="problems-to-try" className="text-t3">
+            Problems to try
+          </h2>
+          <ProblemTitles problems={problems} />
+        </section>
+      ) : null}
+
       <p className="mt-9">
         <Link href={START_LEARNING_HREF} className="btn min-h-12 max-[700px]:w-full">
           New to this? Start with lesson 1
@@ -97,7 +119,7 @@ export default async function SimulatorPage({ params }: SimulatorPageProps) {
       <p className="mt-5 flex flex-wrap gap-x-8">
         {next ? (
           <Link href={simulatorPath(next.id)} className="inline-flex min-h-11 items-center underline">
-            Next: {next.name}
+            Next: {next.name} simulator
           </Link>
         ) : null}
         <Link href="/simulators" className="inline-flex min-h-11 items-center underline">

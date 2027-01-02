@@ -97,7 +97,11 @@ function gradeAnswer(problem: Problem, rawAnswer: string): ValidationResult {
     case "multiple-choice":
       return validateMultipleChoice(problem.question as MultipleChoiceQuestion, problem.answer, rawAnswer);
     case "numeric":
-      return validateNumeric(problem.answer, rawAnswer);
+      return validateNumeric(
+        problem.answer,
+        rawAnswer,
+        problem.question.type === "numeric" ? problem.question.inputHint : undefined
+      );
     case "conceptual":
       // The problem's own prompt, hints, and feedback are handed to the
       // grader so that pasting them back cannot score full marks — see

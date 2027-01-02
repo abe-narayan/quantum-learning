@@ -33,12 +33,12 @@ export const wkbEnergyForNEquals2: NumericProblem = {
       { value: 3, tolerance: 0.005, feedback: "3 is $\\hbar\\omega(n+1)$, a whole level too high. Check whether the offset added to $n$ was 1 rather than 1/2." },
       { value: 0.5, tolerance: 0.005, feedback: "0.5 is the ground-state energy. The prompt asks for $n = 2$." },
     ],
-    incorrectFeedback: "Two things to check. First the exact reference: the ladder formula gives $E_{n}$ as $n$ plus a half, times $\\hbar\\omega$, in these units. Second, whether your WKB search bracketed that value: a result far from the exact eigenvalue means the root was missed, not that WKB fails here.",
+    incorrectFeedback: "Check two things: the turning points of $V = x^2/2$ at energy $E$ are $x = \\pm\\sqrt{2E}$, and the right side of the condition is $(n+\\tfrac12)\\pi\\hbar$ with $n = 2$.",
   },
   hints: [
-    { text: "Two numbers are in play: the exact eigenvalue from the oscillator's energy ladder, and the WKB prediction from the quantization condition. Compute the exact one first as your reference." },
-    { text: "The exact ladder is $E_{n} = (n + 1/2)\\hbar\\omega$, evaluated with $m = \\omega = 1$." },
-    { text: "For the harmonic oscillator specifically, WKB happens to be exact. So expect the action-integral root to land on the exact eigenvalue, up to grid error." },
+    { text: "Write $\\int_{x_1}^{x_2} p\\,dx = (n+\\tfrac12)\\pi\\hbar$ with $p = \\sqrt{2E - x^2}$, and find the turning points." },
+    { text: "The turning points are where $p = 0$, at $x = \\pm\\sqrt{2E}$. The curve $\\sqrt{2E - x^2}$ between them is half of a circle." },
+    { text: "The integral is the area of a half disc of radius $\\sqrt{2E}$, which is $\\pi E$. Set it equal to $(n+\\tfrac12)\\pi\\hbar$ with $\\hbar = 1$." },
   ],
   solution: {
     steps: [
@@ -49,7 +49,7 @@ export const wkbEnergyForNEquals2: NumericProblem = {
     finalAnswer: "≈2.5",
   },
   explanation: {
-    correctIdea: "This reproduces the $n = 2$ row of the lesson's worked-example table, with the same near-exact agreement.",
+    correctIdea: "The oscillator's action integral is $\\pi E/\\omega$, so the WKB condition gives $E_n = (n+\\tfrac12)\\hbar\\omega$, the exact level, here 2.5.",
     whyCorrect: "Bisecting on the action integral for $n = 2$ on this potential and grid gives 2.5003, within grid error of the exact 2.5.",
     whyWrong: ["A value far from 2.5 would suggest either a bracket [eMin,eMax] too narrow to contain the root, or a bug in the action-integral bisection."],
   },

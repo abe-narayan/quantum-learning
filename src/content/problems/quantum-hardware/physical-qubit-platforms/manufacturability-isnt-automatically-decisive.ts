@@ -21,12 +21,12 @@ export const manufacturabilityIsntAutomaticallyDecisive: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["uniformity", "uniform", "consistent fabrication"],
+        phrases: ["uniformity", "uniform", "consistent fabrication", "identical dots", "dots identical", "come out identical", "not identical", "come out the same", "come out uniform", "dot is different", "slightly different", "variation", "variability", "reproducib", "need to be identical", "consistent dots", "fabricate consistent"],
         missingFeedback:
           "One of the named challenges is about the fabrication itself. Say what has to be true of a large array of dots coming off the line.",
       },
       {
-        phrases: ["individual addressing", "neighboring", "without disturbing"],
+        phrases: ["individual addressing", "neighboring", "without disturbing", "one spin at a time", "crosstalk", "neighbor", "neighbour", "without messing", "without hitting", "address a single", "address each", "addressing each", "individual control", "individual adress", "individually", "target just one", "target one", "selective control", "single spin", "controlling one dot", "control one dot", "nearby qubits", "next to it"],
         missingFeedback:
           "You have the fabrication challenge. The second one is about control rather than manufacture: say what you have to be able to do to one dot, and what must not happen to the ones next to it.",
       },

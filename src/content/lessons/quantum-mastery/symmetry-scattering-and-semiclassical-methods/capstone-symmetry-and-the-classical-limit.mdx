@@ -8,8 +8,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Capstone: Symmetry and the Classical Limit",
+  searchTitle: "Dynamical vs Geometric Phase: Berry and WKB",
   description:
-    "Berry phase, the adiabatic theorem and WKB compared on one slowly traversed loop.",
+    "A slowly driven quantum state picks up two phases, dynamical and geometric. Compared here with the two parts of the WKB phase.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "capstone-symmetry-and-the-classical-limit",
   order: 1,
@@ -36,9 +37,9 @@ export const lessonMeta = {
 
 ## WKB, the adiabatic theorem and Berry phase
 
-The WKB Approximation turned a rapidly oscillating quantum phase into a
-classical trajectory. The Adiabatic Theorem and Berry Phase showed a slowly
-driven quantum state tracking its instantaneous eigenstate and picking up a
+The lesson [The WKB Approximation](/lessons/quantum-mechanics/approximation-methods/the-wkb-approximation) turned a rapidly oscillating quantum phase into a
+classical trajectory. In [The Adiabatic Theorem and Berry Phase](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/the-adiabatic-theorem-and-berry-phase) a slowly
+driven quantum state tracked its instantaneous eigenstate and picked up a
 geometric phase along the way. Neither is about *symmetry* in the way
 Clebsch-Gordan and Wigner-Eckart obviously are. What links them is the
 phase. In both, part of it grows without bound, and that part is nothing
@@ -73,7 +74,8 @@ E_n(t')\,dt'$, behaves the same way as the WKB phase: the *slower* a loop is
 traversed (deeper into the regime where the adiabatic theorem itself is
 valid), the larger $\theta_n$ grows, unboundedly. But the Berry (geometric)
 phase $\gamma_n$ derived alongside it does **not** grow with the loop's
-duration at all; it depends only on the path's shape in parameter space.
+duration at all; it depends only on the path in parameter space and the
+direction it is traced.
 WKB has a comparable split. Its phase $\frac1\hbar\int p\,dx$ grows
 without bound as $\hbar\to0$, while the extra $\pi/2$ of phase picked up
 at each smooth turning point (the Maslov phase, behind the $\tfrac12$ in

@@ -147,9 +147,9 @@ function barrier(moment: Moment): Words {
     return {
       sentence: `A classical ball {ball} with momentum ${fixed(p, 1)} has energy ${fixed(ball, 2)}, ${reach} ${fixed(height, 2)}${over ? " every time" : ""}.`,
       tryThis: start
-        ? over
-          ? `Press ${play} and see whether all of the wave gets over too.`
-          : `Press ${play} and see how much of the wave gets through.`
+        ? `The hill shows where the particle is likely to be; its height is not an energy. Press ${play} and see ${
+            over ? "whether all of the wave gets over too" : "how much of the wave gets through"
+          }.`
         : "Watch what happens when the wave reaches the barrier.",
     };
   }
@@ -203,7 +203,7 @@ function well({ state, view, start, play }: Moment): Words {
         sentence:
           only === 1
             ? "Sorted by momentum, the ground state is a single hump around zero."
-            : `Sorted by momentum, level ${only} has two peaks near ±${fixed((only * Math.PI) / (2 * halfWidth), 2)}, because a standing wave is two waves running opposite ways.`,
+            : `Sorted by momentum, level ${only} has two tall peaks, because a standing wave is two waves running opposite ways.`,
         // This view has no wall to drag.
         tryThis: "Switch to |ψ|², drag the wall, and come back to see how the spread in momentum changed.",
       };

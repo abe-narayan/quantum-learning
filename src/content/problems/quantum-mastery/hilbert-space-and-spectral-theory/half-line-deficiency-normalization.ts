@@ -36,7 +36,7 @@ export const halfLineDeficiencyNormalization: NumericProblem = {
   hints: [
     { text: "$|e^{-x}|^2 = e^{-2x}$ for real $x$." },
     { text: "$\\int_0^\\infty e^{-2x}\\,dx = \\left[-e^{-2x}/2\\right]_0^\\infty$." },
-    { text: "At $x=0$ this gives $1/2$; at $x\\to\\infty$ the term vanishes." },
+    { text: "Evaluate the bracket at both limits and subtract, upper minus lower. Watch the two minus signs." },
   ],
   solution: {
     steps: [

@@ -21,12 +21,12 @@ export const variationalPrincipleEqualityCase: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["strictly greater", "e_i > e_0", "any nonzero", "increases the sum", "raises the sum", "pushes the sum", "strictly above", "strictly larger"],
+        phrases: ["strictly greater", "e_i > e_0", "any nonzero", "increases the sum", "raises the sum", "pushes the sum", "strictly above", "strictly larger", "greater than", "bigger than", "larger than", "higher than", "raises", "pushes up", "pushes it up", "above e0", "above e_0", "is higher", "are higher", "smallest", "term is positive", "terms are positive", "positive or zero"],
         missingFeedback:
           "Suppose some coefficient other than $c_0$ is not zero. Say what that particular term contributes to the weighted sum, compared with what the ground term contributes.",
       },
       {
-        phrases: ["only when", "only if", "if and only if", "all weight on", "all the weight", "c_0=1", "c0=1", "pure ground state", "entirely the ground", "exactly the ground", "is the ground state", "equals the ground state", "no weight on", "every other coefficient"],
+        phrases: ["only when", "only if", "if and only if", "all weight on", "all the weight", "c_0=1", "c0=1", "pure ground state", "entirely the ground", "exactly the ground", "is the ground state", "equals the ground state", "no weight on", "every other coefficient", "must be 0", "must be zero", "must be phi0", "rest are zero", "rest are 0", "others are zero", "others are 0", "all the rest", "all other c", "only c0", "only c_0", "only equals", "everything is at", "otherwise some weight"],
         missingFeedback:
           "You have shown that excited weight pushes the value up. Now state the equality case itself: what must be true of every coefficient for the two sides to agree exactly?",
       },

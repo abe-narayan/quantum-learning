@@ -27,9 +27,9 @@ export const cliffordTRossSelingerTCountForEpsilon: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 1,
+    tolerance: 0,
     incorrectFeedback:
-      "First compute $\\log_2(1/\\epsilon)$ for $\\epsilon = 10^{-6}$ (that's $6 \\times \\log_2 10 \\approx 19.93$ bits), then multiply by the coefficient 3.5.",
+      "First compute $\\log_2(1/\\epsilon)$ for $\\epsilon = 10^{-6}$ (that's $6 \\times \\log_2 10 \\approx 19.93$ bits), then multiply by the coefficient 3.5 and round to the nearest whole number.",
     nearMisses: [
       {
         value: midCoefficient * digitsOfPrecision,

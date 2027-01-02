@@ -27,7 +27,7 @@ export const pvmOutcomeProbability: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "For $N = \\operatorname{diag}(1,1,2)$ and the equal-superposition state $|\\psi\\rangle = (1/\\sqrt{3})(|0\\rangle +|1\\rangle +|2\\rangle)$, compute $P$(outcome ≤ 1.5) = $\\langle\\psi|E(1.5)|\\psi\\rangle$, using $E(1.5) = P_1$ (the projector onto the $\\lambda = 1$ eigenspace).",
+      "For $N = \\operatorname{diag}(1,1,2)$ and the equal-superposition state $|\\psi\\rangle = (1/\\sqrt{3})(|0\\rangle +|1\\rangle +|2\\rangle)$, compute $P$(outcome ≤ 1.5) = $\\langle\\psi|E(1.5)|\\psi\\rangle$, where $E(\\lambda)$ is the sum of the projectors onto all eigenspaces with eigenvalue at most $\\lambda$.",
     inputHint: "as a decimal",
   },
   answer: {

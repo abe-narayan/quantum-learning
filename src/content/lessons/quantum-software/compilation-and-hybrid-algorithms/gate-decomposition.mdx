@@ -9,6 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Gate Decomposition",
+  searchTitle: "Quantum Gate Decomposition into Native Gates",
   description:
     "How H, X, Z, S and T are built from the few rotations a device can perform.",
   course: "compilation-and-hybrid-algorithms",
@@ -36,6 +37,7 @@ Write an H in a circuit and the device never receives it. Every circuit in this 
 
 ## Native gate sets
 
+The lesson
 [Quantum Compilation & Transpilation](/lessons/quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation)
 settled *which* qubits a gate can act on. The next question is which gates
 the device can apply at all. Translating into those is a later stage of the
@@ -109,7 +111,7 @@ The rotation $R_z(\theta)=\text{diag}(e^{-i\theta/2},e^{i\theta/2})$,
 so $R_z(\pi)=\text{diag}(-i,\,i)$.
 
 <PredictBeforeReveal
-  question="diag(1, −1) against diag(−i, i): the decomposition claims these are the same gate, but the four entries plainly do not match. What is the relationship?"
+  question="diag(1, −1) against diag(−i, i): the decomposition claims these are the same gate, but the two diagonal entries plainly do not match. What is the relationship?"
   options={[
     { label: "They are numerically identical matrices", value: "identical" },
     { label: "They differ by an unobservable overall phase", value: "phase" },
@@ -125,7 +127,10 @@ it. So two gate matrices that differ only by an overall phase factor
 implement the *same physical gate*, even though their entries differ.
 Comparing up to a global phase is the weaker and physically correct test, and
 exact matrix equality is the wrong one. A decomposition that's correct "up to
-phase" is completely correct, not an approximation.
+phase" is completely correct, not an approximation. This holds for a gate
+run as written. If the gate is later controlled by another qubit, its phase
+can be measured, so a compiler has to keep track of it (practice question 1
+shows why).
 
 ### Euler-angle decomposition
 
@@ -146,6 +151,33 @@ $|1\rangle$ separately, which leaves the measurement probabilities unchanged.
 Multiplying the matrices out gives $R_z(\pi)R_y(\pi)=iX$, which is $X$ up to
 a global phase, and applying the composed matrix to $|0\rangle$ gives
 population 1 in $|1\rangle$, matching $X|0\rangle=|1\rangle$.
+
+Here is that product written out. The driven rotation is
+
+$$
+\begin{aligned}
+R_y(\theta)&=\begin{pmatrix}\cos\frac{\theta}{2}&-\sin\frac{\theta}{2}\\ \sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}, \\
+R_y(\pi)&=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\end{aligned}
+$$
+
+The matrix on the right acts first:
+
+$$
+\begin{aligned}
+R_z(\pi)R_y(\pi)&=\begin{pmatrix}-i&0\\0&i\end{pmatrix}\begin{pmatrix}0&-1\\1&0\end{pmatrix} \\
+&=\begin{pmatrix}0&i\\i&0\end{pmatrix}=iX.
+\end{aligned}
+$$
+
+In the same way,
+
+$$
+\begin{aligned}
+R_y(\pi/2)R_z(\pi)&=\frac{1}{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}\begin{pmatrix}-i&0\\0&i\end{pmatrix} \\
+&=-iH.
+\end{aligned}
+$$
 
 ## Common mistakes
 
@@ -181,7 +213,7 @@ requirement for every specific gate.
    $\text{diag}(1,-1)$, while
    $R_z(\theta)=\text{diag}(e^{-i\theta/2},e^{i\theta/2})$, so
    $R_z(\pi)=\text{diag}(-i,i)$. Compare entries:
-   $Z_{00}=1$ while $R_z(\pi)_{00}=-i$. Not one
+   $Z_{00}=1$ while $R_z(\pi)_{00}=-i$. Neither diagonal
    entry matches, and yet
 
    $$
@@ -336,12 +368,11 @@ requirement for every specific gate.
    One is cited and the other is verified.
 
    **The cited claim** is that every single-qubit unitary factors as
-   $R_z(\alpha)R_y(\beta)R_z(\gamma)$ up to phase, which is a theorem about
-   the structure of $SU(2)$. Proving it means developing the correspondence
-   between $SU(2)$ and rotations in three dimensions, the double cover that
-   also produces the half-angles the Bloch-sphere lessons already meet. That
-   is a real piece of mathematics, and nothing in this course uses the
-   general result, only the five specific decompositions.
+   $e^{i\delta}R_z(\alpha)R_y(\beta)R_z(\gamma)$. The proof is short: the
+   columns of a unitary matrix have length 1 and are orthogonal, which forces
+   it into this form (Nielsen and Chuang, Theorem 4.1). This lesson does not
+   write it out, and nothing in this course uses the general result, only the
+   five specific decompositions.
 
    **The checked claims** are those five. Each is a product of at most two
    $2\times2$ matrices that you can multiply out yourself, so nothing has

@@ -20,7 +20,7 @@ export const crossSectionRatioAtKa1: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "$\\sigma_0(ka)/(4\\pi a^2)$ simplifies to $\\sin^2(ka)/(ka)^2$ (a dimensionless function of $ka$ alone). Compute this ratio at $ka = 1$.",
+      "A hard sphere of radius $a$ scatters particles of wavenumber $k$. Its $s$-wave cross section, divided by the low-energy value $4\\pi a^2$, is $\\sin^2(ka)/(ka)^2$. Compute this ratio at $ka = 1$.",
     inputHint: "as a decimal between 0 and 1",
   },
   answer: {
@@ -28,22 +28,25 @@ export const crossSectionRatioAtKa1: NumericProblem = {
     value: ratio,
     tolerance: 0.005,
     incorrectFeedback:
-      "Start from $\\sigma_0 = (4\\pi/k^2)\\sin^2(ka)$ and divide by $4\\pi a^2$. The $4\\pi$ cancels, and $1/(k^2a^2)$ is $1/(ka)^2$, so the whole ratio collapses to $\\sin^2(ka)/(ka)^2$. Evaluate that at $ka = 1$, with the sine taken in radians, and square it.",
+      "Start from $\\sigma_0 = (4\\pi/k^2)\\sin^2(ka)$ and divide by $4\\pi a^2$. The $4\\pi$ cancels, and $1/(k^2a^2)$ is $1/(ka)^2$, so the whole ratio collapses to $\\sin^2(ka)/(ka)^2$. Evaluate that at $ka = 1$, with the sine taken in radians.",
     nearMisses: [
       { value: Math.sin(1), tolerance: 0.005, feedback: "That is sin(1) without the square. The cross section depends on $\\sin^2\\delta_0$." },
       { value: 1, feedback: "1 is the $ka\\to 0$ limit, where the cross section saturates at $4\\pi a^2$. At $ka = 1$ it has already fallen below that." },
+      { value: 0.000305, tolerance: 0.00001, feedback: "The sine was taken in degrees. $ka = 1$ is in radians." },
     ],
   },
   hints: [
-    { text: "$\\sigma_0 = (4\\pi/k^2)\\sin^2(ka)$, and $k = ka/a$, so $k^2 = (ka)^2/a^2$. Substituting, $\\sigma_0 = 4\\pi a^2\\cdot\\sin^2(ka)/(ka)^2$." },
-    { text: "Dividing both sides by $4\\pi a^2$ leaves exactly $\\sin^2(ka)/(ka)^2$." },
+    { text: "$ka = 1$ is a pure number, so the sine takes it in radians. Check the calculator's angle mode." },
     { text: "sin(1 rad)≈0.8415." },
   ],
   solution: {
-    steps: [{ description: "$\\sin^2(1)/(1)^2 = (0.8415)^2 \\approx 0.7081$." }],
+    steps: [
+      { description: "$\\sigma_0 = (4\\pi/k^2)\\sin^2(ka)$, and $k = ka/a$, so $k^2 = (ka)^2/a^2$. Substituting and dividing by $4\\pi a^2$ leaves $\\sin^2(ka)/(ka)^2$." },
+      { description: "$\\sin^2(1)/(1)^2 = (0.8415)^2 \\approx 0.7081$." },
+    ],
     finalAnswer: "≈0.7081",
   },
   explanation: {
-    correctIdea: "Plotted against $ka$, this dimensionless ratio starts at 1 as $ka\\to 0$ (the $4\\pi a^2$ limit) and falls smoothly as $ka$ grows, already down to about 71% by $ka = 1$.",
+    correctIdea: "Plotted against $ka$, this dimensionless ratio starts at 1 as $ka\\to 0$ (the $4\\pi a^2$ limit) and falls to about 71% at $ka = 1$ and to zero at $ka = \\pi$, rising a little again beyond that.",
   },
 };

@@ -42,7 +42,7 @@ export const whichPrecisionQubitControlsLargestPower: MultipleChoiceProblem = {
     finalAnswer: "Qubit 0 controls the largest power, $U^8$.",
   },
   explanation: {
-    correctIdea: "Precision qubit 0 (first Hadamard'd, the most significant bit) always controls the largest power of U.",
+    correctIdea: "Qubit $q$ carries weight $2^{t-1-q}$ in the register, so it controls $U^{2^{t-1-q}}$. Qubit 0 has the largest weight, 8.",
     whyCorrect: "This is why qubit 0 ends up as the most significant bit of the recovered phase after the inverse QFT.",
     whyWrong: [
       { optionId: "b", text: "Controls $U^4$: one step down the ladder from the largest power." },

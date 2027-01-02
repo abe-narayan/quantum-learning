@@ -26,8 +26,9 @@ export const costLandscapeGrid = Array.from({ length: 15 }, (_, i) => {
 
 export const lessonMeta = {
   title: "Variational Algorithm Implementation",
+  searchTitle: "VQE in Code: Ansatz, Cost and Optimizer",
   description:
-    "A VQE written in code, for a one-parameter problem and then for two parameters.",
+    "VQE adjusts a circuit's parameters to make an energy as low as it can. Here it is written in code, with one parameter and then two.",
   course: "compilation-and-hybrid-algorithms",
   module: "variational-algorithm-implementation",
   order: 1,
@@ -160,6 +161,11 @@ ground energy, limited only by grid resolution. A finer grid usually, but not al
 gap further (Question 4 shows how irregularly), as
 [The Variational Method](/lessons/quantum-mechanics/approximation-methods/the-variational-method)
 found for a different, continuous-wavefunction trial family.
+Only a simulator can compute $\langle H\rangle$ by applying $H$ to the
+amplitudes. A real device would measure $Z$ and $X$ in two separate settings, as
+described in the lesson
+[Hybrid Workflows](/lessons/quantum-software/compilation-and-hybrid-algorithms/hybrid-workflows),
+and add $0.6\langle Z\rangle+0.8\langle X\rangle$.
 
 With two parameters the cost is a surface over the $(\theta,\varphi)$ plane
 instead of a single curve. The contour map below is drawn from a $15\times15$

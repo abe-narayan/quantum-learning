@@ -25,12 +25,12 @@ export const indistinguishableEnsembles: ConceptualProblem = {
       // "structure" and so on, so this group matched answers that asserted the
       // opposite of the point. "trace" already covers the intended route.
       {
-        phrases: ["trace", "tr(ρa)", "tr(ρ a)", "expectation value", "expectation values", "density matrix", "density operator", "same rho", "same density matrix", "born rule"],
+        phrases: ["trace", "tr(ρa)", "tr(ρ a)", "expectation value", "expectation values", "density matrix", "density operator", "denisty matrix", "same rho", "born rule", "tr(rho", "rho is the identity", "trace of rho", "trace rho"],
         missingFeedback:
           "The claim that nothing can tell them apart needs support. Back it with the machinery: name the object every measurement prediction is computed from, and the formula that computes it.",
       },
       {
-        phrases: ["depends only on", "depend only on", "only on ρ", "only on rho", "only on the density", "function of ρ", "function of rho", "function of the density", "determined by ρ", "determined by rho", "same statistics", "identical statistics", "same predictions", "identical predictions", "same probabilities", "identical probabilities", "same outcome statistics", "identical outcome statistics", "same measurement statistics", "no experiment", "no measurement can", "cannot distinguish", "can't distinguish", "cannot be distinguished", "indistinguishable"],
+        phrases: ["depends only on", "depend only on", "only on ρ", "only on rho", "only on the density", "function of ρ", "function of rho", "function of the density", "determined by ρ", "determined by rho", "same statistics", "identical statistics", "same predictions", "identical predictions", "same probabilities", "identical probabilities", "same outcome statistics", "identical outcome statistics", "same measurement statistics", "no experiment", "no measurement can", "cannot distinguish", "can't distinguish", "cannot be distinguished", "indistinguishable", "only sees", "same in any basis", "same in every basis", "any basis you get 50 50", "every basis you get 50 50", "identical outcome", "nothing differs", "how it was made"],
         missingFeedback:
           "The formula is right. Now draw the conclusion from it: say what the outcome statistics are allowed to be a function of, and what follows for two preparations that agree on it.",
       },

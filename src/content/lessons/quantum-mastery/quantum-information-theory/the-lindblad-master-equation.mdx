@@ -15,7 +15,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "The Lindblad Master Equation",
   description:
-    "The differential equation for a system that loses information to an environment with no memory.",
+    "The Lindblad equation describes how a quantum state changes when an environment with no memory disturbs it. Solved for decay and dephasing.",
   course: "quantum-information-theory",
   module: "the-lindblad-master-equation",
   order: 4,
@@ -72,7 +72,7 @@ export const coherenceSteps = stepTimes.map((n) => [
 
 ## What differential equation produces a noise channel?
 
-Open Quantum Systems & Kraus Operators described decoherence as discrete
+The lesson [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) described decoherence as discrete
 Kraus steps and left out the continuous-time equation underneath them. That
 equation is the **Lindblad master equation** (more precisely, the **GKLS
 equation**, after Gorini, Kossakowski, Sudarshan, and Lindblad), the
@@ -309,18 +309,8 @@ The generator adds one dissipator per jump operator, and for relaxation plus
 pure dephasing their coherence decay rates add, so the extra dephasing can
 only shrink $T_2$.
 
-<ExternalFigure
-  src="/images/photos/planar-ion-trap-magnesium-ions.webp"
-  width={500}
-  height={375}
-  alt="Five false-color panels on dark blue showing 1, 2, 3, 6 and 12 bright ions, the twelve bent into a zigzag"
-  caption="False-color images of 1, 2, 3, 6 and 12 magnesium ions held in a NIST planar trap. An ion used as a qubit is never quite alone: its surroundings give it a relaxation time and a dephasing time, the two rates a Lindblad equation carries."
-  title="Planar Ion Trap; Magnesium Ions"
-  credit="Signe Seidelin and John Chiaverini / NIST"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Planar_Ion_Trap;_Magnesium_Ions_(5884514798).jpg"
-  license="Public domain (U.S. federal government work)"
-  changes="resized"
-/>
+A hardware qubit is never quite alone: its surroundings give it a relaxation
+time and a dephasing time, the two rates a Lindblad equation carries.
 
 ## Worked example: 2000 damping steps
 

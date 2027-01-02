@@ -17,13 +17,13 @@ export const amplitudesFor20Qubits: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "How many complex amplitudes does exact state-vector simulation of a 20-qubit circuit require?",
+    prompt: "How many complex amplitudes does exact state-vector simulation of a 20-qubit circuit require? Give the exact whole number, not a rounding such as one million.",
     inputHint: "as a number",
   },
   answer: {
     type: "numeric",
     value,
-    tolerance: 1000,
+    tolerance: 0,
     incorrectFeedback: "Compute $2^{20}$.",
     nearMisses: [
       { value: 40, tolerance: 0.5, feedback: "40 is 2n. The state vector's length is $2^n$, which grows exponentially rather than linearly in the qubit count." },
@@ -40,7 +40,7 @@ export const amplitudesFor20Qubits: NumericProblem = {
     finalAnswer: "1,048,576 $( \\approx 10^{6})$",
   },
   explanation: {
-    correctIdea: "This is still small, since a modern computer handles a million complex numbers trivially. The exponential wall becomes serious only much later, around 30 to 50 qubits, which is the lesson's point about where the limit actually bites.",
+    correctIdea: "About a million complex numbers is small for a modern computer. The exponential wall becomes serious only later, around 30 to 50 qubits.",
     whyCorrect: "Direct computation of $2^{20}$.",
     whyWrong: ["Confusing $2^n$ growth with linear growth would badly underestimate how fast this quantity grows for larger $n$, even though 20 qubits alone is still tractable."],
   },

@@ -27,9 +27,13 @@ export const purificationUnitaryFreedom: ConceptualProblem = {
           "The reduced state is not the whole state. Say what operation you apply to the global projector to get it, because that operation is what makes W invisible.",
       },
       {
-        phrases: ["unitary", "cancels", "cyclic", "w w-dagger", "identity"],
+        phrases: ["unitary", "cancels", "cyclic", "w w-dagger", "identity", "disappears", "removes anything done", "kills w", "sums over anyway"],
         missingFeedback:
           "You have named the operation. Now say what happens to W and its adjoint underneath it, and what they come to when they meet.",
+      },
+      {
+        phrases: ["conjugate rho", "conjugates it directly", "conjugates rho", "is conjugated", "u rho", "nothing absorbs", "nothing to absorb", "survives", "acts directly", "directly on rho", "directly on the reduced state", "transforms rho", "generally changes", "generally different", "conjugates the state", "rotates rho", "rotates the eigenvectors", "on a changes rho", "usually different", "to absorb", "on a nothing"],
+        missingFeedback: "Now put the unitary on A instead. Does the trace over B still remove it?",
       },
     ],
     incorrectFeedback:

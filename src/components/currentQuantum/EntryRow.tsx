@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { splitSummary } from "@/lib/content/currentQuantum/splitSummary";
 import type { CurrentQuantumEntry } from "@/lib/content/currentQuantum/types";
-import { formatDayMonth } from "./dateUtils";
+import { formatDayMonth, formatEntryDate } from "./dateUtils";
 import { SUBJECT_LABELS, subjectId } from "./subjects";
 
 const PROSE = "mt-3 wrap-break-word text-pretty font-serif text-t3 leading-[1.55] max-[700px]:leading-normal";
@@ -48,6 +48,7 @@ export function EntryRow({ entry, lessonTitle }: { entry: CurrentQuantumEntry; l
             Source:
             <a href={entry.source.url} target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>
               {entry.source.name}
+              <span className="sr-only">, for {entry.title}</span>
             </a>
           </p>
           {entry.preprints ? (
@@ -60,6 +61,11 @@ export function EntryRow({ entry, lessonTitle }: { entry: CurrentQuantumEntry; l
                   </a>
                 ))}
               </span>
+            </p>
+          ) : null}
+          {entry.updated ? (
+            <p className="py-2.5">
+              Updated <time dateTime={entry.updated}>{formatEntryDate(entry.updated)}</time>
             </p>
           ) : null}
         </div>

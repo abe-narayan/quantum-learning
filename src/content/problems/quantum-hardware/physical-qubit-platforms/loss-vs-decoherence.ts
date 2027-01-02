@@ -21,12 +21,12 @@ export const lossVsDecoherence: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["gradual", "continuous", "decay over time"],
+        phrases: ["gradual", "continuous", "decay over time", "slowly", "bit by bit", "little by little", "smooth", "fade", "over time"],
         missingFeedback:
           "Take decoherence first. Say how the qubit's information is affected as time passes, and whether that happens all at once.",
       },
       {
-        phrases: ["binary", "survive or lost", "all or nothing", "present or absent"],
+        phrases: ["binary", "survive or lost", "present or absent", "erasure", "photon is gone", "photon is just gone", "loss is all or nothing", "it is all or nothing", "loss is sudden", "there or not", "lost or not", "get nothing", "qubit is gone", "takes the qubit with it", "loss disappears"],
         missingFeedback:
           "You have decoherence's shape. Now say what shape the other one has instead: what are the possible outcomes for a photon that was sent?",
       },

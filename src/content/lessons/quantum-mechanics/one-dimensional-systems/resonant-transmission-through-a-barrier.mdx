@@ -72,6 +72,7 @@ export const barrierWaveFrames = barrierWaveWidths.map((L) => ({
 
 export const lessonMeta = {
   title: "Resonant Transmission Through a Barrier",
+  searchTitle: "Rectangular Barrier Transmission for E > V₀",
   description:
     "Why a barrier becomes perfectly transparent at certain energies, as a coated lens does for one color.",
   course: "one-dimensional-systems",
@@ -99,7 +100,8 @@ export const lessonMeta = {
 
 ## Scattering above the barrier top
 
-Tunneling and the Finite Barrier covered $E<V_0$, a barrier taller than
+The lesson [Tunneling and the Finite Barrier](/lessons/quantum-mechanics/wave-mechanics/tunneling-and-the-finite-barrier)
+covered $E<V_0$, a barrier taller than
 the particle's energy, crossed only by the exponentially suppressed
 <Term id="quantum-tunneling">tunneling mechanism</Term>. Raise the energy past the top of the barrier, to
 $E>V_0$, and the barrier still reflects part of the beam at most
@@ -156,7 +158,7 @@ Matching $\psi,\psi'$ at *both* $x=0$ and $x=L$ (four equations, the same
 kind of boundary-matching used for the step, just doubled) gives, after
 elimination of every <Term id="amplitude">amplitude</Term> except the incident and transmitted ones,
 the standard closed-form result (the algebra is longer than for a single
-step, and we skip it):
+step, so it is folded under the formula):
 
 <EquationReveal terms={[
   { id: "E", symbol: "$E$", gloss: "the energy of the particle," },
@@ -170,6 +172,45 @@ $$
 $$
 
 </EquationReveal>
+
+<details className="answer-reveal">
+<summary>Where the formula comes from</summary>
+
+Write $k_1=\sqrt{2E}$ for the wavenumber on both outer sides (natural
+units, $\hbar=m=1$). The wave is $e^{ik_1x}+re^{-ik_1x}$ for $x<0$, then
+$Ce^{ik_2x}+De^{-ik_2x}$ inside the barrier, then $te^{ik_1x}$ for $x>L$.
+
+Matching $\psi$ and $\psi'$ at $x=L$ gives
+
+$$
+\begin{aligned}
+Ce^{ik_2L} &= \tfrac12\left(1+\frac{k_1}{k_2}\right)te^{ik_1L} \\
+De^{-ik_2L} &= \tfrac12\left(1-\frac{k_1}{k_2}\right)te^{ik_1L}
+\end{aligned}
+$$
+
+Matching at $x=0$ and eliminating $r$ gives
+
+$$
+2 = C\left(1+\frac{k_2}{k_1}\right) + D\left(1-\frac{k_2}{k_1}\right)
+$$
+
+Substitute $C$ and $D$ and solve for $t$:
+
+$$
+t = \frac{e^{-ik_1L}}{\cos k_2L - i\,\dfrac{k_1^2+k_2^2}{2k_1k_2}\sin k_2L}
+$$
+
+Both outer sides have the same $k_1$, so $T=|t|^2$. Square the denominator and
+replace $\cos^2k_2L$ by $1-\sin^2k_2L$:
+
+$$
+\frac1T = 1+\frac{(k_1^2-k_2^2)^2}{4k_1^2k_2^2}\,\sin^2 k_2L
+$$
+
+With $k_1^2-k_2^2=2V_0$ and $k_1^2k_2^2=4E(E-V_0)$ this is the boxed formula.
+
+</details>
 
 The formula passes a first check: the $V_0\to0$ limit gives $T\to1$ (no
 barrier). The width $L$ enters only through $\sin^2(k_2L)$, and that term
@@ -208,9 +249,10 @@ meets a weak obstacle at every width, and the resonances only sharpen a
 small effect. Lower $E$ toward $V_0$ and the troughs deepen sharply,
 because the $4E(E-V_0)$ in the denominator shrinks.
 
-Behind each peak is the standing wave that $|\psi(x)|^2$ forms. It
-oscillates for $x<0$, where the incident and reflected waves interfere,
-oscillates again *inside* the barrier from its own two boundary-matched
+Each width on that curve has its own $|\psi(x)|^2$. Between the peaks it
+oscillates for $x<0$, where the incident and reflected waves interfere.
+At a peak it is flat there, because nothing reflects. At every width it
+oscillates *inside* the barrier, from its own two boundary-matched
 components, and is flat past $x=L$, where only the transmitted wave
 survives:
 

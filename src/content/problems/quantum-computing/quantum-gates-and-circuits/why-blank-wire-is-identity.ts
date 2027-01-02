@@ -22,12 +22,12 @@ export const whyBlankWireIsIdentity: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["contributes an I factor", "an explicit I in the product", "a factor of I", "identity factor", "identity matrix on that wire", "I on that wire", "stands in for the qubit", "placeholder for that wire", "leaves that qubit unchanged", "acts trivially on that qubit", "identity matrix", "gets an identity", "gets the identity", "need the identity", "without the identity", "put the identity", "i on the blank wire", "tensor it with i", "factor in the tensor product", "leaves that qubit alone", "tensor in i", "without i the"],
+        phrases: ["contributes an I factor", "an explicit I in the product", "a factor of I", "identity factor", "identity matrix on that wire", "I on that wire", "stands in for the qubit", "placeholder for that wire", "leaves that qubit unchanged", "acts trivially on that qubit", "an identity matrix", "gets an identity", "gets the identity", "needs an identity", "need the identity", "without the identity", "use the identity", "put the identity", "i on the blank wire", "tensor it with i", "leaves that qubit alone", "leaves that one alone", "keeps the qubit the same", "identity keeps", "still a matrix", "blank identity", "blank is identity", "gets i", "put i", "tensor in i", "without i the"],
         missingFeedback:
           "Say what the blank wire actually puts into the column's tensor product, and what that piece does to the qubit riding on that wire.",
       },
       {
-        phrases: ["dimension", "matrix size", "combined operator", "sizes must agree", "wrong size", "too small", "2^n", "full matrix", "would not line up", "would not match", "big enough", "4x4", "4 x 4", "cannot act on", "right size"],
+        phrases: ["dimension", "matrix size", "combined operator", "sizes must agree", "wrong size", "too small", "2^n", "full matrix", "would not line up", "would not match", "big enough", "4x4", "4 x 4", "cannot act on", "right size", "2x2 not 4x4", "matrix would be smaller", "smaller than the state", "state vector covers", "cover all of them", "one matrix per qubit", "every wire needs", "each qubit needs"],
         missingFeedback:
           "You have said what the blank wire stands for. Now say what breaks if you simply omit it: what goes wrong with the operator you build for that column?",
       },

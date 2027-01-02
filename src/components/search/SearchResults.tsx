@@ -43,13 +43,17 @@ const rowsShown = (total: number, kinds: number) => {
   return total <= rows + 1 ? total : rows;
 };
 
+const NEWCOMER = { href: "/start", label: "Where to start", hint: "A few questions, then one lesson" };
+
 const START_ROUTES = [
+  NEWCOMER,
   { href: "/glossary", label: "Glossary", hint: "Look a word up" },
   { href: "/lessons", label: "All lessons", hint: "Listed under their courses" },
   { href: "/map", label: "Concept map", hint: "See how ideas connect" },
 ];
 
 const NO_RESULT_ROUTES = [
+  NEWCOMER,
   { href: "/glossary", label: "Glossary", hint: "Look a word up" },
   { href: "/learn", label: "Courses", hint: "Every course, from the start" },
   { href: "/report", label: "Report a mistake", hint: "Or say what’s missing" },

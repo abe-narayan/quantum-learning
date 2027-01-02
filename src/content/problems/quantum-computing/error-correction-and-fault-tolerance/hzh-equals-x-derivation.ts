@@ -25,7 +25,7 @@ export const hzhEqualsXDerivation: ConceptualProblem = {
       // used to clear this group; the operation has to be stated on both
       // sides for it to count.
       {
-        phrases: ["multiply both sides", "multiply each side", "multiply on the left", "left multiply", "left-multiply", "right multiply", "right-multiply", "multiply by h", "multiplying by h", "hit both sides", "apply h to both sides", "apply h on the left", "h on the left and h on the right", "h on both sides", "both sides by h", "sandwich both sides", "sandwich it between", "sandwich hxh", "conjugate both sides", "conjugate by h", "conjugating by h", "h(hxh)h", "h (hxh) h", "hhxhh"],
+        phrases: ["multiply both sides", "multiply each side", "multiply on the left", "left multiply", "left-multiply", "right multiply", "right-multiply", "multiply by h", "multiplying by h", "hit both sides", "apply h to both sides", "apply h on the left", "h on the left and h on the right", "h on both sides", "both sides by h", "sandwich both sides", "sandwich it between", "sandwich hxh", "conjugate both sides", "conjugate by h", "conjugating by h", "h(hxh)h", "h on each side", "h on the left and right", "replace z", "substitute z", "z with hxh", "h (hxh) h", "hhxhh"],
         missingFeedback:
           "You know what the outer gates do once they are there, but not how they got there. Say what you did to the equation you were handed, and say that you did it at both ends.",
       },

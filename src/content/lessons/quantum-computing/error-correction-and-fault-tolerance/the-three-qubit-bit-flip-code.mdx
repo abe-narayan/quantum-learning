@@ -101,6 +101,8 @@ forbids. The result is $\alpha|000\rangle+\beta|111\rangle$.
 
 ### The syndrome
 
+A parity check asks whether two bits agree: their parity, written with
+$\oplus$, is $0$ if they match and $1$ if they differ.
 Append two ancilla qubits (indices 3,4), and extract two parities via
 CNOTs into them: $\text{CNOT}(0,3),\text{CNOT}(1,3)$ puts qubit 0
 $\oplus$ qubit 1's value onto ancilla 3; $\text{CNOT}(1,4),\text{CNOT}(2,4)$
@@ -201,7 +203,7 @@ extraction exists to avoid.
 A $Z$ error on any data qubit leaves every parity unchanged (the
 relative sign between $|000\rangle$ and $|111\rangle$ isn't something
 $Z_0Z_1$ or $Z_1Z_2$-style parity checks detect), so this code is silent
-to it. [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) builds the code that catches this case, and [The Shor Code: Combining Both](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both) combines the two.
+to it. The lesson [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) builds the code that catches this case, and the lesson [The Shor Code: Combining Both](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both) combines the two.
 </Callout>
 
 ## Practice questions
@@ -318,8 +320,8 @@ to it. [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correc
    distance figure normally means, its distance is $1$, because $Z_0$ is a
    weight-1 operator that commutes with both stabilizers and still acts
    nontrivially on the encoded state. One qubit's worth of the wrong kind
-   of noise defeats it. [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) fixes the blind spot by rotating
-   the basis, and [The Shor Code: Combining Both](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both) stacks the two constructions so that
+   of noise defeats it. The lesson [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) fixes the blind spot by rotating
+   the basis, and the lesson [The Shor Code: Combining Both](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-shor-code-combining-both) stacks the two constructions so that
    neither blind spot survives.
 
    </details>
@@ -391,8 +393,11 @@ to it. [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correc
    $3p^2-2p^3<p$, which rearranges to $(2p-1)(p-1)>0$ and so to
    $p<\tfrac12$. Below that crossover, redundancy helps. Above it, you have
    added more places for errors to happen than the code can repair, and
-   encoding makes the qubit worse. The capstone calls this shape a
-   threshold. A real threshold sits orders of magnitude lower than
+   encoding makes the qubit worse. The capstone calls the point where one code
+   stops beating a bare qubit its break-even point, or pseudo-threshold. The
+   threshold proper is the rate below which a bigger code beats a smaller one.
+   For majority-vote codes like this one, with perfect checks, both sit at
+   $\tfrac12$. A real threshold sits orders of magnitude lower than
    $\tfrac12$, because there the checking circuitry is faulty too, and
    the crossover arrives as soon as the checks inject errors faster than
    they remove them.
@@ -411,4 +416,4 @@ to it. [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correc
   error; applying $X$ to that qubit restores the original state, verified
   for every case.
 - This code is completely silent to $Z$ errors, a limitation that
-  [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) addresses.
+  the lesson [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code) addresses.

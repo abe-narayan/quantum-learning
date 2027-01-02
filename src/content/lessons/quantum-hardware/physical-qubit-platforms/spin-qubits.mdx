@@ -6,6 +6,7 @@ import { ExchangeSwap, HardwarePlatformSchematic, PotentialDiagram } from "@/com
 import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { AnnotatedFigure } from "@/components/narrative/AnnotatedFigure";
+import { DotBarrier } from "@/components/visualizations/DotBarrier";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/physical-qubit-platforms/spin-qubits"
@@ -49,8 +50,9 @@ export const dotSchematicLevels = [1, 2, 3].map((n) => {
 
 export const lessonMeta = {
   title: "Spin Qubits",
+  searchTitle: "Spin Qubits in Semiconductor Quantum Dots",
   description:
-    "A qubit in the spin of a single electron or nucleus held in a semiconductor.",
+    "A spin qubit stores 0 and 1 in the spin of an electron or nucleus in a semiconductor. Quantum dots, coherence and two-qubit gates.",
   course: "physical-qubit-platforms",
   module: "spin-qubits",
   order: 1,
@@ -76,8 +78,8 @@ Trap a single electron in a patch of semiconductor tens of nanometers across, an
 
 ## The spin qubit
 
-This is the spin-1/2 two-level system that Angular Momentum & Spin built
-mathematically. <Term id="spin-qubits">Spin qubits</Term> put it into a silicon quantum dot, and no
+This is the spin-1/2 two-level system that the course Angular Momentum &
+Spin built mathematically. <Term id="spin-qubits">Spin qubits</Term> put it into a silicon quantum dot, and no
 artificial circuit or atomic transition is needed to make it two-level.
 
 <AnnotatedFigure
@@ -219,8 +221,10 @@ That's why spin-qubit devices are laid out with nearest-neighbor,
 dot-to-dot connectivity rather than the all-to-all coupling a trapped-ion
 chain enjoys.
 
+<DotBarrier />
+
 <PredictBeforeReveal
-  question="Two electrons' spins are prepared symmetric under exchange (a triplet state). Given that electrons are fermions, what does this force about the spatial part of their combined wavefunction?"
+  question="Electrons are fermions: the whole wavefunction of two of them, space times spin, changes sign when they are swapped. Here the spin part does not change sign (a triplet state). What must the spatial part be?"
   options={[
     { label: "It must be antisymmetric", value: "antisymmetric" },
     { label: "It must also be symmetric", value: "symmetric" },
@@ -234,8 +238,8 @@ So exchange works because of <Term id="pauli-exclusion-principle">Pauli exclusio
 spin state (the **singlet**) and the symmetric ones (the **triplet**) come
 with different spatial wavefunctions, which feel the confining potential
 differently, so singlet and triplet sit at different energies. That
-splitting *is* $J$. Identical Particles built the same antisymmetrize
-and symmetrize operations for two electrons in two spatial orbitals. Here
+splitting *is* $J$. The course Identical Particles built the same
+antisymmetrize and symmetrize operations for two electrons in two spatial orbitals. Here
 they act on two spins, giving the singlet
 $(|\!\uparrow\downarrow\rangle - |\!\downarrow\uparrow\rangle)/\sqrt2$, which
 changes sign when the electrons are swapped, and the triplet member
@@ -506,5 +510,5 @@ coherence and control.
   refrigerator.
 - Two-qubit exchange gates are a direct consequence of Pauli exclusion:
   the singlet/triplet energy splitting $J$ comes from the same
-  antisymmetrization requirement Identical Particles derived for any
-  two electrons, applied here to spin instead of spatial orbitals.
+  antisymmetrization requirement that the course Identical Particles
+  derived for any two electrons, applied here to spin instead of spatial orbitals.

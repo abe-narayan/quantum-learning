@@ -16,7 +16,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Schmidt Decomposition and Purification",
   description:
-    "Why the two halves of a pure state share the same nonzero eigenvalues, proved with the singular value decomposition.",
+    "The Schmidt decomposition writes a pure state of two systems as one sum of matched pairs. Proved with the SVD, then used for purification.",
   course: "quantum-information-theory",
   module: "schmidt-decomposition-and-purification",
   order: 1,
@@ -119,8 +119,8 @@ export const workedPreset = { lambda1, lambda2, u1, u2, w1, w2 };
 The match is no accident. For any pure bipartite state
 $|\psi\rangle_{AB}$, the reduced states $\rho_A=\text{Tr}_B(|\psi\rangle\langle\psi|)$
 and $\rho_B=\text{Tr}_A(|\psi\rangle\langle\psi|)$ share the same nonzero
-eigenvalues. Entanglement Entropy for Pure Bipartite States built its
-theory on this, citing it as "a standard fact of the Schmidt decomposition"
+eigenvalues. The lesson [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states) built its
+theory on this, citing it as "a standard consequence of the Schmidt decomposition"
 without proof. The proof gives more than equal eigenvalues. It writes *any*
 bipartite pure state in a very simple form, and purification (turning any
 mixed state into the reduced state of a pure state on a bigger system)
@@ -698,8 +698,8 @@ whenever a degeneracy occurs.
 - Every bipartite pure state has a Schmidt decomposition
   $|\psi\rangle_{AB}=\sum_k\sqrt{\lambda_k}|u_k\rangle_A|w_k\rangle_B$,
   proved via the SVD of its amplitude matrix $M$.
-- Both reduced states are automatically diagonal with the identical
-  eigenvalue set $\{\lambda_k\}$, the fact
+- Both reduced states are automatically diagonal with the identical set of
+  nonzero eigenvalues $\{\lambda_k\}$, the fact
   "Entanglement Entropy for Pure Bipartite States" used without proof.
   It now follows directly from the theorem.
 - For two qubits, the Schmidt coefficients are exactly the eigenvalues

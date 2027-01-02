@@ -16,23 +16,23 @@ export const whyPPDiverges: ConceptualProblem = {
     type: "conceptual",
     prompt:
       "Explain directly (using $\\int|\\phi_p(x)|^2\\,dx$) why $\\langle p|p\\rangle$ diverges, and then explain why this does not mean that the use of $|p\\rangle$ in introductory quantum mechanics was mathematically unsound.",
-    placeholder: "|φₚ(x)|² = 1 everywhere, so ∫|φₚ|² dx = ... Meanwhile, every actual calculation only ever paired |p⟩ against...",
+    placeholder: "Write your argument here.",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["magnitude 1", "modulus squared is 1", "squared magnitude is 1", "constant", "never decays"],
+        phrases: ["magnitude 1", "modulus squared is 1", "squared magnitude is 1", "constant", "never decays", "is 1 everywhere", "equals 1 everywhere", "1 at every", "size 1", "1 everywhere", "flat", "never dies", "not die off", "not decay", "doesnt decay", "hbar everywhere", "same everywhere"],
         missingFeedback:
           "Compute the modulus squared of the momentum eigenfunction first. Say what it equals at each point and how it behaves far from the origin.",
       },
       {
-        phrases: ["diverges", "infinite", "not finite"],
+        phrases: ["diverges", "infinite", "not finite", "infinity", "infinte", "blows up"],
         missingFeedback:
           "You have the integrand. Now say what integrating it over all of space gives you.",
       },
       {
-        phrases: ["Schwartz", "test function", "wave packet", "nice function", "Gelfand", "rigged"],
+        phrases: ["Schwartz", "test function", "wave packet", "nice function", "Gelfand", "rigged", "normalizable", "normalisable", "superposition", "overlap with", "<p|psi>", "against a wave", "paired with"],
         missingFeedback:
           "You have the divergence. Now defend the everyday use of $|p\\rangle$: say what $|p\\rangle$ was ever actually paired with in a real calculation, and why that pairing stays finite.",
       },
@@ -66,7 +66,7 @@ export const whyPPDiverges: ConceptualProblem = {
   },
   explanation: {
     correctIdea:
-      "The lesson's central resolution: the divergence is real and unavoidable if you insist $|p\\rangle\\in H$, but it never actually threatens any calculation, because every real calculation's use of $|p\\rangle$ is a pairing against a nice test function, not a self-overlap.",
+      "The divergence is real and unavoidable if you insist $|p\\rangle\\in H$. It threatens no calculation, because a real calculation only pairs $|p\\rangle$ against a nice test function, never against itself.",
     whyCorrect: "$|\\phi_p|^2$ equals 1 at every $x$, so the self-pairing integrates a nonzero constant over an infinite line and cannot converge. No introductory calculation is damaged by this, because $|p\\rangle$ was only ever paired against a decaying profile, and the Gelfand triple $\\Phi$ ⊂ H ⊂ $\\Phi '$ is what makes that pairing legitimate.",
     whyWrong: [
       "Claiming $|p\\rangle$ 'almost' normalizes, or has a 'very large but finite' norm, misstates the computation. The integral is infinite, not merely large, and the resolution is a different kind of object, not a rescaled vector.",

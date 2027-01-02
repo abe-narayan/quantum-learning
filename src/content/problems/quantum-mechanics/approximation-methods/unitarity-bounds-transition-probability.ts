@@ -25,12 +25,12 @@ export const unitarityBoundsTransitionProbability: ConceptualProblem = {
       // student who typed the squares as ². Both cost this problem its own
       // model answer. The prefix "unitar" and the ² forms cover them.
       {
-        phrases: ["unitar", "norm-preserving", "norm preserving", "preserves"],
+        phrases: ["preserv", "conserv", "normali", "norm-preserving", "norm stays", "length stays", "stays 1", "stay 1", "remains 1", "sum to 1", "sums to 1", "sum to one", "sums to one", "add to 1", "add to one", "adds to 1", "adds to one", "add up to 1", "equals 1", "equal 1", "stays one", "does not change the length", "does not change the norm", "respects that constraint"],
         missingFeedback:
           "Name the property of time evolution the question points you at, and say what quantity that property holds fixed.",
       },
       {
-        phrases: ["|c_i|^2", "|c_f|^2", "|c_i|²+|c_f|²=1", "|c_i|² + |c_f|² = 1", "|c_i|^2+|c_f|^2=1", "total probability", "sums to 1", "sum to 1", "sums to one", "sum to one", "add to 1", "add to one", "adds to 1", "adds to one", "equals 1", "equal 1", "probabilities sum"],
+        phrases: ["probabil", "unitar", "state vector", "populations", "chance", "|c_i|^2", "|c_f|^2", "|cf|^2", "|c_f|²"],
         missingFeedback:
           "You have the property. Now write down what it forces about the two amplitudes at every instant, and say why that caps the transition probability.",
       },
@@ -56,7 +56,7 @@ export const unitarityBoundsTransitionProbability: ConceptualProblem = {
     finalAnswer: "Unitarity forces $|c_i(t)|^2+|c_f(t)|^2=1$ always, so $P_f(t)=|c_f(t)|^2$ can never exceed 1. The exact evolution respects that constraint automatically (a numerical Runge-Kutta integration does so up to its step-size error); the perturbative formula does not.",
   },
   explanation: {
-    correctIdea: "This explains structurally why the exact and perturbative answers must eventually diverge at strong coupling: only one of them is built to respect the underlying unitarity constraint.",
+    correctIdea: "Unitary evolution keeps $|c_i|^2+|c_f|^2$ equal to 1, so $P_f$ cannot pass 1. The first-order formula has no such constraint, which is why it can fail at strong coupling.",
     whyCorrect: "Unitarity is a constraint on the norm, and the norm is a sum of the two squared coefficients. Fixing that sum at 1 caps each term individually, so no exact solution can push one of them past 1 however strong the coupling gets.",
     whyWrong: ["Attributing the bound to some property specific to this V or t misses that it is a general consequence of any unitary two-level evolution."],
   },

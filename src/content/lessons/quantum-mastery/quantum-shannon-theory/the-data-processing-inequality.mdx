@@ -16,6 +16,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "The Data-Processing Inequality",
+  searchTitle: "Quantum Data-Processing Inequality",
   description:
     "Why no physical process can make two quantum states easier to tell apart.",
   course: "quantum-shannon-theory",
@@ -104,7 +105,7 @@ export const dataProcessingFrames = [
 
 It can't, as long as the processing acts on $B$ alone: you cannot learn
 more about $A$ from a *processed* copy of $B$ than from $B$ itself.
-[Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures)
+The lesson [Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures)
 defined $I(A:B)=S(A)+S(B)-S(AB)$ and found the 2 bits of the Bell pair.
 That no processing of $B$ can raise it is a theorem, and it follows from
 an inequality for relative entropy.
@@ -126,13 +127,16 @@ corollary below rather than the bare inequality: the corollary applies
 $\text{id}_A\otimes\mathcal N$ to a bipartite state, and only complete
 positivity guarantees that map sends states to states at all.
 Transposition shows that positivity alone is not enough:
-Relative Entropy and Mixed-State Entanglement's Werner state at $p=0.7$
-has a partial transpose with eigenvalue $-0.275$, so
+the Werner state at $p=0.7$ in the lesson Relative Entropy and
+Mixed-State Entanglement has a partial transpose with eigenvalue $-0.275$, so
 $\text{id}_A\otimes T$ carries a legitimate density matrix to something
 that is not one, and the corollary's first step would have nothing
 to work with.
 
 </TheoremNote>
+
+Relative entropy is
+$S(\rho\|\sigma)=\mathrm{Tr}(\rho\log_2\rho)-\mathrm{Tr}(\rho\log_2\sigma)$.
 
 For any two density matrices $\rho,\sigma$ on a system, and any
 completely positive trace-preserving (CPTP) map $\mathcal N$ (any
@@ -239,7 +243,7 @@ S(\rho_{AB}\,\|\,\rho_A\otimes\rho_B) &= \text{Tr}(\rho_{AB}\log_2\rho_{AB}) \\
     Mutual information *is* the relative entropy between the true joint
     state and the (wrong, but marginal-matching) product state.
   </DerivationStep>
-  <DerivationStep annotation="Apply $\text{id}_A\otimes\mathcal N$ to both sides. Tracing a trace-preserving map out again reproduces the original trace, so $\rho_{AB'}$’s marginal on $A$ is still exactly $\rho_A$; its marginal on $B'$ is $\mathcal N(\rho_B)=\rho_{B'}$ by definition. So Step 1's identity applies again to the primed state without modification.">
+  <DerivationStep annotation="Apply $\text{id}_A\otimes\mathcal N$ to both sides. Because $\mathcal N$ preserves the trace, tracing out $B'$ gives the same result as tracing out $B$, so $\rho_{AB'}$’s marginal on $A$ is still exactly $\rho_A$; its marginal on $B'$ is $\mathcal N(\rho_B)=\rho_{B'}$ by definition. So Step 1's identity applies again to the primed state without modification.">
     On the left, $(\text{id}_A\otimes\mathcal N)(\rho_{AB})=\rho_{AB'}$,
     the post-channel joint state. On the right,
     $(\text{id}_A\otimes\mathcal N)(\rho_A\otimes\rho_B)=\rho_A\otimes\mathcal N(\rho_B)=\rho_A\otimes\rho_{B'}$.
@@ -310,8 +314,8 @@ about mutual information.
 />
 
 Start from $|\Phi^+\rangle=\tfrac1{\sqrt2}(|00\rangle+|11\rangle)$,
-the same state [Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures)
-used for its $I(A:B)=2$ bits maximum. Apply the
+the same state used in the lesson [Quantum Entropy and Information Measures](/lessons/quantum-mastery/quantum-shannon-theory/quantum-entropy-and-information-measures)
+for its $I(A:B)=2$ bits maximum. Apply the
 dephasing channel with parameter $\lambda$ from
 [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) to qubit $B$ **only**, using $I\otimes K$ for each
 Kraus operator $K$.
@@ -393,15 +397,16 @@ correlated two systems, remain.
 </Callout>
 
 <Callout type="mistake">
-**Applying the mutual-information corollary to a channel that touches
-*both* $A$ and $B$.** The derivation above depends on
+**Applying the mutual-information corollary to a channel that acts
+*jointly* on $A$ and $B$.** The derivation above depends on
 $(\text{id}_A\otimes\mathcal N)(\rho_A\otimes\rho_B)=\rho_A\otimes\mathcal N(\rho_B)$
-in Step 2, true only because $\mathcal N$ leaves $A$'s factor alone.
-If the channel entangles or otherwise acts across both shares (not
-$\text{id}_A\otimes\mathcal N$ but some jointly-acting
-$\mathcal N_{AB}$), $A$'s own marginal changes too, Step 1's identity no
-longer reproduces $I(A:B')$ on the nose, and the clean corollary does
-not apply; only the more general (and less immediately useful) raw
+in Step 2, true because $\mathcal N$ leaves $A$'s factor alone (a
+separate channel on $A$, giving $\mathcal M\otimes\mathcal N$, also keeps
+a product of marginals). If the channel entangles or otherwise acts across
+both shares (some jointly-acting $\mathcal N_{AB}$), the image of
+$\rho_A\otimes\rho_B$ need not be the product of the output's marginals,
+Step 1's identity need not give the output's mutual information, and the
+clean corollary does not apply; only the more general (and less immediately useful) raw
 monotonicity statement does.
 </Callout>
 
@@ -516,24 +521,25 @@ monotonicity statement does.
    </details>
 
 3. Explain, in your own words, why the Markov-chain structure
-   $A\to B\to B'$ (not $A\to B'$ directly, and not a channel touching
-   $A$ too) is exactly the condition the corollary's derivation needs.
+   $A\to B\to B'$, with no channel acting across $A$ and $B$, is enough
+   for the corollary's derivation.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
    Because the derivation feeds monotonicity a very specific pair of
    states, "the joint state" and "the product of its own marginals", and it
-   needs that description to survive the channel. Only a map of the form
-   $\mathrm{id}_A\otimes\mathcal N$ preserves it.
+   needs that description to survive the channel. A map that acts on each
+   side separately, $\mathcal M\otimes\mathcal N$, preserves it; a map
+   acting on the two jointly need not.
 
    Two separate things have to hold, and the Markov condition supplies both.
 
-   **$A$'s marginal must not change.** Step 1's identity
+   **$A$'s marginal does not change.** Step 1's identity
    $S(\rho_{AB}\|\rho_A\otimes\rho_B)=I(A:B)$ is applied again to the
    output, so the second argument must be the product of the *output*
-   state's marginals. On the $A$ side that means $\rho_A$ has to still be
-   $\rho_A$ afterwards. It is, because $\mathcal N$ acts only on $B$ and is
+   state's marginals. On the $A$ side, $\rho_A$ is still $\rho_A$
+   afterwards, because $\mathcal N$ acts only on $B$ and is
    trace-preserving, so $\mathrm{Tr}_{B'}(\mathrm{id}\otimes\mathcal N)(\rho_{AB})=\mathrm{Tr}_B\rho_{AB}=\rho_A$.
 
    **The product structure must be preserved.** Step 2 needs
@@ -555,8 +561,8 @@ monotonicity statement does.
    a perfectly legitimate CPTP map, and the output is $|\Phi^+\rangle$ with
    $I(A:B')=2$ bits. Correlation created from nothing, from zero to the
    two-qubit maximum, in one gate. Nothing about monotonicity was violated;
-   the corollary simply does not apply to a channel that touches both
-   halves.
+   the corollary simply does not apply to a channel that acts jointly on
+   both halves.
 
    </details>
 

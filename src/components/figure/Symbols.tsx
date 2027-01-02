@@ -43,7 +43,7 @@ const SYMBOLS = {
     shape: <path d="M2 2H9V22H2ZM15 2H22V22H15Z" fill={COLOR.apparatus} {...outline} />,
   },
   classical: {
-    text: "the classical answer",
+    text: "the classical prediction",
     shape: <path d="M1 12L23 2V22Z" fill={COLOR.classical} {...outline} />,
   },
   classicalBall: {

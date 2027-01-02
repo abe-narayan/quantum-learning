@@ -6,6 +6,7 @@ import { Pending } from "@/components/ui/Pending";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AccountLink, useAccounts } from "@/components/account/AccountLink";
+import { PageWait } from "@/components/layout/PageWait";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { Wordmark } from "@/components/layout/Wordmark";
@@ -412,6 +413,7 @@ export function Navbar({ accounts = false }: { accounts?: boolean }) {
       </div>
 
       {isMenuOpen ? <CompactMenu pathname={pathname} accounts={accounts} onNavigate={follow} /> : null}
+      <PageWait />
     </header>
   );
 }

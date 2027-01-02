@@ -22,17 +22,30 @@ export const mitigationVsCorrectionWhatGetsRepaired: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["not less noisy", "no cleaner", "not cleaner", "still noisy", "unchanged", "exactly as noisy", "just as noisy", "as noisy as"],
+        phrases: [
+          "not less noisy", "no cleaner", "not cleaner", "not any cleaner", "still noisy", "still noisey",
+          "unchanged", "exactly as noisy", "just as noisy", "as noisy as", "no single run",
+          "isnt any cleaner", "isnt less noisy", "not the state", "not the quantum state",
+          "not the qubits",
+        ],
         missingFeedback:
           "Answer the question first. Say what happens, or does not happen, to the state on one individual run.",
       },
       {
-        phrases: ["expectation value", "the number", "statistics", "post-processing", "classically corrected", "computed value"],
+        phrases: [
+          "the average", "expectation value", "the number", "statistics", "post-processing",
+          "classically corrected", "computed value", "estimate", "the results", "the data",
+        ],
         missingFeedback:
           "Say what mitigation does repair, and at what stage of the process it does it.",
       },
       {
-        phrases: ["extra qubits", "physical state", "quantum state itself", "ancilla", "syndrome", "repairs the state"],
+        phrases: [
+          "extra qubits", "more qubits", "spare qubits", "physical state", "physical qubits",
+          "actual qubits", "quantum state itself", "state itself", "ancilla", "syndrome",
+          "repairs the state", "fixes the state", "corrects the state", "protects the state",
+          "fixes the qubits",
+        ],
         missingFeedback:
           "Draw the contrast: say what error correction operates on instead, and what extra hardware it needs in order to do so.",
       },

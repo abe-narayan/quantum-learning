@@ -21,12 +21,12 @@ export const yErrorDoubleDetection: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["y = ixz", "y=ixz", "ixz", "both x and z", "x and z", "x and a z", "combination", "product of x and z", "simultaneously an x", "x part and", "x component", "x times z", "x error and a z error"],
+        phrases: ["y = ixz", "y=ixz", "ixz", "both x and z", "x and z", "x and a z", "combination", "product of x and z", "simultaneously an x", "x part and", "x component", "x times z", "x error and a z error", "y = xz", "flip and the sign", "flips the bit and", "does both things"],
         missingFeedback:
           "Start with the algebra. Write Y in terms of the other two Paulis, because that decomposition is the whole argument.",
       },
       {
-        phrases: ["inner code", "outer code", "each mechanism", "each code", "both mechanisms", "own component", "own piece", "separately", "independently", "inner layer", "outer layer", "each layer", "bit-flip code", "phase-flip code", "bit-flip layer", "phase-flip layer", "bit flip code", "phase flip code"],
+        phrases: ["inner code", "outer code", "each mechanism", "each code", "both mechanisms", "own component", "own piece", "separately", "independently", "inner layer", "outer layer", "each layer", "bit-flip code", "phase-flip code", "bit-flip layer", "phase-flip layer", "bit flip code", "phase flip code", "inner checks", "outer checks", "small blocks", "three blocks", "both parts", "independantly"],
         missingFeedback:
           "You have the decomposition. Now say who catches what: name the two layers of the code and pair each with the piece of the error it is responsible for.",
       },
@@ -53,7 +53,7 @@ export const yErrorDoubleDetection: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "This is why concatenating the two 3-qubit codes, rather than picking just one, is sufficient for arbitrary single-qubit errors: no third mechanism is needed for Y.",
-    whyCorrect: "This connects the Pauli decomposition Y=iXZ to the concrete 9-qubit construction.",
+    whyCorrect: "The inner checks see the $X$ factor of $Y=iXZ$ and the outer checks see the $Z$ factor, so each layer repairs its own part.",
     whyWrong: ["Claiming a Y error needs a third, separate mechanism misses that it's already fully covered by the two existing mechanisms acting together."],
   },
 };

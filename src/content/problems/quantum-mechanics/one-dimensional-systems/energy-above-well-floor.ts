@@ -21,7 +21,7 @@ export const energyAboveWellFloor: NumericProblem = {
     type: "numeric",
     value: 0.703607,
     tolerance: 0.001,
-    incorrectFeedback: "Just add $V_{0}$ to E directly: (-4.2964) + 5.",
+    incorrectFeedback: "The floor of the well is at $V = -V_0$. The height above the floor is the state's energy minus the floor's energy. Watch the signs.",
     nearMisses: [
       { value: -4.2964, tolerance: 0.001, feedback: "That is E measured from the top of the well, where $V = 0$ outside. Adding $V_{0}$ re-references it to the well's floor." },
       { value: 9.2964, tolerance: 0.001, feedback: "The sign slipped: $E$ is negative, so $E + V_{0}$ is smaller than $V_{0}$, not larger." },

@@ -90,7 +90,8 @@ export function narrate(s: State, turns: Turned): { sentence: string; tryThis: s
   // Within half a degree: a linked φ need not be a whole number of degrees.
   if (turns && turns.first !== turns.last && sameAngle(s.phi, turns.from, 0.005)) {
     return {
-      sentence: "Both arrows have now turned by the same amount, and the point is back where it was. The bars never moved.",
+      sentence:
+        "Both arrows have now turned by the same amount, and the point is back where it was. The bars never moved. A turn shared by both arrows is a global phase, which no measurement can see.",
       tryThis: grow ?? "Drag a bar up or down and watch both arrows change length.",
     };
   }

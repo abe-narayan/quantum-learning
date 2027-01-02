@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { orderedLessons } from "@/components/curriculum/ContinueLearning";
 import { StartActions } from "@/components/home/StartActions";
-import { accountsEnabled, emailEnabled } from "@/lib/accounts/config";
+import { accountsEnabled } from "@/lib/accounts/config";
 import { getLessonMeta } from "@/lib/content/lessons";
 import { START_LEARNING_SLUG } from "@/lib/nav";
 import { getAllProblemMeta } from "@/lib/problems/metaRegistry";
@@ -28,7 +28,7 @@ export async function LibraryFront() {
           <h1 className={styles.title}>
             Courses in <span>quantum mechanics</span> <span>and quantum computing</span>
           </h1>
-          <p className={`lede ${styles.lede}`}>Lessons and problems, from school algebra to research papers.</p>
+          <p className={`lede ${styles.lede}`}>Lessons, problems and simulators, from school algebra to research papers.</p>
           <SearchField />
           <StartActions
             first={{ title: first.title, minutes: first.estimatedMinutes }}
@@ -39,7 +39,7 @@ export async function LibraryFront() {
               .join(" ")}
           />
           {accountsEnabled() ? (
-            <FreeLine plain={FREE} emails={emailEnabled()} />
+            <FreeLine plain={FREE} />
           ) : (
             <p className={styles.free}>{FREE}</p>
           )}
@@ -48,9 +48,9 @@ export async function LibraryFront() {
       </div>
       <CourseList />
       <p className={`wrap ${styles.maker}`}>
-        Made by Abe, a high school student.{" "}
-        <Link href="/about" prefetch={false} className={`underline ${styles.about}`}>
-          About the site
+        Every numeric answer is recomputed by automated tests.{" "}
+        <Link href="/about#verification" prefetch={false} className={`underline ${styles.about}`}>
+          How answers are checked
         </Link>
       </p>
     </div>

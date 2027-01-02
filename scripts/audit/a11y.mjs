@@ -1141,7 +1141,7 @@ async function auditRoute(page, { route }) {
     add("BLOCKER", "load-timeout", "the load event never fired within 45s; findings below were measured on a half-rendered page");
   }
   if (skeleton !== "cleared") {
-    // The route is still showing its `loading.tsx`. Every check below would
+    // The route is still showing a loading state. Every check below would
     // then be measuring the skeleton, which has no headings, no landmarks and
     // almost no controls, so it reports *clean* on everything except heading
     // count. Saying so is the whole point: an unmeasured route must never look
@@ -1199,7 +1199,7 @@ async function auditRoute(page, { route }) {
         add("BLOCKER", "skip-link-invisible", `focused skip link is not visible (${first.w}x${first.h} at y=${first.y})`);
       }
       await page.pressKey("Enter");
-      const landed = await page.eval(`(() => { const el = document.activeElement; return el ? (el.id || el.tagName.toLowerCase()) : 'none'; })()`);
+      const landed = await page.eval(`(() => { const el = document.activeElement; return el ? (el.hasAttribute('data-main-column') ? 'main-content' : el.id || el.tagName.toLowerCase()) : 'none'; })()`);
       if (landed !== "main-content") {
         add("BLOCKER", "skip-link-target", `after Enter, focus is on ${JSON.stringify(landed)} rather than #main-content`);
       }

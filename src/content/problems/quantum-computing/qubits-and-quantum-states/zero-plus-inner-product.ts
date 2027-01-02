@@ -49,7 +49,7 @@ export const zeroPlusInnerProduct: NumericProblem = {
   },
   explanation: {
     correctIdea: "Taking an inner product with a basis state $\\langle 0|$ just extracts that basis state's coefficient from the ket, thanks to orthonormality.",
-    whyCorrect: "$\\langle 0|+\\rangle = \\langle 0|(1/\\sqrt{2}|0\\rangle +1/\\sqrt{2}|1\\rangle$) = $1/\\sqrt{2}\\langle 0|0\\rangle  + 1/\\sqrt{2}\\langle 0|1\\rangle = 1/\\sqrt{2}(1) + 1/\\sqrt{2}(0) = 1/\\sqrt{2}$, using $\\langle 0|0\\rangle = 1$ and $\\langle 0|1\\rangle = 0$ directly.",
+    whyCorrect: "$\\langle 0|+\\rangle = \\langle 0|\\left(\\tfrac{1}{\\sqrt2}|0\\rangle+\\tfrac{1}{\\sqrt2}|1\\rangle\\right) = \\tfrac{1}{\\sqrt2}\\langle 0|0\\rangle+\\tfrac{1}{\\sqrt2}\\langle 0|1\\rangle = \\tfrac{1}{\\sqrt2}$, using $\\langle 0|0\\rangle = 1$ and $\\langle 0|1\\rangle = 0$.",
     whyWrong: [
       "Answering 1 confuses this with $\\langle 0|0\\rangle$. $|+\\rangle$ is a superposition, not $|0\\rangle$, so the overlap is partial.",
       "Answering 0 would be right for $\\langle 0|1\\rangle$. $|+\\rangle$ carries a nonzero $|0\\rangle$ component.",

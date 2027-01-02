@@ -37,7 +37,7 @@ export const minusStateXExpectationViaRho: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$|-\\rangle$ is the −1 eigenstate of $X$: $X|-\\rangle = -|-\\rangle$." },
+    { text: "Apply $X$ to $|-\\rangle$. It swaps $|0\\rangle$ and $|1\\rangle$: how does the result compare with the state you started with?" },
     { text: "For an eigenstate, $\\langle A\\rangle$ equals the eigenvalue directly." },
     { text: "$\\operatorname{Tr}(\\rho X)$ must agree with this, since it's the same expectation-value formula in different notation." },
   ],

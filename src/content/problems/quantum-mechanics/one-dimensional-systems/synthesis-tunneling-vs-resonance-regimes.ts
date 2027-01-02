@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const synthesisTunnelingVsResonanceRegimes: ConceptualProblem = {
   meta: {
     slug: "synthesis-tunneling-vs-resonance-regimes",
-    title: "Synthesis: The Two Barrier-Scattering Regimes",
+    title: "The Two Barrier-Scattering Regimes",
     course: "one-dimensional-systems",
     lesson: "quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge",
     difficulty: "advanced",
@@ -15,19 +15,21 @@ export const synthesisTunnelingVsResonanceRegimes: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "A particle's energy E is slowly increased from below a barrier's height $V_0$ to above it. In two or three sentences, describe how the transmission probability's qualitative behavior changes as E crosses $V_0$, and how it depends on the barrier width on each side, connecting the tunneling (sinh/exponential) and resonance (oscillatory) regimes.",
+      "A particle's energy E is slowly increased from below a barrier's height $V_0$ to above it. In two or three sentences, describe how the transmission probability's qualitative behavior changes as E crosses $V_0$, and how it depends on the barrier width on each side, connecting the tunneling and resonance regimes. Say what the wave does inside the barrier in each.",
     placeholder: "Describe the transition between the two scattering regimes...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["exponentially small", "exponentially suppressed", "falls off exponentially", "decays exponentially", "small and exponential", "decaying inside", "evanescent", "decays with width", "falls exponentially", "exponential in the width", "exponential in width"],
+        phrases: ["exponentially small", "exponentially suppressed", "falls off exponentially", "decays exponentially", "small and exponential", "decaying inside", "evanescent", "decays with width", "falls exponentially", "exponential in the width", "exponential in width", "exponential in l", "drops exponentially", "decays exponentialy", "exponential decay", "wave decays", "dies off", "from exponential", "tunneling evanescent"],
         missingFeedback:
           "Take the sub-barrier side first. Say what the wavefunction does inside the barrier there, and how the transmission depends on the barrier's width.",
       },
       {
-        phrases: ["sin^2", "can reach exactly 1", "reaching exactly 1", "reaches 1", "perfect transmission", "transmission resonances", "oscillates with barrier width", "oscillates with width", "oscillates as the width", "sin squared", "equal to 1 at", "equals 1 at", "resonant widths", "resonant energies"],
+        // "Perfect" and "oscillates" alone are tied to above the barrier, so
+        // that the two sides swapped do not count.
+        phrases: ["sin^2", "sin squared", "transmission resonances", "resonances where", "at resonance", "resonant widths", "resonant energies", "oscillates with barrier width", "oscillates with width", "oscillates with l", "oscillates as the width", "periodic in width", "t=1", "above oscillat", "over oscillat", "above resonances", "above exactly 1", "above reaches 1", "above hits 1", "above perfect", "above full transmission", "above total transmission", "above t goes up and down"],
         missingFeedback:
           "You have the tunneling side. Now say what changes once E passes the top: what does transmission do as the width varies, and what is the largest value it reaches?",
       },

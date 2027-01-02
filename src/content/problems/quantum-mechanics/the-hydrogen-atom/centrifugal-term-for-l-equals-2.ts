@@ -23,7 +23,7 @@ export const centrifugalTermForLEquals2: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "Compute $l(l+1)$ directly with $l = 2$.",
     nearMisses: [
       { value: 4, feedback: "4 is $l^{2}$. The centrifugal coefficient is $l(l+1)$, the same eigenvalue structure as $L^{2}$, which always exceeds $l^{2}$." },

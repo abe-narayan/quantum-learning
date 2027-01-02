@@ -12,7 +12,7 @@ import type {
 
 export type { CurrentQuantumCategory } from "./types";
 
-/** The day the entries were last checked against their sources. */
+/** The day every entry was last checked against its sources. */
 export const CURRENT_QUANTUM_CHECKED = "2026-12-27";
 
 // Widened to a string index only because `CurrentQuantumEntryMeta.slug` is

@@ -21,12 +21,12 @@ export const vertexStabilizerLocality: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["edges meeting", "edges that meet", "edges at the vertex", "adjacent", "neighboring", "neighbors", "neighbours", "touching that vertex", "touch the vertex", "incident", "four edges", "4 edges", "is local", "locality", "locally", "local geometry", "local structure", "local property", "local definition", "local neighborhood", "defined locally"],
+        phrases: ["edges meeting", "edges that meet", "edges at the vertex", "adjacent", "neighboring", "neighbors", "neighbours", "touching that vertex", "touch the vertex", "incident", "four edges", "4 edges", "is local", "locality", "locally", "local geometry", "local structure", "local property", "local definition", "local neighborhood", "defined locally", "a local thing", "four lines", "4 lines", "edges next to", "edges touching", "edges coming out", "nearest", "four neig"],
         missingFeedback:
           "Say what actually picks out the qubits a vertex stabilizer acts on. The count follows from that definition, not from the size of the lattice.",
       },
       {
-        phrases: ["independent of grid size", "independent of the grid", "independent of size", "doesn't grow", "does not grow", "doesn't depend on", "does not depend on", "same at any size", "any grid size", "stays 4", "stays four", "always 4", "always four", "fixed at", "stays fixed", "remains fixed", "never changes", "doesn't change", "does not change", "no matter", "regardless of"],
+        phrases: ["independent of grid size", "independent of the grid", "independent of size", "doesn't grow", "does not grow", "doesn't depend on", "does not depend on", "same at any size", "any grid size", "stays 4", "stays four", "always 4", "always four", "fixed at", "stays fixed", "remains fixed", "never changes", "doesn't change", "does not change", "no matter", "regardless of", "doesnt grow", "doesnt depend", "doesnt matter", "does not matter", "doesnt change", "whatever the size", "more vertices", "more stabilizers", "not more qubits", "far away parts are not involved"],
         missingFeedback:
           "You have the definition. Now state the consequence explicitly: say what happens to that count as the lattice is enlarged, and what does get bigger instead.",
       },
@@ -53,7 +53,7 @@ export const vertexStabilizerLocality: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "Locality is a per-stabilizer property, distinct from the total code size. This is exactly what makes the construction scale to arbitrarily large distance without any single measurement becoming harder.",
-    whyCorrect: "This is the structural fact underlying the whole lesson's contrast with the Shor code's whole-group stabilizers.",
+    whyCorrect: "The Shor-code family differs: its $X$ checks span whole blocks, and they widen as the blocks grow.",
     whyWrong: ["Assuming stabilizers must grow with the grid confuses the code's overall size (n, growing) with any individual stabilizer's locality (fixed at 4)."],
   },
 };

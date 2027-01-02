@@ -44,8 +44,9 @@ export const qaoaGapToBaseline = qaoaTriangleTheoreticalCut - qaoaRandomBaseline
 
 export const lessonMeta = {
   title: "Reproducing and Designing Experiments",
+  searchTitle: "Shots and Error Bars in Quantum Experiments",
   description:
-    "What you need to fix before a result can be repeated, and how many shots make a number mean something.",
+    "A measured probability has an error bar that shrinks as you take more shots. How to compute it, and what a repeatable result must report.",
   course: "research-methods-and-synthesis",
   module: "reproducing-and-designing-experiments",
   order: 4,
@@ -74,8 +75,9 @@ export const lessonMeta = {
 
 Whether $0.85$ is impressive depends on information the headline left out:
 which circuit, on which device (and how well calibrated it was that day), after
-what classical post-processing, and from how many runs. Evaluating Quantum
-Advantage Claims checked a claim's classical baseline. A claim also has to say
+what classical post-processing, and from how many runs. The lesson
+[Evaluating Quantum Advantage Claims](/lessons/apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims)
+checked a claim's classical baseline. A claim also has to say
 enough for someone else to check the result at all, and the shot count alone
 tells you whether the number is statistically meaningful.
 
@@ -427,22 +429,22 @@ the actual standard error.
 
    </details>
 
-2. Suppose you wanted to shrink the $N=20$ example's standard error
-   ($\approx 0.080$) down to match the $N=1000$ example's
-   ($\approx 0.011$) by increasing shots alone (keeping $p=0.85$ fixed).
-   Roughly how many shots would you need? (Use $\text{SE}\propto
-   1/\sqrt N$; an order-of-magnitude estimate showing you understand the
-   scaling is enough.)
+2. Suppose you wanted to shrink Paper A's standard error
+   ($\approx 0.0113$) ten times, to $\approx 0.0011$, by adding shots alone
+   (keeping $p=0.85$ fixed). Roughly how many shots would you need? (Use
+   $\text{SE}\propto 1/\sqrt N$; an order-of-magnitude estimate showing you
+   understand the scaling is enough.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $N=1000$. It is the other example, because the two share $p$ and differ only
-   in shot count.
+   About $100{,}000$. A tenfold smaller error costs $10^2=100$ times the
+   shots: $100\times1000$.
 
    The scaling does it in one line. Since $\text{SE}\propto1/\sqrt N$,
-   reducing the error by a factor $r$ costs a factor $r^2$ in shots, and
-   here $r = 0.0798/0.0113 \approx 7.1$, so $r^2 \approx 50$, giving
+   reducing the error by a factor $r$ costs a factor $r^2$ in shots. The
+   same rule links the two papers: from $N=20$ to $N=1000$,
+   $r = 0.0798/0.0113 \approx 7.1$, so $r^2 \approx 50$, giving
    $20\times50=1000$.
 
    **Remember the exponent.** One more decimal digit of precision is a tenfold

@@ -21,12 +21,12 @@ export const pigeonholeOddCycleArgument: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["alternat", "go around", "around the cycle", "return to start", "back to the start", "wraps around", "every other"],
+        phrases: ["alternat", "go around", "around the cycle", "return to start", "back to the start", "wraps around", "every other", "flip color", "flip colour", "switch", "change side", "changes side", "first and last", "abab", "a b a b"],
         missingFeedback:
           "Describe the coloring you would need. Walk the cycle edge by edge and say what color each vertex has to be relative to the last one.",
       },
       {
-        phrases: ["odd number", "odd length", "odd cycle", "odd count", "odd n", "parity", "contradict", "mismatch", "two different colors", "both colors", "wrong color", "can't return", "cannot return", "inconsistent"],
+        phrases: ["odd number", "odd length", "odd count", "odd n", "parity", "contradict", "mismatch", "two different colors", "both colors", "wrong color", "can't return", "cannot return", "inconsistent", "get the same color", "get the same colour", "end up the same color", "end up the same colour", "even number of flips", "even number of times", "ends are both"],
         missingFeedback:
           "You have the coloring pattern. Now close the loop and say what goes wrong at the final edge, and what it is about the length of the cycle that forces it.",
       },

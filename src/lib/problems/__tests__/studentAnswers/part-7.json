@@ -1,0 +1,359 @@
+{
+ "why-energy-is-conserved": {
+  "right": [
+   "U is made from H so they commute and H goes straight through, so the average never changes",
+   "because H commutes with itself. the time evolution is just e to the -iHt so <H> stays constant",
+   "the evolution operator only has H in it, it commutes with H and the two U's cancel leaving H. same value for all time for any state",
+   "<H> doesnt change because H comutes with the time evolution operator",
+   "d<H>/dt depends on the commutator of H with H which is zero, so it is constant for every state",
+   "U dagger U cancel and H can move past U since U is a function of H",
+   "its the same at every time since U = exp(-iHt) and that commutes with the hamiltonian",
+   "the probability of each energy stays the same over time, only the phases rotate, so the average energy is constant"
+  ],
+  "wrong": [
+   "because every state is an energy eigenstate so nothing changes over time",
+   "H does not commute with U so the energy changes over time",
+   "energy is always conserved in physics so it stays the same",
+   "because H is time independent the expectation value of H is exactly conserved for every state"
+  ]
+ },
+ "bosons-vs-fermions-clustering": {
+  "right": [
+   "symmetric gives 2|a>|a> and antisymmetric gives zero. bosons can share a state, fermions cant",
+   "the plus one doubles and the minus one cancels to 0 so two fermions cant be in the same state but bosons can",
+   "minus gives nothing, plus gives 2aa. so pauli exclusion for fermions and bosons like to pile up",
+   "The antisymmetric one is 0. The symmetric one is 2 times a a which is fine",
+   "first is nonzero so bosons can share, second vanishes so fermions are excluded",
+   "you get 2aa for symetric and 0 for antisymmetric, bosons can occupy same state fermions not",
+   "fermions cancel out completely (no state), bosons add up to twice the state",
+   "symmetric = 2 a⊗a, antisymmetric = 0. only bosons can be in the same state"
+  ],
+  "wrong": [
+   "both give zero so neither can share a state",
+   "the symmetric one gives zero and the antisymmetric one survives, so fermions can share and bosons cant",
+   "it shows bosons and fermions behave differently when in the same state",
+   "setting b=a in the symmetric and antisymmetric combinations tells us about bosons and fermions in the same state"
+  ]
+ },
+ "quantum-vs-classical-indistinguishability": {
+  "right": [
+   "classically you can follow each particle's path, quantum particles dont have a path",
+   "in classical physics you could track which is which. in QM there are no trajectories so its impossible even in principle",
+   "No, a trajectory cant be used in quantum mechanics because particles dont have definite paths. classical balls do and you can watch them",
+   "quantum particles dont have trajectories, their wavefunctions overlap so you cant tell which is which. classical ones you can keep an eye on",
+   "classical identical balls can still be told apart by following them. electrons cant, not even in theory",
+   "Classically yes you could track them. quantum mechanicaly there is no well defined trajectory",
+   "for classical objects you just watch where each one goes. for quantum ones position isnt defined between measurements so you lose track",
+   "classical is just practical, you could always trace them. quantum is fundamental, nothing to trace"
+  ],
+  "wrong": [
+   "quantum particles are identical but classical ones are not",
+   "classical particles cannot be tracked but quantum particles follow a path you can watch",
+   "quantum indistinguishability is different from classical indistinguishability",
+   "a trajectory could in principle be used to tell particles apart in both cases"
+  ]
+ },
+ "why-filling-order-deviates": {
+  "right": [
+   "electron screening. s electrons get closer to the nucleus so they feel more charge, depends on l",
+   "shielding by inner electrons. low l orbitals penetrate the core more",
+   "its shielding, 4s spends some time near the nucleus so it feels a bigger pull than 3d",
+   "Screening. orbital shape (l) changes how much the electron dips inside the inner shells",
+   "inner electrons block the nucleus charge. d electrons stay further out because of the centrifugal barrier so they get blocked more",
+   "sheilding effect, s orbital penetrates more than d orbital",
+   "electron electron repulsion. s orbitals have density at the nucleus, d dont, so s is lower",
+   "penetration and shielding, higher l is shielded more"
+  ],
+  "wrong": [
+   "4s is just lower in energy than 3d",
+   "relativity, which depends on l because of spin orbit coupling",
+   "screening, higher l orbitals penetrate closer to the nucleus so 3d fills first",
+   "a specific physical effect that depends on l as well as n"
+  ]
+ },
+ "why-normalization-differs": {
+  "right": [
+   "its right when a and b are orthogonal. if a=b you get 2aa which has length 2 so you need 1/2",
+   "only when the two states are different. when they are the same the constant should be 1/2",
+   "1/sqrt2 assumes a and b are orthogonal. for a = b the norm is 2 not sqrt 2 so use a half",
+   "right for distinct orthogonal states, wrong for identical ones because the cross terms dont vanish, needs to be 1/2",
+   "When a and b are orthagonal. When a=b it has to be 1/2",
+   "works if <a|b>=0. if they're equal the vector is twice as long so divide by 2",
+   "correct when <a|b> = 0, but for a=b the two terms are the same and add up so the constant is 0.5",
+   "good for different states. same state: you'd get norm sqrt2 not 1, so it should be one half"
+  ],
+  "wrong": [
+   "it is always right, its just a convention",
+   "when a = b the constant has to be 1/sqrt(2), it is wrong when they are orthogonal",
+   "it is wrong when a=b because the states are the same and you need a different constant",
+   "the textbook constant is right when a is not equal to b and wrong when a = b"
+  ]
+ },
+ "global-phase-invariance": {
+  "right": [
+   "probability is the amplitude squared and the size of e^ia is 1 so it does nothing",
+   "because you take the absolute value squared and the phase cancels",
+   "born rule. |e^ia| = 1 so it drops out",
+   "when you square the magnitude the phase times its conjugate gives 1",
+   "No, the probability doesnt change cause the phase has magnitude one and probs are mod squared",
+   "probabilites use the modulous squared, the phase is on the unit circle so it has no effect",
+   "the phase only rotates the complex number, it doesnt change its length, and probability is length squared"
+  ],
+  "wrong": [
+   "because global phase is unphysical",
+   "the phase has magnitude 2 so squaring the amplitude changes the probability",
+   "multiplying a quantum state by an overall phase does not change any measurement probability",
+   "probabilities are squared amplitudes so the phase changes them"
+  ]
+ },
+ "synthesis-measurement-postulates": {
+  "right": [
+   "state is a unit vector so probabilities add to 1. hermitian operator gives real eigenvalues which are the outcomes. born rule says probability is overlap squared",
+   "The eigenvalues of the hermitian operator are the possible results, and the born rule gives each chance as |<e|psi>|^2. length 1 makes them sum to one",
+   "you measure an eigenvalue, hermitian so its real. chance = square of the dot product with that eigenvector. unit length so total probability is 100%",
+   "hermitian operator = observable, its eigenvalues are what you can get, born rule squares the amplitude to get probability, norm 1 so they total 1",
+   "the length has to be 1 so that the probabilities total 1. eigenvalues are the possible measurment values. born rule = squared overlap",
+   "Measurement outcomes are eigenvalues of a Hermitian operator. Each has probability |inner product|^2 with the state. The state is normalised so probabilities sum to 1",
+   "born rule: take the coefficient of the state on an eigenvector and square it. the eigenvalue is the reading you get. normalized state so all chances add up to 1",
+   "operator eigenvalues = possible answers. eigenvectors + state give probabilities by squaring the overlap. unit vector so they sum to 1"
+  ],
+  "wrong": [
+   "unit vectors, hermitian operators, eigenvalues and the born rule all fit together to predict measurements",
+   "the eigenvalues are the probabilities and they sum to 1, the born rule squares the operator",
+   "the probability of an outcome is the eigenvalue squared, and the state has length 1 so outcomes add to 1",
+   "hermitian operators have eigenvalues and the born rule uses unit vectors to predict the outcome"
+  ]
+ },
+ "synthesis-bound-vs-continuous-spectrum": {
+  "right": [
+   "bound states have to die off on both sides so only certain energies work, like the infinite well. scattering like the step can have any energy",
+   "trapped particles (finite well, harmonic oscillator) have discrete levels. free particle and barrier have a continuum",
+   "confinement quantizes the energy e.g. particle in a box. a free particle isnt confined so every energy is allowed",
+   "In a well the wavefunction must be normalizable so you only get discrete energies. for a potential step any energy works",
+   "bound = wave goes to zero far away, quantised energys (oscillator). scattering = keeps oscillating, all energies allowed (barrier)",
+   "the boundary conditions only fit at specific energies when the particle is stuck in a box or well. if it can escape to infinity like in tunneling the energy is continuous",
+   "harmonic oscillator and infinite square well are bound so quantized. step potential and free particle are not so continous",
+   "bound states decay outside the well which picks out certain E. scattering states dont decay so E can be anything above the threshold"
+  ],
+  "wrong": [
+   "bound states have a continuous spectrum and scattering states are discrete",
+   "they are different because one is discrete and one is continuous, like the well and the barrier",
+   "scattering states are confined so they have discrete energies",
+   "a bound state system has a discrete spectrum and a scattering system has a continuous one"
+  ]
+ },
+ "synthesis-tunneling-vs-resonance-regimes": {
+  "right": [
+   "below V0 the wave decays inside and T drops exponentially with width. above it oscillates inside and T goes up and down, hitting 1 at some widths",
+   "tunneling: evanescent wave, T tiny for wide barriers. above the barrier: sine wave inside, resonances where T=1",
+   "under the barrier transmission is exponentially small in L. over the barrier it oscillates with L and can be perfect",
+   "Below: exponential decay inside, thicker barrier means way less gets through. Above: the wave oscillates inside and you get full transmission when a whole number of half wavelengths fit",
+   "for E<V0 it decays exponentialy through the barrier. for E>V0 its a travelling wave inside and T oscillates reaching 100% at resonance",
+   "first T falls off exponentially with width (tunneling), then above V0 it wiggles between below 1 and exactly 1 as width changes",
+   "inside the barrier the wave goes from exponential to oscillating. width only hurts below V0 but above it transmission is periodic in width",
+   "below the top the wavefunction dies off inside so wider = less transmission. above the top it oscillates and there are widths with total transmission"
+  ],
+  "wrong": [
+   "transmission just increases as E goes up",
+   "below V0 the wave oscillates inside and hits perfect transmission, above V0 it decays exponentially",
+   "below V0 there is no transmission and above V0 transmission is always 1",
+   "the behavior changes qualitatively as E crosses V0 and depends on the barrier width, connecting tunneling and resonance"
+  ]
+ },
+ "synthesis-well-depth-and-bound-state-count": {
+  "right": [
+   "the circle gets bigger and crosses more branches so you get more and more bound states, like the infinite well which has infinitely many",
+   "number of bound states goes to infinity, matching the infinite square well",
+   "more intersections as V0 grows, infinitely many in the limit = infinite well",
+   "bound states increase without limit and you get the infinite well back",
+   "The radius grows so it cuts more tan curves. eventually infinite number of states just like the infinite well",
+   "you get infinitly many bound states, same as particle in a box",
+   "as the well gets deeper the quarter circle crosses every branch so infinite levels like infinite well",
+   "it keeps adding states forever and turns into the infinite square well"
+  ],
+  "wrong": [
+   "the number of bound states stays the same but the energies get lower",
+   "a deeper well holds more states",
+   "the number of states goes to zero as the circle grows, unlike the infinite well",
+   "as V0 goes to infinity this connects the finite well's number of bound states to the infinite well"
+  ]
+ },
+ "what-is-actually-bounded": {
+  "right": [
+   "t is an amplitude not a probability. the thing bounded by 1 is T = (k2/k1)t^2",
+   "because probability is about flux, you have to include the speed. T the transmission probability is always less than 1",
+   "t is just the wave height. the transmission coefficient T is what must be between 0 and 1",
+   "No, it doesnt violate anything since t is not a probability. the probability current is conserved, R+T=1",
+   "the particle moves slower on the other side so the amplitude can be bigger. T which includes k2/k1 stays below 1",
+   "amplitude isnt probability. transmitted flux over incident flux is the bounded quantity",
+   "R + T = 1 is what is conserved and T has a k2/k1 in it. t by itself can be anything up to 2",
+   "what is conserved is probablity current. T = k2/k1 |t|^2 is at most 1, t is only an amplitude"
+  ],
+  "wrong": [
+   "t is actually always less than 1 so there is no problem",
+   "t is a probability and probability can be above 1 here",
+   "it doesnt violate probability conservation because probability is always conserved",
+   "the amplitude t can be greater than 1 when k2 < k1 without violating probability conservation"
+  ]
+ },
+ "why-finite-well-always-binds": {
+  "right": [
+   "no. the tangent starts at zero below the circle and goes to infinity so they always cross",
+   "No, tan starts at the origin and rises while the circle starts high, they have to cross at least once",
+   "No there is always one bound state, the tan curve starts at 0 and climbs so it must intersect the quarter circle no matter how small it is",
+   "no, because however small the circle is the tangent curve begins at the origin so there is always one intersection",
+   "no, at k=0 the circle is above the tangent, later its below, so by continuity they cross",
+   "No. tangent goes through (0,0) so even a tiny circle cuts it",
+   "no - even a really small quarter circle still hits the first branch of tan because it starts from zero",
+   "it cant, the first tangent branch begins at zero and the circle comes down to zero so there is allways a crossing"
+  ],
+  "wrong": [
+   "yes, if the well is shallow enough the circle is too small to reach the tangent curve",
+   "no because the ground state always exists",
+   "yes, the tangent starts above the circle so they never cross",
+   "a 1D finite well can not be made so shallow that it has no bound state at all, using the tangent curve and quarter circle"
+  ]
+ },
+ "why-no-closed-form-finite-well": {
+  "right": [
+   "its a transcendental equation, E is inside a tan and a square root. infinite well was just sin(ka)=0",
+   "you cant isolate E because it is inside tan and also in a sqrt. the infinite well only needed ka = n pi",
+   "E is stuck inside a trig function and outside it too so algebra cant solve it. in the infinite well the wavefunction just had to be zero at the walls",
+   "no algebraic solution, needs numerics. before it was sin(kL)=0 which you can just invert",
+   "the equation is transendental. for the infinite well the wave vanishes at the walls giving kL = n pi",
+   "Because E appears both in the tangent and in the square roots. The infinite well condition had E in only one place",
+   "tan of a square root of E equals another square root, cant be rearranged. the old one had nothing outside the well since the walls were infinitely high"
+  ],
+  "wrong": [
+   "it is just harder because the numbers are messier",
+   "the infinite well equation was transcendental and this one is linear",
+   "you cant do the same with k tan ka = kappa because it is not solvable",
+   "because the finite well has finite walls and the infinite well has infinite walls"
+  ]
+ },
+ "why-reflection-always-positive": {
+  "right": [
+   "no, k1 and k2 are different whenever V0 isnt 0 so the numerator isnt zero and squaring gives a positive",
+   "No, because k1 never equals k2 if there is a step, and a square of a nonzero number is positive",
+   "no. k1-k2 is only zero when v0=0, otherwise R = something squared > 0",
+   "never zero since the top is (k1-k2)^2 and k1 is not equal to k2",
+   "No, for any finite E k2 is smaller than k1 so the difference isnt zero, squared its positive",
+   "no because k1 ≠ k2 for any step and squares are positive",
+   "R gets close to 0 but never reaches it because k1 - k2 never becomes exactly zero and its squared",
+   "no, the wave numbers differ on the two sides as long as there is a step. the square cant be negative or zero then"
+  ],
+  "wrong": [
+   "yes, at very large E k1 equals k2 so R is zero",
+   "no because the particle feels the step",
+   "yes R can be zero because the square of zero is zero and k1 = k2 when E is large",
+   "no, R can never be exactly zero however large E is with V0 not equal to 0"
+  ]
+ },
+ "why-resonance-depends-on-k2l": {
+  "right": [
+   "k2 times L. it only shows up together inside the sine and its the phase the wave picks up crossing the barrier like in a thin film",
+   "k2L, because that is the phase gained going across. when the round trip is a multiple of 2pi the reflections cancel",
+   "the product k2 L is what matters since T only depends on it through sin, its the optical path like thin film interference",
+   "L*sqrt(2m(E-V0))/hbar. thats the phase across the barrier, E and V0 only enter through it in the sin^2",
+   "its k2L. resonance is when half wavelengths fit inside the barrier, reflected waves interfere destructively",
+   "kL where k = sqrt(E-V0) because T=1 when sin(k2 L)=0, its the round trip phase that makes the reflections cancel",
+   "k2 l. the formula only sees them multiplied together and that sets the interference of the two reflections",
+   "the combination L times root(E - V0), it's the phase the wave accumulates in the barrier"
+  ],
+  "wrong": [
+   "only V0 decides it because a higher barrier reflects more",
+   "k1L decides it, the phase outside the barrier",
+   "the combination of L E and V0 that decides T=1 is the important one, like thin film",
+   "E alone decides it, the round trip phase does not matter"
+  ]
+ },
+ "shared-eigenbasis-implies-commute-recap": {
+  "right": [
+   "on each shared eigenvector A and B just multiply by numbers and numbers commute. linearity then gives it for all vectors",
+   "AB e = a b e = BA e since eigenvalues are just numbers. any vector is a sum of basis vectors so it holds everywhere",
+   "each just scales the eigenvector so order doesnt matter, and since the e_i span the space its true for any state",
+   "both give a_i b_i times e_i. operators are linear so knowing what they do on a basis is knowing what they do on everything",
+   "because scalar multiplication is commutative, and a linear operator is fixed by its action on a basis",
+   "you get the product of the two eigenvalues either way. and every vector can be written in the basis, linearity",
+   "eigenvalues are numbers so a*b=b*a. the basis spans the whole space so AB=BA everywhere",
+   "applying them just gives the eigenvalues out front which can be swapped. then expand any psi in the e_i and use linearity"
+  ],
+  "wrong": [
+   "because they share an eigenbasis they commute",
+   "operators always commute on basis vectors and matrices commute",
+   "AB and BA must agree on every basis vector if it is a shared eigenbasis, and that is enough to conclude AB = BA everywhere",
+   "the eigenvalues do not commute so AB is not equal to BA even though the basis spans"
+  ]
+ },
+ "stationary-state-infinite-timescale": {
+  "right": [
+   "an energy eigenstate is stationary so no expectation values change, so it takes forever. the bound is fine since 0 times infinity isnt less than hbar/2",
+   "delta E = 0 means nothing changes over time, d<A>/dt=0, so delta t is infinite. infinite time makes up for zero energy spread",
+   "the state only gets a global phase so <A> is constant. so you'd wait forever to see a change. this agrees with the bound because zero times infinity is allowed",
+   "stationary state: averages never move so delta t A = delta A / |d<A>/dt| = something / 0 = infinity. zero energy uncertainty needs infinite time uncertainty",
+   "Because the state has definite energy it doesnt evolve except a phase. the time to change A is infinite which is exactly what you need to keep the product above hbar/2",
+   "nothing measurable changes in an eigenstate so the timescale is infinte, and a small delta E requires a big delta t",
+   "expectation values are time independent for an energy eigenstate, rate of change zero so time scale infinite, consistent with the bound as dE->0 needs dt->infinity",
+   "zero energy spread = stationary, so the mean of A is frozen. infinite timescale satisfies the inequality"
+  ],
+  "wrong": [
+   "because delta E is 0 the time is 0 as well",
+   "the energy eigenstate changes very fast so delta t is infinite",
+   "delta t is infinity for every observable A and this is consistent with the energy time bound",
+   "it violates the bound because 0 times anything is 0"
+  ]
+ },
+ "synthesis-not-a-strict-generalization": {
+  "right": [
+   "the energy-time one. it isnt a generalization of the position momentum one because time is not an operator",
+   "the last pair, dx dp and dE dt. time isnt an observable so its derived differently",
+   "ΔE Δt, its a different kind of statement, t is a parameter not an operator",
+   "The Δx Δp and ΔE Δt pair, because you cant get one from the other",
+   "the uncertainty relations one (energy and time). delta t is not a standard deviation it is how long an expectation takes to change, so it is a new thing",
+   "the time energy one since its not a special case of it or an extension, its a separate result",
+   "last one. neither contains the other, energy time needed its own argument"
+  ],
+  "wrong": [
+   "the probability one, because it is not a generalization",
+   "the energy-time pair because it is a generalization of position momentum",
+   "the eigenvalue and CSCO pair because a set is not a special case",
+   "energy and time"
+  ]
+ },
+ "synthesis-what-complete-means": {
+  "right": [
+   "complete means the eigenvalues of all the observables together pick out each basis state uniquely",
+   "complete with respect to labelling states: no two basis states have the same set of eigenvalues",
+   "knowing all their values tells you exactly which state you have, no degeneracy left",
+   "it means there is no degeneracy left once you use all of them, each state has a unique label",
+   "complete with respect to distinguishing the basis states. together the quantum numbers uniquely identify a state",
+   "the set of operators is enough to tell every common eigenstate apart",
+   "If you measure every one of them the results fix the state uniquely (up to phase)",
+   "compleet with respect to the basis: the combined eigenvalues uniquely specify each vector"
+  ],
+  "wrong": [
+   "complete means the observables cover everything",
+   "each observable on its own uniquely identifies every state",
+   "complete with respect to the commuting observables in the set",
+   "it means all the observables commute with each other"
+  ]
+ },
+ "synthesis-zero-energy-uncertainty-consequence": {
+  "right": [
+   "the first measurement collapses the state into an eigenstate of A which may not be an energy eigenstate. if A commutes with H its fine, otherwise the results can differ",
+   "measuring changes the state so delta E=0 no longer holds. need [A,H]=0. if not you might get a different answer the second time",
+   "it breaks at the first measurement which collapses the state. if A is conserved you get the same result, if not it evolves and you could get another value",
+   "after measuring A the system isnt in an energy eigenstate anymore. if A and H commute the results match. if they dont the second result can be different",
+   "collapse. the new state is an eigenstate of A not H, so it evolves. condition: A commutes with the hamiltonian. otherwise the outcome is random depending on the time waited",
+   "The gap is that measurement disturbs the system. If [H,A]=0 they agree, else the second measurment can give a different eigenvalue",
+   "the zero spread was only true before measuring. A has to commute with H. if it doesnt the two results need not match",
+   "first measurement projects the state so it may no longer be stationary. if A commutes with H it still is. if not the probability of getting the same result changes with time and can even be zero"
+  ],
+  "wrong": [
+   "the results always agree because the state is stationary",
+   "it breaks during the waiting time because energy fluctuates, A needs to commute with x, otherwise they can differ",
+   "the first measurement changes the state but if A does not commute with H the results must agree",
+   "there is a gap in the argument and there is a condition on A that guarantees the conclusion, and when it fails other things can happen"
+  ]
+ }
+}

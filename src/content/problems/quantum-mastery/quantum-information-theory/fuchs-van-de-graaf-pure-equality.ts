@@ -22,12 +22,12 @@ export const fuchsVanDeGraafPureEquality: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["own purification", "trivial purification", "purifies itself", "trivial B", "one-dimensional"],
+        phrases: ["own purification", "trivial purification", "purifies itself", "trivial B", "one-dimensional", "trivial reference", "reference is trivial", "reference system is trivial", "auxiliary is trivial", "auxiliary system is trivial", "trivial", "no environment", "not need a reference", "no reference", "purification is just the state", "purification is the state", "state itself", "fixed state on b", "nothing to trace out", "no partial trace needed", "nothing gets discarded", "dont need a reference"],
         missingFeedback:
           "Ask what the purifications used in the proof actually are when the states going in are already pure. Say what the reference system looks like in that case.",
       },
       {
-        phrases: ["contractivity", "contraction", "equality", "no partial trace needed", "nothing to trace out", "b is trivial", "no slack", "loses nothing", "tight"],
+        phrases: ["contractivity", "contraction", "equality", "no slack", "loses nothing", "tight", "nothing is lost", "no loss", "saturat", "not shrink", "keeps the distance", "same distance", "changes nothing", "cant shrink"],
         missingFeedback:
           "Say what a trivial auxiliary system does to the proof. There is exactly one lossy step in it, and it comes from discarding the auxiliary system. Ask how much gets discarded when that system has a single dimension.",
       },

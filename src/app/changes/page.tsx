@@ -9,7 +9,7 @@ import { longDate } from "@/lib/longDate";
 export const metadata: Metadata = buildPageMetadata({
   title: "Changes",
   description:
-    "New courses, lessons and simulators on StudyQuantum, by date.",
+    "New courses, lessons, simulators and corrections on StudyQuantum, by date.",
   path: "/changes",
 });
 
@@ -47,7 +47,7 @@ export default function ChangesPage() {
     <div className="wrap with-rail pb-28 max-[700px]:pb-16">
       <div>
         <h1 className="mt-6 min-[701px]:mt-13">Changes</h1>
-        <p className="lede mt-4.5 max-[700px]:mt-3">What has been added, newest first.</p>
+        <p className="lede mt-4.5 max-[700px]:mt-3">What has been added and corrected, newest first.</p>
         <p className="mt-2 text-t1">
           <a href="/feed.xml" className="inline-flex min-h-11 items-center underline underline-offset-4">
             RSS feed

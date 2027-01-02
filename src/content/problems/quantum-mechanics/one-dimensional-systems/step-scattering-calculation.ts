@@ -14,7 +14,7 @@ export const stepScatteringCalculation: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For $E = 8$ and step height $V_{0} = 2$ (natural units), find the reflection probability R.",
+    prompt: "For $E = 8$ and step height $V_{0} = 2$ (natural units, $\\hbar = m = 1$), find the reflection probability R.",
     inputHint: "a decimal, to 3 decimal places",
   },
   answer: {

@@ -11,7 +11,7 @@ const { bestEnergy } = minimizeGaussianTrialEnergy(grid, V, { widthMin: 0.2, wid
 export const badWidthGivesWorseBound: MultipleChoiceProblem = {
   meta: {
     slug: "bad-width-gives-worse-bound",
-    title: "A Poorly-Chosen Trial Width Gives a Worse Bound",
+    title: "A Trial Width of 3 Instead of 0.7",
     course: "approximation-methods",
     lesson: "quantum-mechanics/approximation-methods/the-variational-method",
     difficulty: "beginner",
@@ -22,7 +22,7 @@ export const badWidthGivesWorseBound: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: `A Gaussian trial with width $\\sigma=3$ (far from the optimum $\\sigma\\approx 0.7$) gives $\\langle H\\rangle\\approx ${badEnergy.toFixed(3)}$, compared to the optimized $\\langle H\\rangle\\approx ${bestEnergy.toFixed(3)}$. What does the variational theorem say about this?`,
+    prompt: `For the harmonic oscillator $(\\hbar = m = \\omega = 1)$, a Gaussian trial with width $\\sigma=3$ (far from the optimum $\\sigma\\approx 0.7$) gives $\\langle H\\rangle\\approx ${badEnergy.toFixed(3)}$, compared to the optimized $\\langle H\\rangle\\approx ${bestEnergy.toFixed(3)}$. What does the variational theorem say about this?`,
     options: [
       { id: "a", text: "Both are valid upper bounds on $E_{0} = 0.5$; the badly-chosen width just gives a looser (higher) bound" },
       { id: "b", text: "The $\\sigma = 3$ result must be wrong, since it sits nowhere near the exact answer" },

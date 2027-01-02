@@ -110,6 +110,8 @@ export function PredictPanel({
       <div
         role="radiogroup"
         {...named}
+        // The "Top" button keeps off these.
+        data-keep-clear=""
         className={
           pictures
             ? cn(
@@ -150,11 +152,19 @@ export function PredictPanel({
                 aria-label={option.spoken}
                 checked={choice === option.value}
                 disabled={revealed}
-                onChange={() => setChoice(option.value)}
+                onChange={() => {
+                  const first = choice === null;
+                  // The button appears with the first choice, on a phone
+                  // sometimes below the screen.
+                  flushSync(() => setChoice(option.value));
+                  if (first && window.matchMedia("(max-width: 700px)").matches) {
+                    button.current?.scrollIntoView({ block: "nearest" });
+                  }
+                }}
                 onKeyDown={handleKeyDown}
                 // Chrome counts what is under the sticky header as in view, so
                 // a keyboard user's option is scrolled clear of it. Not on a
-                // click, which must never move the page.
+                // click: taking focus must never move the page under a finger.
                 onFocus={(event) => {
                   if (event.target.matches(":focus-visible")) {
                     event.target.closest("label")?.scrollIntoView({ block: "nearest" });
@@ -172,7 +182,8 @@ export function PredictPanel({
         <button
           ref={button}
           type="submit"
-          className={cn("mt-6", revealed ? "btn-text" : "btn max-[700px]:w-full", after ? (revealed ? "scroll-mt-20" : "sticky bottom-4 z-10") : null)}
+          data-keep-clear=""
+          className={cn("mt-6 scroll-mb-4", revealed ? "btn-text" : "btn max-[700px]:w-full", after ? (revealed ? "scroll-mt-20" : "sticky bottom-4 z-10") : null)}
         >
           {revealed ? "Clear answer" : "Show answer"}
         </button>

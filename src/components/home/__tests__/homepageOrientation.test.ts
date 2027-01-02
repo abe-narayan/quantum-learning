@@ -50,6 +50,7 @@ const links = linksIn(markup);
 const ROUTES = new Set([
   "/about",
   "/learn",
+  "/try",
   ...COURSES.map((course) => `/courses/${course.slug}`),
   ...PILLARS.map((pillar) => PILLAR_VISUALS[pillar.slug].route),
   ...LESSON_METAS.map((lesson) => `/lessons/${lesson.slug}`),
@@ -63,7 +64,7 @@ describe("the homepage, as served", () => {
   });
 
   it("says what the site is, that it is free and that no account is needed", () => {
-    expect(text).toContain("Lessons and problems, from school algebra to research papers.");
+    expect(text).toContain("Lessons, problems and simulators, from school algebra to research papers.");
     expect(text).toContain("Free, with no ads. You don’t need an account.");
   });
 
@@ -74,18 +75,10 @@ describe("the homepage, as served", () => {
   });
 
   it.each([
-    [
-      "with email",
-      { RESEND_API_KEY: "r", EMAIL_FROM: "reader@example.com" },
-      "Free, with no ads. Make a free account to keep your progress on every device and get study emails, or start without one.",
-    ],
-    [
-      "without email",
-      { ACCOUNTS_PROVIDERS: "google", RESEND_API_KEY: "", EMAIL_FROM: "" },
-      "Free, with no ads. Make a free account to keep your progress on every device, or start without one.",
-    ],
-  ])("holds both last lines where there are accounts, %s", async (_, settings, invitation) => {
-    const html = await withAccounts(settings);
+    ["with email", { RESEND_API_KEY: "r", EMAIL_FROM: "reader@example.com" }],
+    ["without email", { ACCOUNTS_PROVIDERS: "google", RESEND_API_KEY: "", EMAIL_FROM: "" }],
+  ])("holds both last lines where there are accounts, %s", async (_, settings) => {
+    const html = await withAccounts(settings as Record<string, string>);
     const box = /<div class="[^"]*free[^"]*">(<script.*?<\/script>)<p class="([^"]*)">(.*?)<\/p><p class="([^"]*)">(.*?)<\/p><\/div>/s.exec(html);
     expect(box, "one box with the script and the two lines").not.toBeNull();
     const [, script, plainClass, plain, inviteClass, invite] = box!;
@@ -94,7 +87,9 @@ describe("the homepage, as served", () => {
     expect(plainClass).toContain("plain");
     expect(plain).toBe("Free, with no ads. You don’t need an account.");
     expect(inviteClass).toContain("invite");
-    expect(words(invite).replace(/ ,/g, ",")).toBe(invitation);
+    expect(words(invite).replace(/ ,/g, ",")).toBe(
+      "Free, with no ads, and no account needed. Make a free account to keep your progress on every device.",
+    );
     expect(linksIn(invite)).toEqual([{ href: "/account?next=/", words: "Make a free account" }]);
     expect(linksIn(html)[0].words).toBe("Start learning");
     expect(html.match(/Make a free account/g)).toHaveLength(1);
@@ -127,10 +122,16 @@ describe("the homepage, as served", () => {
     expect(text).toContain(`Needs only ${ENTRY_BAR_MATH}.`);
   });
 
+  it("offers the one-question page under the lesson, and one link to lesson 1 on its sheet", () => {
+    expect(links).toContainEqual({ href: "/try", words: "Guess what happens with three magnets in a row" });
+    const title = LESSON_METAS.find((lesson) => lesson.slug === START_LEARNING_SLUG)!.title;
+    expect(links.filter((link) => link.words === title)).toEqual([{ href: START_LEARNING_HREF, words: title }]);
+  });
+
   it("links only to pages that exist, apart from the first figure's source", () => {
     for (const { href } of links) {
       if (href.startsWith("https://physicstoday.aip.org/")) continue;
-      expect(ROUTES.has(href), `${href} is not a route this site builds`).toBe(true);
+      expect(ROUTES.has(href.split("#")[0]), `${href} is not a route this site builds`).toBe(true);
     }
   });
 
@@ -164,9 +165,11 @@ describe("the homepage, as served", () => {
     expect(links).toContainEqual({ href: "/learn", words: `All ${COURSES.length} courses` });
   });
 
-  it("says who makes it, and the page's footer says where to report a mistake", () => {
-    expect(text).toContain("Made by Abe, a high school student.");
-    expect(links.map((link) => link.href)).toContain("/about");
+  it("says how the answers are checked, and the page's footer says where to report a mistake", () => {
+    expect(text).toContain("Every numeric answer is recomputed by automated tests.");
+    // Who makes the site is on the About page only, by the owner's wish.
+    expect(text).not.toMatch(/\bAbe\b|high school/);
+    expect(links).toContainEqual({ href: "/about#verification", words: "How answers are checked" });
     const footer = linksIn(renderToStaticMarkup(createElement(Footer)));
     expect(footer).toContainEqual({ href: "/report", words: "Report a mistake" });
   });

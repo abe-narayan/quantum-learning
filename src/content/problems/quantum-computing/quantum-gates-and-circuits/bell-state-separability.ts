@@ -25,12 +25,12 @@ export const bellStateSeparability: ConceptualProblem = {
       // groups holding the verdict and the words "product state" graded the
       // question itself as a full answer. Both groups now ask for the argument.
       {
-        phrases: ["four equations", "system of equations", "all four", "coefficients must satisfy", "match coefficients", "matching coefficients", "comparing coefficients", "expand the product", "expanding the tensor product", "write out the four products", "determinant", "schmidt", "coefficient matrix", "matrix of coefficients"],
+        phrases: ["a0b1=0", "a1b0=0", "four equations", "system of equations", "all four", "coefficients must satisfy", "match coefficients", "matching coefficients", "comparing coefficients", "expand the product", "expanding the tensor product", "write out the four products", "determinant", "schmidt", "coefficient matrix", "matrix of coefficients", "multiply out", "multiplying out", "expand", "coefficient", "equation", "a0b1", "a1b0", "ac and bd", "00 and 11"],
         missingFeedback:
           "Do the algebra rather than describing it. Multiply out a general two-qubit product and set its coefficients against the Bell state's, then say what you are left holding.",
       },
       {
-        phrases: ["cross terms", "cross-term", "must vanish", "one of them must be zero", "one of the four must be zero", "forces one factor to vanish", "forces a zero", "contradiction", "no solution", "cannot all hold", "can not all hold", "cannot be satisfied", "no assignment", "kills one of the", "kills the", "does not vanish", "does not equal zero", "is not zero", "rank 2", "rank two", "two terms in the decomposition"],
+        phrases: ["cross terms", "cross-term", "must vanish", "one of them must be zero", "one of the four must be zero", "forces one factor to vanish", "forces a zero", "contradiction", "no solution", "cannot all hold", "can not all hold", "cannot be satisfied", "no assignment", "kills one of the", "kills the", "does not vanish", "does not equal zero", "is not zero", "rank 2", "rank two", "two terms in the decomposition", "impossible", "disappear", "also kills", "without also", "also give cross", "not 0"],
         missingFeedback:
           "You have the equations. Now finish the argument: say which two of them force one of the numbers to be zero, and what that does to the other two.",
       },

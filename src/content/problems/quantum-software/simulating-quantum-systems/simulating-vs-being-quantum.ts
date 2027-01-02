@@ -21,12 +21,17 @@ export const simulatingVsBeingQuantum: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["exact", "linear algebra", "not an approximation"],
+        phrases: ["exact", "linear algebra", "not an approximation", "isnt an approximation"],
         missingFeedback:
           "Deal with the mathematics first. Say what the simulation actually computes, and how faithful those numbers are.",
       },
       {
-        phrases: ["classical hardware", "substrate", "not physically a quantum device", "hardware is classical", "classical machine", "ordinary computer", "real qubits", "physical device", "physically a quantum computer"],
+        phrases: [
+          "classical", "substrate", "not physically a quantum device", "not real qubits", "real qubits",
+          "not a real quantum", "no actual quantum", "nothing is physically", "physical device",
+          "physically a quantum computer", "ordinary computer", "ordinary transistors", "normal computer",
+          "regular computer", "the hardware",
+        ],
         missingFeedback:
           "The numbers being right is half of it. The other half is what differs from a real quantum computer, given that the arithmetic does not.",
       },
@@ -52,7 +57,7 @@ export const simulatingVsBeingQuantum: ConceptualProblem = {
     finalAnswer: "The computed math is exact quantum mechanics; only the physical substrate (classical hardware, not real qubits) differs from an actual quantum computer.",
   },
   explanation: {
-    correctIdea: "This precisely separates two things often conflated: correctness of the computed result, and the physical means of computing it.",
+    correctIdea: "The mathematics is that of quantum mechanics and is computed exactly, apart from floating-point rounding. The machine doing it is an ordinary classical one, with nothing in superposition.",
     whyCorrect: "Nothing here is approximated: the amplitudes are those an ideal, noiseless device would have, to floating-point precision. What differs is the machinery producing them, which is why the simulator's answers are trustworthy while its cost curve is nothing like a device's.",
     whyWrong: ["Claiming simulation is 'not really' quantum mechanics because it is classical misses that the math is exact. Only the execution substrate differs, not the correctness of the result."],
   },

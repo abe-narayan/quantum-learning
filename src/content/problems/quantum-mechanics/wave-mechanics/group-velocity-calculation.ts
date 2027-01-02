@@ -25,6 +25,7 @@ export const groupVelocityCalculation: NumericProblem = {
     nearMisses: [
       { value: 8, feedback: "8 multiplies $p_{0}$ by $m$. A velocity comes from dividing momentum by mass." },
       { value: 0.5, feedback: "0.5 is $m/p_{0}$, the ratio inverted." },
+      { value: 1, feedback: "1 is $p_{0}/2m$, the phase velocity $\\omega/k$ of a single wave. The packet's envelope moves at $d\\omega/dk$, which is twice as large." },
     ],
   },
   hints: [

@@ -22,8 +22,8 @@ export const capstoneToolboxTrotterStepsT10: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A first-order Trotter step count for $H = A + B$ is $n = \\operatorname{ceil}(t^2\\Vert [A,B]\\Vert/(2\\epsilon))$. Take the 2-qubit Hamiltonian $H = Z\\otimes Z + X\\otimes I + I\\otimes X$ with $A = Z\\otimes Z$ and $B = X\\otimes I + I\\otimes X$, and use the Frobenius norm, $\\Vert [A,B]\\Vert = 4\\sqrt{2} \\approx 5.656854$ (never smaller than the spectral norm), as the capstone does. For $t = 10$ and target error $\\epsilon = 0.001$, what is the smallest integer number of Trotter steps $n$ needed?",
-    inputHint: "an integer; the exact integer is required",
+      "A first-order Trotter step count for $H = A + B$ is $n = \\operatorname{ceil}(t^2\\Vert [A,B]\\Vert/(2\\epsilon))$. Take the 2-qubit Hamiltonian $H = Z\\otimes Z + X\\otimes I + I\\otimes X$ with $A = Z\\otimes Z$ and $B = X\\otimes I + I\\otimes X$, and use the Frobenius norm, $\\Vert [A,B]\\Vert = 4\\sqrt{2} \\approx 5.656854$ (never smaller than the spectral norm), as the capstone does. For $t = 10$ and target error $\\epsilon = 0.001$, what number of Trotter steps $n$ does this formula give?",
+    inputHint: "an integer",
   },
   answer: {
     type: "numeric",
@@ -60,7 +60,7 @@ export const capstoneToolboxTrotterStepsT10: NumericProblem = {
     finalAnswer: `n = ${value.toLocaleString("en-US")}`,
   },
   explanation: {
-    correctIdea: "The first-order Trotter error bound scales quadratically in t: a concrete illustration of why QSVT-based simulation's linear-in-t scaling is an asymptotic improvement, not just a rebranding.",
+    correctIdea: "The first-order Trotter step bound grows as $t^2$, while the query count of QSVT-based simulation grows linearly in $t$. The difference is one of asymptotic scaling, and it widens as the evolution time gets longer.",
     whyCorrect: "Direct substitution into the first-order Trotter step formula, using the commutator norm of the A and B named in the prompt.",
     whyWrong: ["Forgetting to square t, or rounding down instead of up, gives a step count too small to satisfy the error bound. Forgetting the factor of 2 in the denominator doubles the count: that satisfies the bound but is not the smallest integer that does."],
   },

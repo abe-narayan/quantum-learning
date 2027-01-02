@@ -17,8 +17,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Quantum Channels: Kraus and Choi",
+  searchTitle: "Quantum Channels: Kraus Form and Choi Matrix",
   description:
-    "A proof that every channel has a Kraus form, using the Choi matrix.",
+    "A quantum channel is the rule for how a state changes, noise included. A proof that every channel has a Kraus form, using the Choi matrix.",
   course: "quantum-information-theory",
   module: "quantum-channels-kraus-and-choi",
   order: 3,
@@ -150,11 +151,11 @@ export const choiSpectrumFrames = [
 
 ## What makes a map a physical channel?
 
-Open Quantum Systems & Kraus Operators stated the
+The lesson [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) stated the
 <Term id="kraus-operators-cptp-maps">Kraus sum representation</Term>
 $\mathcal E(\rho)=\sum_kK_k\rho K_k^\dagger$ as *the* general form of a
 physically valid channel, without proving that every completely positive,
-trace-preserving map has one. The proof uses the
+trace-preserving (CPTP) map has one. The proof uses the
 **Choi–Jamiołkowski isomorphism**, which turns an entire *map* (an operator
 on operators) into a single ordinary matrix that you can diagonalize with
 ordinary linear algebra.
@@ -314,6 +315,15 @@ No Kraus family can be shorter than this one. Run the reshaping backwards on
 any family: its $J(\mathcal E)$ is a sum of one rank-one term
 $|v_k\rangle\langle v_k|$ per operator, so the rank of $J$ is at most the
 number of operators.
+
+Now the transpose from the opening, $T(\rho)=\rho^{\mathsf T}$ on one
+qubit. Its Choi matrix is
+$J(T)=\sum_{ij}|i\rangle\langle j|\otimes|j\rangle\langle i|$, which is the
+matrix that swaps the two qubits. Swapping leaves $|00\rangle$,
+$|11\rangle$ and $|01\rangle+|10\rangle$ as they are, with eigenvalue $1$,
+and turns $|01\rangle-|10\rangle$ into its negative, with eigenvalue $-1$.
+One eigenvalue is negative, so by Choi's theorem the transpose is not
+completely positive.
 
 ### Trace-preservation, restated on the Choi matrix
 

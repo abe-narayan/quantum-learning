@@ -14,7 +14,7 @@ export const finiteWellGroundStateCalculation: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For a finite well with half-width $a = 2$ and depth $V_{0} = 3$ (natural units), find the ground-state energy E (relative to $V = 0$ outside).",
+    prompt: "For a finite well with half-width $a = 2$ and depth $V_{0} = 3$ (natural units, $\\hbar = m = 1$), find the ground-state energy E (relative to $V = 0$ outside).",
     inputHint: "a negative decimal, to 3 decimal places",
   },
   answer: {
@@ -41,7 +41,7 @@ export const finiteWellGroundStateCalculation: NumericProblem = {
     finalAnswer: "$E \\approx -2.7882$",
   },
   explanation: {
-    correctIdea: "This is a numerical result; no closed-form shortcut exists.",
+    correctIdea: "The ground state sits at about $-2.79$, some $0.21$ above the floor at $-3$. No formula gives it, so the condition is solved numerically.",
     whyCorrect: "Bisecting the quantization condition on the first tangent branch gives $k \\approx 0.6509$, and the energy follows from $E = k^{2}/2 - V_{0}$.",
     whyWrong: ["Using the infinite-well formula instead ($E_1 = \\pi^2/(2(2a)^2) \\approx 0.308$, ignoring $V_0$ entirely) confuses the two systems. The finite well requires the transcendental equation, not the infinite well's closed form."],
   },

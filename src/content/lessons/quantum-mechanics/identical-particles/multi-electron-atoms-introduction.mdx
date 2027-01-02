@@ -43,6 +43,7 @@ export const realAtomLevels = [
 
 export const lessonMeta = {
   title: "Multi-Electron Atoms (Introduction)",
+  searchTitle: "Why Electron Shells Hold 2, 8 and 18",
   description:
     "Why the shells of an atom hold 2, 8 and 18 electrons, and why they fill in a different order.",
   course: "identical-particles",
@@ -64,8 +65,10 @@ Why does the periodic table have the shape it does: two elements in the first ro
 
 ## Orbital counting and the exclusion principle
 
-Hydrogen Energy Levels counted $n^2$ degenerate spatial orbitals in shell
-$n$, and [The Pauli Exclusion Principle](/lessons/quantum-mechanics/identical-particles/the-pauli-exclusion-principle) showed that each complete
+In Hydrogen Energy Levels we counted $n^2$ degenerate spatial orbitals in
+shell $n$, and in
+[The Pauli Exclusion Principle](/lessons/quantum-mechanics/identical-particles/the-pauli-exclusion-principle)
+we saw that each complete
 single-particle state, spatial orbital *and* spin together, admits at most
 one electron. Neither result mentions chemistry. Their product is $2n^2$,
 which gives $2, 8, 18, 32$: every row length the periodic table uses,
@@ -95,8 +98,8 @@ row later than a shell count alone would put it, and $32$ two rows later.
 Shell $n$ has $n^2$ distinct spatial orbitals (Hydrogen Energy Levels'
 degeneracy count: $\sum_{l=0}^{n-1}(2l+1)=n^2$). Each spatial orbital,
 by <Term id="pauli-exclusion-principle">exclusion</Term>, can hold at most 2 electrons, one spin-up, one spin-down
-(these count as different complete single-particle states, as The Pauli
-Exclusion Principle established). So shell $n$ holds at most:
+(these count as different complete single-particle states, as shown in The
+Pauli Exclusion Principle). So shell $n$ holds at most:
 
 <LabeledEquation labels={[
   { term: "t-ip-spin", symbol: "2", text: "spin up and spin down", narrow: "two spins", side: "above" },
@@ -110,7 +113,7 @@ $$
 </LabeledEquation>
 
 Within a shell, chemists split the $n^2$ orbitals by $l$ into
-**subshells** labeled s, p, d ($l=0,1,2$), each holding $2(2l+1)$
+**subshells** labeled s, p, d, f ($l=0,1,2,3$), each holding $2(2l+1)$
 electrons; the shell totals below are just those pieces added up.
 $n=1$: $2(1)^2=2$ electrons, filling 1s. $n=2$: $2(2)^2=8$, filling 2s
 and 2p together. $n=3$: $2(3)^2=18$, and this is where filling order
@@ -134,13 +137,14 @@ the explanation, when it came, was this counting of orbitals and spins.
 
 ### Which hydrogen results still hold
 
-The orbital *shapes* and *degeneracy counts* used above carry over directly
-from Hydrogen Energy Levels and Orbitals & Quantum Numbers. Hydrogen's
+The angular *shapes* of the orbitals and the *number* of them, $2l+1$ for each
+$l$, carry over directly from Hydrogen Energy Levels and Orbitals & Quantum
+Numbers, so shell $n$ still has $n^2$ orbitals. Hydrogen's
 exact $l$-independence of energy, the special result for the pure $1/r$
 potential, does not. It breaks down in a multi-electron atom, because each
 electron now also feels the other electrons' repulsion on top of the
-nucleus's attraction. This repulsion moves the effective potential away from
-a pure $1/r$ form and makes it depend on $l$ (a $2s$ electron penetrates closer to the nucleus than a $2p$
+nucleus's attraction. This repulsion moves the potential each electron feels away
+from a pure $1/r$ form, so the energy now depends on $l$ as well as $n$ (a $2s$ electron penetrates closer to the nucleus than a $2p$
 electron of the same $n$, so it feels the nuclear attraction more
 directly, while the $2p$ is "screened" more by inner electrons).
 
@@ -235,7 +239,10 @@ spends more time near the nucleus, sees less shielding from the inner
 electrons, and drops below the hydrogen value; 3d, which is held away from
 the nucleus by its own angular momentum barrier, is shielded most and drops
 least. The ordering rearranges far enough that 4s ends up below 3d and fills
-first, despite the larger $n$. In the diagram below, follow the 4s line down
+first, despite the larger $n$. This order holds in potassium and calcium. The
+two levels are very close, and from scandium on $3d$ is generally taken to lie
+lower, although the neutral atoms still keep electrons in $4s$ (practice
+question 4). In the diagram below, follow the 4s line down
 as it crosses 3d.
 
 <ScreeningShift
@@ -320,16 +327,14 @@ only as an approximate starting basis.
    it has are held too tightly to share or give up easily, and an extra one
    would have to start a new shell much further out.
 
-   Neon is also the last element for which the simple counting holds without
-   qualification. Its row length and its shell capacity agree because the
+   Neon also closes the last row whose length equals its shell's capacity. Its row length and its shell capacity agree because the
    $n=2$ shell happens to finish before filling moves on. From $n=3$
    onward they part company permanently.
 
    </details>
 
 3. Why can't the shell-filling picture developed here be used to compute
-   an *exact* ground-state energy for a multi-electron atom, even though it
-   correctly predicts electron configurations?
+   an *exact* ground-state energy for a multi-electron atom, even though it predicts most electron configurations correctly?
 
    <details className="answer-reveal">
    <summary>Answer</summary>

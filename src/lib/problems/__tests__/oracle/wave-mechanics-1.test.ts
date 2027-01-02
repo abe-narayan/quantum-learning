@@ -19,6 +19,12 @@ function expectStored(slug: string, recomputed: number) {
   expect(Math.abs(problem.answer.value - recomputed)).toBeLessThanOrEqual(problem.answer.tolerance ?? 0);
 }
 
+/** For a whole-number answer, which is graded exactly: the numerical estimate lands on it. */
+function expectStoredCount(slug: string, estimate: number) {
+  expect(estimate).toBeCloseTo(Math.round(estimate), 3);
+  expectStored(slug, Math.round(estimate));
+}
+
 /** Trapezoidal integral of f over [a, b]. */
 function integrate(f: (x: number) => number, a: number, b: number, steps = 4000): number {
   const h = (b - a) / steps;
@@ -165,7 +171,7 @@ describe("oracle: wave-mechanics-1 numeric problems", () => {
       return samples.filter((value, i) => i > 0 && value * samples[i - 1] < 0).length;
     };
     const n = Array.from({ length: 20 }, (_, i) => i + 1).find((m) => signChanges(m) === 6)!;
-    expectStored("infinite-well-node-count", boxLevel(n, 1) / boxLevel(1, 1));
+    expectStoredCount("infinite-well-node-count", boxLevel(n, 1) / boxLevel(1, 1));
   });
 
   it("mean-position-tophat", () => {
@@ -190,7 +196,7 @@ describe("oracle: wave-mechanics-1 numeric problems", () => {
     const symmetric = (dt: number) =>
       multiply(multiply(propagator(0, 1, dt / 2), propagator(1, 0, dt)), propagator(0, 1, dt / 2));
     expect(splittingOrder(naive)).toBeCloseTo(2, 2);
-    expectStored("trotter-error-order", splittingOrder(symmetric));
+    expectStoredCount("trotter-error-order", splittingOrder(symmetric));
   });
 
   it("uncertainty-product-gaussian", () => {

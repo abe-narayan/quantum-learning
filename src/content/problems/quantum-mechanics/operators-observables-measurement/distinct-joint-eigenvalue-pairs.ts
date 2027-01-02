@@ -20,7 +20,7 @@ export const distinctJointEigenvaluePairs: NumericProblem = {
   answer: {
     type: "numeric",
     value: 3,
-    tolerance: 0.001,
+    tolerance: 0,
     incorrectFeedback: "List the (N,M) pair for each basis state and count how many distinct pairs appear. If you counted N's eigenvalues alone, you missed that the joint pair resolves N's degeneracy.",
     nearMisses: [
       { value: 2, feedback: "2 counts N's distinct eigenvalues, 1 and 2. The joint pair adds M's value, which separates the two states that share $N = 1$." },

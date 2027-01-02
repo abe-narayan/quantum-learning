@@ -26,7 +26,7 @@ export const cnotReversedControlTarget: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "What is $\\text{CNOT}(\\text{control}=1,\\text{target}=0)$ applied to $|01\\rangle$?",
+    prompt: "What is $\\text{CNOT}(\\text{control}=1,\\text{target}=0)$ applied to $|01\\rangle$? Qubit 0 is the left digit.",
     options: [
       { id: "a", text: `$${ketLatex(correct)}$` },
       { id: "b", text: `$${ketLatex(unaffected)}$` },

@@ -26,7 +26,7 @@ export const bbbvScopeMultipleChoice: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "This overreaches: BBBV's bound is specific to the black-box query model. Concrete NP-complete instances are structured, not black boxes, so the bound doesn't transfer; NP ⊆ BQP remains open, just as widely disbelieved as P=NP.",
+      b: "This overreaches: BBBV's bound is specific to the black-box query model. Concrete NP-complete instances are structured, not black boxes, so the bound doesn't transfer; NP ⊆ BQP remains open, and most researchers expect it to be false.",
       c: "Building an oracle out of a formula and then querying it is one strategy, and the bound does constrain that strategy. It says nothing about an algorithm that reads the clauses directly instead of hiding them behind a query interface, which is what makes the structured case open.",
       d: "BBBV's hybrid-method proof bounds the query count of every quantum algorithm, not of one circuit. That is what makes it a lower bound rather than a property of a particular implementation.",
     },

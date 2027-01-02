@@ -27,7 +27,7 @@ export const constructiveInterferenceAmplitudeSum: NumericProblem = {
     type: "numeric",
     value: combinedProbability,
     tolerance: 0.01,
-    incorrectFeedback: "Add the amplitudes before squaring; do not add the individual probabilities. If you answered 0.5, you used the classical rule of summing probabilities. Squaring the summed amplitude gives a larger number than that sum.",
+    incorrectFeedback: "Add the two amplitudes first, then square the total. Do not square each one and then add.",
     nearMisses: [
       { value: 0.5, feedback: "0.5 is the sum of the two individual probabilities, 1/4 + 1/4, the classical rule. Amplitudes are added first and squared afterwards, which is what produces interference." },
       { value: 0.25, feedback: "0.25 is what one path alone gives. The question asks what happens when both are present before the squaring." },

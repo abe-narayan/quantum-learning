@@ -12,8 +12,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Orbitals & Quantum Numbers",
+  searchTitle: "Hydrogen Orbitals and Quantum Numbers",
   description:
-    "The 1s, 2s and 2p states of hydrogen in three dimensions, built from their radial and angular parts.",
+    "A hydrogen orbital is an electron wavefunction labeled n, l and m. The radial wavefunctions of 1s, 2s and 2p, and orbital shapes in 3D.",
   course: "the-hydrogen-atom",
   module: "orbitals-and-quantum-numbers",
   order: 1,
@@ -56,23 +57,13 @@ $$
 
 Every allowed $(n,l,m)$ triple names one orbital. "2p" means $n=2,l=1$
 (with $m=-1,0,1$ giving three degenerate 2p orbitals); "1s" means
-$n=1,l=0,m=0$, the only orbital allowed at $n=1$. When an atom drops from one
+$n=1,l=0,m=0$, the only orbital allowed at $n=1$. Hydrogen has infinitely many orbitals, because $n$ has no largest value. Each
+$n$ has $n^2$ of them, since every $l$ from $0$ to $n-1$ brings $2l+1$ values of
+$m$. At $n=2$ that is $1+3=4$: the 2s orbital and the three 2p orbitals. The
+electron's spin has two states, so each level has $2n^2$ states in all. In the
+ground state, hydrogen's one electron is in the 1s orbital. When an atom drops from one
 $n$ to a lower one it gives off the energy difference as light, and you can see
 that light in a hydrogen discharge tube.
-
-<ExternalFigure
-  src="/images/photos/hydrogen-discharge-tube.webp"
-  width={1280}
-  height={427}
-  alt="A long glass tube glowing against black, pink-violet in the narrow middle and blue toward the two ends"
-  caption="Hydrogen glowing in a discharge tube. Its spectral lines are light given off as electrons fall between energy levels labeled by the principal quantum number n."
-  title="Hydrogen discharge tube"
-  credit="Alchemist-hp / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Hydrogen_discharge_tube.jpg"
-  license="Free Art License"
-  licenseUrl="https://artlibre.org/licence/lal/en/"
-  changes="resized"
-/>
 
 The three radial functions this lesson uses, with $r$ measured in Bohr
 radii ($a_0=1$), are
@@ -147,8 +138,8 @@ again, because the $(2-r)$ factor in $R_{20}$ changes sign at $r=2$. It
 leaves 2s with two humps, a small one inside the node and a larger one
 outside. In general $R_{nl}$ has $n-l-1$ radial nodes, which gives $0$ for
 1s, $0$ for 2p, and $1$ for 2s. 2s and 2p have different node counts and the
-same energy, a degeneracy Hydrogen Energy Levels traced to the exact $1/r$
-form of the potential.
+same energy, a degeneracy that we traced, in Hydrogen Energy Levels, to the
+exact $1/r$ form of the potential.
 
 ## Why s orbitals are round and p orbitals point
 
@@ -180,6 +171,65 @@ $$
 
 The radial integral is $1$ (the 1s integral above) and so is the angular one
 (checked in Angular Momentum & Spin).
+
+## ⟨r⟩, ⟨1/r⟩ and ⟨1/r²⟩ for hydrogen
+
+The expectation value of a function of $r$ alone is an average over the radial
+distribution, because the angular integral is $1$:
+
+$$
+\langle f(r)\rangle=\int_0^\infty f(r)\,|R_{nl}(r)|^2\,r^2\,dr
+$$
+
+For 1s, with $a_0=1$, $|R_{10}|^2=4e^{-2r}$. The three averages follow from
+$\int_0^\infty r^k e^{-2r}\,dr=k!/2^{k+1}$:
+
+$$
+\begin{aligned}
+\langle r\rangle &= 4\int_0^\infty r^3e^{-2r}\,dr = 4\cdot\frac38 = \frac32 \\
+\left\langle\frac1r\right\rangle &= 4\int_0^\infty r\,e^{-2r}\,dr = 4\cdot\frac14 = 1 \\
+\left\langle\frac1{r^2}\right\rangle &= 4\int_0^\infty e^{-2r}\,dr = 4\cdot\frac12 = 2
+\end{aligned}
+$$
+
+With the units restored these are $\tfrac32a_0$, $1/a_0$ and $2/a_0^2$. The
+average radius $\tfrac32a_0$ is larger than the most probable radius $a_0$,
+because the distribution has a long tail at large $r$. And
+$\langle1/r\rangle$ is not $1/\langle r\rangle$, which would be $2/(3a_0)$.
+
+For any $n$ and $l$ the averages are as follows, quoted here without
+derivation:
+
+$$
+\begin{aligned}
+\langle r\rangle &= \frac{a_0}{2}\,\big[3n^2-l(l+1)\big] \\
+\left\langle\frac1r\right\rangle &= \frac{1}{n^2a_0} \\
+\left\langle\frac1{r^2}\right\rangle &= \frac{1}{n^3\left(l+\tfrac12\right)a_0^2}
+\end{aligned}
+$$
+
+None of them depends on $m$. For the three radial functions of this lesson they
+give:
+
+| State | $\langle r\rangle$ | $\langle 1/r\rangle$ | $\langle 1/r^2\rangle$ |
+|---|---|---|---|
+| 1s | $\tfrac32a_0$ | $1/a_0$ | $2/a_0^2$ |
+| 2s | $6a_0$ | $1/(4a_0)$ | $1/(4a_0^2)$ |
+| 2p | $5a_0$ | $1/(4a_0)$ | $1/(12a_0^2)$ |
+
+2s and 2p share $\langle1/r\rangle$, which depends on $n$ alone, as the energy
+does. They differ in $\langle1/r^2\rangle$, which gives more weight to small
+$r$: $R_{20}$ is nonzero at the nucleus, while $R_{21}$ vanishes there.
+
+The potential energy is $V=-e^2/(4\pi\epsilon_0r)$, so its average needs
+$\langle1/r\rangle$. With $e^2/(4\pi\epsilon_0a_0)=27.2\text{ eV}$,
+
+$$
+\langle V\rangle=-\frac{27.2\text{ eV}}{n^2}
+$$
+
+which is twice $E_n=-13.6\text{ eV}/n^2$. The average kinetic energy is the
+difference $E_n-\langle V\rangle=+13.6\text{ eV}/n^2$.
 
 ## Radial density against radial distribution
 

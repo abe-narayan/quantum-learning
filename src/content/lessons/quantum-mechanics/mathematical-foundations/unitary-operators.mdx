@@ -52,6 +52,7 @@ export const hadamardE2 = applyRealMatrix(HADAMARD, 0, 1);
 
 export const lessonMeta = {
   title: "Unitary Operators",
+  searchTitle: "Unitary Operators: Why Gates Are Unitary",
   description:
     "The operators that preserve inner products, and why every quantum gate has to be one.",
   course: "mathematical-foundations",
@@ -84,6 +85,7 @@ export const lessonMeta = {
 ## Keeping total probability at one
 
 Total probability is tied to the <Term id="quantum-state">quantum state</Term>'s norm, as
+the lesson
 Probability and Quantum States makes precise. A
 <Term id="normalization">normalized</Term> state therefore has to *stay* normalized as it
 evolves or gets transformed, or probability would leak away or overshoot
@@ -249,6 +251,16 @@ total gate error rather than of non-unitarity alone.
 is unitary, and contrast it with $S=\begin{pmatrix}1&0\\0&i\end{pmatrix}$
 from [Hermitian Operators](/lessons/quantum-mechanics/mathematical-foundations/hermitian-operators) (shown there to be non-Hermitian).**
 
+$H$ is real and symmetric, so $H^\dagger=H$. Compute $H^2$:
+
+$$
+H^2 = \frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix} = \frac12\begin{pmatrix}2&0\\0&2\end{pmatrix} = I
+$$
+
+So $H^\dagger H = H\cdot H = I$: unitary. (Since $H=H^\dagger$ here, $H$
+is also Hermitian. A matrix can be both, though that is special, because
+it forces $H^2=I$.)
+
 <PredictBeforeReveal
   question="S is not Hermitian (shown in the Hermitian Operators lesson). Does that mean S also fails to be unitary?"
   options={[
@@ -257,28 +269,8 @@ from [Hermitian Operators](/lessons/quantum-mechanics/mathematical-foundations/h
     { label: "Can't tell without computing $S^{\\dagger} S$", value: "unsure" },
   ]}
   correctValue="unitary"
-  explanation="$S$ is unitary despite not being Hermitian. The two properties are independent, and the computation below confirms $S^{\dagger} S = I$ directly. A matrix can fail one condition and satisfy the other; there's no implication either way."
+  explanation="$S$ is unitary despite not being Hermitian: $S^{\dagger} S = \mathrm{diag}(1,\,-i\cdot i) = I$. The two properties are independent, with no implication either way; the matrix under Common mistakes below shows that the reverse fails too."
 />
-
-  <details className="answer-reveal">
-  <summary>Answer</summary>
-
-  $H$ is real and symmetric, so $H^\dagger=H$. Compute $H^2$:
-
-  $$
-  H^2 = \frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix} = \frac12\begin{pmatrix}2&0\\0&2\end{pmatrix} = I
-  $$
-
-  So $H^\dagger H = H\cdot H = I$: unitary. (Since $H=H^\dagger$ here, $H$
-  is also Hermitian. A matrix can be both, though that is special, because
-  it forces $H^2=I$.)
-
-  For $S$: $S^\dagger S = \begin{pmatrix}1&0\\0&-i\end{pmatrix}\begin{pmatrix}1&0\\0&i\end{pmatrix} = \begin{pmatrix}1&0\\0&-i\cdot i\end{pmatrix} = \begin{pmatrix}1&0\\0&1\end{pmatrix}=I$.
-  **$S$ is unitary**, even though the Hermitian Operators lesson showed it is **not
-  Hermitian**. So unitarity does not imply Hermiticity, and the matrix under
-  Common mistakes below shows that the reverse fails too.
-
-  </details>
 
 <InteractiveSection title="Check $U^{\dagger} U$ for two gates" description="Switch between the Hadamard gate and the S gate and check $U^{\dagger} U$ directly. Only one of the two is Hermitian: H is real and symmetric, while S is not Hermitian, as the Hermitian Operators lesson showed. Compare the two products entry by entry.">
   <MatrixGridExplorer

@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const synthesisHermitianAndUnitary: MultipleChoiceProblem = {
   meta: {
     slug: "synthesis-hermitian-and-unitary",
-    title: "Synthesis: Real, Symmetric, and Its Own Inverse",
+    title: "Real, Symmetric, and Its Own Inverse",
     course: "mathematical-foundations",
     lesson: "quantum-mechanics/mathematical-foundations/mathematical-foundations-challenge",
     difficulty: "intermediate",
@@ -49,7 +49,7 @@ export const synthesisHermitianAndUnitary: MultipleChoiceProblem = {
     finalAnswer: "$M$ must be both Hermitian and unitary.",
   },
   explanation: {
-    correctIdea: "Combining the Hermitian Operators and Unitary Operators lessons: real+symmetric gives Hermitian, and $M^{2} = I$ combined with Hermiticity gives unitary too.",
+    correctIdea: "A real symmetric matrix is Hermitian, and $M^{2} = I$ then makes it unitary as well.",
     whyCorrect: "$M^{\\dagger} = M^{T} = M$ gives Hermitian, and then $M^{\\dagger} M = M^{2} = I$ gives unitary. Pauli-X is the standard concrete example satisfying all the given conditions.",
     whyWrong: [
       { optionId: "b", text: "Pauli-X is real, symmetric and squares to I without being the identity." },

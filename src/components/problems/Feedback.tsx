@@ -70,13 +70,14 @@ export function Feedback({
   const panel = verdict ? (
     <div key={submissionId}>
       <p ref={resultRef} tabIndex={-1} className="flex items-center gap-3 text-t4 leading-tight font-semibold">
-        <VerdictMark status={verdict.status} />
+        {/* A phrase that was not found is not a wrong answer: no cross. */}
+        {verdict.heading && verdict.status !== "correct" ? null : <VerdictMark status={verdict.status} />}
         {word}
       </p>
       <p className="mt-2.5 font-serif text-t3 leading-[1.5] text-pretty wrap-anywhere">
         {runs ? <RenderedScrollableMathText runs={runs} /> : curlQuotes(verdict.message)}
       </p>
-      {verdict.note ? <p className="mt-2 font-serif text-t2 text-ink-2">{verdict.note}</p> : null}
+      {verdict.note ? <p className="mt-2 font-serif text-t2 text-pretty wrap-anywhere text-ink-2">{verdict.note}</p> : null}
     </div>
   ) : null;
 
@@ -92,7 +93,7 @@ export function Feedback({
         ) : (
           (panel ??
           (result ? (
-            <p key={submissionId} id={errorId} className="mt-5 font-medium text-pretty">
+            <p key={submissionId} id={errorId} className="mt-5 font-medium text-pretty wrap-anywhere">
               {result.message}
             </p>
           ) : null))

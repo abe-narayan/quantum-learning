@@ -47,7 +47,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Applications: Eigenvalues and Linear Systems",
-    "description": "How the QSVT inverts a matrix approximately, and what the state it prepares can and can't tell you.",
+    "searchTitle": "HHL Algorithm: Linear Systems with QSVT",
+    "description": "HHL prepares a quantum state proportional to the solution of a linear system. How QSVT does it, and what you can read from that state.",
     "course": "algorithmic-frontiers",
     "module": "applications-eigenvalues-and-linear-systems",
     "order": 5,
@@ -71,7 +72,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Block Encodings and Linear Combinations of Unitaries",
-    "description": "How to put a matrix that isn't unitary inside a larger circuit that is.",
+    "searchTitle": "Block Encoding and LCU in Quantum Computing",
+    "description": "A block encoding is a larger unitary with your matrix, scaled if needed, in one corner. How LCU builds one, worked by hand for (X+Z)/2.",
     "course": "algorithmic-frontiers",
     "module": "block-encodings-and-linear-combinations-of-unitaries",
     "order": 1,
@@ -95,7 +97,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: The Toolbox That Ate Quantum Algorithms",
-    "description": "Grover's algorithm, amplitude estimation, Hamiltonian simulation and linear systems, written with one construction.",
+    "searchTitle": "Unifying Quantum Algorithms with QSVT",
+    "description": "QSVT writes Grover search, amplitude estimation, Hamiltonian simulation and linear systems as one kind of circuit. What is still hard.",
     "course": "algorithmic-frontiers",
     "module": "capstone-the-toolbox-that-ate-quantum-algorithms",
     "order": 6,
@@ -144,7 +147,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Quantum Singular Value Transformation",
-    "description": "Quantum signal processing applied to all the singular values of a matrix at once.",
+    "searchTitle": "Quantum Singular Value Transformation (QSVT)",
+    "description": "QSVT applies a polynomial to every singular value of a matrix stored inside a larger circuit. How it works, and three algorithms it covers.",
     "course": "algorithmic-frontiers",
     "module": "the-quantum-singular-value-transformation",
     "order": 3,
@@ -172,7 +176,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: Resource Estimation for a Real Algorithm",
-    "description": "From code distance, magic states and lattice surgery to a physical-qubit count for one small circuit.",
+    "searchTitle": "Quantum Resource Estimation, Step by Step",
+    "description": "Resource estimation counts the physical qubits a circuit needs to run reliably. Done for one small circuit, from error budget to total.",
     "course": "fault-tolerance-frontiers",
     "module": "capstone-resource-estimation-for-a-real-algorithm",
     "order": 6,
@@ -202,7 +207,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Decoding Surface Codes",
-    "description": "Matching flagged stabilizers in pairs to guess the error, worked by hand until it succeeds and until it fails.",
+    "searchTitle": "Surface Code Decoding with Matching (MWPM)",
+    "description": "A decoder picks a correction from the checks that flagged. Minimum-weight perfect matching by hand, with a case where it can fail.",
     "course": "fault-tolerance-frontiers",
     "module": "decoding-surface-codes",
     "order": 2,
@@ -230,6 +236,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Lattice Surgery",
+    "searchTitle": "Lattice Surgery: CNOT on Surface Codes",
     "description": "How merging and splitting two surface-code patches gives a logical CNOT.",
     "course": "fault-tolerance-frontiers",
     "module": "lattice-surgery",
@@ -258,6 +265,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Magic States and Distillation",
+    "searchTitle": "Magic State Distillation and the T Gate",
     "description": "Why fault-tolerant T gates need specially prepared states, and the 15-to-1 protocol that cleans them up.",
     "course": "fault-tolerance-frontiers",
     "module": "magic-states-and-distillation",
@@ -270,7 +278,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
       "apex/fault-tolerance-frontiers/lattice-surgery"
     ],
     "objectives": [
-      "State the Gottesman-Knill theorem precisely: circuits built only from Clifford gates (H, S, CNOT) and Pauli measurements can be efficiently simulated classically, so Clifford gates alone are not universal for quantum computation, however fault-tolerantly you implement them",
+      "State the Gottesman-Knill theorem precisely: circuits that start from computational-basis states and use only Clifford gates (H, S, CNOT) and Pauli measurements can be efficiently simulated classically, so Clifford gates alone are not universal for quantum computation, however fault-tolerantly you implement them",
       "Explain why the surface code admits fault-tolerant Clifford operations (CNOT via lattice surgery, S and H by less direct routes) but not a fault-tolerant transversal T gate, and state precisely what the Eastin-Knill no-go theorem does and does not forbid",
       "Describe magic-state injection and distillation: preparing many noisy copies of a 'magic state' (e.g. the $T$-state $|T\\rangle = (|0\\rangle + e^{i\\pi/4}|1\\rangle)/\\sqrt{2}$) and using a Clifford-only circuit plus post-selection to purify fewer, higher-fidelity copies, exponentially suppressing error with each distillation round"
     ],
@@ -284,7 +292,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Surface Codes in Depth",
-    "description": "One distance-3 patch built by hand: its qubits, its stabilizers and both logical operators.",
+    "searchTitle": "Distance-3 Surface Code and Its Stabilizers",
+    "description": "A surface code stores a logical qubit in a grid of physical qubits. An unrotated distance-3 patch, with its checks and logical operators.",
     "course": "fault-tolerance-frontiers",
     "module": "surface-codes-in-depth",
     "order": 1,
@@ -295,9 +304,9 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
       "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction"
     ],
     "objectives": [
-      "Construct the surface code's 2D qubit lattice explicitly: data qubits on edges (or vertices, pick one standard convention and be consistent), X-type stabilizers on vertices/plaquettes and Z-type stabilizers on the dual lattice, and verify a small patch's stabilizers all commute",
+      "Construct the surface code's 2D qubit lattice explicitly: data qubits on edges, $Z$-type stabilizers on vertices and $X$-type stabilizers on faces, and verify that a small patch's stabilizers all commute",
       "Identify the code's logical X and Z operators as strings of Pauli operators running between opposite boundaries, and explain why the code distance equals the minimum such string length",
-      "Compute the exact number of physical qubits, stabilizer generators, and logical qubits for a small dxd surface-code patch, and state the general d-dependence"
+      "Compute the exact number of data qubits, stabilizer generators and logical qubits for a small surface-code patch, and state how each depends on the distance $d$"
     ],
     "related": [
       {
@@ -313,7 +322,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Threshold Theorem",
-    "description": "Below a constant physical error rate, more encoding makes logical errors as rare as you like, at polylogarithmic cost.",
+    "searchTitle": "The Quantum Threshold Theorem",
+    "description": "Below a certain error rate per gate, error correction can make a long quantum computation as reliable as you like. Shown by concatenation.",
     "course": "fault-tolerance-frontiers",
     "module": "the-threshold-theorem",
     "order": 5,
@@ -342,6 +352,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: What We Know and Don't",
+    "searchTitle": "Quantum Complexity: Proven, Conjectured, Open",
     "description": "What quantum complexity theory has proven, what it conjectures and what is still open.",
     "course": "quantum-complexity-theory",
     "module": "capstone-what-we-know-and-dont",
@@ -368,7 +379,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Complexity Classes: P, NP, and BQP",
-    "description": "Where BQP sits among P, NP and PSPACE, and which of those relations are proven.",
+    "searchTitle": "P, NP and BQP: Definitions and Relations",
+    "description": "BQP is the class of decision problems a quantum computer solves efficiently with a small error. Where it sits among P, NP and PSPACE.",
     "course": "quantum-complexity-theory",
     "module": "complexity-classes-p-np-and-bqp",
     "order": 1,
@@ -393,7 +405,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "QMA and Quantum Verification",
-    "description": "The quantum version of NP, where the proof handed to the verifier is a quantum state.",
+    "searchTitle": "QMA Complexity Class and Quantum Verification",
+    "description": "QMA is the quantum version of NP: a quantum computer checks a proof that is a quantum state. Why it contains NP and lies inside PSPACE.",
     "course": "quantum-complexity-theory",
     "module": "qma-and-quantum-verification",
     "order": 2,
@@ -404,7 +417,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     ],
     "objectives": [
       "Define QMA precisely: decision problems where a yes instance has a polynomial-size quantum state (the 'quantum witness') that a polynomial-time quantum verifier circuit accepts with probability $\\ge 2/3$, while every witness for a NO instance is accepted with probability $\\le 1/3$",
-      "Explain the amplitude/soundness-completeness gap and why it can be amplified (via parallel repetition, with care taken over how many repetitions are needed and why naive intuition about independent trials needs adjustment for quantum witnesses)",
+      "Explain the completeness-soundness gap and why it can be amplified (via parallel repetition, with care taken over how many repetitions are needed and why naive intuition about independent trials needs adjustment for quantum witnesses)",
       "State the known containment $\\mathsf{NP}\\subseteq\\mathsf{QMA}\\subseteq\\mathsf{PSPACE}$, and explain conceptually why a quantum witness could plausibly be more powerful than a classical NP witness for some problems"
     ],
     "related": [
@@ -417,6 +430,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Query Complexity and Lower Bounds",
+    "searchTitle": "Grover's Algorithm Is Optimal: Lower Bounds",
     "description": "Two ways to prove that no quantum algorithm searches faster than Grover's: adversaries and polynomials.",
     "course": "quantum-complexity-theory",
     "module": "query-complexity-and-lower-bounds",
@@ -441,6 +455,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Local Hamiltonian Problem",
+    "searchTitle": "The Local Hamiltonian Problem Is QMA-Complete",
     "description": "Finding a ground-state energy as a decision problem, and why it is as hard as anything in QMA.",
     "course": "quantum-complexity-theory",
     "module": "the-local-hamiltonian-problem",
@@ -470,6 +485,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: The Quantum Computing Landscape Today",
+    "searchTitle": "The State of Quantum Computing",
     "description": "From the postulates to the research frontier: what has been proven, what has good evidence and what is open.",
     "course": "research-methods-and-synthesis",
     "module": "capstone-the-quantum-computing-landscape-today",
@@ -495,6 +511,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Distinguishing Theorem from Heuristic",
+    "searchTitle": "Theorem vs Heuristic in Quantum Computing",
     "description": "Four questions that sort a claim into theorem, heuristic, conjecture or open problem.",
     "course": "research-methods-and-synthesis",
     "module": "distinguishing-theorem-from-heuristic",
@@ -573,7 +590,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Reproducing and Designing Experiments",
-    "description": "What you need to fix before a result can be repeated, and how many shots make a number mean something.",
+    "searchTitle": "Shots and Error Bars in Quantum Experiments",
+    "description": "A measured probability has an error bar that shrinks as you take more shots. How to compute it, and what a repeatable result must report.",
     "course": "research-methods-and-synthesis",
     "module": "reproducing-and-designing-experiments",
     "order": 4,
@@ -597,7 +615,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: From Algorithm to Qubit Count",
-    "description": "One toy molecular simulation, taken from its circuit to a physical-qubit estimate.",
+    "searchTitle": "From Algorithm to Physical Qubit Count",
+    "description": "An algorithm's physical qubits, estimated in four stages: classical check, T gates, routing, error correction. Done for a toy circuit.",
     "course": "simulation-and-compilation-frontiers",
     "module": "capstone-from-algorithm-to-qubit-count",
     "order": 6,
@@ -628,6 +647,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Clifford+T Synthesis and Resource Counting",
+    "searchTitle": "Clifford+T Synthesis and Solovay-Kitaev",
     "description": "Approximating a rotation with Clifford and T gates, and how the choice of algorithm sets the T count.",
     "course": "simulation-and-compilation-frontiers",
     "module": "clifford-t-synthesis-and-resource-counting",
@@ -657,7 +677,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Noise-Aware Compilation and Resource Estimation",
-    "description": "The same circuit routed on two sets of couplers, and what the difference costs in fidelity.",
+    "searchTitle": "Noise-Aware Compilation and SWAP Overhead",
+    "description": "Noise-aware compilation uses each coupler's measured error rate to choose which physical qubits to use. Worked on a four-qubit chain.",
     "course": "simulation-and-compilation-frontiers",
     "module": "noise-aware-compilation-and-resource-estimation",
     "order": 4,
@@ -682,7 +703,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Simulation of Molecules",
-    "description": "How electrons in a molecule are written on qubits, and what VQE and phase estimation each promise.",
+    "description": "How electrons in a molecule are written on qubits with the Jordan-Wigner transformation, and what VQE and phase estimation each promise.",
     "course": "simulation-and-compilation-frontiers",
     "module": "quantum-simulation-of-molecules",
     "order": 5,
@@ -714,7 +735,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Tensor Networks and Matrix Product States",
-    "description": "Splitting a state into a chain of small matrices, whose size is set by its entanglement.",
+    "searchTitle": "Matrix Product States and Tensor Networks",
+    "description": "A matrix product state writes a many-qubit state as a chain of small tensors. How to build one by SVD, and when it stays small.",
     "course": "simulation-and-compilation-frontiers",
     "module": "tensor-networks-and-matrix-product-states",
     "order": 1,
@@ -742,6 +764,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "When Classical Simulation Works",
+    "searchTitle": "Gottesman-Knill Theorem: Classical Simulation",
     "description": "Two reasons an ordinary computer can follow a quantum circuit: Clifford gates and little entanglement.",
     "course": "simulation-and-compilation-frontiers",
     "module": "when-classical-simulation-works",
@@ -775,7 +798,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Bell's Theorem and Local Hidden Variables",
-    "description": "A proof that no local hidden-variable theory can give a CHSH value above 2.",
+    "description": "Bell's theorem: no local hidden-variable theory can match all of quantum mechanics. A proof of the CHSH limit of 2 that such theories obey.",
     "course": "entanglement-and-measurement",
     "module": "bells-theorem-and-local-hidden-variables",
     "order": 1,
@@ -799,7 +822,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: Analyzing Quantum Correlations",
-    "description": "Purity, entropy, concurrence and a CHSH test, applied to one unfamiliar state and then to a noisy copy of it.",
+    "searchTitle": "Two-Qubit Entanglement: A Worked Example",
+    "description": "How entangled is one two-qubit state? Purity, entropy, concurrence and CHSH, then which formulas still work once noise is added.",
     "course": "entanglement-and-measurement",
     "module": "capstone-analyzing-quantum-correlations",
     "order": 1,
@@ -817,7 +841,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Concurrence: A Two-Qubit Entanglement Measure",
-    "description": "Measuring the entanglement of a pure two-qubit state straight from its four amplitudes.",
+    "description": "Concurrence is a number from 0 to 1 for how entangled two qubits are. For a pure state it comes straight from the four amplitudes.",
     "course": "entanglement-and-measurement",
     "module": "concurrence-a-two-qubit-measure",
     "order": 1,
@@ -835,6 +859,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Convex Combinations and Physical Mixtures",
+    "searchTitle": "Different Ensembles, Same Density Matrix",
     "description": "Why different ways of preparing a mixture can give the same density matrix, which no experiment tells apart.",
     "course": "entanglement-and-measurement",
     "module": "convex-combinations-and-physical-mixtures",
@@ -853,6 +878,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Entanglement Entropy for Pure Bipartite States",
+    "searchTitle": "Entanglement Entropy: Definition and Examples",
     "description": "How the entropy of one half of a pure state measures its entanglement, and why that fails for mixed states.",
     "course": "entanglement-and-measurement",
     "module": "entanglement-entropy-for-pure-states",
@@ -882,6 +908,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Unitary Evolution and Measurement of Density Matrices",
+    "searchTitle": "Density Matrix Evolution and Measurement",
     "description": "How gates and measurements act on a density matrix, derived from the rules for state vectors.",
     "course": "entanglement-and-measurement",
     "module": "evolution-and-measurement-of-density-matrices",
@@ -904,7 +931,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "From State Vectors to Density Matrices",
-    "description": "Writing a state as the operator ρ = |ψ⟩⟨ψ|, and reading expectation values from a trace.",
+    "searchTitle": "What Is a Density Matrix?",
+    "description": "A density matrix describes a quantum state as a matrix. For a ket it is $\\rho=|\\psi\\rangle\\langle\\psi|$. How to build it and take averages.",
     "course": "entanglement-and-measurement",
     "module": "from-state-vectors-to-density-matrices",
     "order": 1,
@@ -922,7 +950,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Partial Trace and Reduced States",
-    "description": "How to describe one part of a larger system, computed for a product state and a Bell pair.",
+    "searchTitle": "Partial Trace and Reduced Density Matrix",
+    "description": "The reduced density matrix is the state of one qubit of a pair. The partial trace gives it: derived, then used on product and Bell states.",
     "course": "entanglement-and-measurement",
     "module": "partial-trace-and-reduced-states",
     "order": 1,
@@ -940,7 +969,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Pure States and Mixed States",
-    "description": "The difference between |+⟩ and a coin flip between |0⟩ and |1⟩, which one measurement basis can't show.",
+    "searchTitle": "Pure vs Mixed States in Quantum Mechanics",
+    "description": "The difference between |+⟩ and a coin flip between |0⟩ and |1⟩, which measuring 0 or 1 cannot show.",
     "course": "entanglement-and-measurement",
     "module": "pure-states-and-mixed-states",
     "order": 1,
@@ -982,7 +1012,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The CHSH Inequality and Quantum Violation",
-    "description": "The angles at which a Bell state reaches S = 2√2, and how noise brings it back under 2.",
+    "description": "CHSH violation: a Bell state reaches $S=2\\sqrt2$, above the local hidden-variable limit of 2. The angles, and how enough noise ends that.",
     "course": "entanglement-and-measurement",
     "module": "the-chsh-inequality",
     "order": 1,
@@ -1018,7 +1048,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: Fault-Tolerant Thresholds and Resource Overhead",
-    "description": "When a larger code helps, when it hurts, and how many physical qubits one logical qubit may take.",
+    "searchTitle": "Quantum Error Correction Threshold",
+    "description": "A larger code helps only if the error rate is below a threshold. Also how many physical qubits one logical qubit may take.",
     "course": "error-correction-and-fault-tolerance",
     "module": "capstone-fault-tolerant-thresholds-and-resource-overhead",
     "order": 1,
@@ -1045,7 +1076,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Stabilizer Formalism Basics",
-    "description": "The bit-flip code's checks as operators, and errors as the operators that anticommute with them.",
+    "searchTitle": "Stabilizer Codes: Generators and Syndromes",
+    "description": "A stabilizer code finds errors by measuring commuting Pauli products. A Pauli error flips exactly the checks it anticommutes with.",
     "course": "error-correction-and-fault-tolerance",
     "module": "stabilizer-formalism-basics",
     "order": 1,
@@ -1069,7 +1101,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Surface Codes: A Conceptual Introduction",
-    "description": "Error correction on a flat grid where every check touches only neighboring qubits.",
+    "searchTitle": "Surface Code: Error Correction on a 2D Grid",
+    "description": "The surface code is an error-correcting code on a flat grid of qubits, where every check touches only neighboring ones.",
     "course": "error-correction-and-fault-tolerance",
     "module": "surface-codes-a-conceptual-introduction",
     "order": 1,
@@ -1091,6 +1124,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Syndrome Measurement and the Recovery Map",
+    "searchTitle": "Syndrome Measurement and Code Distance",
     "description": "Measure the stabilizers, look up the syndrome, apply the correction, and read a code's [[n,k,d]] label.",
     "course": "error-correction-and-fault-tolerance",
     "module": "syndrome-measurement-and-the-recovery-map",
@@ -1109,7 +1143,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Shor Code: Combining Both",
-    "description": "Nine qubits that correct any error on one of them, traced by hand.",
+    "searchTitle": "Shor Code: 9-Qubit Error Correction",
+    "description": "The Shor code uses nine qubits to correct any error on one of them, with the bit-flip code nested inside the phase-flip code.",
     "course": "error-correction-and-fault-tolerance",
     "module": "the-shor-code-combining-both",
     "order": 1,
@@ -1169,7 +1204,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Why Quantum Errors Are Different",
-    "description": "No copies, a continuous range of errors and measurements that disturb the state, all of which a code has to work around.",
+    "searchTitle": "Why Quantum Error Correction Is Hard",
+    "description": "An unknown qubit can't be copied, its errors can be of any size, and measuring it disturbs it. A code has to get around all three.",
     "course": "error-correction-and-fault-tolerance",
     "module": "why-quantum-errors-are-different",
     "order": 1,
@@ -1187,6 +1223,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: Comparing Quantum Advantage",
+    "searchTitle": "Exponential vs Quadratic Quantum Speedup",
     "description": "Deutsch-Jozsa's exponential gap and Grover's quadratic one, and what has to be true for either to help.",
     "course": "quantum-algorithms-i",
     "module": "capstone-comparing-quantum-advantage",
@@ -1211,7 +1248,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Grover's Algorithm: Amplitude Amplification",
-    "description": "Each round of Grover's algorithm is a rotation by a fixed angle, which tells you when to stop.",
+    "searchTitle": "Grover's Algorithm: Number of Iterations",
+    "description": "Grover's algorithm needs about $\\pi\\sqrt{N}/4$ iterations to find one item among N. Why: each one rotates the state by a fixed angle.",
     "course": "quantum-algorithms-i",
     "module": "grovers-algorithm-amplitude-amplification",
     "order": 1,
@@ -1229,7 +1267,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Grover's Algorithm: Oracle and Diffusion",
-    "description": "The two steps of quantum search: mark the item with a sign, then reflect about the average.",
+    "description": "Grover's algorithm searches an unsorted list by repeating two steps: mark the wanted item with a sign, then reflect about the average.",
     "course": "quantum-algorithms-i",
     "module": "grovers-algorithm-oracle-and-diffusion",
     "order": 1,
@@ -1247,6 +1285,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Phase Kickback",
+    "searchTitle": "Phase Kickback in Quantum Computing",
     "description": "How a target qubit in |−⟩ turns the value of f(x) into a phase on the input.",
     "course": "quantum-algorithms-i",
     "module": "phase-kickback",
@@ -1283,6 +1322,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Phase Estimation",
+    "searchTitle": "Quantum Phase Estimation: Circuit and Example",
     "description": "How to read the phase of a unitary's eigenvalue out of a register of qubits.",
     "course": "quantum-algorithms-i",
     "module": "quantum-phase-estimation",
@@ -1293,7 +1333,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
       "quantum-computing/quantum-algorithms-i/the-quantum-fourier-transform"
     ],
     "objectives": [
-      "Derive the phase estimation circuit's pre-measurement state, exactly $\\mathrm{QFT}|\\varphi N\\rangle$ when $\\varphi N$ is an integer",
+      "Derive the precision register's state just before the inverse QFT, exactly $\\mathrm{QFT}|\\varphi N\\rangle$ when $\\varphi N$ is an integer",
       "Explain why phase estimation needs a known eigenstate of the unitary, and what a superposition of eigenstates returns",
       "Compute a phase estimation result by hand for an exactly-representable phase"
     ],
@@ -1307,6 +1347,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Simon's Algorithm",
+    "searchTitle": "Simon's Algorithm: Circuit and Example",
     "description": "Finding a hidden XOR mask with exponentially fewer oracle queries than any classical method.",
     "course": "quantum-algorithms-i",
     "module": "simons-algorithm",
@@ -1325,7 +1366,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Deutsch-Jozsa Algorithm",
-    "description": "One oracle query decides whether a function is constant or balanced.",
+    "searchTitle": "Deutsch-Jozsa Algorithm: Circuit and Proof",
+    "description": "The Deutsch-Jozsa algorithm tells a constant function from a balanced one with one oracle query. The circuit, and a proof that it works.",
     "course": "quantum-algorithms-i",
     "module": "the-deutsch-jozsa-algorithm",
     "order": 1,
@@ -1343,6 +1385,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Quantum Fourier Transform",
+    "searchTitle": "Quantum Fourier Transform and Its Circuit",
     "description": "The discrete Fourier transform on amplitudes, and the Hadamards and controlled phases that carry it out.",
     "course": "quantum-algorithms-i",
     "module": "the-quantum-fourier-transform",
@@ -1367,7 +1410,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: Hybrid Algorithms, NISQ, and Honest Scope",
-    "description": "Shor's algorithm beside VQE and QAOA: circuit depth, tolerance of errors and the hardware each needs.",
+    "searchTitle": "NISQ Era: VQE and QAOA vs Shor's Algorithm",
+    "description": "NISQ means today's noisy quantum computers without full error correction. Why VQE and QAOA suit them and Shor's algorithm does not.",
     "course": "quantum-algorithms-ii",
     "module": "capstone-hybrid-algorithms-nisq-and-honest-scope",
     "order": 1,
@@ -1396,14 +1440,15 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     ],
     "objectives": [
       "Run $p = 1$ QAOA on two small graphs and compare the result to the brute-force optimum",
-      "Explain what a grid search over $(\\gamma,\\beta)$ does here, and why it stands in for a closed form that exists only for tiny graphs",
+      "Explain what a grid search over $(\\gamma,\\beta)$ does here, and how it stands in for QAOA's classical optimizer",
       "Identify what changes for a graph large enough that brute force is no longer practical"
     ],
     "slug": "quantum-computing/quantum-algorithms-ii/qaoa-a-worked-max-cut-example"
   },
   {
     "title": "QAOA and Combinatorial Optimization",
-    "description": "Max-Cut as an energy to minimize, and the layered circuit that searches for a large cut.",
+    "searchTitle": "QAOA Explained: Max-Cut as a Hamiltonian",
+    "description": "QAOA is a circuit tuned by a classical computer. Built here for Max-Cut: split a graph's points in two so that the most edges cross.",
     "course": "quantum-algorithms-ii",
     "module": "qaoa-and-combinatorial-optimization",
     "order": 1,
@@ -1421,7 +1466,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Shor's Algorithm: Factoring via Period Finding",
-    "description": "How factoring N becomes finding the period of a power of a, modulo N.",
+    "description": "Shor's algorithm factors N by finding the period of $a^x \\bmod N$ on a quantum computer. The classical steps around that are derived here.",
     "course": "quantum-algorithms-ii",
     "module": "shors-algorithm-factoring-via-period-finding",
     "order": 1,
@@ -1439,7 +1484,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Quantum Period-Finding Circuit",
-    "description": "How a Fourier transform turns the hidden period of modular exponentiation into peaks you can measure.",
+    "searchTitle": "Shor's Algorithm Circuit: Period Finding",
+    "description": "The quantum step of Shor's algorithm. A Fourier transform turns the hidden period of $a^x \\bmod N$ into peaks you can measure.",
     "course": "quantum-algorithms-ii",
     "module": "the-quantum-period-finding-circuit",
     "order": 1,
@@ -1457,7 +1503,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Variational Principle and Ansatz Circuits",
-    "description": "No state has an average energy below the ground energy, so an optimizer can search for the lowest one.",
+    "searchTitle": "VQE Ansatz and the Variational Principle",
+    "description": "VQE adjusts the angles of a circuit, called the ansatz, to lower an energy. The variational principle behind it, with proof.",
     "course": "quantum-algorithms-ii",
     "module": "the-variational-principle-and-ansatz-circuits",
     "order": 1,
@@ -1481,7 +1528,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "VQE: A Worked Toy Example",
-    "description": "Running VQE on H=0.6Z+0.8X: the cost falls to the true ground energy and matches the exact eigenvalue to 6 decimal places.",
+    "searchTitle": "VQE Example: Ground Energy of One Qubit",
+    "description": "VQE, the variational quantum eigensolver, searches for the lowest energy with a circuit and an optimizer. Worked here for $H=0.6Z+0.8X$.",
     "course": "quantum-algorithms-ii",
     "module": "vqe-a-worked-toy-example",
     "order": 1,
@@ -1493,7 +1541,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "objectives": [
       "Run VQE on a specific Hamiltonian and interpret the resulting optimization history",
       "Compute a Hamiltonian's exact ground energy in closed form and compare it to VQE's result",
-      "Explain what the pattern-search optimizer's shrinking step size represents physically"
+      "Say what the optimizer's shrinking step size tells you about the search"
     ],
     "related": [
       {
@@ -1505,6 +1553,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Worked Example: Factoring 15",
+    "searchTitle": "Shor's Algorithm Example: Factoring 15",
     "description": "Shor's algorithm on N = 15, from the circuit's output to the factors 3 and 5.",
     "course": "quantum-algorithms-ii",
     "module": "worked-example-factoring-15",
@@ -1523,7 +1572,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "BB84: Quantum Key Distribution",
-    "description": "How two people share a secret key with single qubits, and why an eavesdropper leaves errors behind.",
+    "searchTitle": "BB84 Protocol: Quantum Key Distribution",
+    "description": "How the BB84 protocol gives two people a shared secret key with single qubits, and why an eavesdropper leaves errors behind.",
     "course": "quantum-gates-and-circuits",
     "module": "bb84-quantum-key-distribution",
     "order": 1,
@@ -1551,7 +1601,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Bell States and Entanglement",
-    "description": "Making a Bell state with H and CNOT, and proving that it can't be split into two separate qubits.",
+    "description": "A Bell state is a special entangled state of two qubits. Make one with H and CNOT, and prove it can't be split into a state for each.",
     "course": "quantum-gates-and-circuits",
     "module": "bell-states-and-entanglement",
     "order": 1,
@@ -1584,7 +1634,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Building Quantum Circuits",
-    "description": "Composing the course's tools into a 3-qubit entangled circuit, built and analyzed from scratch.",
+    "searchTitle": "GHZ State Circuit: Three Entangled Qubits",
+    "description": "A GHZ state is an equal superposition of 000 and 111. Build it with H and two CNOTs, then see what measuring one qubit does.",
     "course": "quantum-gates-and-circuits",
     "module": "building-quantum-circuits",
     "order": 1,
@@ -1608,7 +1659,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Controlled Gates and CNOT",
-    "description": "The general controlled-U operation, worked out in full for CNOT: matrix, truth table, and why SWAP is three CNOTs.",
+    "searchTitle": "CNOT Gate: Matrix and Truth Table",
+    "description": "CNOT flips the target qubit when the control qubit is 1. Its matrix, its truth table, and how three CNOTs swap two qubits.",
     "course": "quantum-gates-and-circuits",
     "module": "controlled-gates-and-cnot",
     "order": 1,
@@ -1630,7 +1682,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Interference in Quantum Circuits",
-    "description": "What one phase gate between two layers of Hadamards does to a superposition of four states.",
+    "description": "Quantum interference is amplitudes adding or cancelling. See it on two qubits with Hadamard and Z gates, and how algorithms use it.",
     "course": "quantum-gates-and-circuits",
     "module": "interference-in-quantum-circuits",
     "order": 1,
@@ -1648,7 +1700,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Multi-Qubit Measurement",
-    "description": "Measuring one qubit of an entangled pair while leaving the others alone: the exact mechanism behind Bell-state correlation.",
+    "searchTitle": "Partial Measurement of Multi-Qubit States",
+    "description": "What happens to the second qubit of an entangled pair when you measure only the first.",
     "course": "quantum-gates-and-circuits",
     "module": "multi-qubit-measurement",
     "order": 1,
@@ -1670,7 +1723,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Multi-Qubit State Vectors",
-    "description": "Why some multi-qubit states can't be built from a tensor product at all, a dimension-counting argument for entanglement.",
+    "searchTitle": "Product States vs Entangled States",
+    "description": "In a product state, each qubit has its own state; an entangled state can't be split like that. Why most two-qubit states are entangled.",
     "course": "quantum-gates-and-circuits",
     "module": "multi-qubit-state-vectors",
     "order": 1,
@@ -1694,6 +1748,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Circuit Notation",
+    "searchTitle": "How to Read Quantum Circuit Diagrams",
     "description": "How to read and draw circuit diagrams, and how each one turns into a product of matrices.",
     "course": "quantum-gates-and-circuits",
     "module": "quantum-circuit-notation",
@@ -1754,7 +1809,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Tensor Products: Combining Qubits",
-    "description": "How two qubits become a single four-amplitude system through the tensor product.",
+    "searchTitle": "Tensor Product of Two Qubits",
+    "description": "The tensor product joins two qubit states into one with four amplitudes. How to compute it, and why $n$ qubits need $2^n$ of them.",
     "course": "quantum-gates-and-circuits",
     "module": "tensor-products",
     "order": 1,
@@ -1778,7 +1834,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The No-Cloning Theorem",
-    "description": "No unitary can copy an arbitrary, unknown qubit state: a complete proof by contradiction.",
+    "searchTitle": "No-Cloning Theorem and Its Proof",
+    "description": "No quantum gate or circuit can copy an unknown qubit state. A proof by contradiction, and why CNOT copying 0 and 1 is no exception.",
     "course": "quantum-gates-and-circuits",
     "module": "the-no-cloning-theorem",
     "order": 1,
@@ -1796,7 +1853,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Universal Quantum Computation",
-    "description": "Which sets of gates can build any circuit, and why Clifford gates alone aren't enough.",
+    "searchTitle": "Universal Quantum Gates and Clifford+T",
+    "description": "A universal gate set can build any quantum circuit, exactly or closely. Why it needs an entangling gate, and what T adds to Clifford gates.",
     "course": "quantum-gates-and-circuits",
     "module": "universal-quantum-computation",
     "order": 1,
@@ -1832,7 +1890,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Putting It Together: Building and Analyzing Qubit Circuits",
-    "description": "Composing gates into sequences, and the capstone identity HZH = X, derived on paper and verified in the simulator.",
+    "searchTitle": "HZH = X: Analyzing Single-Qubit Circuits",
+    "description": "A single-qubit circuit is a series of gates on one qubit. How to work out what it does, with a proof that H, then Z, then H equals X.",
     "course": "qubits-and-quantum-states",
     "module": "building-qubit-circuits",
     "order": 1,
@@ -1851,7 +1910,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Complex Numbers for Quantum Mechanics",
-    "description": "The arithmetic and geometry of complex numbers, the language every quantum amplitude is written in.",
+    "searchTitle": "Complex Numbers for Quantum Computing",
+    "description": "A complex number $a+bi$ is a point in a plane. How to add and multiply such numbers, use Euler's formula, and why phases add.",
     "course": "qubits-and-quantum-states",
     "module": "complex-numbers-for-quantum-mechanics",
     "order": 1,
@@ -1875,7 +1935,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Dirac Notation",
-    "description": "Kets, bras, and the inner product, the compact algebra behind every quantum expression you'll write.",
+    "searchTitle": "Dirac Notation: Bras, Kets and Inner Products",
+    "description": "Dirac notation writes a quantum state as a ket, such as $|0\\rangle$. Bras, inner products and matrices acting on kets, for qubits.",
     "course": "qubits-and-quantum-states",
     "module": "dirac-notation",
     "order": 1,
@@ -1900,7 +1961,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Global Phase vs. Relative Phase",
-    "description": "A proof of which phases are physically real and which aren't, and how to tell them apart by calculation.",
+    "description": "A global phase can't be measured. A relative phase between two amplitudes can. Proofs of both, and how to tell the two apart.",
     "course": "qubits-and-quantum-states",
     "module": "global-and-relative-phase",
     "order": 1,
@@ -1918,7 +1979,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Measurement and Probability",
-    "description": "The measurement postulate stated precisely, and what it means to measure a qubit in a basis other than {|0⟩, |1⟩}.",
+    "searchTitle": "Qubit Measurement: The Born Rule in Any Basis",
+    "description": "Measuring a qubit gives one of two outcomes, with probabilities set by its state. The Born rule for any basis, not only 0 and 1.",
     "course": "qubits-and-quantum-states",
     "module": "measurement-and-probability",
     "order": 1,
@@ -1946,6 +2008,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Gates",
+    "searchTitle": "Quantum Gates: X, Y, Z, H, S and T",
     "description": "The X, Y, Z, H, S, and T gates: what they do to a qubit, why they must be unitary, and how each one moves the Bloch vector.",
     "course": "qubits-and-quantum-states",
     "module": "quantum-gates",
@@ -1970,7 +2033,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum States and State Vectors",
-    "description": "The vector-space postulates that make superposition possible, and why a qubit's state has exactly two real degrees of freedom.",
+    "searchTitle": "Qubit State Vectors and Superposition",
+    "description": "A qubit's state is a vector of two complex amplitudes, with length 1. Why vectors allow superposition and interference.",
     "course": "qubits-and-quantum-states",
     "module": "quantum-states-and-state-vectors",
     "order": 1,
@@ -1994,7 +2058,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Single-Qubit Rotations",
-    "description": "The general rotation formula that every single-qubit gate is an instance of, and what $R_x$, $R_y$, $R_z$ compute.",
+    "searchTitle": "Single-Qubit Rotations: Rx, Ry and Rz Gates",
+    "description": "$R_x$, $R_y$ and $R_z$ turn a qubit's Bloch vector about the x, y or z axis by any angle. The general formula, and where H and T fit.",
     "course": "qubits-and-quantum-states",
     "module": "single-qubit-rotations",
     "order": 1,
@@ -2018,7 +2083,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Bloch Sphere",
-    "description": "Deriving the geometric picture of a qubit: where θ and φ come from, and what the sphere's surface represents.",
+    "searchTitle": "Bloch Sphere Explained: Qubit Angles θ and φ",
+    "description": "The Bloch sphere shows a qubit's state as a point on a sphere. Where the angles $\\theta$ and $\\varphi$ come from, and what they tell you.",
     "course": "qubits-and-quantum-states",
     "module": "the-bloch-sphere",
     "order": 1,
@@ -2046,7 +2112,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "What Is a Qubit?",
-    "description": "Why quantum computers need a new unit of information, and what a qubit is mathematically.",
+    "searchTitle": "What Is a Qubit? Formula and Notation",
+    "description": "A qubit is the quantum version of a bit. It can combine 0 and 1 until measured, and its state is written $\\alpha|0\\rangle+\\beta|1\\rangle$.",
     "course": "qubits-and-quantum-states",
     "module": "what-is-a-qubit",
     "order": 1,
@@ -2074,7 +2141,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Calibration",
-    "description": "Finding a qubit's Rabi frequency from a scan of the pulse length.",
+    "searchTitle": "Rabi Oscillations: Qubit Calibration",
+    "description": "A qubit driven on resonance swings between 0 and 1: a Rabi oscillation, or Rabi cycle. A scan of the pulse length gives the Rabi frequency.",
     "course": "control-and-readout",
     "module": "calibration",
     "order": 1,
@@ -2092,6 +2160,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Control Electronics",
+    "searchTitle": "Quantum Gates as Microwave Pulses",
     "description": "How a gate such as X becomes a microwave pulse with a certain length and amplitude.",
     "course": "control-and-readout",
     "module": "control-electronics",
@@ -2116,7 +2185,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Cryogenic Systems",
-    "description": "Why a 5 GHz qubit needs millikelvin cooling, worked out from the Bose-Einstein formula.",
+    "searchTitle": "Cryogenic Systems for Quantum Computers",
+    "description": "Why a 5 GHz qubit needs millikelvin cooling, worked out from the number of thermal photons, and how a dilution refrigerator gets there.",
     "course": "control-and-readout",
     "module": "cryogenic-systems",
     "order": 1,
@@ -2140,7 +2210,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Qubit Readout Techniques",
-    "description": "Reading a qubit through a resonator whose frequency depends on the qubit's state.",
+    "searchTitle": "Qubit Readout Through a Resonator",
+    "description": "A superconducting qubit is read through a resonator whose frequency depends on the qubit's state, and the answer is sometimes wrong.",
     "course": "control-and-readout",
     "module": "qubit-readout-techniques",
     "order": 1,
@@ -2164,6 +2235,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Crosstalk",
+    "searchTitle": "Crosstalk in Quantum Computers",
     "description": "When a pulse meant for one qubit also turns its neighbor, and how much fidelity that costs.",
     "course": "noise-decoherence-and-scaling",
     "module": "crosstalk",
@@ -2182,7 +2254,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Roadmaps to Fault Tolerance",
-    "description": "How noise sets the number of physical qubits per logical qubit, and how far today's devices are from it.",
+    "searchTitle": "Physical Qubits per Logical Qubit",
+    "description": "With the surface code, one logical qubit is often estimated to take hundreds to thousands of physical qubits. Also what NISQ means.",
     "course": "noise-decoherence-and-scaling",
     "module": "roadmaps-to-fault-tolerance",
     "order": 1,
@@ -2206,6 +2279,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Scaling Challenges",
+    "searchTitle": "Why Scaling Quantum Computers Is Hard",
     "description": "Why a thousand gates that are each 99.9% right succeed together less than 37% of the time.",
     "course": "noise-decoherence-and-scaling",
     "module": "scaling-challenges",
@@ -2224,6 +2298,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Sources of Noise",
+    "searchTitle": "Sources of Noise in Quantum Computers",
     "description": "Where the errors in a quantum device come from, sorted into coherent and incoherent.",
     "course": "noise-decoherence-and-scaling",
     "module": "sources-of-noise",
@@ -2252,7 +2327,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "T1 & T2 Decoherence",
-    "description": "The two decay times of a qubit, derived from the damping and dephasing channels.",
+    "searchTitle": "T1 and T2 Times of a Qubit",
+    "description": "T1 sets how fast a qubit loses energy, T2 how fast it loses its phase. What they mean, how they are measured, and why T2 ≤ 2T1.",
     "course": "noise-decoherence-and-scaling",
     "module": "t1-and-t2-decoherence",
     "order": 1,
@@ -2280,7 +2356,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: Comparing Qubit Platforms",
-    "description": "Five kinds of qubit side by side: coherence, speed, fidelity, connectivity and scale.",
+    "searchTitle": "Superconducting vs Ion Trap and Other Qubits",
+    "description": "Superconducting, trapped-ion, neutral-atom, photonic and spin qubits compared: coherence, speed, fidelity, connectivity and scale.",
     "course": "physical-qubit-platforms",
     "module": "capstone-comparing-qubit-platforms",
     "order": 1,
@@ -2298,7 +2375,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Neutral Atoms",
-    "description": "Uncharged atoms held in place by focused laser light, in arrays you can rearrange.",
+    "searchTitle": "Neutral-Atom Qubits and Optical Tweezers",
+    "description": "Neutral-atom qubits are uncharged atoms held by focused laser light in arrays you can rearrange. Two-qubit gates use the Rydberg blockade.",
     "course": "physical-qubit-platforms",
     "module": "neutral-atoms",
     "order": 1,
@@ -2322,6 +2400,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Photonic Qubits",
+    "searchTitle": "Photonic Qubits: Encoding, Loss and Gates",
     "description": "A qubit in the polarization or the path of one photon, which keeps its state well and hardly interacts with others.",
     "course": "physical-qubit-platforms",
     "module": "photonic-qubits",
@@ -2346,7 +2425,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Spin Qubits",
-    "description": "A qubit in the spin of a single electron or nucleus held in a semiconductor.",
+    "searchTitle": "Spin Qubits in Semiconductor Quantum Dots",
+    "description": "A spin qubit stores 0 and 1 in the spin of an electron or nucleus in a semiconductor. Quantum dots, coherence and two-qubit gates.",
     "course": "physical-qubit-platforms",
     "module": "spin-qubits",
     "order": 1,
@@ -2370,7 +2450,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Superconducting Qubits",
-    "description": "A cold circuit with unevenly spaced energy levels, driven by microwave pulses.",
+    "searchTitle": "How Superconducting Qubits Work: The Transmon",
+    "description": "A superconducting qubit is a cold electrical circuit with unevenly spaced energy levels, driven by microwave pulses.",
     "course": "physical-qubit-platforms",
     "module": "superconducting-qubits",
     "order": 1,
@@ -2394,7 +2475,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Trapped Ions",
-    "description": "A qubit inside a single ion held by oscillating electric fields, slower than a circuit and much longer lived.",
+    "searchTitle": "Ion Traps and Trapped-Ion Qubits",
+    "description": "An ion trap holds charged atoms in vacuum with oscillating electric fields. As qubits, these ions have slow gates and long coherence.",
     "course": "physical-qubit-platforms",
     "module": "trapped-ions",
     "order": 1,
@@ -2412,7 +2494,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Barren Plateaus and Variational Trainability",
-    "description": "Why the gradients of a random variational circuit shrink exponentially with the number of qubits.",
+    "searchTitle": "Barren Plateaus in Variational Circuits",
+    "description": "In a barren plateau, a deep random variational circuit's gradients shrink exponentially as qubits are added. Computed here from 2 to 6 qubits.",
     "course": "advanced-algorithms-and-complexity",
     "module": "barren-plateaus-and-variational-trainability",
     "order": 5,
@@ -2471,6 +2554,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: What Scale Actually Requires",
+    "searchTitle": "Limits on Scaling Up Quantum Algorithms",
     "description": "Oracle separations, Trotter errors and barren plateaus: what lies between a toy result and a useful one.",
     "course": "advanced-algorithms-and-complexity",
     "module": "capstone-what-scale-actually-requires",
@@ -2520,7 +2604,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Phase Estimation Precision and QFT Depth",
-    "description": "How well phase estimation works when the phase doesn't fit in n bits, and how many gates its QFT needs.",
+    "searchTitle": "Phase Estimation Accuracy and QFT Gate Count",
+    "description": "How often quantum phase estimation gives the closest answer when the phase doesn't fit in t bits, and how many gates its QFT needs.",
     "course": "advanced-algorithms-and-complexity",
     "module": "phase-estimation-precision-and-qft-depth",
     "order": 4,
@@ -2539,7 +2624,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Walks",
-    "description": "Why a quantum walk spreads in proportion to t while a random walk spreads like √t.",
+    "searchTitle": "Quantum Walk vs Random Walk",
+    "description": "After t steps a quantum walk has spread in proportion to t, a random walk only like √t. Derived, then checked by simulating a coined walk.",
     "course": "advanced-algorithms-and-complexity",
     "module": "quantum-walks",
     "order": 3,
@@ -2558,6 +2644,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: What Rigor Buys You",
+    "searchTitle": "Rigor in Quantum Mechanics: When It Matters",
     "description": "Four shortcuts from the earlier courses, checked against the theorems, and one case where a shortcut fails.",
     "course": "hilbert-space-and-spectral-theory",
     "module": "capstone-what-rigor-buys-you",
@@ -2586,7 +2673,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Continuous Spectra and Rigged Hilbert Space",
-    "description": "What |p⟩ is, given that its norm diverges and it isn't in the Hilbert space.",
+    "description": "The momentum state |p⟩ has infinite length, so it is not in the Hilbert space. A rigged Hilbert space is a larger setting where it belongs.",
     "course": "hilbert-space-and-spectral-theory",
     "module": "continuous-spectra-and-rigged-hilbert-space",
     "order": 3,
@@ -2611,7 +2698,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Green's Functions and Resolvents",
-    "description": "One function of energy whose poles are the bound states and whose branch cut is the continuous spectrum.",
+    "searchTitle": "Green's Functions in Quantum Mechanics",
+    "description": "As a function of energy, a Green's function has a pole at each bound state and a branch cut along the continuous spectrum. Two are derived.",
     "course": "hilbert-space-and-spectral-theory",
     "module": "greens-functions-and-resolvents",
     "order": 4,
@@ -2636,7 +2724,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Hilbert Spaces and Self-Adjointness",
-    "description": "Why a symmetric operator need not be self-adjoint, shown by momentum on a half-line.",
+    "searchTitle": "Hermitian vs Self-Adjoint Operators",
+    "description": "In infinite dimensions, a Hermitian operator is self-adjoint only if its domain is right. Checked for momentum on a line and a half-line.",
     "course": "hilbert-space-and-spectral-theory",
     "module": "hilbert-spaces-and-self-adjointness",
     "order": 1,
@@ -2661,7 +2750,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Sturm-Liouville Theory",
-    "description": "One theorem behind the real energies and orthogonal states of the potentials you've solved.",
+    "searchTitle": "Sturm-Liouville Theory in Quantum Mechanics",
+    "description": "The Sturm-Liouville equation, with proofs that its eigenvalues are real and its eigenfunctions orthogonal, checked on the infinite well.",
     "course": "hilbert-space-and-spectral-theory",
     "module": "sturm-liouville-theory",
     "order": 5,
@@ -2686,7 +2776,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Spectral Theorem for Unbounded Operators",
-    "description": "How the sum over eigenvalues becomes an integral when an operator has a continuous spectrum.",
+    "description": "The spectral theorem writes a self-adjoint operator as an integral over its spectrum. For a finite matrix it is a sum over eigenvalues.",
     "course": "hilbert-space-and-spectral-theory",
     "module": "the-spectral-theorem-for-unbounded-operators",
     "order": 2,
@@ -2711,7 +2801,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "CSS Codes and the General Stabilizer Formalism",
-    "description": "Building the seven-qubit Steane code from one classical Hamming code.",
+    "searchTitle": "CSS Codes and the Steane Code",
+    "description": "The Steane code stores one qubit in seven and corrects any error on one of them. Its checks are built from one classical Hamming code.",
     "course": "quantum-information-theory",
     "module": "css-codes-and-the-general-stabilizer-formalism",
     "order": 7,
@@ -2724,7 +2815,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "objectives": [
       "Define general [[n,k,d]] stabilizer codes and the CSS construction from two nested classical linear codes",
       "Construct the Steane [[7,1,3]] code's stabilizer generators explicitly from the classical Hamming[7,4,3] code",
-      "Verify every stabilizer generator commutes and compute the code's exact distance, both by classical linear algebra and by direct 128-dimensional operator computation"
+      "Check that every stabilizer generator commutes, by classical linear algebra and on the 128-dimensional operators, and find the code's exact distance"
     ],
     "related": [
       {
@@ -2736,7 +2827,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Channels: Kraus and Choi",
-    "description": "A proof that every channel has a Kraus form, using the Choi matrix.",
+    "searchTitle": "Quantum Channels: Kraus Form and Choi Matrix",
+    "description": "A quantum channel is the rule for how a state changes, noise included. A proof that every channel has a Kraus form, using the Choi matrix.",
     "course": "quantum-information-theory",
     "module": "quantum-channels-kraus-and-choi",
     "order": 3,
@@ -2761,7 +2853,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Relative Entropy and Mixed-State Entanglement",
-    "description": "A distance-like measure between states, and the concurrence of a two-qubit state that is mixed.",
+    "searchTitle": "Quantum Relative Entropy and Concurrence",
+    "description": "Quantum relative entropy measures how different two states are. Why it is never negative, then concurrence for a mixed two-qubit state.",
     "course": "quantum-information-theory",
     "module": "relative-entropy-and-mixed-state-entanglement",
     "order": 5,
@@ -2790,7 +2883,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Rigorous Teleportation and Superdense Coding",
-    "description": "Teleportation and superdense coding as channels, and what an imperfect Bell pair does to them.",
+    "searchTitle": "Noisy Teleportation and Superdense Coding",
+    "description": "With a noisy Bell pair, teleported states can come out changed and superdense-coded bits wrong. Worked out exactly for a dephased pair.",
     "course": "quantum-information-theory",
     "module": "rigorous-teleportation-and-superdense-coding",
     "order": 6,
@@ -2802,7 +2896,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
       "quantum-mastery/quantum-information-theory/trace-distance-and-fidelity"
     ],
     "objectives": [
-      "Re-derive teleportation as a single explicit quantum channel on density matrices, summed coherently over Alice's four measurement branches",
+      "Re-derive teleportation as a single explicit quantum channel on density matrices, summed over Alice's four measurement branches",
       "Prove this channel equals the identity channel exactly for a perfect Bell pair",
       "Compute the exact fidelity loss teleportation and superdense coding suffer when the shared Bell pair is itself mixed"
     ],
@@ -2816,7 +2910,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Schmidt Decomposition and Purification",
-    "description": "Why the two halves of a pure state share the same nonzero eigenvalues, proved with the singular value decomposition.",
+    "description": "The Schmidt decomposition writes a pure state of two systems as one sum of matched pairs. Proved with the SVD, then used for purification.",
     "course": "quantum-information-theory",
     "module": "schmidt-decomposition-and-purification",
     "order": 1,
@@ -2841,7 +2935,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Lindblad Master Equation",
-    "description": "The differential equation for a system that loses information to an environment with no memory.",
+    "description": "The Lindblad equation describes how a quantum state changes when an environment with no memory disturbs it. Solved for decay and dephasing.",
     "course": "quantum-information-theory",
     "module": "the-lindblad-master-equation",
     "order": 4,
@@ -2892,6 +2986,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: What Can Be Sent Through Noise",
+    "searchTitle": "Quantum Channel Capacity: Bits and Qubits",
     "description": "How many classical bits and how many qubits a noisy channel can carry, and why the two numbers differ.",
     "course": "quantum-shannon-theory",
     "module": "capstone-what-can-be-sent-through-noise",
@@ -2942,7 +3037,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "POVMs and Generalized Measurement",
-    "description": "Measurements that aren't projections, and what they can do that projections can't.",
+    "description": "A POVM is a more general quantum measurement. It can tell two overlapping states apart without error, if it may sometimes give no answer.",
     "course": "quantum-shannon-theory",
     "module": "povms-and-generalized-measurement",
     "order": 1,
@@ -2971,6 +3066,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Entropy and Information Measures",
+    "searchTitle": "Quantum Mutual Information and Conditional Entropy",
     "description": "Mutual information and conditional entropy for quantum states, and how a conditional entropy can be negative.",
     "course": "quantum-shannon-theory",
     "module": "quantum-entropy-and-information-measures",
@@ -3024,6 +3120,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Data-Processing Inequality",
+    "searchTitle": "Quantum Data-Processing Inequality",
     "description": "Why no physical process can make two quantum states easier to tell apart.",
     "course": "quantum-shannon-theory",
     "module": "the-data-processing-inequality",
@@ -3049,7 +3146,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: Symmetry and the Classical Limit",
-    "description": "Berry phase, the adiabatic theorem and WKB compared on one slowly traversed loop.",
+    "searchTitle": "Dynamical vs Geometric Phase: Berry and WKB",
+    "description": "A slowly driven quantum state picks up two phases, dynamical and geometric. Compared here with the two parts of the WKB phase.",
     "course": "symmetry-scattering-and-semiclassical-methods",
     "module": "capstone-symmetry-and-the-classical-limit",
     "order": 1,
@@ -3068,7 +3166,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Clebsch-Gordan Coefficients and the Wigner-Eckart Theorem",
-    "description": "Combining any two angular momenta, and reading selection rules from symmetry alone.",
+    "searchTitle": "Wigner-Eckart Theorem and Clebsch-Gordan Coefficients",
+    "description": "Clebsch-Gordan coefficients combine any two angular momenta. The Wigner-Eckart theorem uses them to give selection rules without integrals.",
     "course": "symmetry-scattering-and-semiclassical-methods",
     "module": "clebsch-gordan-coefficients-and-the-wigner-eckart-theorem",
     "order": 1,
@@ -3094,7 +3193,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Coherent and Squeezed States",
-    "description": "Oscillator states that move like a classical particle, and states with less spread in one direction and more in the other.",
+    "searchTitle": "Coherent and Squeezed States Explained",
+    "description": "A coherent state is an eigenstate of the lowering operator and moves like a classical oscillator. A squeezed state narrows x or p.",
     "course": "symmetry-scattering-and-semiclassical-methods",
     "module": "coherent-and-squeezed-states",
     "order": 1,
@@ -3133,12 +3233,12 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "objectives": [
       "Derive degenerate perturbation theory: show the correct zeroth-order states diagonalize $H'$ within the degenerate subspace, not just any basis of it",
       "Build the hydrogen 2p spin-orbit operator $L\\cdot S$ explicitly and show it is diagonal in the coupled $|j,m_j\\rangle$ basis but not the uncoupled $|m_L,m_S\\rangle$ basis",
-      "Compute hydrogen's $2p_{3/2}$–$2p_{1/2}$ spin-orbit splitting in eV, which Fine Structure (Introduction) left uncalculated"
+      "Compute hydrogen's $2p_{3/2}$–$2p_{1/2}$ spin-orbit splitting in eV, and check it against the formula Fine Structure (Introduction) quoted"
     ],
     "related": [
       {
         "slug": "quantum-mechanics/the-hydrogen-atom/fine-structure-introduction",
-        "note": "It names spin-orbit coupling and gives its rough size. Here the same L·S coupling is diagonalized in the n=2 level and the splitting is computed."
+        "note": "It names spin-orbit coupling and quotes the combined shift. Here the same L·S coupling is diagonalized in the n=2 level and the splitting is computed."
       }
     ],
     "slug": "quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure"
@@ -3171,7 +3271,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Three-Dimensional Scattering and the S-Matrix",
-    "description": "Partial waves, phase shifts and cross sections, worked out for a hard sphere.",
+    "searchTitle": "Partial Wave Analysis and Phase Shifts",
+    "description": "Partial wave analysis splits 3D scattering by angular momentum, with one phase shift for each. Used for the cross section of a hard sphere.",
     "course": "symmetry-scattering-and-semiclassical-methods",
     "module": "three-dimensional-scattering-and-the-s-matrix",
     "order": 1,
@@ -3197,7 +3298,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: Operators, Paths, and What's Still Open",
-    "description": "Decoherence and the path integral connected to the operator formalism, and what the foundations leave open.",
+    "description": "A review of open systems, decoherence and the path integral, and why decoherence does not solve the measurement problem.",
     "course": "advanced-quantum-mechanics",
     "module": "capstone-operators-and-paths",
     "order": 1,
@@ -3215,7 +3316,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Decoherence & the Quantum-to-Classical Transition",
-    "description": "How contact with an environment removes a superposition's coherence, followed step by step.",
+    "searchTitle": "Quantum Decoherence Explained",
+    "description": "Decoherence is how the surroundings destroy a superposition's coherence. A qubit example step by step, and what it leaves unexplained.",
     "course": "advanced-quantum-mechanics",
     "module": "decoherence-and-the-quantum-to-classical-transition",
     "order": 1,
@@ -3243,7 +3345,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Open Quantum Systems & Kraus Operators",
-    "description": "How to describe a system that exchanges information with its surroundings.",
+    "searchTitle": "Kraus Operators and Open Quantum Systems",
+    "description": "Kraus operators describe what happens to a system that interacts with its surroundings, which a unitary on the system alone can't do.",
     "course": "advanced-quantum-mechanics",
     "module": "open-quantum-systems-and-kraus-operators",
     "order": 1,
@@ -3271,7 +3374,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Path Integral Formulation (Introduction)",
-    "description": "Quantum mechanics as a sum over every path a particle could take.",
+    "searchTitle": "Feynman Path Integral: An Introduction",
+    "description": "Feynman's path integral gives a quantum amplitude as a sum over every path a particle could take. Checked for a free particle.",
     "course": "advanced-quantum-mechanics",
     "module": "the-path-integral-formulation",
     "order": 1,
@@ -3289,7 +3393,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Addition of Angular Momentum",
-    "description": "How two spin-1/2 particles combine into a triplet and a singlet, which is a Bell state.",
+    "searchTitle": "Addition of Angular Momentum: Two Spins",
+    "description": "Two spin-1/2 particles can have total spin 1 or 0: three triplet states and one singlet. The singlet turns out to be a Bell state.",
     "course": "angular-momentum-and-spin",
     "module": "addition-of-angular-momentum",
     "order": 1,
@@ -3313,7 +3418,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Angular Momentum Commutation Relations",
-    "description": "Deriving $[L_x,L_y]=i\\hbar L_z$ from $L=r\\times p$, the relation the rest of the course is built on.",
+    "description": "A derivation of $[L_x,L_y]=i\\hbar L_z$ from $L=r\\times p$, then a check that spin obeys the same commutation relations.",
     "course": "angular-momentum-and-spin",
     "module": "angular-momentum-commutation-relations",
     "order": 1,
@@ -3331,7 +3436,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Capstone: From Abstract Algebra to the Hydrogen Atom",
-    "description": "How the results of this course fit together, and which of them hydrogen needs.",
+    "searchTitle": "Angular Momentum in the Hydrogen Atom",
+    "description": "How angular momentum theory gives the angular part of every hydrogen wavefunction. A review of the course, with practice questions.",
     "course": "angular-momentum-and-spin",
     "module": "capstone-from-abstract-algebra-to-the-hydrogen-atom",
     "order": 1,
@@ -3349,7 +3455,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Ladder Operators and the Angular Momentum Spectrum",
-    "description": "The allowed values of angular momentum, derived from the commutation relations alone.",
+    "searchTitle": "Angular Momentum Ladder Operators",
+    "description": "Ladder operators raise or lower m by one step. With the commutation relations alone they give every allowed value of angular momentum.",
     "course": "angular-momentum-and-spin",
     "module": "ladder-operators-and-the-angular-momentum-spectrum",
     "order": 1,
@@ -3367,7 +3474,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Orbital Angular Momentum and Spherical Harmonics",
-    "description": "Why orbital angular momentum takes only whole-number l, and the functions on the sphere that go with it.",
+    "searchTitle": "Spherical Harmonics and Orbital Shapes",
+    "description": "Spherical harmonics are the functions on a sphere that shape atomic orbitals. Formulas up to l = 2, and why orbital l must be an integer.",
     "course": "angular-momentum-and-spin",
     "module": "orbital-angular-momentum-and-spherical-harmonics",
     "order": 1,
@@ -3386,7 +3494,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Spin-1/2 Systems",
-    "description": "Why a qubit and a spin-1/2 are the same system, and what direction a Bloch vector points in.",
+    "searchTitle": "Spin-1/2 and the Pauli Matrices",
+    "description": "A spin-1/2 particle has the mathematics of a qubit: its spin operators are $\\hbar/2$ times the Pauli matrices. What the Bloch arrow shows.",
     "course": "angular-momentum-and-spin",
     "module": "spin-one-half-systems",
     "order": 1,
@@ -3410,7 +3519,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Stern-Gerlach Experiment",
-    "description": "The 1922 experiment that split a beam of silver atoms in two, treated as a series of qubit measurements.",
+    "searchTitle": "Sequential Stern-Gerlach Experiment",
+    "description": "The 1922 experiment that split a beam of silver atoms in two, then three Stern-Gerlach measurements in a row and their probabilities.",
     "course": "angular-momentum-and-spin",
     "module": "the-stern-gerlach-experiment",
     "order": 1,
@@ -3434,7 +3544,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Variational Method",
-    "description": "Guess a wavefunction, compute its average energy, and you have an upper bound on the ground energy.",
+    "searchTitle": "Variational Method: Ground-State Energy",
+    "description": "The average energy of any trial wavefunction is an upper bound on the ground-state energy. Tried with a Gaussian on two potential wells.",
     "course": "approximation-methods",
     "module": "the-variational-method",
     "order": 1,
@@ -3458,7 +3569,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The WKB Approximation",
-    "description": "Approximate energies from the classical momentum, tested on the harmonic oscillator.",
+    "searchTitle": "WKB Approximation: Harmonic Oscillator",
+    "description": "The WKB approximation estimates energy levels from the classical momentum. Its quantization rule is tested on the harmonic oscillator.",
     "course": "approximation-methods",
     "module": "the-wkb-approximation",
     "order": 1,
@@ -3482,7 +3594,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Time-Dependent Perturbation Theory",
-    "description": "The chance of a transition when a weak coupling is switched on, and how it fails when the coupling is strong.",
+    "description": "The first-order transition probability when a perturbation is switched on, and how that formula fails when the coupling is strong.",
     "course": "approximation-methods",
     "module": "time-dependent-perturbation-theory",
     "order": 1,
@@ -3506,7 +3618,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Time-Independent Perturbation Theory",
-    "description": "Correcting energies and states order by order when a small term is added to a Hamiltonian you can solve.",
+    "description": "How energies and states change when a small term is added to a Hamiltonian you can solve, tested on the quartic anharmonic oscillator.",
     "course": "approximation-methods",
     "module": "time-independent-perturbation-theory",
     "order": 1,
@@ -3524,7 +3636,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Classical States and Observables",
-    "description": "What a state and an observable mean in classical physics: phase space, determinism and ignorance.",
+    "searchTitle": "Phase Space: States in Classical Mechanics",
+    "description": "In classical mechanics a particle's state is its position and momentum, a point in phase space. An observable is a function of them.",
     "course": "classical-to-quantum",
     "module": "classical-states-and-observables",
     "order": 1,
@@ -3542,7 +3655,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Expectation Values and Uncertainty",
-    "description": "Averages, spreads, and a proof that ΔA ΔB is at least half the size of the average commutator.",
+    "searchTitle": "Quantum Expectation Values and Uncertainty",
+    "description": "The expectation value is the average of many measurements, the uncertainty their standard deviation. The uncertainty relation is proved.",
     "course": "classical-to-quantum",
     "module": "expectation-values-and-uncertainty",
     "order": 1,
@@ -3564,6 +3678,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "From Classical to Quantum Probability",
+    "searchTitle": "Double-Slit Experiment: Adding Amplitudes",
     "description": "The double-slit experiment in numbers, and why adding probabilities gives the wrong pattern.",
     "course": "classical-to-quantum",
     "module": "from-classical-to-quantum-probability",
@@ -3586,6 +3701,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "From Postulates to Quantum Computing",
+    "searchTitle": "Qubits and Gates from the Quantum Postulates",
     "description": "How states, observables and time evolution become qubits, measurements and gates.",
     "course": "classical-to-quantum",
     "module": "from-postulates-to-quantum-computing",
@@ -3608,7 +3724,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Position and Momentum",
-    "description": "The commutator [x, p] = iħ, the Heisenberg uncertainty bound, and the oscillator's ladder operators.",
+    "searchTitle": "Position and Momentum Commutator",
+    "description": "The commutator [x, p] = iħ, the Heisenberg uncertainty bound it gives, and x and p written in terms of the oscillator's ladder operators.",
     "course": "classical-to-quantum",
     "module": "position-and-momentum",
     "order": 1,
@@ -3626,7 +3743,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Stationary States",
-    "description": "Why an energy eigenstate's measurement statistics never change, and why the average energy is conserved for every state.",
+    "searchTitle": "Stationary States in Quantum Mechanics",
+    "description": "A stationary state has one definite energy, so measurement odds never change. Proof, and why average energy is conserved in every state.",
     "course": "classical-to-quantum",
     "module": "stationary-states",
     "order": 1,
@@ -3649,7 +3767,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Superposition, Interference, and Phase",
-    "description": "How a relative phase that one measurement can't see changes the odds in another.",
+    "searchTitle": "Quantum Superposition, Interference and Phase",
+    "description": "A superposition is a sum of states. A relative phase can be hidden in one measurement and change the odds in another.",
     "course": "classical-to-quantum",
     "module": "superposition-interference-and-phase",
     "order": 1,
@@ -3667,7 +3786,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Postulates of Quantum Mechanics",
-    "description": "States, observables, measurement and dynamics: the rules of quantum theory in one place.",
+    "searchTitle": "The Four Postulates of Quantum Mechanics",
+    "description": "The four postulates of quantum mechanics: states, observables, measurement and time evolution, each explained, with a worked example.",
     "course": "classical-to-quantum",
     "module": "the-postulates-of-quantum-mechanics",
     "order": 1,
@@ -3691,7 +3811,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Quantum Harmonic Oscillator",
-    "description": "Its evenly spaced energies, derived with ladder operators and no calculus.",
+    "searchTitle": "Quantum Harmonic Oscillator: Ladder Operators",
+    "description": "The quantum version of a mass on a spring. Ladder operators turn its Hamiltonian into evenly spaced energies, with no calculus.",
     "course": "classical-to-quantum",
     "module": "the-quantum-harmonic-oscillator",
     "order": 1,
@@ -3734,7 +3855,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Why Complex Amplitudes?",
-    "description": "Why interference that is only partly constructive needs a complex phase.",
+    "searchTitle": "Why Quantum Mechanics Uses Complex Numbers",
+    "description": "Interference fades smoothly from bright to dark. Two amplitudes of fixed size need a phase for that; a plus or minus sign is not enough.",
     "course": "classical-to-quantum",
     "module": "why-complex-amplitudes",
     "order": 1,
@@ -3752,7 +3874,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Bosons & Fermions",
-    "description": "Symmetric and antisymmetric states of two identical particles, and which one vanishes when the two states match.",
+    "searchTitle": "Fermions vs Bosons: Symmetry and Spin",
+    "description": "Swap two identical bosons and their state stays the same. Swap two fermions and it changes sign. What each rule allows two particles to do.",
     "course": "identical-particles",
     "module": "bosons-and-fermions",
     "order": 1,
@@ -3770,7 +3893,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Indistinguishability",
-    "description": "Why swapping two identical particles can change a state only by its sign.",
+    "searchTitle": "Indistinguishable Particles in Quantum Theory",
+    "description": "Indistinguishable particles can't be told apart even in principle. In 3D, swapping two either keeps their state or flips its sign.",
     "course": "identical-particles",
     "module": "indistinguishability",
     "order": 1,
@@ -3780,7 +3904,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
       "classicalBall"
     ],
     "prerequisites": [
-      "quantum-mechanics/approximation-methods/time-dependent-perturbation-theory"
+      "quantum-mechanics/mathematical-foundations/tensor-products-and-composite-systems"
     ],
     "objectives": [
       "Explain why quantum indistinguishability is stronger than classical 'looks the same'",
@@ -3791,6 +3915,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Multi-Electron Atoms (Introduction)",
+    "searchTitle": "Why Electron Shells Hold 2, 8 and 18",
     "description": "Why the shells of an atom hold 2, 8 and 18 electrons, and why they fill in a different order.",
     "course": "identical-particles",
     "module": "multi-electron-atoms-introduction",
@@ -3809,7 +3934,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Pauli Exclusion Principle",
-    "description": "Why two identical fermions can't share a state, derived from antisymmetry.",
+    "searchTitle": "Pauli Exclusion Principle Explained",
+    "description": "No two identical fermions, such as electrons, can be in the same quantum state. Why that follows from antisymmetry, and what it explains.",
     "course": "identical-particles",
     "module": "the-pauli-exclusion-principle",
     "order": 1,
@@ -3827,7 +3953,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Bra-Ket Formalism",
-    "description": "Kets, bras, outer products and the completeness relation, in any number of dimensions.",
+    "searchTitle": "Bra-Ket Notation and Outer Products",
+    "description": "In bra-ket notation a ket is a vector and a bra its conjugate transpose. Outer products, matrix elements and completeness.",
     "course": "mathematical-foundations",
     "module": "bra-ket-formalism",
     "order": 1,
@@ -3851,7 +3978,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Complex Numbers for Physics",
-    "description": "Conjugates, modulus, polar form and Euler's formula, and why quantum mechanics needs them.",
+    "searchTitle": "Complex Numbers for Physics: Euler's Formula",
+    "description": "A complex number is a + bi, where i² = −1. Conjugates, modulus, polar form, and Euler's formula derived from power series.",
     "course": "mathematical-foundations",
     "module": "complex-numbers-for-physics",
     "order": 1,
@@ -3873,6 +4001,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Eigenvalues and Eigenvectors",
+    "searchTitle": "Eigenvalues and Eigenvectors in Quantum Mechanics",
     "description": "The vectors an operator only rescales, and how to find them for the Pauli matrices.",
     "course": "mathematical-foundations",
     "module": "eigenvalues-and-eigenvectors",
@@ -3892,7 +4021,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Hermitian Operators",
-    "description": "Why observables are Hermitian operators: real eigenvalues and orthogonal eigenvectors, both proved.",
+    "searchTitle": "Hermitian Operators: Real Eigenvalues Proved",
+    "description": "A Hermitian matrix equals its conjugate transpose. Proof that eigenvalues are real and eigenvectors of different eigenvalues orthogonal.",
     "course": "mathematical-foundations",
     "module": "hermitian-operators",
     "order": 1,
@@ -3911,6 +4041,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Inner Products and Orthogonality",
+    "searchTitle": "Inner Products: The Cauchy-Schwarz Inequality",
     "description": "Lengths and angles in a complex vector space, with a proof of the Cauchy-Schwarz inequality.",
     "course": "mathematical-foundations",
     "module": "inner-products-and-orthogonality",
@@ -3935,7 +4066,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Linear Operators",
-    "description": "Linear maps, their matrices, and where the rule for matrix multiplication comes from.",
+    "searchTitle": "Linear Operators in Quantum Mechanics",
+    "description": "A linear operator turns vectors into vectors and respects sums and scaling. Its matrix, and where the rule for matrix multiplication comes from.",
     "course": "mathematical-foundations",
     "module": "linear-operators",
     "order": 1,
@@ -3959,7 +4091,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Mathematical Foundations Challenge",
-    "description": "Problems that each combine tools from more than one lesson of this course.",
+    "searchTitle": "Quantum Mechanics Linear Algebra Problems",
+    "description": "Practice problems that combine the course's linear algebra lessons, with worked answers, then a list of its ten main results.",
     "course": "mathematical-foundations",
     "module": "mathematical-foundations-challenge",
     "order": 1,
@@ -3977,7 +4110,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Probability and Quantum States",
-    "description": "The rules that turn linear algebra into predictions: unit vectors, Hermitian operators and the Born rule.",
+    "searchTitle": "The Born Rule: Probability and Quantum States",
+    "description": "The Born rule gives the probability of each measurement result. States are unit vectors and observables are Hermitian operators.",
     "course": "mathematical-foundations",
     "module": "probability-and-quantum-states",
     "order": 1,
@@ -3995,6 +4129,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Tensor Products and Composite Systems",
+    "searchTitle": "Tensor Product in Quantum Mechanics",
     "description": "How the state spaces of two systems combine, and why most states of the pair are entangled.",
     "course": "mathematical-foundations",
     "module": "tensor-products-and-composite-systems",
@@ -4019,6 +4154,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Unitary Operators",
+    "searchTitle": "Unitary Operators: Why Gates Are Unitary",
     "description": "The operators that preserve inner products, and why every quantum gate has to be one.",
     "course": "mathematical-foundations",
     "module": "unitary-operators",
@@ -4043,7 +4179,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Vector Spaces",
-    "description": "Things you can add and scale: span, linear independence, basis, dimension and change of basis.",
+    "searchTitle": "Vector Spaces: Span, Basis and Dimension",
+    "description": "A vector space is a set with addition and scaling that obey eight rules. Span, independence, basis, dimension and change of basis.",
     "course": "mathematical-foundations",
     "module": "vector-spaces",
     "order": 1,
@@ -4061,6 +4198,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "One-Dimensional Systems Challenge",
+    "searchTitle": "Bound and Scattering States: 1D Problems",
     "description": "Problems that compare the finite well's bound states with scattering from a step and a barrier.",
     "course": "one-dimensional-systems",
     "module": "one-dimensional-systems-challenge",
@@ -4079,6 +4217,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Resonant Transmission Through a Barrier",
+    "searchTitle": "Rectangular Barrier Transmission for E > V₀",
     "description": "Why a barrier becomes perfectly transparent at certain energies, as a coated lens does for one color.",
     "course": "one-dimensional-systems",
     "module": "resonant-transmission-through-a-barrier",
@@ -4098,6 +4237,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Scattering Off a Step Potential",
+    "searchTitle": "Step Potential: Reflection and Transmission",
     "description": "Why a particle with enough energy to clear a step is sometimes reflected anyway.",
     "course": "one-dimensional-systems",
     "module": "scattering-off-a-step-potential",
@@ -4116,6 +4256,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Solving the Finite Well Numerically",
+    "searchTitle": "Finite Well Energy Levels: Graphical Solution",
     "description": "Finding the energies of a finite well with a graph and bisection, when no formula gives them.",
     "course": "one-dimensional-systems",
     "module": "solving-the-finite-well-numerically",
@@ -4140,6 +4281,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Finite Square Well: Setting Up the Equation",
+    "searchTitle": "Finite Square Well: Bound State Equation",
     "description": "How the wavefunction leaks into the walls, and the equation for the energies that follows.",
     "course": "one-dimensional-systems",
     "module": "the-finite-square-well-setting-up-the-equation",
@@ -4159,7 +4301,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Complete Sets of Commuting Observables",
-    "description": "How a second compatible observable tells apart states that share an eigenvalue.",
+    "description": "A complete set of commuting observables (CSCO) gives every basis state its own set of values. What that means, with matrix examples.",
     "course": "operators-observables-measurement",
     "module": "complete-sets-of-commuting-observables",
     "order": 1,
@@ -4177,7 +4319,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Degeneracy in Practice: A Worked System",
-    "description": "This course's ideas applied to a Bell state, with two-qubit observables that resolve a degeneracy.",
+    "searchTitle": "Degenerate Measurement: A Bell State Example",
+    "description": "What measuring one qubit of a Bell state says about the other, worked out with projectors and a pair of commuting observables.",
     "course": "operators-observables-measurement",
     "module": "degeneracy-in-practice",
     "order": 1,
@@ -4196,7 +4339,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Operators, Observables & Measurement Challenge",
-    "description": "Problems that connect this course's general theory to the postulates it extends.",
+    "searchTitle": "Quantum Measurement Practice Problems",
+    "description": "Practice problems with answers on degenerate measurements, compatible observables and complete sets, after a table recapping the course.",
     "course": "operators-observables-measurement",
     "module": "operators-observables-measurement-challenge",
     "order": 1,
@@ -4214,7 +4358,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Sequential Measurements and Incompatibility",
-    "description": "Three measurements in a row on one qubit, and what the middle one does to the first answer.",
+    "description": "X and Z do not commute. Measure Z, then X, then Z on one qubit and follow, step by step, what happens to the first answer.",
     "course": "operators-observables-measurement",
     "module": "sequential-measurements-and-incompatibility",
     "order": 1,
@@ -4242,7 +4386,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Simultaneous Eigenstates and Compatible Observables",
-    "description": "A proof that two Hermitian operators share a complete eigenbasis if and only if they commute.",
+    "searchTitle": "Commuting Operators and Shared Eigenstates",
+    "description": "In finite dimensions, two observables share a full set of eigenstates exactly when they commute. Why, and a test on Pauli X and Z.",
     "course": "operators-observables-measurement",
     "module": "simultaneous-eigenstates-and-compatible-observables",
     "order": 1,
@@ -4266,7 +4411,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Spectral Decomposition and Degeneracy",
-    "description": "Writing an operator as a sum of projections, including when an eigenvalue has several eigenvectors.",
+    "description": "Spectral decomposition: a Hermitian operator as a sum of eigenvalues times projectors, even when an eigenvalue has several eigenvectors.",
     "course": "operators-observables-measurement",
     "module": "spectral-decomposition-and-degeneracy",
     "order": 1,
@@ -4284,7 +4429,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Energy-Time Uncertainty Relation",
-    "description": "Where $\\Delta E\\,\\Delta t \\ge \\hbar/2$ comes from, given that time is not an operator.",
+    "description": "Where $\\Delta E\\,\\Delta t \\ge \\hbar/2$ comes from without a time operator, what $\\Delta t$ means, and why short lifetimes broaden spectral lines.",
     "course": "operators-observables-measurement",
     "module": "the-energy-time-uncertainty-relation",
     "order": 1,
@@ -4303,7 +4448,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Measurement Postulate, Generalized",
-    "description": "Born's rule with projectors, which also covers eigenvalues with more than one eigenvector.",
+    "searchTitle": "Born Rule for Degenerate Eigenvalues",
+    "description": "When several states share one eigenvalue, a projector onto all of them gives the probability and the collapsed state. With an example.",
     "course": "operators-observables-measurement",
     "module": "the-measurement-postulate-generalized",
     "order": 1,
@@ -4332,6 +4478,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Central Potentials",
+    "searchTitle": "Central Potentials in Quantum Mechanics",
     "description": "Why a potential that depends only on r conserves angular momentum, and what that says about hydrogen.",
     "course": "the-hydrogen-atom",
     "module": "central-potentials",
@@ -4350,7 +4497,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Fine Structure (Introduction)",
-    "description": "The small corrections, about 10⁻⁴ eV, that the formula −13.6 eV/n² leaves out.",
+    "searchTitle": "Fine Structure of Hydrogen",
+    "description": "Fine structure is the small shift and splitting of hydrogen's energy levels that comes from spin-orbit coupling and relativity.",
     "course": "the-hydrogen-atom",
     "module": "fine-structure-introduction",
     "order": 1,
@@ -4367,6 +4515,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Hydrogen Energy Levels",
+    "searchTitle": "Hydrogen Atom Energy Levels: −13.6 eV/n²",
     "description": "Where Eₙ = −13.6 eV/n² comes from, and why it doesn't depend on l.",
     "course": "the-hydrogen-atom",
     "module": "hydrogen-energy-levels",
@@ -4379,7 +4528,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     "objectives": [
       "State the hydrogen energy formula $E_n = -13.6$ eV/$n^2$ and identify where the constant 13.6 eV (one Rydberg) comes from physically",
       "Explain why the energy depends only on n, not on l or m, for the pure Coulomb potential specifically",
-      "Connect the $n = 1$ ground state energy to the reference scales already used in Wave Mechanics and the Bohr model"
+      "Use $E_n$ to find hydrogen's ionization energy and the photon energy of a jump between levels"
     ],
     "related": [
       {
@@ -4391,7 +4540,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Orbitals & Quantum Numbers",
-    "description": "The 1s, 2s and 2p states of hydrogen in three dimensions, built from their radial and angular parts.",
+    "searchTitle": "Hydrogen Orbitals and Quantum Numbers",
+    "description": "A hydrogen orbital is an electron wavefunction labeled n, l and m. The radial wavefunctions of 1s, 2s and 2p, and orbital shapes in 3D.",
     "course": "the-hydrogen-atom",
     "module": "orbitals-and-quantum-numbers",
     "order": 1,
@@ -4409,7 +4559,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Radial Equation",
-    "description": "How the three-dimensional hydrogen problem reduces to a one-dimensional one with an extra centrifugal term.",
+    "searchTitle": "Radial Equation of the Hydrogen Atom",
+    "description": "Hydrogen's radial wavefunction obeys one equation in r. It comes from the Schrödinger equation and has an extra centrifugal term.",
     "course": "the-hydrogen-atom",
     "module": "the-radial-equation",
     "order": 1,
@@ -4427,7 +4578,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Expectation Values in Position Space",
-    "description": "Averages and spreads as integrals over ψ(x).",
+    "searchTitle": "Expectation Value of Position: ⟨x⟩ and Δx",
+    "description": "The expectation value of position is the average over many measurements: the integral of x|ψ(x)|². Also the spread Δx, with an example.",
     "course": "wave-mechanics",
     "module": "expectation-values-in-position-space",
     "order": 1,
@@ -4445,7 +4597,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Free-Particle Wave Packets",
-    "description": "Why a plane wave can't describe a localized particle, and how a narrow band of momenta can.",
+    "searchTitle": "Wave Packets in Quantum Mechanics",
+    "description": "A wave packet is a localized wave made of plane waves with nearby momenta. How to build a Gaussian one, and how fast it moves.",
     "course": "wave-mechanics",
     "module": "free-particle-wave-packets",
     "order": 1,
@@ -4463,7 +4616,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Momentum Space and the Fourier Transform",
-    "description": "The same state written in terms of momentum, reached by a Fourier transform.",
+    "description": "The momentum-space wavefunction φ(k) is the Fourier transform of ψ(x): the same state, written in terms of momentum.",
     "course": "wave-mechanics",
     "module": "momentum-space-and-the-fourier-transform",
     "order": 1,
@@ -4488,6 +4641,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Numerically Evolving Quantum States",
+    "searchTitle": "Split-Operator Method: Schrödinger Equation",
     "description": "How a computer steps the Schrödinger equation forward in time, and where its errors come from.",
     "course": "wave-mechanics",
     "module": "numerically-evolving-quantum-states",
@@ -4506,7 +4660,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Probability Density and Normalization",
-    "description": "What it means for |ψ|² to be a density, and why the total stays 1 as time passes.",
+    "searchTitle": "Probability Density in Quantum Mechanics",
+    "description": "The probability density |ψ(x)|², integrated over a region, is the chance of finding the particle there. Normalization, with an example.",
     "course": "wave-mechanics",
     "module": "probability-density-and-normalization",
     "order": 1,
@@ -4524,7 +4679,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Harmonic Oscillator in Position Space",
-    "description": "The oscillator's energies again, this time from its wavefunctions.",
+    "searchTitle": "Quantum Harmonic Oscillator Wavefunctions",
+    "description": "Harmonic oscillator wavefunctions are Hermite polynomials times a Gaussian. The first two are shown to solve the Schrödinger equation.",
     "course": "wave-mechanics",
     "module": "the-harmonic-oscillator-in-position-space",
     "order": 1,
@@ -4542,7 +4698,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Infinite Square Well",
-    "description": "How two walls give a particle discrete energies, derived from the boundary conditions.",
+    "searchTitle": "Infinite Square Well: Particle in a Box",
+    "description": "A particle in a box (infinite square well) can have only certain energies. Two boundary conditions fix those energies and the wavefunctions.",
     "course": "wave-mechanics",
     "module": "the-infinite-square-well",
     "order": 1,
@@ -4567,6 +4724,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Position and Momentum Operators",
+    "searchTitle": "Momentum Operator: Why p = −iħ d/dx",
     "description": "Why momentum is a derivative in position space, and the commutator that follows.",
     "course": "wave-mechanics",
     "module": "the-position-and-momentum-operators",
@@ -4586,7 +4744,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "The Schrödinger Equation in Position Space",
-    "description": "From the abstract equation for |ψ⟩ to a differential equation for ψ(x).",
+    "searchTitle": "Time-Dependent Schrödinger Equation in 1D",
+    "description": "The Schrödinger equation for a particle on a line says how ψ(x,t) changes in time. Derived here, with the time-independent form.",
     "course": "wave-mechanics",
     "module": "the-schrodinger-equation-in-position-space",
     "order": 1,
@@ -4605,7 +4764,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Tunneling and the Finite Barrier",
-    "description": "Why a wavefunction decays inside a barrier without reaching zero, so some of it gets through.",
+    "searchTitle": "Quantum Tunneling Through a Barrier",
+    "description": "In quantum tunneling a wavefunction decays inside a barrier without reaching zero, so a particle with too little energy can get through.",
     "course": "wave-mechanics",
     "module": "tunneling-and-the-finite-barrier",
     "order": 1,
@@ -4623,6 +4783,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Wave Mechanics Challenge",
+    "searchTitle": "Wave Mechanics Practice Problems with Answers",
     "description": "Problems that use the wavefunction, momentum space and the solvable potentials together.",
     "course": "wave-mechanics",
     "module": "wave-mechanics-challenge",
@@ -4641,7 +4802,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Wave Packet Dynamics and Dispersion",
-    "description": "Why averages follow Newton's law, and why a free wave packet spreads.",
+    "searchTitle": "Wave Packet Spreading and Ehrenfest's Theorem",
+    "description": "A free wave packet spreads because it is made of many momenta. The Gaussian width formula, and Ehrenfest's theorem for the mean position.",
     "course": "wave-mechanics",
     "module": "wave-packet-dynamics-and-dispersion",
     "order": 1,
@@ -4659,7 +4821,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "What Is a Wavefunction?",
-    "description": "What happens to a list of amplitudes when position is continuous.",
+    "description": "A wavefunction ψ(x) is a particle's quantum state written as a function of position. Here it is built from a finer and finer grid.",
     "course": "wave-mechanics",
     "module": "what-is-a-wavefunction",
     "order": 1,
@@ -4677,6 +4839,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Gate Decomposition",
+    "searchTitle": "Quantum Gate Decomposition into Native Gates",
     "description": "How H, X, Z, S and T are built from the few rotations a device can perform.",
     "course": "compilation-and-hybrid-algorithms",
     "module": "gate-decomposition",
@@ -4701,6 +4864,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Hybrid Quantum-Classical Workflows",
+    "searchTitle": "Hybrid Quantum-Classical Loop: VQE and QAOA",
     "description": "The loop behind VQE and QAOA: a circuit gives a number, and an ordinary computer picks the next parameters.",
     "course": "compilation-and-hybrid-algorithms",
     "module": "hybrid-workflows",
@@ -4719,7 +4883,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Compilation & Transpilation",
-    "description": "How a CNOT between distant qubits is routed with SWAP gates on a chip with few connections.",
+    "searchTitle": "Quantum Transpilation and SWAP Gates",
+    "description": "Transpilation rewrites a circuit to fit a real chip. Here SWAP gates route a CNOT between qubits that are not connected.",
     "course": "compilation-and-hybrid-algorithms",
     "module": "quantum-compilation-and-transpilation",
     "order": 1,
@@ -4737,6 +4902,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum Error Mitigation",
+    "searchTitle": "Error Mitigation: Zero-Noise Extrapolation",
     "description": "Two ways to correct results without correcting errors: extrapolating to zero noise and inverting readout mistakes.",
     "course": "compilation-and-hybrid-algorithms",
     "module": "quantum-error-mitigation",
@@ -4774,7 +4940,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Variational Algorithm Implementation",
-    "description": "A VQE written in code, for a one-parameter problem and then for two parameters.",
+    "searchTitle": "VQE in Code: Ansatz, Cost and Optimizer",
+    "description": "VQE adjusts a circuit's parameters to make an energy as low as it can. Here it is written in code, with one parameter and then two.",
     "course": "compilation-and-hybrid-algorithms",
     "module": "variational-algorithm-implementation",
     "order": 1,
@@ -4798,6 +4965,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Circuit Representation in Code",
+    "searchTitle": "How a Quantum Circuit Is Stored in Code",
     "description": "Why software stores a circuit as a list of instructions before it runs anything.",
     "course": "programming-quantum-computers",
     "module": "circuit-representation-in-code",
@@ -4816,6 +4984,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Quantum SDKs Overview",
+    "searchTitle": "Qiskit vs Cirq vs PennyLane",
     "description": "What Qiskit, Cirq and PennyLane have in common, and where they differ.",
     "course": "programming-quantum-computers",
     "module": "quantum-sdks-overview",
@@ -4834,6 +5003,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Simulators vs. Real Hardware",
+    "searchTitle": "Quantum Simulator vs Real Quantum Computer",
     "description": "Hardware runs into noise and queues, and a simulator runs into memory.",
     "course": "programming-quantum-computers",
     "module": "simulators-vs-real-hardware",
@@ -4845,13 +5015,14 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
     ],
     "objectives": [
       "List the practical differences between running a circuit on a simulator vs. real hardware",
-      "Explain why an ideal noiseless simulator's cost grows exponentially with qubit count",
+      "Explain why a state-vector simulator's memory grows exponentially with qubit count",
       "Decide, for a given development stage, whether a simulator or real hardware is the more appropriate target"
     ],
     "slug": "quantum-software/programming-quantum-computers/simulators-vs-real-hardware"
   },
   {
     "title": "Writing Your First Circuit",
+    "searchTitle": "Your First Quantum Circuit: The GHZ State",
     "description": "Build a three-qubit GHZ circuit, run it, and sample it 5,000 times.",
     "course": "programming-quantum-computers",
     "module": "writing-your-first-circuit",
@@ -4870,7 +5041,8 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Computational Cost & Scaling",
-    "description": "Why simulating n qubits takes 16 × 2ⁿ bytes, which is 18 petabytes at 50 qubits.",
+    "searchTitle": "How Many Qubits Can a Computer Simulate?",
+    "description": "With a state vector, 30 to 40 qubits is practical on a computing cluster and beyond about 50 is not. n qubits take 16 × 2ⁿ bytes.",
     "course": "simulating-quantum-systems",
     "module": "computational-cost-and-scaling",
     "order": 1,
@@ -4888,6 +5060,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Noise Simulation",
+    "searchTitle": "Noisy Quantum Circuit Simulation",
     "description": "How a simulator adds noise after each gate, and what that does to a circuit that should do nothing.",
     "course": "simulating-quantum-systems",
     "module": "noise-simulation",
@@ -4917,6 +5090,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "State-Vector Simulation",
+    "searchTitle": "State Vector Simulation of Quantum Circuits",
     "description": "The method behind the circuit simulators on this site: a list of amplitudes, updated gate by gate.",
     "course": "simulating-quantum-systems",
     "module": "state-vector-simulation",
@@ -4941,6 +5115,7 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
   },
   {
     "title": "Tensor Network Methods",
+    "searchTitle": "Tensor Network Simulation and Bond Dimension",
     "description": "How states with little entanglement can be stored without all 2ⁿ amplitudes.",
     "course": "simulating-quantum-systems",
     "module": "tensor-network-methods",
@@ -4979,4 +5154,4 @@ export const LESSON_METAS: LessonMetaWithSlug[] = [
  * entries to answer a question that has one number for an answer.
  */
 export const PREDICTION_LESSON_COUNT = 218;
-export const PREDICTION_INSTANCE_COUNT = 229;
+export const PREDICTION_INSTANCE_COUNT = 230;

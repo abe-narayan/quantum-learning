@@ -11,6 +11,7 @@ export const factorSets = [{ a: 7, r: 4, p: periodFindingMeasurementDistribution
 
 export const lessonMeta = {
   title: "Worked Example: Factoring 15",
+  searchTitle: "Shor's Algorithm Example: Factoring 15",
   description:
     "Shor's algorithm on N = 15, from the circuit's output to the factors 3 and 5.",
   course: "quantum-algorithms-ii",
@@ -27,7 +28,7 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Shor's algorithm, run end to end">
-To factor 15 with base $a=7$ and six counting qubits, the quantum computer hands back 0, 16, 32 or 48. One of those four gives the wrong period and another gives no information at all.
+To factor 15 with base $a=7$ and six counting qubits, the quantum computer hands back 0, 16, 32 or 48. None of the four is the period itself, and not every one of them leads to it.
 </LessonHook>
 
 ## Why N = 15
@@ -74,13 +75,13 @@ state.
 
 A single measurement returns one of the four peak locations at random,
 say $32$. Dividing by $2^t=64$ gives the fraction $32/64=1/2$. In general
-this fraction approximates $k/r$ for some integer $k$, and the classical
+this fraction approximates $s/r$ for some whole number $s$, and the classical
 continued-fractions algorithm (run step by step by the simulator in
 [The Quantum Period-Finding Circuit](/lessons/quantum-computing/quantum-algorithms-ii/the-quantum-period-finding-circuit))
-extracts the denominator, which equals $r$ whenever $k$
+extracts the denominator, which equals $r$ whenever $s$
 and $r$ share no common factor. This outcome is not so lucky:
 the reduced fraction's denominator, $2$,
-undersells the true period, because $k=2$ and $r=4$ are both divisible
+undersells the true period, because $s=2$ and $r=4$ are both divisible
 by $2$. That is why real implementations run the circuit
 several times and combine results rather than trusting one shot. Trial
 multiplication confirms the true period independently:
@@ -102,7 +103,7 @@ Half the outcomes do not give $r$ on their own.
 ### Step 4: the classical reduction
 
 From [the reduction](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding): $r=4$ is even, $a^{r/2}=7^2\bmod15=49\bmod15=4$,
-not $\equiv-1\equiv14\pmod{15}$, so the reduction applies cleanly.
+not $\equiv-1\equiv14\ (\mathrm{mod}\ 15)$, so the reduction applies cleanly.
 $\gcd(4-1,15)=\gcd(3,15)=3$, $\gcd(4+1,15)=\gcd(5,15)=5$.
 
 $$
@@ -117,7 +118,7 @@ step (picking $a$, checking $\gcd(a,N)=1$, interpreting the measured
 fraction, computing $a^{r/2}\bmod N$, running Euclid's algorithm twice) is
 classical computation a laptop performs instantly.
 
-As [Shor's Algorithm: Factoring via Period Finding](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding) argued, the <Term id="quantum-advantage-supremacy">quantum speedup</Term> lives
+As the lesson [Shor's Algorithm: Factoring via Period Finding](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding) argued, the <Term id="quantum-advantage-supremacy">quantum speedup</Term> lives
 in one narrow subroutine rather than throughout the algorithm.
 
 <PipelineDiagram
@@ -153,7 +154,7 @@ beyond current quantum hardware. Factoring $15$ is no practical attack.
    Start with the peaks, which do *not* behave as they did for $N=15$.
    $2^t/r = 64/6 = 10.667$ is not an integer, so amplitude cannot
    concentrate on exact multiples. It concentrates on the nearest integers
-   to $k\cdot 64/6$ for $k=0,\dots,5$, which are
+   to $s\cdot 64/6$ for $s=0,\dots,5$, which are
 
    $$
    \begin{aligned}
@@ -170,7 +171,7 @@ beyond current quantum hardware. Factoring $15$ is no practical attack.
 
    Now the classical reduction, which does not care about any of that
    provided the measurement yields $r=6$. $r$ is even, and
-   $a^{r/2}=2^3=8$. Check the second condition: $-1\equiv20\pmod{21}$ and
+   $a^{r/2}=2^3=8$. Check the second condition: $-1\equiv20\ (\mathrm{mod}\ 21)$ and
    $8\neq20$, so the reduction applies. Then
 
    $$
@@ -201,10 +202,10 @@ beyond current quantum hardware. Factoring $15$ is no practical attack.
    $16/64$ reduces to $1/4$, whose denominator is $4$, and yes, that is
    the correct $r$.
 
-   It works because the measured outcome is $k\cdot2^t/r$ for a uniformly random $k$ in
-   $\{0,\dots,r-1\}$, and reducing $k/r$ to lowest terms recovers $r$
-   exactly when $\gcd(k,r)=1$. Here $k=1$ and $k=3$ are coprime to $4$ and
-   work; $k=2$ shares a factor and undersells; $k=0$ collapses entirely.
+   It works because the measured outcome is $s\cdot2^t/r$ for a uniformly random $s$ in
+   $\{0,\dots,r-1\}$, and reducing $s/r$ to lowest terms recovers $r$
+   exactly when $\gcd(s,r)=1$. Here $s=1$ and $s=3$ are coprime to $4$ and
+   work; $s=2$ shares a factor and undersells; $s=0$ collapses entirely.
 
    That is why real implementations repeat the circuit. A
    single shot succeeds with probability $\phi(r)/r$, which is $1/2$ here,
@@ -213,7 +214,7 @@ beyond current quantum hardware. Factoring $15$ is no practical attack.
 
    If you had taken $r=2$ from $x=32$ and gone on, $a^{r/2}=7$ gives
    $\gcd(6,15)=3$ and $\gcd(8,15)=1$, so you would stumble onto $3$ by luck.
-   Checking $a^{r}\equiv1\pmod N$ costs one modular exponentiation and
+   Checking $a^{r}\equiv1\ (\mathrm{mod}\ N)$ costs one modular exponentiation and
    catches the wrong $r$.
 
    </details>
@@ -231,7 +232,7 @@ beyond current quantum hardware. Factoring $15$ is no practical attack.
    circuit would be wasted effort.
 
    The second is that order-finding is not defined otherwise. The order
-   $r$ is the smallest positive integer with $a^r\equiv1\pmod N$, and such
+   $r$ is the smallest positive integer with $a^r\equiv1\ (\mathrm{mod}\ N)$, and such
    an $r$ exists only when $a$ is invertible mod $N$, which is exactly the
    condition $\gcd(a,N)=1$. If $a$ shares a factor $d>1$ with $N$, then
    every power $a^k$ is divisible by $d$, so $a^k\bmod N$ is always
@@ -282,7 +283,7 @@ beyond current quantum hardware. Factoring $15$ is no practical attack.
    exponential in the digit count. It appears here only as a checking
    tool, and it is exactly the job the quantum step exists to replace. A
    real run has no such oracle. It can still check a candidate cheaply,
-   by testing whether $a^r\equiv1\pmod N$ and whether the gcd's give real
+   by testing whether $a^r\equiv1\ (\mathrm{mod}\ N)$ and whether the gcd's give real
    factors, which is how the fraction-reduction subtlety in question 2
    gets caught.
 

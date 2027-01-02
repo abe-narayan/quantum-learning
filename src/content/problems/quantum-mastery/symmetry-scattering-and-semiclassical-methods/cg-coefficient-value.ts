@@ -26,7 +26,7 @@ export const cgCoefficientValue: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.001,
-    incorrectFeedback: "Build $|3/2,-1/2\\rangle$ by lowering twice from $|3/2,3/2\\rangle = |1,1\\rangle|1/2,1/2\\rangle$ and read off the weight on $|1,0\\rangle|1/2,-1/2\\rangle$. The weights on the two product states are $\\sqrt{2/3}$ and $\\sqrt{1/3}$, and the question is about the larger one.",
+    incorrectFeedback: "Lower twice from $|3/2,3/2\\rangle = |1,1\\rangle|1/2,1/2\\rangle$, keeping each result normalized, and read off the number in front of $|1,0\\rangle|1/2,-1/2\\rangle$. Its square and the other coefficient's square add to 1.",
     nearMisses: [
       { value: Math.sqrt(1 / 3), tolerance: 0.002, feedback: "That is the other term's coefficient, multiplying $|1,-1\\rangle|1/2,1/2\\rangle$. The question asks for the $|1,0\\rangle|1/2,-1/2\\rangle$ one." },
       { value: 2 / 3, tolerance: 0.002, feedback: "2/3 is the squared coefficient, the probability weight. The Clebsch-Gordan coefficient itself is its square root." },

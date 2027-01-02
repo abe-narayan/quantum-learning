@@ -21,12 +21,20 @@ export const groverPoorFitForTensorNetworks: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["bond dimension of 2", "bond dimension 2", "bond dimension is 2", "rank of 2", "rank 2", "at most 2", "at most two"],
+        phrases: [
+          "bond dimension of 2", "bond dimension 2", "bond dimension is 2", "bond dim 2", "bond is 2",
+          "its 2", "rank of 2", "rank 2", "rank is 2", "at most 2", "at most two",
+        ],
         missingFeedback:
           "A sum of two product states has a small Schmidt rank across every cut. State that rank, and what it means for the bond dimension of a tensor network holding the single-target Grover state.",
       },
       {
-        phrases: ["many marked", "multiple marked", "several marked", "multi-target", "more marked", "scattered marked"],
+        phrases: [
+          "many marked", "multiple marked", "several marked", "multi-target", "more marked",
+          "scattered marked", "lots of marked", "lot of marked", "many scattered", "many items",
+          "many targets", "many solutions", "set of targets", "large set",
+          "number of marked items is large",
+        ],
         missingFeedback:
           "The one-marked-item case is cheap, so the expense has to come from somewhere else. Say which change to the problem makes the marked-set state entangled, and what that does to the bond dimension.",
       },

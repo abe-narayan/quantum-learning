@@ -14,14 +14,14 @@ export const qftReducesToHadamard: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "Using QFT's defining formula directly show why $\\mathrm{QFT}|0\\rangle$ equals $H|0\\rangle$ for $n=1$.",
+    prompt: "Using the QFT's defining formula, show why $\\mathrm{QFT}|0\\rangle$ equals $H|0\\rangle$ when $n=1$.",
     placeholder: "Plug j=0, N=2 into the QFT formula...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["e^0", "e^{0}", "exponent is 0", "exponent is zero", "zero exponent", "phase factor", "every phase", "each phase", "phases are", "phases all", "phase is 1", "phase equals 1", "no phase", "both terms 1", "all terms equal", "e^(0)", "exponent vanishes", "exponent becomes 0", "exponentials equal 1", "all ones"],
+        phrases: ["e^0", "e^{0}", "exponent is 0", "exponent is zero", "zero exponent", "phase factor", "every phase", "each phase", "phases are 1", "phases are all 1", "phases are one", "phases all", "exp(0)", "both with coefficient","phase is 1", "phase equals 1", "no phase", "both terms 1", "all terms equal", "e^(0)", "exponent vanishes", "exponent becomes 0", "exponentials equal 1", "all ones"],
         missingFeedback:
           "Substitute the values in and look at the exponent. Say what number each term of the sum gets multiplied by when $j = 0$.",
       },
@@ -55,8 +55,8 @@ export const qftReducesToHadamard: ConceptualProblem = {
     finalAnswer: "Acting on $|0\\rangle$, every phase factor in the sum is $e^0=1$, so $\\mathrm{QFT}|0\\rangle = (1/\\sqrt{2})(|0\\rangle +|1\\rangle)$, which is exactly $H|0\\rangle$.",
   },
   explanation: {
-    correctIdea: "With $j = 0$, every phase factor in the QFT sum trivially equals 1, reproducing exactly H's own output.",
-    whyCorrect: "Both $\\mathrm{QFT}|0\\rangle$ and $H|0\\rangle$ evaluate to $(|0\\rangle +|1\\rangle)/\\sqrt{2}$.",
+    correctIdea: "With $j = 0$, every phase factor in the QFT sum equals 1, reproducing exactly H's own output.",
+    whyCorrect: "Both $\\mathrm{QFT}|0\\rangle$ and $H|0\\rangle$ evaluate to $(|0\\rangle +|1\\rangle)/\\sqrt{2}$. With $j=1$ the second term of the sum picks up $e^{i\\pi}=-1$, giving $(|0\\rangle-|1\\rangle)/\\sqrt{2}=H|1\\rangle$. The two gates agree on both basis states, so for one qubit they are the same gate.",
     whyWrong: ["Just asserting 'they're both known to be equal' without doing the substitution skips the actual derivation the question asks for."],
   },
 };

@@ -55,7 +55,7 @@
  * sensible forward actions above the fold. They were the global error
  * boundary's buttons. Nothing in the shape of the result said so.
  *
- * So a 4xx or 5xx, a missing load event, and a `loading.tsx` skeleton that
+ * So a 4xx or 5xx, a missing load event, and a loading state that
  * never cleared are all reported as NOT MEASURED CLEANLY and fail the run: a
  * check that cannot see the page must never be the reason a run goes green.
  *
@@ -227,7 +227,7 @@ async function main() {
         if (r.forwardActions === 0) {
           console.log("      no forward action in the first screen");
         }
-        // A route still showing its loading.tsx skeleton was measured
+        // A route still showing a loading state was measured
         // half-rendered, so its numbers are not evidence of anything. Say so
         // rather than letting a skeleton's empty first screen read as a
         // finding, or its absence of overflow read as a pass.

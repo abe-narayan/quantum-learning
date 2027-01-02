@@ -14,7 +14,7 @@ export const oppositeFailureModes: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "How do simulators and real hardware fail in 'opposite' ways?",
+    prompt: "How do state-vector simulators and real hardware fail in 'opposite' ways?",
     options: [
       { id: "a", text: "Simulators are exact but pay exponential memory; hardware has no exponential memory wall but has real physical error" },
       { id: "b", text: "Simulators approximate the physics to stay fast; hardware is exact because it is the physics, not a model" },
@@ -39,7 +39,7 @@ export const oppositeFailureModes: MultipleChoiceProblem = {
   ],
   solution: {
     steps: [{ description: "A simulator computes exact amplitudes, and paying for that exactness costs memory that doubles with every qubit. Hardware holds the state physically, so it faces no exponential memory wall, and pays instead in real gate error. The strength of each is the weakness of the other." }],
-    finalAnswer: "Simulators are exact but pay exponential memory; hardware has no exponential memory wall but carries real physical error.",
+    finalAnswer: "State-vector simulators are exact but pay exponential memory; hardware has no exponential memory wall but carries real physical error.",
   },
   explanation: {
     correctIdea: "The two limits are complementary rather than shared: exactness at the cost of memory on one side, no exponential memory wall at the cost of noise on the other. That is why the choice between them depends on what a given experiment needs.",

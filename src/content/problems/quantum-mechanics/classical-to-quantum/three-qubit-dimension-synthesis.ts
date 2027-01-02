@@ -3,7 +3,7 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const threeQubitDimensionSynthesis: NumericProblem = {
   meta: {
     slug: "three-qubit-dimension-synthesis",
-    title: "Synthesis: Three-Qubit State Space Dimension",
+    title: "Three-Qubit State Space Dimension",
     course: "classical-to-quantum",
     lesson: "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
     difficulty: "beginner",
@@ -20,7 +20,7 @@ export const threeQubitDimensionSynthesis: NumericProblem = {
   answer: {
     type: "numeric",
     value: 8,
-    tolerance: 0.001,
+    tolerance: 0,
     incorrectFeedback: "Tensor-product dimensions multiply: $\\dim(V\\otimes W\\otimes X) = \\dim(V)\\cdot\\dim(W)\\cdot\\dim(X)$, not add.",
     nearMisses: [
       { value: 6, feedback: "6 adds the three dimensions. Tensor-product dimensions multiply, which is why the state space grows exponentially in the qubit count rather than linearly." },
@@ -39,7 +39,7 @@ export const threeQubitDimensionSynthesis: NumericProblem = {
     finalAnswer: "$8$",
   },
   explanation: {
-    correctIdea: "This is the Mathematical Foundations course's tensor-product rule, applied directly to qubits.",
+    correctIdea: "Dimensions multiply when systems are combined through the tensor product, so each qubit doubles the size of the state space.",
     whyCorrect: "2×2×2=8, matching a 3-qubit state vector's 8 amplitudes exactly.",
     whyWrong: ["Adding instead of multiplying (2+2+2=6) gives a far smaller count. Dimensions of composite quantum systems multiply, which is why simulating many qubits classically gets hard so fast."],
   },

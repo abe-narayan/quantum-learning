@@ -21,12 +21,12 @@ export const encodingCircuitTrace: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["110", "1,1,0", "one one zero", "first cnot"],
+        phrases: ["110", "b110", "1,1,0", "one one zero", "flips the second qubit", "flips qubit 1"],
         missingFeedback:
           "Take it one gate at a time. Write the state immediately after the first gate, and say which term of the superposition it touched.",
       },
       {
-        phrases: ["111", "1,1,1", "one one one", "second cnot", "all three"],
+        phrases: ["111", "b111", "1,1,1", "one one one", "flips the third qubit", "flips qubit 2", "all three"],
         missingFeedback:
           "You have the state after one gate. Apply the next one to it and write the result out in full.",
       },
@@ -53,7 +53,7 @@ export const encodingCircuitTrace: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "Each CNOT only acts on the term(s) where its control qubit is 1. Tracking this term by term gives the exact encoding.",
-    whyCorrect: "Matches encodeBitFlipCode's actual implementation and output exactly.",
+    whyCorrect: "The result, $\\alpha|000\\rangle +\\beta|111\\rangle$, is not three copies of the original qubit: no circuit can copy an unknown state. The CNOTs copy only the 0 or 1 within each term.",
     whyWrong: ["Applying CNOT to both terms uniformly ignores that CNOT's target only flips when the control is specifically 1, not always."],
   },
 };

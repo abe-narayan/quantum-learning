@@ -46,6 +46,6 @@ export const schmidtCoefficientsToEntropy: NumericProblem = {
   explanation: {
     correctIdea: "Once the Schmidt coefficients are known, entanglement entropy is exactly the Shannon entropy of those coefficients, with no further diagonalization needed.",
     whyCorrect: "The Schmidt decomposition hands back $\\rho_A = \\sum_k \\lambda_k |u_k\\rangle\\langle u_k|$ already diagonal, so no eigenvalue problem has to be solved at all: the entropy is read straight off the Schmidt coefficients.",
-    whyWrong: ["Treating the raw amplitude matrix entries (a,b,c,d) as if they were the Schmidt coefficients directly would give a wrong, generally non-normalized result."],
+    whyWrong: ["The 0.8 and 0.2 are already squared amplitudes (the amplitudes are $\\sqrt{0.8}$ and $\\sqrt{0.2}$). Putting amplitudes into the entropy formula gives a wrong number."],
   },
 };

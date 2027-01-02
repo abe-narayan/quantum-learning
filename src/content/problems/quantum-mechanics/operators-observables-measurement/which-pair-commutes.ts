@@ -34,13 +34,13 @@ export const whichPairCommutes: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Commuting means the two orderings of a product agree, so the test is one multiplication carried out both ways." },
-    { text: "Two distinct Pauli operators anticommute: swapping their order flips the sign of the product. Work out how many of the listed pairs that eliminates." },
+    { text: "Any two different ones of $X$, $Y$ and $Z$ anticommute: swapping their order flips the sign of the product. Work out how many of the listed pairs that eliminates." },
     { text: "For any pair that survives the elimination, confirm the commutator vanishes by multiplying in both orders." },
   ],
   solution: {
     steps: [
       { description: "The identity operator $I$ satisfies $IA=AI=A$ for any $A$, so $[I,A]=0$ always." },
-      { description: "$Z$ and $I$ therefore commute trivially, while every pair of distinct Pauli operators anticommutes." },
+      { description: "$Z$ and $I$ therefore commute trivially, while any two different ones of $X$, $Y$ and $Z$ anticommute." },
     ],
     finalAnswer: "$Z$ and $I$",
   },

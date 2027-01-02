@@ -11,6 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Distinguishing Theorem from Heuristic",
+  searchTitle: "Theorem vs Heuristic in Quantum Computing",
   description:
     "Four questions that sort a claim into theorem, heuristic, conjecture or open problem.",
   course: "research-methods-and-synthesis",
@@ -46,7 +47,7 @@ export const lessonMeta = {
 Public discussion of quantum computing often blurs which one, and why. A
 heuristic gets reported as a theorem, a conjecture gets reported as settled fact, or,
 just as damaging in the other direction, a useful heuristic gets dismissed
-as worthless because it lacks a proof. [How to Read a Quantum Computing Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper)
+as worthless because it lacks a proof. The lesson [How to Read a Quantum Computing Paper](/lessons/apex/research-methods-and-synthesis/how-to-read-a-quantum-computing-paper)
 warned that a numerical experiment and a proven bound are different kinds
 of evidence. The checklist below sharpens that warning into four questions
 you can ask of any single sentence.
@@ -62,7 +63,7 @@ Pick an answer before you read the checklist.
     { label: "Barren plateaus make variational circuits untrainable", value: "plateaus" },
   ]}
   correctValue="grover"
-  explanation="Grover, and even that one carries a scope clause worth stating: the $\Theta(\sqrt{N})$ bound is proven in the black-box query model, not against classical algorithms that get to inspect the problem's structure. QAOA's performance is evaluated empirically. Factoring's classical hardness is a conjecture with decades of failed attacks behind it and no proof. Barren plateaus split in two: the zero-mean gradient is a theorem for uniform independent initialization, the variance decay is a theorem for stated ansatz classes, and the unscoped sentence above is neither."
+  explanation="Grover, and even that one carries a scope clause worth stating: the $\Theta(\sqrt{N})$ bound is proven in the black-box query model only. It says nothing about an algorithm that can look inside the problem and use its structure. QAOA's performance is evaluated empirically. Factoring's classical hardness is a conjecture with decades of failed attacks behind it and no proof. Barren plateaus split in two: the zero-mean gradient is a theorem for uniform independent initialization, the variance decay is a theorem for stated ansatz classes, and the unscoped sentence above is neither."
 />
 
 ## The four-question checklist
@@ -186,7 +187,7 @@ also stretch the sentence the other way, to "large, practically relevant
 instances". No sweep at that scale shows near-optimal cuts, so that
 version stops at Question 3: a Conjecture at best. This
 restricted-case-versus-general-case gap is the kind that the worked example
-in How to Read a Quantum Computing Paper showed.
+in the lesson How to Read a Quantum Computing Paper showed.
 
 <ResearchConnection
   title="QAOA's original worst-case approximation guarantee"
@@ -357,9 +358,9 @@ polynomial-hierarchy-collapse argument) provides Question-3-style
 motivated evidence, but that basis itself rests on an unproven, if
 widely believed, assumption, so the claim never reaches Question 1.
 
-**Practice claim 3: "Below a constant physical error rate, concatenated
-quantum error correction drives logical error arbitrarily close to
-zero."** The Threshold Theorem proves this outright: independently
+**Practice claim 3: "Below a constant physical error rate, and for noise
+that is local and only weakly correlated, concatenated quantum error
+correction drives logical error arbitrarily close to zero."** The Threshold Theorem proves this outright: independently
 established by Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek and others,
 building on Shor's fault-tolerant constructions (whose own 1996 bound
 still needed error rates that shrink with circuit size), via the
@@ -381,9 +382,9 @@ complexity, so it proves nothing about explicitly-given, structured
 instances, which is the shape of evidence Question 3 describes. The
 sentence as worded therefore earns no tier in its favor. What the checklist files is its negation,
 $\mathsf{NP}\not\subseteq\mathsf{BQP}$, as a **Conjecture**, the same
-verdict the complexity capstone reached. (The capstone's "no argument
-either way" remark is about the converse, whether
-$\mathsf{BQP}\subseteq\mathsf{NP}$, which it lists as open.)
+verdict the complexity capstone reached. (The converse, whether
+$\mathsf{BQP}\subseteq\mathsf{NP}$, is a different question, and the
+complexity capstone lists it as open.)
 
 ## The checklist as a decision tree
 

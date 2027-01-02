@@ -42,7 +42,7 @@ export const capstoneToolboxHonestUnificationMc: MultipleChoiceProblem = {
     type: "multiple-choice",
     correctOptionId: "a",
     optionFeedback: {
-      b: "The capstone's own comparison shows otherwise. Grover-via-QSVT reproduces $\\Theta(\\sqrt{N})$, which was already optimal, while QSVT-based Hamiltonian simulation beats first-order Trotter. The construction is shared; the costs are not.",
+      b: "The capstone's own comparison shows otherwise. Grover-via-QSVT reproduces $\\Theta(\\sqrt{N})$, which was already optimal, while QSVT-based Hamiltonian simulation beats first-order Trotter in asymptotic scaling. The construction is shared; the costs are not.",
       c: "This has the two halves the wrong way round. Once you hold a feasible polynomial, QSVT realises it as a circuit; producing that polynomial for a new target function is approximation-theory work nothing here automates.",
       d: "Too modest in one direction. QSVT-based Hamiltonian simulation improves on first-order Trotter's scaling, so the framework does more than restate what it absorbs, even though it does not improve everything it touches.",
     },

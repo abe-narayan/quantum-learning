@@ -29,6 +29,7 @@ export const romMatrix = new Matrix(romM.map((row) => row.map((value) => new Com
 
 export const lessonMeta = {
   title: "Quantum Error Mitigation",
+  searchTitle: "Error Mitigation: Zero-Noise Extrapolation",
   description:
     "Two ways to correct results without correcting errors: extrapolating to zero noise and inverting readout mistakes.",
   course: "compilation-and-hybrid-algorithms",
@@ -64,11 +65,12 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Fixing the number, not the state">
-Noise shrinks a qubit's $\langle Z\rangle$ from 1 to 0.95. Run every gate three times over and it shrinks to 0.857. A straight line through those two points, continued back to zero noise, reads 0.996, closer to 1 than anything that was measured.
+Noise shrinks a qubit's $\langle Z\rangle$ from 1 to 0.95. Replace each gate with three (the gate, its inverse, the gate again), which does the same job with three times the noise, and it shrinks to 0.857. A straight line through those two points, continued back to zero noise, reads 0.996, closer to 1 than anything that was measured.
 </LessonHook>
 
 ## Why use error mitigation?
 
+The lesson
 [Quantum SDKs Overview](/lessons/quantum-software/programming-quantum-computers/quantum-sdks-overview)
 listed "error mitigation" among the features a production SDK ships. Quantum
 Error Correction & Fault Tolerance built a different, related idea (repairing
@@ -117,8 +119,11 @@ Run the *same* circuit at several different, known, amplified noise levels,
 measure the observable at each, and extrapolate the trend back to the
 zero-noise point, which no run can reach.
 
-Model the noise as Advanced Topics in Quantum Mechanics' depolarizing
-channel, parameter $p$ per "noise unit":
+Model the noise as a **depolarizing channel**: with probability $p$ the
+qubit's state is lost and replaced by $I/2$, the completely random state. It
+is a noise channel of the kind described in the lesson
+[Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators).
+Here $p$ is the probability per "noise unit":
 
 $$
 \varepsilon(\rho) = (1-p)\rho + p\,\frac{I}{2}
@@ -167,7 +172,7 @@ circuits look like this:
 />
 
 <StaticCircuitDiagram
-  wires={[{ in: "ρ" }]}
+  wires={[{ in: "ρ", tag: "" }]}
   ariaLabel="Noise scale 3: the folded gate, G then G dagger then G, with a noise step after each"
   instructions={[
     { gate: "BOX", targets: [0], label: "G" },
@@ -239,21 +244,16 @@ The noise-free answer is exactly $1$.
   explanation="$1.5(0.9500) - 0.5(0.8574) \approx 0.9963$, about 0.37% short. It lands short rather than long because $(1-p)$ to the power $\lambda$ curves upward, so a straight line drawn through two points on it and extended backwards passes underneath the curve, and underneath the curve at $\lambda = 0$ means underneath 1. Extrapolation removes most of the bias, not all of it."
 />
 
-  <details className="answer-reveal">
-  <summary>Answer</summary>
+<ZeroNoiseFit p={zneP} />
 
-  <ZeroNoiseFit p={zneP} />
-
-  The extrapolated estimate,
-  $\frac32(0.9500)-\frac12(0.8574)\approx0.9963$, lands close to the true
-  ideal value $1$, but not exactly on it: the residual gap
-  ($\approx0.37\%$) is the $O(p^2)$ curvature the linear approximation
-  drops. A **third** measurement (at $\lambda=5$, say) and a quadratic fit
-  would shrink that residual further, the usual trade of more data points for a
-  higher-order fit, here applied to noise instead of, say, the time-stepping
-  error in the Wave Mechanics course.
-
-  </details>
+The extrapolated estimate,
+$\frac32(0.9500)-\frac12(0.8574)\approx0.9963$, lands close to the true
+ideal value $1$, but not exactly on it: the residual gap
+($\approx0.37\%$) is the $O(p^2)$ curvature the linear approximation
+drops. A **third** measurement (at $\lambda=5$, say) and a quadratic fit
+would shrink that residual further, the usual trade of more data points for a
+higher-order fit, here applied to noise instead of, say, the time-stepping
+error in the Wave Mechanics course.
 
 In the grid-search VQE loop of Variational Algorithm Implementation, a real
 deployment would plug zero-noise extrapolation in: run the ansatz circuit at several folded noise

@@ -24,6 +24,10 @@ export type SimulatorFrameProps = {
   label: string;
   /** Usually a FigureCanvas, with `role="group"` and at least one Handle. */
   picture: ReactNode;
+  /** What goes under the strip in one column, so that the main button stands
+      directly under the drawing. Not shown from 560px up, where the picture or
+      the settings hold it. */
+  phoneBelow?: ReactNode;
   /** A Segmented with at most four setups. */
   setups?: ReactNode;
   /** At most three Slider elements, in a fragment. */
@@ -66,6 +70,7 @@ export type SimulatorFrameProps = {
 export function SimulatorFrame({
   label,
   picture,
+  phoneBelow,
   setups,
   sliders,
   readouts,
@@ -150,10 +155,9 @@ export function SimulatorFrame({
                 // Nothing runs by itself under reduced motion. The slot stays, so
                 // the strip does not reflow.
                 className="btn-text motion-reduce:invisible"
-                aria-label={`Speed ${speed.value}×`}
                 onClick={() => speed.onChange(speeds[(speeds.indexOf(speed.value) + 1) % speeds.length])}
               >
-                {speed.value}×
+                Speed {speed.value}×
               </button>
             )}
             {onReset && (
@@ -167,6 +171,8 @@ export function SimulatorFrame({
               </button>
             )}
           </div>
+
+          {phoneBelow && <div className="min-w-0 @min-[560px]/sim:hidden">{phoneBelow}</div>}
 
           <div
             role="group"

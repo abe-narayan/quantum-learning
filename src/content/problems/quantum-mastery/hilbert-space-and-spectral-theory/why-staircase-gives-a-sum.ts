@@ -22,17 +22,17 @@ export const whyStaircaseGivesASum: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["staircase", "jump", "constant except", "step function"],
+        phrases: ["staircase", "jump", "constant except", "step function", "step", "isolated points", "flat in between"],
         missingFeedback:
           "Describe the shape of the spectral family $E(\\lambda)$ when the spectrum is discrete. That shape is doing all the work.",
       },
       {
-        phrases: ["Riemann-Stieltjes", "sum over", "is a sum", "becomes a sum", "sum by definition", "reduces to a sum", "collapses into a sum", "turns into a sum"],
+        phrases: ["Riemann-Stieltjes", "sum over", "becomes a sum", "sum by definition", "reduces to a sum", "collapses into a sum", "turns into a sum", "get a sum", "gives a sum", "giving a sum", "picks up", "add them up", "term of the sum", "integral = sum", "integral becomes"],
         missingFeedback:
           "You have the shape. Now say what kind of integral you are computing against it, and what such an integral comes out to when the integrator only moves at isolated points.",
       },
       {
-        phrases: ["position", "continuous", "continuously", "smoothly", "absolutely continuous"],
+        phrases: ["continuous", "continuously", "smoothly", "absolutely continuous", "no atoms", "no single point", "spread over", "continously", "stays an integral", "keep the integral", "still an integral", "never collapses", "nothing collapses"],
         missingFeedback:
           "You have the discrete case. The question also asks about an operator whose PVM is not a staircase: say how its spectral family behaves instead, and why that blocks the same step.",
       },
@@ -49,7 +49,7 @@ export const whyStaircaseGivesASum: ConceptualProblem = {
   hints: [
     { text: "For a discrete spectrum, $E(\\lambda)=\\sum_{\\lambda_i\\leq\\lambda}P_i$. Ask what it does at each eigenvalue, and what it does between them." },
     { text: "The integral ∫f dG is built out of increments of G. If G only ever changes at isolated points, ask which increments survive." },
-    { text: "Now do the same for the operator that multiplies by an indicator function on an interval. As the interval grows, does $E(\\Delta)$ ever change abruptly, or only smoothly?" },
+    { text: "Now take position, where $E(\\Delta)$ multiplies a wavefunction by the indicator function of $\\Delta$. For one fixed $\\psi$, does $\\langle\\psi|E(\\lambda)\\psi\\rangle$ ever jump as $\\lambda$ grows?" },
   ],
   solution: {
     steps: [
@@ -59,11 +59,11 @@ export const whyStaircaseGivesASum: ConceptualProblem = {
       },
       {
         description:
-          "A Riemann-Stieltjes integral against a staircase function is, by the definition of that integral, the sum over the staircase's jump points of (integrand value there) × (jump size), so ∫$\\lambda$ $dE(\\lambda)$ becomes $\\sum_i\\lambda_i P_i$ with no approximation involved.",
+          "A Riemann-Stieltjes integral against a staircase function is, by the definition of that integral, the sum over the staircase's jump points of (integrand value there) × (jump size), so $\\int\\lambda\\,dE(\\lambda)$ becomes $\\sum_i\\lambda_i P_i$ with no approximation involved.",
       },
       {
         description:
-          "Position's spectral measure $E(\\Delta)$ = multiplication by the indicator function $1_\\Delta(x)$ changes smoothly as $\\Delta$ is enlarged continuously. There is no isolated jump anywhere, so $\\langle\\psi|E(\\lambda)\\psi\\rangle$ is a continuous rather than staircase function of $\\lambda$, and ∫$x$ dE($x$) stays an integral over the whole real line.",
+          "Position's $E(\\Delta)$ multiplies by the indicator function $1_\\Delta(x)$, so for every state $\\psi$, $\\langle\\psi|E(\\lambda)\\psi\\rangle=\\int_{-\\infty}^{\\lambda}|\\psi|^2dx$ rises continuously, with no jumps, and $\\int x\\,dE(x)$ stays an integral.",
       },
     ],
     finalAnswer:
@@ -71,8 +71,8 @@ export const whyStaircaseGivesASum: ConceptualProblem = {
   },
   explanation: {
     correctIdea:
-      "This is the lesson's central derived fact: the finite-dimensional spectral decomposition is not a separate theorem. It is what the general PVM integral does whenever the measure happens to be a staircase.",
-    whyCorrect: "A Stieltjes integral picks up contributions only where its integrator moves. A discrete-spectrum $E(\\lambda)$ moves only at the eigenvalues, so the integral is a sum over those points by definition rather than by approximation. Position's $E(\\Delta)$ moves everywhere, so nothing isolates a term to collect.",
+      "The finite-dimensional spectral decomposition is what the general PVM integral becomes when $E(\\lambda)$ is a staircase.",
+    whyCorrect: "A Stieltjes integral picks up contributions only where its integrator moves. A discrete-spectrum $E(\\lambda)$ moves only at the eigenvalues, so the integral is a sum over those points by definition rather than by approximation. Position's $E(\\lambda)$ has no jumps, so nothing isolates a term to collect.",
     whyWrong: [
       "Claiming the discrete case is 'simpler physics' rather than a mathematical special case of the same measure-theoretic object misses the actual mechanism (staircase vs. continuous measure).",
     ],

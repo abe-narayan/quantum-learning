@@ -22,28 +22,28 @@ export const whyUZeroKillsTheBoundaryTerm: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["both vanish", "both eigenfunctions vanish", "vanish at the origin", "vanish at zero", "zero at the origin", "dirichlet", "boundary condition at the origin"],
+        phrases: ["both vanish", "both eigenfunctions vanish", "dirichlet", "both functions vanish", "functions vanish", "functions are zero", "both zero", "u1 and u2 are 0", "u1 and u2 are zero", "u1 and u2 vanish", "u1 or u2 evaluated", "function that is zero", "u=0", "u(0)=0", "u is zero", "u vanishes", "both eigenfunc are zero", "eigenfunctons are zero"],
         missingFeedback:
           "State the condition you are given and say which functions it applies to. That is what determines whether the bracket has anything left in it.",
       },
       {
-        phrases: ["each term", "product", "zero times", "multiplied by zero"],
+        phrases: ["each term", "product", "zero times", "multiplied by zero", "every term", "zero factor", "factor of zero", "times 0", "both pieces", "u1(0)u2'(0)", "u2(0)u1'(0)", "thing is 0"],
         missingFeedback:
           "You have the condition. Now substitute it into the bracket and say what each of the two pieces inside it comes to.",
       },
     ],
     incorrectFeedback:
-      "Do the substitution rather than describing it. Write the bracket out as p(0)(u₂(0)u₁′(0)−u₁(0)u₂′(0)), put the radial boundary condition into it, and show what happens to the two pieces separately. Note what the derivatives and p(0) are doing while that happens: nothing.",
+      "Do the substitution rather than describing it. Write the bracket out as p(0)(u₂(0)u₁′(0)−u₁(0)u₂′(0)), put the radial boundary condition into it, and show what happens to the two pieces separately. Check that the derivatives stay finite while that happens.",
     partialFeedback: "Good. Now be explicit about why the bracket dies without any help from the derivatives: take the two pieces one at a time and say what factor sits inside each of them.",
     modelAnswers: [
-      "At r=0 the bracket is p(0)(u2(0)u1'(0) - u1(0)u2'(0)). Both eigenfunctions vanish at the origin, so each term in it is a product carrying a factor of zero, and the whole bracket dies whatever the derivatives or p(0) happen to be.",
+      "At r=0 the bracket is p(0)(u2(0)u1'(0) - u1(0)u2'(0)). Both eigenfunctions vanish at the origin, so each term in it is a product carrying a factor of zero. The derivatives and p(0) are finite, so the whole bracket dies.",
       "Since u1 and u2 are both zero at the origin, every product in the bracket is multiplied by zero. It is a Dirichlet condition doing the work, so you never need p to vanish there as well.",
     ],
   },
   hints: [
     { text: "Write out the boundary term at r=0 explicitly: p(0)[u₂(0)u₁′(0) − u₁(0)u₂′(0)]." },
     { text: "If both $u_1(0) = 0$ and $u_2(0) = 0$ (the radial equation's boundary condition, applied to any two eigenfunctions), substitute directly." },
-    { text: "Each of the two products in the bracket contains a factor that is exactly zero, so the whole bracket is zero regardless of what u₁′(0), u₂′(0), or p(0) are." },
+    { text: "Each of the two products in the bracket contains a factor that is exactly zero, so the whole bracket is zero as long as the derivatives stay finite, which they do here because a regular solution behaves as $u\\propto r^{\\ell+1}$." },
   ],
   solution: {
     steps: [
@@ -57,12 +57,12 @@ export const whyUZeroKillsTheBoundaryTerm: ConceptualProblem = {
       },
     ],
     finalAnswer:
-      "Both eigenfunctions vanish at the origin, so each product in the bracket carries a factor of zero and the bracket dies regardless of the derivatives $u_1'(0)$, $u_2'(0)$ or the value of $p(0)$. The Dirichlet-type condition alone does it, and $p$ is not required to vanish there too.",
+      "Both eigenfunctions vanish at the origin, so each product in the bracket carries a factor of zero. The other factor is finite, because a regular solution behaves as $u\\propto r^{\\ell+1}$, and $p(0)=1$, so the bracket is zero. The Dirichlet-type condition alone does it, and $p$ is not required to vanish there too.",
   },
   explanation: {
     correctIdea:
       "$u(0) = 0$ is a Dirichlet boundary condition, not a 'natural' or singular one relying on $p$ vanishing. It kills the boundary term the same direct way the infinite well's $y(\\pm a) = 0$ does, even though $r = 0$ is a singular endpoint of the underlying 3D problem.",
-    whyCorrect: "Each of the two products in the bracket carries a factor $u(0)$, and one zero factor kills a product regardless of what multiplies it. The derivatives and $p(0)$ never enter, which is why the Dirichlet-type condition alone suffices and $p$ is not required to vanish at the origin.",
+    whyCorrect: "Each of the two products in the bracket carries a factor $u(0)$, and a zero factor kills a product whose other factor is finite. The derivatives are finite for regular solutions, $u\\propto r^{\\ell+1}$, which is why the Dirichlet-type condition alone suffices and $p$ is not required to vanish at the origin.",
     whyWrong: [
       "Claiming the term vanishes because $p(0) = 0$ is wrong for this operator. $p = 1$ everywhere in the radial equation's Sturm-Liouville form, so the $u(0) = 0$ condition itself is doing the work, not a vanishing $p$.",
     ],

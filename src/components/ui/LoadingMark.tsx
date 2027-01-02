@@ -47,7 +47,8 @@ export function Loading({
   className?: string;
 }) {
   return (
-    <div role={role ?? undefined} className={cn("sq-wait", className)}>
+    // Search results must not quote "Still loading. Reload the page."
+    <div data-nosnippet="" role={role ?? undefined} className={cn("sq-wait", className)}>
       <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <LoadingMark />
         {children}

@@ -22,7 +22,7 @@ export const simonOrthogonalComplementRecoversS: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["n-1 independent constraints", "n-1 linearly independent equations", "independent constraint", "independent equation", "linearly independent", "each constraint cuts the dimension", "cuts the dimension", "reduces the dimension", "removes one dimension", "n unknowns", "n bits of freedom", "dimension count", "n-1 equations", "n minus 1", "rank n-1", "rank of n-1", "linearly independent"],
+        phrases: ["n-1 independent constraints", "n-1 linearly independent equations", "independent constraint", "independent equation", "linearly independent", "each constraint cuts the dimension", "cuts the dimension", "reduces the dimension", "removes one dimension", "n unknowns", "n bits of freedom", "dimension count", "n-1 equations", "n minus 1", "rank n-1", "rank of n-1", "rank is n-1", "halves the candidates", "half the strings", "n-(n-1)"],
         missingFeedback:
           "Count. Say how many unknowns s has, how many usable measurement equations you collected, and what each one does to the space of candidates.",
       },
@@ -47,6 +47,10 @@ export const simonOrthogonalComplementRecoversS: ConceptualProblem = {
           "unique nonzero",
           "only one solution besides",
           "zero vector and",
+          "one free bit",
+          "two solutions",
+          "leaving two",
+          "down to 2",
         ],
         missingFeedback:
           "Next comes the size of the surviving set: work out its dimension over $F_2$ and then say how many elements a space of that size holds.",
@@ -67,6 +71,15 @@ export const simonOrthogonalComplementRecoversS: ConceptualProblem = {
           "always holds for s",
           "true s",
           "hidden string is",
+          "s solves",
+          "s passes",
+          "s is in it",
+          "s is a sol",
+          "s is orthogonal",
+          "orthogonal to every z",
+          "z.s=0",
+          "z . s = 0",
+          "z dot s = 0",
         ],
         missingFeedback:
           "One nonzero vector survives; the remaining step is to show it is the one you want. The algorithm's own derivation supplies it: what does every measured z obey with respect to the hidden string, and what does that put the hidden string inside?",

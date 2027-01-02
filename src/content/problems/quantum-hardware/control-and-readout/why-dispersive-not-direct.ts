@@ -21,14 +21,18 @@ export const whyDispersiveNotDirect: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["disturb", "uncontrolled"],
+        phrases: ["disturb", "uncontrolled", "flip the qubit", "flip the state", "flipping", "flip it", "excite", "driving transitions", "driving the qubit from", "change its state", "change the state", "change the very state"],
         missingFeedback:
           "Name the risk. Say what going straight at the qubit's energy levels does to the qubit you are trying to read. Collapse on its own is not it, since dispersive readout projects the state too.",
       },
+      // The prompt already names the resonator, so a second group asking for it
+      // asked for nothing the question asks. This one asks that the harm be put
+      // as a danger of the direct probe, which "the resonator disturbs the
+      // qubit" is not.
       {
-        phrases: ["resonator", "indirect", "dispersive", "coupled"],
+        phrases: ["risk", "avoid", "stops you", "accident", "which can", "can flip", "probing could", "directly could", "directly can", "directly would", "directly will", "if you hit", "if you probe", "if you poke"],
         missingFeedback:
-          "You have named the risk. Now say what the technique measures instead of the qubit, and how that keeps the probe off the qubit itself.",
+          "Say it as a risk: what could probing the qubit head-on do to its state?",
       },
     ],
     incorrectFeedback: "Two things need saying. First, what goes wrong if you interrogate the qubit's own transition head-on, in terms of what a strong interaction does to the state you were trying to read. Second, the specific trick that avoids it: what object is actually probed instead, and why probing that object still tells you the qubit's state.",
@@ -52,7 +56,7 @@ export const whyDispersiveNotDirect: ConceptualProblem = {
     finalAnswer: "Direct probing risks uncontrolled disturbance of the qubit; dispersive readout avoids this by measuring a coupled resonator's state-dependent frequency shift instead.",
   },
   explanation: {
-    correctIdea: "This is the lesson's central engineering motivation, stated as a precise risk-avoidance mechanism rather than a vague 'it's gentler' claim.",
+    correctIdea: "The resonator's frequency shifts with the qubit's state, so probing the resonator reads the qubit without driving it. A direct probe could flip it.",
     whyCorrect: "The cavity's resonance shifts by $\\pm\\chi$ depending on the qubit state, so probing the cavity reads the qubit without driving it.",
     whyWrong: ["Saying dispersive readout is 'more accurate' misses the point. It is about avoiding disturbance, not primarily about accuracy."],
   },

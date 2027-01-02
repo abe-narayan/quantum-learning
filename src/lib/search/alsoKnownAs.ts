@@ -16,7 +16,7 @@
  */
 export const ALSO_KNOWN_AS: Record<string, string[]> = {
   // The site's own pages.
-  "/start": ["kids", "beginner", "new to physics", "know nothing", "no background", "placement test", "start", "begin", "dummies", "first lesson", "child", "children", "year old", "physics hard", "hard to learn", "is it too hard"],
+  "/start": ["kids", "beginner", "new to physics", "know nothing", "no background", "placement test", "start", "begin", "dummies", "first lesson", "child", "children", "year old", "physics hard", "hard to learn", "is it too hard", "from scratch", "intro to quantum", "quantum basics", "i am new", "read first"],
   "/learn": ["roadmap", "courses", "curriculum", "syllabus", "learning path", "how many hours", "how long to learn", "how long course"],
   "/lessons": ["lessons", "list of lessons", "all topics", "table of contents"],
   "/problems": ["worked solutions", "answers", "exercises", "questions", "quiz", "homework", "practice problems", "easy problems", "hard problems", "beginner problems", "exam", "test myself", "puzzles", "answer key", "multiple choice"],
@@ -129,7 +129,7 @@ export const ALSO_KNOWN_AS: Record<string, string[]> = {
   "/lessons/quantum-computing/entanglement-and-measurement/bells-theorem-and-local-hidden-variables": [
     "einstein", "epr paradox", "spooky action", "local realism", "local realistic", "god dice",
   ],
-  "/lessons/quantum-computing/quantum-gates-and-circuits/quantum-teleportation": ["teleport a person", "faster than light", "send a message", "no communication theorem", "no signaling", "send qubit classical bits"],
+  "/lessons/quantum-computing/quantum-gates-and-circuits/quantum-teleportation": ["quantum internet", "teleport a person", "faster than light", "send a message", "no communication theorem", "no signaling", "send qubit classical bits"],
   "/lessons/quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution": [
     "encryption", "cryptography", "secure communication", "unhackable", "quantum internet", "spy", "secret message", "eavesdropping",
   ],
@@ -314,7 +314,7 @@ export const ALSO_KNOWN_AS: Record<string, string[]> = {
   "/lessons/quantum-mechanics/classical-to-quantum/position-and-momentum": ["single slit diffraction", "generator of translations"],
   "/lessons/quantum-mechanics/classical-to-quantum/stationary-states": ["conservation of energy"],
   "/lessons/quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics": ["axioms of quantum mechanics"],
-  "/lessons/quantum-mechanics/identical-particles/bosons-and-fermions": ["particle statistics"],
+  "/lessons/quantum-mechanics/identical-particles/bosons-and-fermions": ["lasers", "how lasers work", "particle statistics"],
   "/lessons/quantum-mechanics/identical-particles/indistinguishability": ["permutation operator"],
   "/lessons/quantum-mechanics/mathematical-foundations/bra-ket-formalism": ["dual vector"],
   "/lessons/quantum-mechanics/mathematical-foundations/complex-numbers-for-physics": ["roots of unity", "de moivre", "argand"],
@@ -341,6 +341,7 @@ export const ALSO_KNOWN_AS: Record<string, string[]> = {
   "/current-quantum#feynman-simulating-physics-with-computers-1981": ["invented quantum computer", "idea quantum computer"],
   "/current-quantum#google-sycamore-quantum-supremacy-2019": ["10000 years"],
   "/current-quantum#micius-satellite-entanglement-2017": ["china satellite"],
+  "/current-quantum#northwestern-teleportation-over-internet-fiber-2024": ["quantum internet", "internet fiber"],
   "/current-quantum#nist-post-quantum-cryptography-standards-2024": ["internet security", "new encryption", "quantum safe", "y2q", "q day", "quantum apocalypse", "decrypt later", "whatsapp"],
   "/current-quantum#nobel-prize-2022-bell-tests": ["clauser", "zeilinger"],
   "/current-quantum#nobel-prize-2025-circuit-tunneling": ["martinis", "john clarke", "devoret"],

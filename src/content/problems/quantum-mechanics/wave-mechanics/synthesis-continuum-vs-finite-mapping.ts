@@ -3,10 +3,10 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const synthesisContinuumVsFiniteMapping: ConceptualProblem = {
   meta: {
     slug: "synthesis-continuum-vs-finite-mapping",
-    title: "Synthesis: What Is New About Continuous Position",
+    title: "What Is New About Continuous Position",
     course: "wave-mechanics",
     lesson: "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
-    difficulty: "advanced",
+    difficulty: "intermediate",
     estimatedMinutes: 7,
     problemType: "conceptual",
     tags: ["synthesis", "postulates"],
@@ -15,19 +15,19 @@ export const synthesisContinuumVsFiniteMapping: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "In two or three sentences, name the one new ingredient this course needed beyond what the finite-dimensional postulates of From Classical to Quantum already provided, explain why it was necessary, and say whether it changed any postulate.",
+      "A finite-dimensional system with a fixed Hamiltonian evolves by a matrix exponential. For a particle on a line in a general potential, what did this course do instead to find how the state evolves, why was that needed, and did it change any postulate of quantum mechanics? Two or three sentences.",
     placeholder: "Identify what is new in this course...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["numerical", "no closed form", "cannot generally solve exactly", "numerical time evolution", "split-operator", "FFT", "closed-form", "solved exactly", "computer", "simulation", "time-stepping"],
+        phrases: ["numerical", "no closed form", "cannot generally solve exactly", "numerical time evolution", "split-operator", "FFT", "closed-form", "solved exactly", "computer", "simulation", "time-stepping", "numerics", "split step", "discretiz", "no analytic", "no exact solution"],
         missingFeedback:
           "Name the new ingredient concretely. It is a tool rather than a principle, and the reason it was needed is a fact about continuous systems.",
       },
       {
-        phrases: ["not new physics", "same postulates", "not a new postulate", "representation, not content", "no new postulate", "no new physics", "postulates are unchanged", "postulates unchanged", "same physics", "same four postulates", "did not change any postulate", "did not change the postulates"],
+        phrases: ["not new physics", "same postulates", "not a new postulate", "representation, not content", "no new postulate", "no new physics", "postulates are unchanged", "postulates unchanged", "same physics", "same four postulates", "did not change any postulate", "did not change the postulates", "no, no postulate changed", "none of the postulates changed", "postulates did not change", "postulates do not change", "stay the same", "nothing changed in the postulates", "nothing new"],
         missingFeedback:
           "You have named the new ingredient. Now be explicit about what was not new: say what happened to the underlying postulates.",
       },
@@ -52,8 +52,8 @@ export const synthesisContinuumVsFiniteMapping: ConceptualProblem = {
     finalAnswer: "The new ingredient is numerical: a time-evolution method, needed because continuous-position systems generally lack closed-form solutions. It is not a new physical postulate.",
   },
   explanation: {
-    correctIdea: "This course's entire physical content is a specialization of the postulates of From Classical to Quantum; only the computational tools needed to work with it are new.",
-    whyCorrect: "This is the recap table's conclusion, stated in the student's own words.",
+    correctIdea: "The postulates are the same as in From Classical to Quantum. What is new, for a general potential, is numerical time evolution.",
+    whyCorrect: "The Schrödinger equation still generates the evolution. A general potential usually has no closed-form solution, so the state is computed step by step.",
     whyWrong: ["Claiming 'the Schrodinger equation is new' misses that it was derived (not postulated) directly from the same time-evolution axiom as the matrix version in From Classical to Quantum."],
   },
 };

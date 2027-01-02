@@ -22,14 +22,9 @@ export const molecularSimulationPhaseEstimationOverlapCaveat: ConceptualProblem 
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["initial state", "trial state", "starting state", "input state", "prepared state"],
+        phrases: ["overlap", "ground state overlap", "squared overlap", "amplitude squared", "probability of projecting", "initial state", "trial state", "starting state", "input state", "prepared state", "near the ground state", "close to the ground state", "prepare the ground state"],
         missingFeedback:
-          "Phase estimation is run on something. Name what, because that is where the assumption is hiding.",
-      },
-      {
-        phrases: ["overlap", "ground state overlap", "squared overlap", "amplitude squared", "probability of projecting"],
-        missingFeedback:
-          "The success probability depends on a specific quantity relating that state to the true ground state; name it.",
+          "Phase estimation is run on something. Name what property of it the claim takes for granted, because that is where the assumption is hiding.",
       },
       {
         phrases: [
@@ -40,12 +35,25 @@ export const molecularSimulationPhaseEstimationOverlapCaveat: ConceptualProblem 
           "exponentially many repetitions",
           "exponentially many shots",
           "exponential number of repetitions",
+          "exponentially many runs",
+          "exponential number of runs",
+          "exponentially large number of runs",
+          "exponentially",
+          "exponentially tiny",
+          "almost never",
+          "very rarely",
+          "very unlikely",
+          "becomes tiny",
+          "can be tiny",
+          "low success",
+          "many repeats",
+          "mostly returns excited",
         ],
         missingFeedback:
-          "The remaining piece is the consequence: what that quantity does to the number of repetitions for a poor guess on a strongly correlated system, and where the cost the algorithm claimed to remove has reappeared.",
+          "Now the consequence: say what that quantity does to the number of repetitions for a poor guess on a strongly correlated system, and where the cost the algorithm claimed to remove has reappeared.",
       },
       {
-        phrases: ["state preparation", "finding a good", "not automatic", "unsolved", "open problem", "no general recipe"],
+        phrases: ["state preparation", "finding a good", "not automatic", "unsolved", "open problem", "no general recipe", "no general method", "no efficient", "nobody knows how", "qma hard", "hard in general", "finding such a state is hard", "preparing it is hard", "hard to prepare", "hard to find"],
         missingFeedback:
           "The argument is incomplete until it says how hard it is to guarantee the assumption holds in the first place.",
       },
@@ -71,7 +79,7 @@ export const molecularSimulationPhaseEstimationOverlapCaveat: ConceptualProblem 
       { description: "Constructing a state with provably non-negligible ground-state overlap is, for a general strongly correlated Hamiltonian, itself an unsolved, instance-dependent problem. It is sometimes addressable with adiabatic state preparation or a good classical guess (a coupled-cluster or DMRG-informed reference, say), but there is no general, efficient recipe guaranteed to work for every classically hard molecule." },
     ],
     finalAnswer:
-      "The claim glosses over the initial-state-overlap assumption. Phase estimation's success probability scales with $|\\langle\\text{ground}\\text{state}|\\text{initial}\\text{state}\\rangle|^2$, which can be exponentially small for a badly chosen guess, so the exponential cost returns through the number of repetitions needed. Provably guaranteeing a good initial state is itself an open, problem-dependent difficulty, not a free byproduct of the algorithm.",
+      "The claim glosses over the initial-state-overlap assumption. Phase estimation's success probability scales with $|\\langle\\text{ground state}|\\text{initial state}\\rangle|^2$, which can be exponentially small for a badly chosen guess, so the exponential cost returns through the number of repetitions needed. Provably guaranteeing a good initial state is itself an open, problem-dependent difficulty, not a free byproduct of the algorithm.",
   },
   explanation: {
     correctIdea:

@@ -25,7 +25,7 @@ export const modulusOf3Minus4i: NumericProblem = {
     type: "numeric",
     value: modulus,
     tolerance: 0.01,
-    incorrectFeedback: "Use $|z| = \\sqrt{a^2 + b^2}$, where a is the real part and $b$ is the imaginary part (including its sign doesn't matter since it gets squared).",
+    incorrectFeedback: "Use $|z| = \\sqrt{a^2 + b^2}$, where $a$ is the real part and $b$ is the imaginary part. The sign of $b$ does not matter, because $b$ is squared.",
     nearMisses: [
       { value: 25, feedback: "25 is $|z|^2$, the sum of the squares. The modulus is its square root." },
       { value: -1, feedback: "−1 is $3 +(-4)$, adding the parts without squaring them. The modulus is a distance in the plane, so it squares, adds, then takes the root." },
@@ -35,7 +35,7 @@ export const modulusOf3Minus4i: NumericProblem = {
   hints: [
     { text: "The modulus formula is $|z| = \\sqrt{zz^*} = \\sqrt{a^2 + b^2}$." },
     { text: "Here $a = 3$, $b = -4$. Squaring a negative number gives a positive result, so the sign of $b$ doesn't matter here." },
-    { text: "Compute $\\sqrt{3^2 +(-4)^2} = \\sqrt{9 + 16} = \\sqrt{25}$." },
+    { text: "Work out $\\sqrt{3^2+(-4)^2}$: square each part, add the two squares, then take the square root." },
   ],
   solution: {
     steps: [

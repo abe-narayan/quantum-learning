@@ -39,8 +39,9 @@ export const qmaToyVerifierPresets = qmaToyWitnessPresets.map((w) => ({
 
 export const lessonMeta = {
   title: "QMA and Quantum Verification",
+  searchTitle: "QMA Complexity Class and Quantum Verification",
   description:
-    "The quantum version of NP, where the proof handed to the verifier is a quantum state.",
+    "QMA is the quantum version of NP: a quantum computer checks a proof that is a quantum state. Why it contains NP and lies inside PSPACE.",
   course: "quantum-complexity-theory",
   module: "qma-and-quantum-verification",
   order: 2,
@@ -49,7 +50,7 @@ export const lessonMeta = {
   prerequisites: ["apex/quantum-complexity-theory/complexity-classes-p-np-and-bqp"],
   objectives: [
     "Define QMA precisely: decision problems where a yes instance has a polynomial-size quantum state (the 'quantum witness') that a polynomial-time quantum verifier circuit accepts with probability $\\ge 2/3$, while every witness for a NO instance is accepted with probability $\\le 1/3$",
-    "Explain the amplitude/soundness-completeness gap and why it can be amplified (via parallel repetition, with care taken over how many repetitions are needed and why naive intuition about independent trials needs adjustment for quantum witnesses)",
+    "Explain the completeness-soundness gap and why it can be amplified (via parallel repetition, with care taken over how many repetitions are needed and why naive intuition about independent trials needs adjustment for quantum witnesses)",
     "State the known containment $\\mathsf{NP}\\subseteq\\mathsf{QMA}\\subseteq\\mathsf{PSPACE}$, and explain conceptually why a quantum witness could plausibly be more powerful than a classical NP witness for some problems",
   ],
   related: [
@@ -72,7 +73,7 @@ export const lessonMeta = {
 
 The prerequisite lesson defined $\mathsf{BQP}$ by direct analogy with
 $\mathsf{BPP}$: a lone quantum computer, no outside help, bounded error.
-The richest class in classical complexity theory is $\mathsf{NP}$, though,
+The best-known class in classical complexity theory is $\mathsf{NP}$, though:
 the problems where a *solution*, once handed to you, is easy to check even
 if it's hard to find. $\mathsf{NP}$ is formalized as a game
 between two fictional characters: **Merlin**, an all-powerful but
@@ -386,9 +387,9 @@ Quantum chemistry keeps asking whether a molecule's Hamiltonian has a
 low-energy state below some physically important threshold, and
 $\mathsf{QMA}$ is the natural class for that question. It is a decision
 problem about a physical system, shaped like the Local Hamiltonian
-problem. Putting such problems in $\mathsf{QMA}$, as opposed to
-$\mathsf{NP}$, says what the certificate has to be: a quantum state that a
-quantum computer can check, with no known classical shortcut.
+problem. Putting such a problem in $\mathsf{QMA}$ says what certificate is
+enough: a quantum state that a quantum computer can check. In general nobody
+knows a classical certificate that would do instead.
 
 A problem is $\mathsf{QMA}$-complete when it is in $\mathsf{QMA}$ and every
 problem in $\mathsf{QMA}$ reduces to it, which picks out the hardest
@@ -474,29 +475,29 @@ sub-verifications aren't automatically independent trials.
 
 1. Using the exact binomial tail, find the smallest odd number of
    independent witness copies $k$ that drives the exact majority-vote
-   failure probability (per-copy error exactly $1/3$) to $5\%$ or below.
+   failure probability (per-copy error exactly $1/3$) to $10\%$ or below.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   $k=23$.
+   $k=15$.
 
    Near the crossing, the exact binomial tail sums are
 
    | $k$ | failure probability |
    |---|---|
-   | $19$ | $0.0648$ |
-   | $21$ | $0.0557$ |
-   | $23$ | $0.0480$ |
-   | $25$ | $0.0415$ |
+   | $11$ | $0.1221$ |
+   | $13$ | $0.1035$ |
+   | $15$ | $0.0882$ |
+   | $17$ | $0.0755$ |
 
-   $k=21$ is still above $5\%$ and $k=23$ is the first odd value below
+   $k=13$ is still above $10\%$ and $k=15$ is the first odd value below
    it. Only odd $k$ is admissible, since an even count can tie and a
    majority vote has no answer for a tie.
 
    **What the Hoeffding bound would have told you.** Its certificate is
-   $\exp(-k/18)\le0.05$, which needs $k \ge 18\ln20 = 53.9$, so $k=55$.
-   The bound demands almost two and a half times as many witness copies
+   $\exp(-k/18)\le0.1$, which needs $k \ge 18\ln10 = 41.4$, so $k=43$.
+   The bound demands almost three times as many witness copies
    as the truth requires, and every one of those copies is a full
    $p(n)$-qubit quantum state that Merlin has to send and Arthur has to
    store. At the $1\%$ level the same gap was $47$ exact against $83$ from

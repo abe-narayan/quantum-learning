@@ -26,11 +26,11 @@ export const periodFindingPeakLocations: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "Two places to slip here. Either the order is off (list successive powers of 4 mod 15 by hand until one of them returns to 1; it happens sooner than you might expect), or you counted something other than the peaks, such as the peak spacing $64/r$.",
     nearMisses: [
       { value: 32, feedback: "32 is the spacing between peaks, $2^t/r$. The question asks how many peaks there are, which is $r$ itself here." },
-      { value: 4, feedback: "4 is the base a, not the order. The order is the first exponent with $4^r \\equiv 1 \\bmod 15$, and $4^2 = 16\\equiv  1$ already." },
+      { value: 4, feedback: "4 is the base a, not the number of peaks. First find the order r, the smallest exponent with $4^r \\equiv 1 \\bmod 15$, then ask how r sets the number of peaks." },
       { value: 64, feedback: "64 is the number of possible outcomes with $t = 6$ counting qubits. Only a handful of them carry probability." },
     ],
   },
@@ -47,7 +47,7 @@ export const periodFindingPeakLocations: NumericProblem = {
     finalAnswer: "2 peaks",
   },
   explanation: {
-    correctIdea: "The 'exactly $r$ peaks' rule holds cleanly only when $2^t$ is evenly divisible by $r$. This example was chosen specifically because it is.",
+    correctIdea: "The 'exactly $r$ peaks' rule holds cleanly only when $2^t$ is evenly divisible by $r$, as 64 is by 2.",
     whyCorrect: "Directly computed: exactly two outcomes (0 and 32) carry nonzero probability, each 0.5.",
     whyWrong: ["Using an order that doesn't evenly divide $2^t$ (try $a = 2$, $N = 21$, $r = 6$, with $t = 6$) gives $r$ peaks smeared over neighboring outcomes instead of $r$ sharp ones. That subtlety is real, just not this problem's chosen case."],
   },

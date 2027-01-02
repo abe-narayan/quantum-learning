@@ -16,6 +16,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Photonic Qubits",
+  searchTitle: "Photonic Qubits: Encoding, Loss and Gates",
   description:
     "A qubit in the polarization or the path of one photon, which keeps its state well and hardly interacts with others.",
   course: "physical-qubit-platforms",
@@ -149,8 +150,8 @@ qubit space altogether, and a missing detection can say so.
 
 ### Why two-photon gates are hard
 
-Every previous platform's two-qubit gate relies on some direct physical
-interaction: Coulomb-mediated shared motion for ions, Rydberg blockade
+Every previous platform's two-qubit gate relies on some physical
+interaction between its qubits: Coulomb-mediated shared motion for ions, Rydberg blockade
 for neutral atoms, direct capacitive coupling for superconducting
 circuits. Photons, by contrast, essentially don't interact with each
 other at all in ordinary optical media (two light beams normally pass
@@ -171,8 +172,8 @@ communication and networking between separate quantum computers, even
 when a different platform (superconducting, ion, atom) handles the
 actual computation.
 
-Two companies have built roadmaps around opposite readings of
-that tradeoff. PsiQuantum is betting on "fusion-based" photonic quantum
+Two companies have built roadmaps around two different answers to the
+difficulty of making two photons interact. PsiQuantum is betting on "fusion-based" photonic quantum
 computing, using huge numbers of comparatively cheap photonic
 components (with cooled detectors) and heavy error correction to compensate
 for probabilistic gates, with a stated goal of a utility-scale machine

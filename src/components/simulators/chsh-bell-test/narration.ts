@@ -52,7 +52,9 @@ export function chshSentence(predicted: number, pairs: number, estimate: Value |
     const errors = Math.floor(excess / estimate.error);
     const past = `${gave}, which is past the limit of 2 by more than ${errors} standard errors`;
     // A lucky run at settings that predict no violation must not read as one.
-    return side === "above" ? `${past}.` : `${past}, although the predicted value is ${fixed(predicted, 3)}.`;
+    return side === "above"
+      ? `${past}. Pairs whose answers were all settled at the source would average ${estimate.value < 0 ? "no less than −2" : "no more than 2"}.`
+      : `${past}, although the predicted value is ${fixed(predicted, 3)}.`;
   }
   return `${gave}, and the predicted value is ${fixed(predicted, 3)}.`;
 }

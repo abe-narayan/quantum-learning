@@ -93,8 +93,8 @@ path traced in parameter space.
 
 Geometric and holonomic quantum computing build logic gates out of this
 phase: a control field is walked slowly around a loop in parameter space,
-and the qubit picks up a phase that depends only on the loop's shape, not
-on how fast or exactly how it was traversed. Gates built this way inherit
+and the qubit picks up a phase that depends only on the loop and the
+direction around it, not on how fast it was traversed. Gates built this way inherit
 that insensitivity, which is part of why the geometric phase is treated as
 a serious resource for noise-resistant qubit control. (Topological quantum
 computing pushes the idea further, braiding anyons so that a gate depends
@@ -375,8 +375,8 @@ instant while the spin flips.
    $4\times10^{-7}$ seen at $N=3000$. Quadrupling $N$ should cut it by
    sixteen, and does.
 
-   Physically, $e^{-i\pi}=-1$: walking the field once around
-   the equator brings a spin-1/2 back to *minus* its original state. It is
+   Physically, $e^{-i\pi}=-1$: apart from the dynamical phase, walking the
+   field once around the equator brings a spin-1/2 back to *minus* its original state. It is
    the same sign a $2\pi$ rotation produces, and that is no accident: by
    following the field, the spin's direction has been carried once around
    a full circle, though nothing acted on it except the slowly turning

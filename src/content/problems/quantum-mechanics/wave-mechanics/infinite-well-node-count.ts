@@ -26,7 +26,7 @@ export const infiniteWellNodeCount: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.001,
+    tolerance: 0,
     incorrectFeedback:
       "Two steps have to happen in order, and skipping either one lands somewhere plausible. The node count identifies which eigenstate this is; only then does the level formula convert that label into an energy, and it does not do so linearly.",
     nearMisses: [

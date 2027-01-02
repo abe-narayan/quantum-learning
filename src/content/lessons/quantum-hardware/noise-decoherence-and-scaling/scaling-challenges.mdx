@@ -9,6 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Scaling Challenges",
+  searchTitle: "Why Scaling Quantum Computers Is Hard",
   description:
     "Why a thousand gates that are each 99.9% right succeed together less than 37% of the time.",
   course: "noise-decoherence-and-scaling",
@@ -30,8 +31,8 @@ A press release announcing "1000 qubits" sounds like an order of magnitude more 
 
 ## What happens when many imperfect gates run in sequence?
 
-Sources of Noise, T1 & T2 Decoherence and Crosstalk treated individual
-error sources (<Term id="t1-t2-coherence-times">T1/T2</Term>, <Term id="crosstalk">crosstalk</Term>, miscalibration) one at a
+The lessons Sources of Noise, T1 & T2 Decoherence and Crosstalk treated
+individual error sources (<Term id="t1-t2-coherence-times">T1/T2</Term>, <Term id="crosstalk">crosstalk</Term>, miscalibration) one at a
 time, in isolation. Whether a device is useful depends on what happens
 when hundreds or thousands of imperfect operations run back to back.
 
@@ -92,9 +93,10 @@ shape of the decay and how differently each fidelity ages:
 
 A device with 1000 "noisy" qubits (a common marketing framing) is not
 automatically more capable than a much smaller device with much lower
-error rates. The compounding-error table above applies per *qubit*
-too, and a computation using many qubits for many sequential gates
-compounds error across both dimensions at once. Metrics like **quantum
+error rates. The same arithmetic covers qubit count, if $N$ counts every
+gate on every qubit. Ten single-qubit gates on each of 100 qubits is already
+$N = 1000$, and at 99.9% per gate only 36.8% of runs are free of errors. More
+qubits and more layers both raise $N$. Metrics like **quantum
 volume**, which combines qubit count, connectivity, and per-gate error
 in one measure, exist because raw qubit count alone is misleading.
 

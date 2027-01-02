@@ -37,8 +37,9 @@ export const eigenstatePresets = [
 
 export const lessonMeta = {
   title: "Bosons & Fermions",
+  searchTitle: "Fermions vs Bosons: Symmetry and Spin",
   description:
-    "Symmetric and antisymmetric states of two identical particles, and which one vanishes when the two states match.",
+    "Swap two identical bosons and their state stays the same. Swap two fermions and it changes sign. What each rule allows two particles to do.",
   course: "identical-particles",
   module: "bosons-and-fermions",
   order: 1,
@@ -53,14 +54,16 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="One sign, two families of matter">
-In a laser beam or a superfluid, a billion particles can pile into the same state. Electrons can't put even two there, which is why matter is solid. In three-dimensional space every particle belongs to one of these two families, and a single sign decides which.
+In a laser beam or a superfluid, a billion particles can pile into the same state. No two electrons can share one, which is why matter is solid. In three-dimensional space every particle belongs to one of these two families, and a single sign decides which.
 </LessonHook>
 
 ## Adding or subtracting the two orderings
 
-[Indistinguishability](/lessons/quantum-mechanics/identical-particles/indistinguishability) ruled out the obvious candidate: a bare product of two
+In the lesson
+[Indistinguishability](/lessons/quantum-mechanics/identical-particles/indistinguishability)
+we ruled out the obvious candidate: a bare product of two
 different states carries a fact about which particle is where, so it cannot
-describe two identical particles. It also showed that an exchange
+describe two identical particles. There we also showed that an exchange
 eigenstate can only have eigenvalue $\pm1$, and adopted as a postulate that
 every state of identical particles is one.
 
@@ -179,8 +182,19 @@ and two neutrons bound together, and every one of those is spin-$\tfrac12$.
     { label: "A boson: four half-integer spins add to an integer", value: "boson" },
   ]}
   correctValue="boson"
-  explanation="A boson. Spins combine, and four half-integer spins can only add to an integer, so spin-statistics puts helium-4 in the boson family. The general rule: swapping two composites swaps each constituent pair in turn, so a composite of an even number of fermions picks up an even number of minus signs and comes back with a plus. That is why the liquid in the photograph becomes a superfluid just below this point. Helium-3 is the control experiment: one neutron fewer, five fermions per atom counting electrons, an odd number, so a fermion. It does become superfluid, but only by pairing up first, and not until about 1 millikelvin at its own vapor pressure (about 2.5 millikelvin near the melting pressure), some two thousand times colder than helium-4's 2.17 K."
+  explanation="A boson. Spins combine, and four half-integer spins can only add to an integer, so spin-statistics puts the helium-4 nucleus in the boson family. The whole atom adds two electrons, making six fermions, still an even number, so it is a boson too. The general rule: swapping two composites swaps each constituent pair in turn, so a composite of an even number of fermions picks up an even number of minus signs and comes back with a plus. That is why the liquid in the photograph becomes a superfluid just below this point. Helium-3 is the control experiment: one neutron fewer, five fermions per atom counting electrons, an odd number, so a fermion. It does become superfluid, but only by pairing up first, and not until about 1 millikelvin at its own vapor pressure (about 2.5 millikelvin near the melting pressure), some two thousand times colder than helium-4's 2.17 K."
 />
+
+### Bosons and fermions compared
+
+| | Bosons | Fermions |
+|---|---|---|
+| Spin | integer: $0, 1, 2, \ldots$ | half-integer: $\tfrac12, \tfrac32, \ldots$ |
+| Exchanging two identical ones | $P_{12}\lvert\psi\rangle=+\lvert\psi\rangle$ | $P_{12}\lvert\psi\rangle=-\lvert\psi\rangle$ |
+| Two different single-particle states | add the two orderings | subtract them |
+| Two in the same single-particle state, spin included | allowed, and for any number of them | not allowed: the Pauli exclusion principle |
+| Examples | photons, helium-4 atoms | electrons, protons, neutrons, helium-3 atoms |
+
 
 ## Comparing the two grids
 

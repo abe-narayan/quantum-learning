@@ -20,6 +20,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "State-Vector Simulation",
+  searchTitle: "State Vector Simulation of Quantum Circuits",
   description:
     "The method behind the circuit simulators on this site: a list of amplitudes, updated gate by gate.",
   course: "simulating-quantum-systems",
@@ -116,8 +117,10 @@ in the qubit count.
 
 A state-vector simulator computes the *exact* quantum state (up to
 ordinary floating-point rounding, the same kind of error present in any
-numerical computation). Every circuit amplitude, probability and <Term id="expectation-value">expectation value</Term> computed in the Quantum Computing track came from this technique. That's different in kind from *sampling* (Writing
-Your First Circuit's `sampleMeasurements`), which only estimates
+numerical computation). Every circuit amplitude, probability and <Term id="expectation-value">expectation value</Term> computed in the Quantum Computing track came from this technique. That's different in kind from *sampling*, which is
+what `sampleMeasurements` does in the lesson
+[Writing Your First Circuit](/lessons/quantum-software/programming-quantum-computers/writing-your-first-circuit).
+Sampling only estimates
 probabilities statistically by drawing finite outcomes; a state-vector
 simulation instead reads the probabilities straight off the amplitudes,
 no draws involved.
@@ -128,7 +131,7 @@ are frequencies from `sampleMeasurements` on that same state, one recorded
 draw at each of five shot counts.
 
 <PredictBeforeReveal
-  question="Slide the shot count up from 10 to 5000. How does the gap between the sampled 00 bar and 0.500 behave?"
+  question="A Bell circuit is sampled with 10 shots, then with more, up to 5000. How does the gap between the sampled share of 00 and 0.500 behave?"
   options={[
     { label: "It shrinks like 1/√shots, and can still miss", value: "shrinks-root" },
     { label: "It hits zero at some shot count and stays there", value: "reaches" },
@@ -152,12 +155,14 @@ draw at each of five shot counts.
 ### Is a simulated circuit different from one run on hardware?
 
 "Simulating a quantum computer" on a classical machine (everything in the Quantum Computing track) and "being a quantum computer" (Physical Qubit Platforms'
-actual hardware) compute the *same* mathematical answer for a given
+actual hardware) are meant to compute the *same* mathematical answer for a given
 circuit, by *completely different physical means*. The simulator is exact
 quantum mechanics, because the linear algebra is exact. Classical hardware
 carries it out where a device would use physical qubits, and so it carries
 none of a device's physical noise (Noise, Decoherence & Scaling); the two
-fail in opposite ways, as Simulators vs. Real Hardware described. The
+fail in opposite ways, as the lesson
+[Simulators vs. Real Hardware](/lessons/quantum-software/programming-quantum-computers/simulators-vs-real-hardware)
+explains. The
 amplitudes it computes are what an ideal, noiseless quantum computer would
 produce for the same circuit, down to floating-point precision.
 

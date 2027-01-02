@@ -90,7 +90,11 @@ import { canonicalizeNotation } from "./notation";
  *     over without spending the window, so "not a proof" does not satisfy
  *     "proof" either.
  *
- *     Two things are exempt, and both are the author's own declaration:
+ *     A "No" that opens the answer and is set off by punctuation ("No, the
+ *     square is positive") answers the question and denies nothing after it, so
+ *     it is exempt (OPENING_NO), unless the problem lists a phrase that opens
+ *     with "yes". Two more things are exempt, and both are the author's own
+ *     declaration:
  *
  *       - A phrase that CARRIES a negator is never suppressed. If the negative
  *         wording is also an acceptable answer, add it to the group as its own
@@ -809,6 +813,9 @@ const SOME_MISSING = "Some key ideas not found";
 const ALL_MISSING = "Key ideas not found";
 const NOT_COUNTED = "Not counted yet";
 
+/** Under every miss: the reader may have said the idea in other words. */
+const CAN_MISS = "The checker only looks for key phrases and can miss a right answer.";
+
 const NEGATORS = new Set([
   "not",
   "no",
@@ -832,6 +839,10 @@ const NEGATORS = new Set([
   "lacks",
   "lack",
 ]);
+
+/** "No, ...", "No. ..." or "No - ..." as the first word of an answer. "No
+ *  barrier" and "no-cloning" are not this. */
+const OPENING_NO = /^[^a-z0-9]*no(?: ?[,.;:!\n–—…]| --? )/;
 
 /** Tokens the negation scan steps over without spending window. */
 const NEGATION_TRANSPARENT = new Set(["a", "an", "the", "any", "its", "it", "be", "been", "being"]);
@@ -871,7 +882,7 @@ export function validateConceptual(
     return { status: "incorrect", message: "Write a short answer first.", unread: true };
   }
 
-  const submission = analyzeSubmission(rawAnswer);
+  const submission = analyzeSubmission(rawAnswer, !wantsYes(answer.requiredConceptGroups));
   if (submission.tokens.length === 0) {
     return { status: "incorrect", message: "Write a short answer first.", unread: true };
   }
@@ -884,7 +895,7 @@ export function validateConceptual(
   // A proof written in symbols says every idea at once and in no words, so it
   // is matched as written and needs no sentence around it.
   const proven = (answer.symbolicProofs ?? []).some((parts) =>
-    parts.every((part) => notationMatches(submission, phraseShape(part), EMPTY_INDEX_SET))
+    parts.every((part) => notationMatches(submission, phraseShape(part), submission.openingNo))
   );
   const complete = proven || unmatched.length === 0;
 
@@ -918,22 +929,17 @@ export function validateConceptual(
     return { status: "partial", heading: NOT_COUNTED, message: FRAMED_FEEDBACK };
   }
 
-  // Exactly one idea is blocking correctness and its group names what to
-  // say about that: surface the targeted message instead of the generic
-  // partial/incorrect feedback.
-  const heading = matchedCount > 0 ? SOME_MISSING : ALL_MISSING;
-  if (unmatched.length === 1) {
-    const missingFeedback = groupMissingFeedback(unmatched[0]);
-    if (missingFeedback !== undefined) {
-      return { status: matchedCount > 0 ? "partial" : "incorrect", heading, message: missingFeedback };
-    }
-  }
-
+  // Name the first idea that was not found. Each group's message may assume the
+  // ideas before it and must claim nothing about the ones after it, which may
+  // be missing too. With nothing found at all, `incorrectFeedback` covers the
+  // whole answer.
   if (matchedCount > 0) {
-    return { status: "partial", heading, message: answer.partialFeedback ?? "Part of the idea was not found." };
+    const message =
+      groupMissingFeedback(unmatched[0]) ?? answer.partialFeedback ?? "Part of the idea was not found.";
+    return { status: "partial", heading: SOME_MISSING, message, note: CAN_MISS };
   }
-
-  return { status: "incorrect", heading, message: answer.incorrectFeedback };
+  const message = (groups.length === 1 ? groupMissingFeedback(groups[0]) : undefined) ?? answer.incorrectFeedback;
+  return { status: "incorrect", heading: ALL_MISSING, message, note: CAN_MISS };
 }
 
 /** Everything in a problem that is shown to a student who has not solved it. */
@@ -1049,14 +1055,15 @@ export function predicationSignal(groups: ConceptGroup[], submission: Submission
  * concept of its own. So before grading, find every negator token that is
  * itself part of a match for an authored phrase that carries a negator. Those
  * negators are accounted for: they are what the problem asked the student to
- * say, and they do not suppress anything. Every other negator still does.
+ * say, and they do not suppress anything. Every other negator still does,
+ * except a "No" that only opens the answer.
  *
  * Phrases carrying a negator are never themselves suppressed, so this pass is
  * a fixed point after one iteration — no recursion, and the result does not
  * depend on group order.
  */
 function expectedNegators(groups: ConceptGroup[], submission: Submission): ReadonlySet<number> {
-  const expected = new Set<number>();
+  const expected = new Set<number>(submission.openingNo);
   for (const group of groups) {
     for (const phrase of conceptGroupPhrases(group)) {
       const shape = phraseShape(phrase);
@@ -1069,6 +1076,11 @@ function expectedNegators(groups: ConceptGroup[], submission: Submission): Reado
     }
   }
   return expected;
+}
+
+/** Where a listed phrase opens with "yes", an opening "No" is the wrong verdict. */
+function wantsYes(groups: ConceptGroup[]): boolean {
+  return groups.some((group) => conceptGroupPhrases(group).some((phrase) => /^yes\b/i.test(phrase)));
 }
 
 function groupMissingFeedback(group: ConceptGroup): string | undefined {
@@ -1134,11 +1146,16 @@ export type Submission = {
   /** Token indices whose matches are discarded because a framing negation
    *  scopes them. See §3(b); empty for almost every real submission. */
   framed: ReadonlySet<number>;
+  /** Index 0 when the answer opens with a "No" that replies to the question,
+   *  else empty. That "No" negates nothing after it. */
+  openingNo: ReadonlySet<number>;
 };
 
-export function analyzeSubmission(rawAnswer: string): Submission {
+/** `exemptOpeningNo` is false where an opening "No" is the wrong verdict. */
+export function analyzeSubmission(rawAnswer: string, exemptOpeningNo = true): Submission {
   const loweredText = expandContractions(rawAnswer);
-  const { tokens, tokenOffsets, clauseStarts, sentenceStarts, setOff } = segment(loweredText);
+  const opensWithNo = exemptOpeningNo && OPENING_NO.test(loweredText);
+  const { tokens, tokenOffsets, clauseStarts, sentenceStarts, setOff } = segment(loweredText, opensWithNo);
   return {
     rawLower: canonicalizeNotation(rawAnswer),
     normalized: tokens.join(" "),
@@ -1146,6 +1163,7 @@ export function analyzeSubmission(rawAnswer: string): Submission {
     loweredText,
     tokenOffsets,
     framed: framedTokens(tokens, clauseStarts, sentenceStarts, setOff),
+    openingNo: opensWithNo ? new Set([0]) : EMPTY_INDEX_SET,
   };
 }
 
@@ -1178,7 +1196,7 @@ type Segmented = {
  * contrast connective, because both are places a student changes what they are
  * asserting.
  */
-function segment(loweredText: string): Segmented {
+function segment(loweredText: string, opensWithNo: boolean): Segmented {
   const tokens: string[] = [];
   const tokenOffsets: number[] = [];
   const clauseStarts: number[] = [];
@@ -1202,6 +1220,8 @@ function segment(loweredText: string): Segmented {
     if (spaced && SET_OFF_PUNCTUATION.test(punctuation)) setOff.add(index);
     const breaksHere =
       index === 0 ||
+      // "No, the right reading is that ..." declares nothing false.
+      (index === 1 && opensWithNo) ||
       (spaced &&
         (CLAUSE_BREAK_PUNCTUATION.test(punctuation) ||
           CONTRAST_MARKERS.has(match[0]) ||

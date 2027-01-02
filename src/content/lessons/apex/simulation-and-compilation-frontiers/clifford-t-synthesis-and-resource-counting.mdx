@@ -37,6 +37,7 @@ export const comparisonRatioAtTenDigits = comparisonAtTenDigits.solovayKitaevTCo
 
 export const lessonMeta = {
   title: "Clifford+T Synthesis and Resource Counting",
+  searchTitle: "Clifford+T Synthesis and Solovay-Kitaev",
   description:
     "Approximating a rotation with Clifford and T gates, and how the choice of algorithm sets the T count.",
   course: "simulation-and-compilation-frontiers",
@@ -71,14 +72,15 @@ export const lessonMeta = {
 
 ## Approximating a rotation with Clifford+T gates
 
-Gate Decomposition showed that the standard gates decompose *exactly* into
-native rotations, $H=R_y(\pi/2)R_z(\pi)$ up to a global phase, confirmed to
-within $10^{-15}$ in every matrix entry once that phase is removed. Magic
-States and Distillation then added a harsher fact about a fault-tolerant
-device: Clifford gates ($H$, $S$, CNOT) are comparatively cheap there,
+The lesson [Gate Decomposition](/lessons/quantum-software/compilation-and-hybrid-algorithms/gate-decomposition)
+showed that the standard gates decompose *exactly* into native rotations,
+$H=R_y(\pi/2)R_z(\pi)$ up to a global phase, confirmed to within $10^{-15}$
+in every matrix entry once that phase is removed. The lesson
+[Magic States and Distillation](/lessons/apex/fault-tolerance-frontiers/magic-states-and-distillation)
+then added a harsher fact about a fault-tolerant device: Clifford gates ($H$, $S$, CNOT) are comparatively cheap there,
 transversal or lattice-surgery-implementable, while **every T gate consumes
 one expensively distilled magic state**. Together these raise a new problem.
-Gate Decomposition's targets ($H$, $X$, $Z$, $S$, $T$) all happened to be
+The targets in the first of those lessons ($H$, $X$, $Z$, $S$, $T$) all happened to be
 *exactly* representable by a short native sequence. Most gates a real
 algorithm needs, especially arbitrary rotations $R_z(\theta)$ for a generic
 angle $\theta$, are **not** exactly representable by any finite Clifford+T
@@ -241,7 +243,7 @@ compiler-engineering mistake.
 
 ## Why does T-count set the cost?
 
-Magic States and Distillation established that magic-state factories
+The lesson Magic States and Distillation established that magic-state factories
 often dominate a fault-tolerant algorithm's *entire* physical resource
 budget, more qubits and more runtime than the "real" logical computation
 they feed. Every T gate a compiled circuit contains is a direct draw on
@@ -263,14 +265,14 @@ accumulate). Compare the T-count a generic Solovay-Kitaev-style synthesis
 would need against the T-count Ross-Selinger-style synthesis achieves.**
 
 <PredictBeforeReveal
-  question="Both algorithms compile the same $R_z(\theta)$ target to the same precision $\epsilon = 10^{-10}$. Roughly how much bigger do you expect the generic Solovay-Kitaev-style T-count to be than the Ross-Selinger-style T-count?"
+  question="Tighten the error from $10^{-10}$ to $10^{-20}$. What happens to the two T counts?"
   options={[
-    { label: "About the same", value: "same" },
-    { label: "A few times bigger", value: "few-times" },
-    { label: "Thousands of times bigger", value: "orders-of-magnitude" },
+    { label: "Both about double", value: "both-double" },
+    { label: "The number-theoretic count doubles; the generic one grows about sixteen times", value: "sixteen" },
+    { label: "Both grow about ten billion times, as $1/\\epsilon$ does", value: "inverse-epsilon" },
   ]}
-  correctValue="orders-of-magnitude"
-  explanation="Both scale efficiently (polylogarithmically) with $1/\epsilon$, but a polylog with exponent 3.97 eventually dwarfs a polylog that is merely linear in $\log(1/\epsilon)$, even with a small coefficient. At $\epsilon = 10^{-10}$ the gap is in the thousands, and it only widens at tighter precision. 'Efficient' and 'near-optimal' are different guarantees, and the numbers make the difference concrete."
+  correctValue="sixteen"
+  explanation="The number-theoretic count is linear in $\log_2(1/\epsilon)$, which doubles, so about 116 becomes about 233. The generic estimate is that logarithm to the power 3.97, and $2^{3.97}$ is about 16."
 />
 
 Both estimates start from $\log_2(1/\epsilon)$, which for
@@ -304,11 +306,12 @@ At {comparisonAtTenDigits.bits.toFixed(2)} bits that is
 **{comparisonAtTenDigits.rossSelingerMid.toFixed(0)}** T
 gates at the midpoint coefficient $3.5$.
 
-Divide the first estimate by the second. At $\epsilon=10^{-10}$ the generic
-illustrative Solovay-Kitaev-style estimate needs roughly
-**{Math.round(comparisonRatioAtTenDigits).toLocaleString("en-US")}× more T gates**,
-and magic states, for the *same* target gate at the *same* precision, purely
-because of which synthesis algorithm compiled it.
+Divide the first estimate by the second. At $\epsilon=10^{-10}$ the ratio is
+about **{Math.round(comparisonRatioAtTenDigits).toLocaleString("en-US")}**.
+The 1 in front of the first estimate is a free choice, and the
+Solovay-Kitaev bound counts every gate, whether or not it is a T gate. So the
+ratio shows how far apart the two scalings are. It does not count extra magic
+states.
 
 <SynthesisCost />
 
@@ -406,9 +409,9 @@ independently.
    coefficient $3.5$.
 
    Put that beside the generic estimate for the same target at the same
-   precision, $33.22^{3.97}\approx1.1\times10^{6}$: about $9{,}400$ times
-   more T gates for an identical rotation compiled to identical accuracy.
-   A hundred magic states against a million is the case for using the right
+   precision, $33.22^{3.97}\approx1.1\times10^{6}$: on scaling alone, about
+   $9{,}400$ times as many for an identical rotation compiled to identical
+   accuracy. A hundred against a million is the case for using the right
    synthesis algorithm.
 
    **What the two coefficients stand for.** They are not the edges of a
@@ -437,8 +440,8 @@ independently.
    **What the number means downstream.** One rotation costs on the order of 100 magic states. A
    large Trotterized simulation can contain millions of
    $R_z$ rotations, so the factory bill reaches $10^8$ magic states, and
-   the choice of synthesis algorithm multiplies that bill by four
-   orders of magnitude. This is the same arithmetic the fault-tolerance
+   the choice of synthesis algorithm multiplies that bill, on scaling
+   alone, by about four orders of magnitude. This is the same arithmetic the fault-tolerance
    capstone runs from the other end, and it is why compilers optimize
    T-count before anything else.
 
@@ -523,7 +526,7 @@ independently.
 - At $\epsilon=10^{-10}$: an illustrative generic Solovay-Kitaev-style
   estimate needs roughly {formatPower(comparisonAtTenDigits.solovayKitaevTCount, 2)}
   T gates, versus roughly {comparisonAtTenDigits.rossSelingerLow.toFixed(0)}–{comparisonAtTenDigits.rossSelingerHigh.toFixed(0)}
-  for Ross-Selinger-style synthesis, a gap of about
+  for Ross-Selinger-style synthesis, a gap on scaling alone of about
   {Math.round(comparisonRatioAtTenDigits).toLocaleString("en-US")}×, and the
   gap widens further as the target precision tightens.
 

@@ -171,7 +171,9 @@ export function ConceptMap({ steps, links }: { steps: MapConcept[][][]; links: C
         );
       });
 
-  const listWords = "Each one names what you need first. Open it for its definition and lessons.";
+  // "Basic": the spectral theorem and self-adjoint operators are on the map.
+  const notOnMap = "Basic mathematics, such as complex numbers and matrices, is not on the map.";
+  const listWords = `Each one names the concepts that come before it; open it for its definition and lessons. ${notOnMap}`;
 
   return (
     <>
@@ -184,7 +186,7 @@ export function ConceptMap({ steps, links }: { steps: MapConcept[][][]; links: C
           ) : (
             <>
               <span data-drawing-words className="max-[1280px]:hidden">
-                Select a concept to see everything you need before it.
+                Select a concept to see which concepts on the map come before it. {notOnMap}
               </span>
               <span data-list-words className="min-[1280px]:hidden">
                 {listWords}

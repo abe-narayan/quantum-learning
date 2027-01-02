@@ -31,7 +31,7 @@ Flip the sign of |111⟩ in α|000⟩+β|111⟩ and the bit-flip code reports no
 
 ## Do we need to design a second code?
 
-[The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) is blind to phase errors, so you might expect to
+The code in the lesson [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) is blind to phase errors, so you might expect to
 design a second code that catches them. Designing codes is hard, and you
 don't have to. A single identity, $HXH=Z$, turns the entire bit-flip code
 (encoding, syndrome extraction, decode table, all of it) into a phase-flip
@@ -82,19 +82,6 @@ Concretely: encode with the bit-flip encoder, then apply $H$ to every
 qubit; to correct, undo the Hadamards, run the ordinary bit-flip
 correction cycle, then apply the Hadamards again.
 
-Here is that whole circuit with a $Z$ error on qubit 1. Step through it and
-watch the sign error turn into a flipped bit at the second Hadamard layer.
-
-<PhaseFlipStepper />
-
-### Correcting a single Z error
-
-For an arbitrary $\alpha,\beta$, this construction detects and corrects a
-$Z$ error on any one of the three qubits, and the conjugation argument is
-what shows it. The simulator below runs one encoding, $\alpha=0.6$ and
-$\beta=0.8$, and you can put a $Z$ error on any of its three qubits, on two
-of them or on all three.
-
 What do the codewords themselves become? Working that out is the quickest way
 to see why a bit-flip detector catches phase errors at all.
 
@@ -109,6 +96,19 @@ to see why a bit-flip detector catches phase errors at all.
   correctValue="plus-minus"
   explanation="$H|0\rangle = |+\rangle$ and $H|1\rangle = |-\rangle$, applied qubit by qubit, so $H\otimes H\otimes H$ sends $|000\rangle$ to $|+++\rangle$ and $|111\rangle$ to $|---\rangle$. That is also the reason the code catches $Z$ errors: $Z|+\rangle = |-\rangle$ and $Z|-\rangle = |+\rangle$, so a phase flip in the computational basis is a bit flip in this one, and the underlying circuit is already a bit-flip detector. Syndrome (1,1) still means qubit 1, exactly as in the table you already have."
 />
+
+Here is the whole circuit with a $Z$ error on qubit 1. Step through it and
+watch the sign error turn into a flipped bit at the second Hadamard layer.
+
+<PhaseFlipStepper />
+
+### Correcting a single Z error
+
+For an arbitrary $\alpha,\beta$, this construction detects and corrects a
+$Z$ error on any one of the three qubits, and the conjugation argument is
+what shows it. The simulator below runs one encoding, $\alpha=0.6$ and
+$\beta=0.8$, and you can put a $Z$ error on any of its three qubits, on two
+of them or on all three.
 
 <InteractiveSection title="Same syndrome machinery, conjugated by H" description="Put the Z error on qubit 2 this time and compare the syndrome with the bit-flip code's decode table, which still applies.">
   <LazySyndromeExplorer mode="phase-flip" />
@@ -274,9 +274,8 @@ the corrected state is left in the bit-flip code's basis.
 
    </details>
 
-4. Using $H^{\otimes n}UH^{\otimes n}$'s general gate-replacement property,
-   predict what conjugating a $Z$-detecting syndrome circuit by $H$ again
-   would produce.
+4. The phase-flip code detects $Z$ errors. Put Hadamards around its whole
+   circuit once more. Which code do you get?
 
    <details className="answer-reveal">
    <summary>Answer</summary>

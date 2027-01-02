@@ -53,7 +53,7 @@ export const qftOfZeroIsUniform: MultipleChoiceProblem = {
     whyWrong: [
       { optionId: "b", text: "Treats the QFT as the identity. At $j = 0$ the phases all become 1, and the sum over every $k$ remains." },
       { optionId: "c", text: "Singles out one output. Nothing in the formula picks a particular $k$ when $j = 0$." },
-      { optionId: "d", text: "Keeps only two terms. The sum runs over all N basis states, not the two with uniform labels." },
+      { optionId: "d", text: "Keeps only two terms. The sum runs over all N basis states, not only $|000\\rangle$ and $|111\\rangle$." },
     ],
   },
 };

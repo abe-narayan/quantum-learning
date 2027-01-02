@@ -13,8 +13,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Cryogenic Systems",
+  searchTitle: "Cryogenic Systems for Quantum Computers",
   description:
-    "Why a 5 GHz qubit needs millikelvin cooling, worked out from the Bose-Einstein formula.",
+    "Why a 5 GHz qubit needs millikelvin cooling, worked out from the number of thermal photons, and how a dilution refrigerator gets there.",
   course: "control-and-readout",
   module: "cryogenic-systems",
   order: 1,
@@ -117,7 +118,9 @@ the Bose-Einstein formula gives:
 Room temperature is hopeless ($\bar n\sim1000$, more than a thousand
 thermal photons in the mode). Cooling to 4 K, as in the prediction above,
 cuts $\bar n$ by about 77 times and still leaves it well above 1. Only the
-two millikelvin rows are below 1.
+two millikelvin rows are below 1. For a qubit treated as an ideal two-level system,
+the chance of finding it excited by heat is $\bar n/(2\bar n+1)$: about 48%
+at 4 K, close to a coin flip, and about one time in nine million at 15 mK.
 
 Sweeping the same formula continuously over temperature shows that the
 crossover is smooth, with no cliff. Both scales are

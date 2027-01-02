@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getCourse } from "@/lib/content/curriculum";
 import { getLessonMeta } from "@/lib/content/lessons";
 import { pickInline } from "@/lib/learning/practice";
@@ -56,6 +57,12 @@ export function FromMemory({ lesson }: { lesson: string }) {
                 <RenderedScrollableMathText runs={renderMathRuns(question.prompt)} />
               </div>
               <InlineAnswer slug={slug} />
+              <p className="small mt-3 print:hidden">
+                On its own page:{" "}
+                <Link href={`/problems/${slug}`} prefetch={false} aria-label={title} className="py-3 underline">
+                  <RenderedMathText runs={renderTitle(title)} />
+                </Link>
+              </p>
             </div>
           </li>
         ))}

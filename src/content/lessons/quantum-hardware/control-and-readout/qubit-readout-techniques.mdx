@@ -1,3 +1,4 @@
+import { AnnotatedFigure } from "@/components/narrative/AnnotatedFigure";
 import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { DispersiveReadoutDiagram, DispersiveTransmission, ReadoutScatter } from "@/components/visualizations/lazy";
@@ -8,8 +9,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Qubit Readout Techniques",
+  searchTitle: "Qubit Readout Through a Resonator",
   description:
-    "Reading a qubit through a resonator whose frequency depends on the qubit's state.",
+    "A superconducting qubit is read through a resonator whose frequency depends on the qubit's state, and the answer is sometimes wrong.",
   course: "control-and-readout",
   module: "qubit-readout-techniques",
   order: 1,
@@ -45,8 +47,10 @@ picks up noise and has a measurable error rate.
 
 ### Measuring a resonator instead of the qubit
 
-Directly probing a qubit's energy levels risks disturbing (or fully
-<Term id="wavefunction-collapse">collapsing</Term>) the state in an uncontrolled way. **Dispersive readout**
+Directly probing a qubit's energy levels risks disturbing the state in an
+uncontrolled way, for instance by pushing it from one level to the other
+while it is being read. (Every measurement <Term id="wavefunction-collapse">collapses</Term> the state; that
+part is expected.) **Dispersive readout**
 sidesteps this: the qubit is coupled to a separate microwave resonator,
 engineered so that the resonator's own resonant frequency shifts
 slightly depending on whether the qubit is in $|0\rangle$ or $|1\rangle$
@@ -58,6 +62,24 @@ frequency the resonator sat at, and therefore, indirectly, which state
 the qubit was in, without directly bombarding the qubit itself.
 
 <DispersiveReadoutDiagram />
+
+<AnnotatedFigure
+  src="/images/photos/24-transmon-qubits-patterned-by-direct-write-laser-lithography.webp"
+  alt="A square chip holding four smaller squares that shine in bands of color. In each, six small crosses, three to a side, are each joined by a zigzag to one line running down the middle"
+  caption="Follow one cross along its zigzag to the line down the middle. This superconducting transmon chip has 24 qubits, six in each square, each joined to its own resonator."
+  aspect="aspect-[1280/1097]"
+  pins={[
+    { id: "qubit", x: 48.5, y: 75.4, label: "A cross marks one transmon qubit." },
+    { id: "resonator", x: 69.5, y: 83.8, label: "The zigzag is a qubit's readout resonator, a long line folded to fit." },
+    { id: "feedline", x: 66, y: 63.2, label: "The feedline, shared by six resonators. A probe tone goes in along a line like this." },
+  ]}
+  title="24 Transmon Qubits Patterned by Direct Write LASER Lithography"
+  credit="Onri Jay Benally / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:24_Transmon_Qubits_Patterned_by_Direct_Write_LASER_Lithography.jpg"
+  license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="cropped and resized"
+/>
 
 You can see the shift by sweeping the probe frequency. The resonator
 answers most strongly at its own resonance, which sits at a slightly
@@ -135,8 +157,9 @@ physical source of single-shot readout errors.
 Readout error compounds with <Term id="gate-fidelity">gate errors</Term> and decoherence
 (Physical Qubit Platforms' coherence-time discussion, and the Noise,
 Decoherence & Scaling course) into the device's overall error
-budget. A computation with perfect gates but 97% readout fidelity still
-has a 3% chance of reporting the wrong final answer on any single run. So
+budget. A computation whose answer is a single bit, run with perfect gates
+but 97% readout fidelity, still has a 3% chance of reporting it wrongly on
+any single run. So
 the standard practice is to run a circuit many times and read the
 distribution of outcomes, and no single shot is worth trusting on its own.
 

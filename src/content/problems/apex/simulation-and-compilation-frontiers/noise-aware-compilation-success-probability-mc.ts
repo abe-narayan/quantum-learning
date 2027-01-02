@@ -50,7 +50,7 @@ export const noiseAwareCompilationSuccessProbabilityMc: MultipleChoiceProblem = 
   },
   explanation: {
     correctIdea:
-      "Noise-aware compilation improves success probability by choosing, among mappings with equal gate count, the one that assigns heavily-used operations to a device's better-calibrated components.",
+      "Noise-aware compilation improves success probability by using calibration data. Here, between two mappings with equal gate count, it picks the one that puts heavily used operations on better-calibrated couplers.",
     whyCorrect:
       "The two mappings differ in one respect only: the naive one puts 7 of its 17 operations on the 3%-error coupler, the noise-aware one puts 2 there. Everything else, gate count and hardware alike, is held fixed.",
     whyWrong: [

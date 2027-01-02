@@ -55,7 +55,7 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
     steps: [
       {
         description:
-          "Gottesman-Knill covers stabilizer circuits: preparation in computational-basis states, gates from the Clifford group $\\{H,S,\\text{CNOT}\\}$, and Pauli measurements. Simulation tracks $n$ stabilizer generators under conjugation rather than $2^n$ amplitudes, which is why the cost is polynomial in qubits and gates. The 20-round syndrome-extraction circuit is built from exactly those ingredients, so the guarantee applies to it.",
+          "Gottesman-Knill covers stabilizer circuits: preparation in computational-basis states, gates from the Clifford group $\\{H,S,\\text{CNOT}\\}$, and Pauli measurements. Simulation tracks $n$ stabilizer generators under conjugation rather than $2^n$ amplitudes, which is why the cost is polynomial in qubits and gates. The 20-round H, S, CNOT circuit (the shape of syndrome extraction) is built from exactly those ingredients, so the guarantee applies to it.",
       },
       {
         description:
@@ -67,11 +67,11 @@ export const gottesmanKnillWhichCircuitIsSimulableMc: MultipleChoiceProblem = {
       },
       {
         description:
-          "What the excluded gate costs is the rest of the lesson. Eastin-Knill rules out a universal transversal gate set on any code that still corrects arbitrary single-qubit errors, and the surface code spends its transversal budget on Cliffords, so a logical $T$ is injected from a distilled magic state instead. One round of 15-to-1 distillation consumes 15 noisy $|T\\rangle$ copies to yield one at $\\epsilon_{\\text{out}}\\approx35\\epsilon_{\\text{in}}^3$, In the capstone's deliberately simple layout, which gives each input its own patch, those are 15 code patches: at distance 9 that is $15\\times161=2415$ physical qubits for a single output state. Compiled protocols need fewer patches, because they can consume the inputs one at a time.",
+          "What the excluded gate costs is the rest of the lesson. Eastin-Knill rules out a universal transversal gate set on any code that still corrects arbitrary single-qubit errors, and the surface code spends its transversal budget on Cliffords, so a logical $T$ is injected from a distilled magic state instead. One round of 15-to-1 distillation consumes 15 noisy $|T\\rangle$ copies to yield one at $\\epsilon_{\\text{out}}\\approx35\\epsilon_{\\text{in}}^3$. In the capstone's deliberately simple layout, which gives each input its own patch, those are 15 code patches: at distance 9 that is $15\\times161=2415$ physical qubits for a single output state. Compiled protocols need fewer patches, because they can consume the inputs one at a time.",
       },
     ],
     finalAnswer:
-      "The 20-round syndrome-extraction circuit: preparation, H, S, CNOT and Pauli measurements, and nothing else. The other three each smuggle in a non-Clifford ingredient (a T gate, a Toffoli, a generic Rz), and a single one of those is enough to leave the theorem behind.",
+      "The 20-round H, S, CNOT circuit (the shape of syndrome extraction): preparation, those gates and Pauli measurements, and nothing else. The other three each smuggle in a non-Clifford ingredient (a T gate, a Toffoli, a generic Rz), and a single one of those is enough to leave the theorem behind.",
   },
   explanation: {
     correctIdea:

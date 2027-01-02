@@ -24,7 +24,7 @@ export const jointXFirstThenZZero = xBasisProbs[0] * zAfterPlus[0];
 export const lessonMeta = {
   title: "Sequential Measurements and Incompatibility",
   description:
-    "Three measurements in a row on one qubit, and what the middle one does to the first answer.",
+    "X and Z do not commute. Measure Z, then X, then Z on one qubit and follow, step by step, what happens to the first answer.",
   course: "operators-observables-measurement",
   module: "sequential-measurements-and-incompatibility",
   order: 1,
@@ -95,7 +95,7 @@ Does that certainty survive a measurement of $X$? Guess before doing any
 arithmetic.
 
 <PredictBeforeReveal
-  question="Start at $|0\rangle$ ($Z = 0$ with certainty). Measure X, then measure $Z$ a third time. Is that final $Z$ measurement still 100% certain to give $Z = 0$?"
+  question="Start at $|0\rangle$ ($Z = 0$ with certainty). Measure X, then measure $Z$ again. Is that final $Z$ measurement still 100% certain to give $Z = 0$?"
   options={[
     { label: "Yes, still 100% certain", value: "certain" },
     { label: "It depends which X outcome occurred", value: "depends" },
@@ -103,7 +103,7 @@ arithmetic.
     { label: "No, it's now a 50/50 coin flip", value: "fifty-fifty" },
   ]}
   correctValue="fifty-fifty"
-  explanation="Whichever X outcome occurs, the qubit collapses to an X-eigenstate, and an X-eigenstate is an equal superposition in the Z-basis. So the third Z measurement comes back exactly 50/50, as Steps 2 and 3 below work out. Which X outcome occurred changes nothing: $|+\rangle$ and $|-\rangle$ give the identical split, and the $|-\rangle$ case is checked further down."
+  explanation="Whichever X outcome occurs, the qubit collapses to an X-eigenstate, and an X-eigenstate is an equal superposition in the Z-basis. So the third measurement, $Z$ again, comes back exactly 50/50, as Steps 2 and 3 below work out. Which X outcome occurred changes nothing: $|+\rangle$ and $|-\rangle$ give the identical split, and the $|-\rangle$ case is checked further down."
 />
 
 ### Step 2: measure $X$
@@ -127,23 +127,18 @@ $|\psi\rangle=|+\rangle = \tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$.
 
 ### Step 3: measure $Z$ again
 
-  <details className="answer-reveal">
-  <summary>Answer</summary>
+$$
+P(Z{=}0) = |\langle0|+\rangle|^2 = \left|\frac1{\sqrt2}\right|^2 = \frac12
+$$
 
-  $$
-  P(Z{=}0) = |\langle0|+\rangle|^2 = \left|\frac1{\sqrt2}\right|^2 = \frac12
-  $$
+$$
+P(Z{=}1) = \frac12
+$$
 
-  $$
-  P(Z{=}1) = \frac12
-  $$
-
-  **The certainty from Step 1 is gone.** Before the $X$ measurement, $Z$
-  was $100\%$ predictable. After it, $Z$'s outcome is a coin flip. The $X$
-  measurement told you nothing new about $Z$, and it erased the old
-  certainty.
-
-  </details>
+**The certainty from Step 1 is gone.** Before the $X$ measurement, $Z$
+was $100\%$ predictable. After it, $Z$'s outcome is a coin flip. The $X$
+measurement told you nothing new about $Z$, and it erased the old
+certainty.
 
 ### Does the order matter?
 
@@ -314,9 +309,8 @@ probabilities come from $|+\rangle$, not from $|0\rangle$ directly.
 
    </details>
 
-2. If Steps 1 and 3 measured the *same* compatible pair (say, $Z$ then
-   $Z$ again, with no $X$ in between), what would Step 3's probabilities
-   be, and why?
+2. If Step 2 were left out, so that $Z$ were measured twice in a row,
+   what would the second reading's probabilities be, and why?
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -339,8 +333,8 @@ probabilities come from $|+\rangle$, not from $|0\rangle$ directly.
    incompatible with $Z$. Repeated measurement is not gentle *in general*;
    it is gentle when nothing incompatible happens in between.
 
-   The question says "the same compatible pair," and the strongest version
-   of the result covers a different second observable too. If
+   A stronger version of the result covers a different observable in the
+   middle. If
    $[Z,B]=0$, then measuring $Z$, then $B$, then $Z$ again also reproduces
    the first $Z$ outcome with certainty. The first reading leaves the state
    inside an eigenspace of $Z$, and $B$'s projectors commute with $Z$'s, so

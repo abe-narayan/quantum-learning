@@ -23,7 +23,7 @@ export const swapOverhead14: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "$d = |1-4| = 3$, so overhead = 2(3-1).",
     nearMisses: [
       { value: 6, feedback: "6 is 2d. Adjacent qubits need no swaps at all, so the formula uses $d-1$." },
@@ -32,8 +32,8 @@ export const swapOverhead14: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$d = |1-4| = 3$." },
-    { text: "overhead = $2(d-1) = 2(2)$." },
+    { text: "First find the distance between positions 1 and 4." },
+    { text: "One qubit has to close all but one of those steps to sit next to the other, and then walk back." },
     { text: "Substitute your $d$ into $2(d-1)$ and evaluate. Adjacent qubits would need no swaps at all; each extra step of distance adds two." },
   ],
   solution: {
@@ -41,7 +41,7 @@ export const swapOverhead14: NumericProblem = {
     finalAnswer: "4",
   },
   explanation: {
-    correctIdea: "This applies the lesson's own formula to a new control/target pair, distinct from the worked example's control=0,target=5 case.",
+    correctIdea: "Only the distance sets the cost. The qubits need to end up adjacent, which takes $d-1$ SWAPs, and then the same number again to restore the order.",
     whyCorrect: "Control and target sit $d = 3$ apart, so the control has to be walked $d - 1 = 2$ hops to become adjacent and then walked back, giving $2(d - 1) = 4$ SWAPs.",
     whyWrong: ["Using $d$ instead of $d-1$ (forgetting that adjacent qubits need 0 swaps) would give an incorrect answer of 6 instead of 4."],
   },

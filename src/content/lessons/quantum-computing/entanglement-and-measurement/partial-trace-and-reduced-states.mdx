@@ -14,8 +14,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Partial Trace and Reduced States",
+  searchTitle: "Partial Trace and Reduced Density Matrix",
   description:
-    "How to describe one part of a larger system, computed for a product state and a Bell pair.",
+    "The reduced density matrix is the state of one qubit of a pair. The partial trace gives it: derived, then used on product and Bell states.",
   course: "entanglement-and-measurement",
   module: "partial-trace-and-reduced-states",
   order: 1,
@@ -64,7 +65,7 @@ you only get to measure qubit 0. What do you write down for its state?
 
 ## What is the state of one qubit of a pair?
 
-Multi-Qubit State Vectors showed that no state vector answers this when the
+The lesson Multi-Qubit State Vectors showed that no state vector answers this when the
 qubits are <Term id="entanglement">entangled</Term>. A density matrix does, through an operation
 called the **<Term id="partial-trace">partial trace</Term>**.
 
@@ -223,7 +224,7 @@ At $\theta=\pi/4$ (a Bell state), $\rho_A=\begin{pmatrix}0.5&0\\0&0.5\end{pmatri
 The reduced state of one qubit of a maximally entangled pair is *maximally
 mixed*, even though the full 2-qubit state $|\Phi^+\rangle$ is pure and
 completely specified. You know everything about the pair and nothing about
-either member, which [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) explains.
+either member, which the lesson [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) explains.
 
 ## What the reduced state predicts
 

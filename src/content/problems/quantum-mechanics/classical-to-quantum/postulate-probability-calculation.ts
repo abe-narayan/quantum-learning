@@ -15,7 +15,7 @@ export const postulateProbabilityCalculation: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A two-level system with eigenvalues $+1,-1$ (eigenvectors $|e_+\\rangle,|e_-\\rangle$) is in state $|\\psi\\rangle=\\cos(\\pi/3)|e_+\\rangle+\\sin(\\pi/3)|e_-\\rangle$. Find $P(+1)$.",
+      "An observable on a two-level system has eigenvalues $+1,-1$ (eigenvectors $|e_+\\rangle,|e_-\\rangle$). The system is in state $|\\psi\\rangle=\\cos(\\pi/3)|e_+\\rangle+\\sin(\\pi/3)|e_-\\rangle$. Find $P(+1)$, the probability that a measurement gives $+1$.",
     inputHint: "as a decimal",
   },
   answer: {

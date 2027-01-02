@@ -52,6 +52,8 @@ export type Course = {
 /** Metadata a lesson's .mdx file exports as `lessonMeta`. */
 export type LessonMeta = {
   title: string;
+  /** The title for search results and browser tabs, where people search for other words than the heading. */
+  searchTitle?: string;
   description: string;
   /** Course slug this lesson belongs to. */
   course: string;

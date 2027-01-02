@@ -16,6 +16,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Capstone: What Can Be Sent Through Noise",
+  searchTitle: "Quantum Channel Capacity: Bits and Qubits",
   description:
     "How many classical bits and how many qubits a noisy channel can carry, and why the two numbers differ.",
   course: "quantum-shannon-theory",
@@ -311,7 +312,7 @@ $$
 </TheoremBox>
 
 No theorem removes this regularization for the depolarizing channel the way
-King's removes HSW's. Its single-letter coherent information is *known* to
+King's theorem (2003) removes it for the classical capacity. Its single-letter coherent information is *known* to
 fall short of $Q(\mathcal N)$ at some noise levels (DiVincenzo, Shor and
 Smolin, 1998), so the limit cannot be dropped. Some special channel
 classes (**degradable** channels, where the environment's state is

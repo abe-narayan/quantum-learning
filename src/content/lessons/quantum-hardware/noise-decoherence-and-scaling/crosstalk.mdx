@@ -9,6 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Crosstalk",
+  searchTitle: "Crosstalk in Quantum Computers",
   description:
     "When a pulse meant for one qubit also turns its neighbor, and how much fidelity that costs.",
   course: "noise-decoherence-and-scaling",
@@ -69,6 +70,11 @@ picks up the leak. On a real chip the leak doesn't stop dead. It falls
 off with distance and detuning, but it is mainly a proximity effect
 rather than a device-wide one.
 
+This lesson follows the leak from a pulse. There is also crosstalk that needs
+no pulse at all: two coupled superconducting qubits can shift each other's
+frequency all the time, by an amount that depends on the other's state. It is
+called ZZ crosstalk, and tunable couplers are one way to suppress it.
+
 <PredictBeforeReveal
   question="A neighbor picks up a leaked rotation through a small angle $\epsilon$. If $\epsilon$ doubles from 0.05 to 0.1 radians, what happens to the fidelity lost, 1 − F?"
   options={[
@@ -77,7 +83,7 @@ rather than a device-wide one.
     { label: "It roughly quadruples", value: "quadratic" },
   ]}
   correctValue="quadratic"
-  explanation="$F(\epsilon) = \cos^2(\epsilon/2)$, so $1 - F = \sin^2(\epsilon/2) \approx (\epsilon/2)^2$ for small $\epsilon$: quadratic, not linear. Doubling $\epsilon$ roughly quadruples the fidelity loss. That's why the curve below looks almost flat near $\epsilon = 0$ and then drops off faster than a straight line would: a small leak angle costs disproportionately less than twice that angle does."
+  explanation="$F(\epsilon) = \cos^2(\epsilon/2)$, so $1 - F = \sin^2(\epsilon/2) \approx (\epsilon/2)^2$ for small $\epsilon$: quadratic, not linear. Doubling $\epsilon$ roughly quadruples the fidelity loss. That's why the curve below looks almost flat near $\epsilon = 0$ and then drops off faster than a straight line would: halving a leak angle cuts its cost to about a quarter."
 />
 
 ### Quantifying the fidelity loss
@@ -116,10 +122,11 @@ decoherence, and [Scaling Challenges](/lessons/quantum-hardware/noise-decoherenc
 
 Crosstalk comes from two places, imperfect pulse localization (Control
 Electronics) and device geometry and density (Physical Qubit
-Platforms). T1 and T2 trace back to unavoidable environmental coupling,
-a physical limit. Crosstalk is an engineering problem in pulse shaping,
-filtering, and qubit layout, which means better design can reduce it,
-though not eliminate it.
+Platforms). T1 and T2 are set by each qubit's coupling to its
+surroundings: better materials, shielding and cooling lengthen them, but the
+coupling is never zero. Crosstalk is attacked with different tools: pulse
+shaping, filtering and qubit layout. These reduce it but do not eliminate
+it.
 
 ## Worked example: a 0.05 rad leak
 
@@ -236,7 +243,7 @@ per-operation errors is what error correction is for.
    qubits*, while $T_1$ and $T_2$ are statements about *one qubit and its
    environment*.
 
-   Crosstalk exists because a pulse
+   The crosstalk in this lesson exists because a pulse
    aimed at one qubit is never perfectly localized: some fraction of it
    reaches a neighbor. How large that fraction is depends on how close
    the neighbor sits, both in space, since the coupling falls off with
@@ -265,8 +272,7 @@ per-operation errors is what error correction is for.
    The remedies are different too. $T_1$ and $T_2$ trace back to
    unavoidable environmental coupling and are attacked with materials,
    shielding and cooling. Crosstalk is an engineering problem in pulse
-   shaping, filtering, frequency allocation and layout, reducible by
-   better design in a way a physical decoherence limit is not.
+   shaping, filtering, frequency allocation and layout.
 
    The contrast shouldn't be overdrawn. Packing a chip more densely can
    degrade $T_1$ in practice as well, through more nearby lossy material
@@ -321,7 +327,7 @@ per-operation errors is what error correction is for.
    what the neighbors are doing rather than benchmarking one qubit in
    isolation.
 
-   Second, coherent does not mean mild. As Calibration showed, coherent
+   Second, coherent does not mean mild. As the lesson [Calibration](/lessons/quantum-hardware/control-and-readout/calibration) showed, coherent
    errors accumulate in the rotation angle, so infidelity grows
    quadratically with depth, while stochastic errors accumulate linearly.
    A deterministic crosstalk rotation repeated identically through a

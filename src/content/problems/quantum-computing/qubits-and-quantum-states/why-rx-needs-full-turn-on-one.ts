@@ -22,14 +22,14 @@ export const whyRxNeedsFullTurnOnOne: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["not on the x-axis", "off the x-axis", "off axis", "off-axis", "perpendicular", "not on the rotation axis", "not the rotation axis", "z-axis", "z axis", "different axis", "away from the axis", "at right angles", "orthogonal to the x", "not along the x", "not aligned", "does not lie on", "doesn t lie on", "not lying on", "not on the axis", "off the rotation axis"],
+        phrases: ["not on the x-axis", "off the x-axis", "off axis", "off-axis", "perpendicular", "not on the rotation axis", "not the rotation axis", "z-axis", "z axis", "different axis", "away from the axis", "at right angles", "orthogonal to the x", "not along the x", "not aligned", "does not lie on", "doesn t lie on", "not lying on", "not on the axis", "off the rotation axis", "1 is not on it", "pole is off", "great circle", "90 degrees from", "along z"],
         missingFeedback:
           "Say where $|1\\rangle$ sits relative to the axis Rx turns about. That position is why it moves at all.",
       },
       // Bare "2π" strips to the token "2", which matched any answer containing
       // the digit 2. Each phrase below pairs the angle with a word.
       {
-        phrases: ["full circle", "2pi", "2π rotation", "2π about", "complete revolution", "complete circle", "full turn", "full rotation", "360", "traces a whole circle", "closes only after a whole turn", "whole circle", "entire circle", "full revolution", "whole revolution", "360 degrees", "all the way around", "all the way round"],
+        phrases: ["full circle", "2pi", "2π rotation", "2π about", "complete revolution", "complete circle", "full turn", "full rotation", "360", "traces a whole circle", "closes only after a whole turn", "whole circle", "entire circle", "full revolution", "whole revolution", "360 degrees", "all the way around", "all the way round", "whole loop", "complete rotation", "2 pi"],
         missingFeedback:
           "You have said where the point sits. Now describe the path it follows under Rx, and say how much of that path has to be covered before it lands back where it began.",
       },

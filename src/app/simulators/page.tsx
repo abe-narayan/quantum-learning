@@ -9,7 +9,7 @@ import { buildBreadcrumbSchema } from "@/lib/structuredData";
 import { LegacyLinkForwarder } from "./LegacyLinkForwarder";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Simulators",
+  title: "Quantum Simulators in Your Browser",
   description: `${SIMULATORS.length} quantum simulators you can drive, from a single qubit through algorithms and error correction. Each computes its numbers live.`,
   path: "/simulators",
 });

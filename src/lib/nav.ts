@@ -231,7 +231,7 @@ export const TRACK_NAV_ITEMS: NavItem[] = [
   {
     label: "Software",
     href: "/software",
-    description: "The simulators, compilers, and SDKs behind quantum programs.",
+    description: "The simulators, compilers and software kits behind quantum programs.",
   },
   {
     label: "Mastery",

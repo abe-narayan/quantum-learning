@@ -10,7 +10,7 @@ import styles from "./library.module.css";
  * the HTML and one is not displayed. The server's copy of the script picks as
  * the page is parsed; after that, and on a visit from another page, React does.
  */
-export function FreeLine({ plain, emails }: { plain: string; emails: boolean }) {
+export function FreeLine({ plain }: { plain: string }) {
   const invite = useMayInvite();
   return (
     <div className={styles.free} data-invite={invite ? "" : undefined} suppressHydrationWarning>
@@ -23,11 +23,11 @@ export function FreeLine({ plain, emails }: { plain: string; emails: boolean }) 
       />
       <p className={styles.plain}>{plain}</p>
       <p className={styles.invite}>
-        Free, with no ads.{" "}
+        Free, with no ads, and no account needed.{" "}
         <Link href="/account?next=/" prefetch={false} className={`underline ${styles.inviteLink}`}>
           Make a free account
         </Link>{" "}
-        to keep your progress on every device{emails ? " and get study emails" : ""}, or start without one.
+        to keep your progress on every device.
       </p>
     </div>
   );

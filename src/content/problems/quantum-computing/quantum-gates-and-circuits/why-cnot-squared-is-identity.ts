@@ -25,12 +25,12 @@ export const whyCnotSquaredIsIdentity: ConceptualProblem = {
       // two-qubit gate with a control and a target" used to grade as fully
       // correct. Each phrase now carries part of the argument itself.
       {
-        phrases: ["control never changes", "control is unchanged", "control does not change", "control doesn't change", "control stays", "control is left alone", "control untouched", "leaves the control alone", "leaves the control untouched", "leaves the control unchanged", "does not touch the control", "never touches the control", "touches only the target", "acts only on the target", "changes only the target", "same control value", "control still holds"],
+        phrases: ["control never changes", "control is unchanged", "control does not change", "control doesn't change", "control stays", "control is left alone", "control untouched", "leaves the control alone", "leaves the control untouched", "leaves the control unchanged", "does not touch the control", "never touches the control", "touches only the target", "acts only on the target", "changes only the target", "same control value", "control still holds", "control doesnt change", "doesnt touch the control", "doesn't touch the control", "doesnt change the control", "if control is 0", "if the control is 0", "when the control is 1", "when control is 1", "left alone twice or", "doesnt change so the target"],
         missingFeedback:
           "Look at the control qubit across the two applications, one basis state at a time. Say what CNOT does to its value, and therefore what the second application sees.",
       },
       {
-        phrases: ["same decision", "same choice", "same reading", "flips back", "flip back", "flips it back", "undoes the flip", "undoes it", "flipped twice", "flips twice", "two flips cancel", "x applied twice", "x twice", "cancels out", "cancel out", "back to its original", "returns to its original"],
+        phrases: ["same decision", "same choice", "same reading", "flips back", "flip back", "flips it back", "undoes the flip", "undoes it", "flipped twice", "flips twice", "two flips cancel", "x applied twice", "x twice", "cancels out", "cancel out", "back to its original", "returns to its original", "flips two times", "flipped two times", "on the target two times", "which cancels", "undoes the first", "flipped back"],
         missingFeedback:
           "You have settled what happens to the control. Now follow the target: say what happens to it on the first pass and on the second, in both of the cases the control can be in.",
       },

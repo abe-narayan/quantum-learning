@@ -21,14 +21,25 @@ export const whyExactVsApproximateConvergence: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["grid point", "theta = pi", "lands exactly", "on the grid", "fall exactly", "falls exactly", "tested point", "hits the grid"],
+        phrases: [
+          "theta = pi", "pi is on the grid", "pi is on a grid", "pi is one of", "pi is a grid",
+          "pi is exactly on", "pi which is on", "pi gets sampled", "pi is sampled", "pi is tested",
+          "tries pi", "try pi", "hits pi", "pi exactly", "pi lands", "pi falls", "first lands",
+          "first answer lands", "first one lands", "first one has it", "first is on", "first one is on",
+          "z optimum is exactly on", "z lands exactly", "z happens to hit", "z happens to fall",
+        ],
         missingFeedback:
           "Compare the optimal parameter values with the values the search actually tries. Say what is special about the single-parameter case in that comparison.",
       },
       {
-        phrases: ["grid resolution", "finite grid", "residual gap", "coarse grid", "the grid is finite"],
+        phrases: [
+          "grid resolution", "finite grid", "residual gap", "coarse", "the grid is finite",
+          "between grid points", "between the points", "between the grid", "in between", "falls between",
+          "not on the grid", "not on a grid", "not a grid point", "optimum is not", "never hits", "misses",
+          "leftover", "does not land", "only gets close",
+        ],
         missingFeedback:
-          "Name the limitation both runs share, so it is clear the difference is not one Hamiltonian being harder than the other.",
+          "Now account for the other case: compare its best angles with the values the sweep tries.",
       },
     ],
     incorrectFeedback: "Both cases have to be explained, and the explanation is the same in each: a sweep only ever tries a fixed list of angles. So ask, for each Hamiltonian, where its true optimum sits relative to that list. One of them happens to sit on a value the sweep tries; the other does not. Say why that is a feature of the grid's design rather than a difference in the physics.",
@@ -52,7 +63,7 @@ export const whyExactVsApproximateConvergence: ConceptualProblem = {
     finalAnswer: "$H = Z$'s optimal $\\theta = \\pi$ happens to fall exactly on the grid, while $H = 0.6Z+0.8X$'s optimal parameters do not. Both face the same finite-grid limitation; they differ only in whether the grid contains the optimum.",
   },
   explanation: {
-    correctIdea: "This resists the tempting but wrong conclusion that $H = Z$ is 'easier' physics. It is a matter of grid alignment, an important distinction for interpreting numerical optimization results correctly.",
+    correctIdea: "A grid search finds the exact minimum only when the optimum lies on a grid point. The two results differ because of where the grid points fall relative to each optimum.",
     whyCorrect: "Both searches are limited by the spacing of the angles they try. One target happens to be a round multiple the sweep lands on, the other is not, so the residual difference measures where the grid points sit relative to each optimum rather than any difference between the two Hamiltonians.",
     whyWrong: ["Attributing the exact-versus-approximate difference to a physical distinction between the two Hamiltonians misses that it is a grid-resolution and alignment artifact."],
   },

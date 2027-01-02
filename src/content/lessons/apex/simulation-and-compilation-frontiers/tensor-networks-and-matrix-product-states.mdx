@@ -16,8 +16,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Tensor Networks and Matrix Product States",
+  searchTitle: "Matrix Product States and Tensor Networks",
   description:
-    "Splitting a state into a chain of small matrices, whose size is set by its entanglement.",
+    "A matrix product state writes a many-qubit state as a chain of small tensors. How to build one by SVD, and when it stays small.",
   course: "simulation-and-compilation-frontiers",
   module: "tensor-networks-and-matrix-product-states",
   order: 1,
@@ -106,8 +107,8 @@ $k$ splits the indices into two groups, $(i_1,\ldots,i_k)$ and
 $(i_{k+1},\ldots,i_n)$, and *reshaping* (not changing a single number,
 only regrouping which indices are rows and which are columns) turns
 $\psi$ into an ordinary $2^k\times 2^{n-k}$ matrix $\Psi^{(k)}$. This is
-the amplitude matrix that Schmidt Decomposition and Purification built for
-a single bipartition ($M_{ij}$ for a 2-qubit state); the only new idea is
+the amplitude matrix that the lesson Schmidt Decomposition and Purification
+built for a single bipartition ($M_{ij}$ for a 2-qubit state); the only new idea is
 doing it at *every* cut, one after another.
 
 ### The construction: SVD, cut by cut
@@ -225,7 +226,7 @@ singular values and discard the tail, and the discarded weight controls the
 fidelity error. For a gapped, local 1D ground state the number that has to
 be kept to reach error $\varepsilon$ is $\chi=\mathrm{poly}(n,1/\varepsilon)$,
 against $2^{n/2}$ for a volume-law state and no bound at all when nothing is
-truncated, as in the constructions here. So the MPS memory cost from Tensor
+truncated, as in the constructions here. So the MPS memory cost from the lesson Tensor
 Network Methods, $\sim 32n\chi^2$ bytes, stays *polynomial* in $n$ for an
 area-law state instead of climbing back toward $2^n$. $\chi$ may still grow
 with $n$, but polynomially rather than exponentially.
@@ -280,8 +281,8 @@ $00,01,10,11$) gives the $2\times4$ amplitude matrix below.
 Its two rows are already orthogonal, each with norm $1/\sqrt2$, so its
 SVD is immediate: $U^{(1)}=I_2$ and the two nonzero **singular values** are
 both $\sigma=1/\sqrt2\approx0.707$. The same numbers come from
-$\rho_A=MM^\dagger$, the identity Schmidt Decomposition and Purification
-proved in general, which is the reduced state of qubit 1 after tracing out
+$\rho_A=\Psi^{(1)}\Psi^{(1)\dagger}$, the identity the lesson Schmidt
+Decomposition and Purification proved in general, which is the reduced state of qubit 1 after tracing out
 qubits 2 and 3:
 
 <MatrixGrid matrix={rhoQubit1} basis={["0", "1"]} label="$\rho$ (qubit 1) $= \mathrm{Tr}_{2,3}(|\mathrm{GHZ}\rangle\langle\mathrm{GHZ}|)$" ariaLabel="The reduced density matrix of qubit 1 for GHZ, diag(0.5, 0.5)" highlightDiagonal digits={3} />
@@ -289,7 +290,7 @@ qubits 2 and 3:
 Its eigenvalues are $\lambda_1=\lambda_2=1/2$, which are $\sigma^2$. Both
 singular values are nonzero, so the **bond dimension across this cut is 2**,
 matching the Schmidt rank, and the von Neumann entropy is 1 bit, the answer
-Entanglement Entropy for Pure Bipartite States gets for any Bell-pair-like,
+the lesson Entanglement Entropy for Pure Bipartite States gets for any Bell-pair-like,
 maximally entangled cut.
 
 At the second cut (qubits 1,2 versus qubit 3, rows $(i_1,i_2)$ in order

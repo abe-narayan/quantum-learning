@@ -9,8 +9,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "T1 & T2 Decoherence",
+  searchTitle: "T1 and T2 Times of a Qubit",
   description:
-    "The two decay times of a qubit, derived from the damping and dephasing channels.",
+    "T1 sets how fast a qubit loses energy, T2 how fast it loses its phase. What they mean, how they are measured, and why T2 ≤ 2T1.",
   course: "noise-decoherence-and-scaling",
   module: "t1-and-t2-decoherence",
   order: 1,
@@ -44,9 +45,9 @@ Two of the numbers a hardware company tends to quote for a new chip are
 <Term id="t1-t2-coherence-times">T1 and T2</Term>, usually in microseconds for superconducting
 devices, stretching all the way to seconds for the hyperfine qubits of
 trapped ions and neutral atoms alike. Reporters repeat them, and
-competitors get compared by them. Physical Qubit Platforms and Advanced
-Topics in Quantum Mechanics already built everything needed to define
-both numbers and compute with them.
+competitors get compared by them. The courses Physical Qubit Platforms and
+Advanced Topics in Quantum Mechanics already built everything needed to
+define both numbers and compute with them.
 
 <HistoricalMoment date="1946">
 Felix Bloch defines both T1 and T2 for nuclear spin relaxation: the same time constants that give MRI scans of protons in tissue much of their contrast, and that qubit spec sheets quote for a pair of energy levels.
@@ -67,6 +68,17 @@ Felix Bloch defines both T1 and T2 for nuclear spin relaxation: the same time co
 />
 
 ## T1, T2 and the bound T2 ≤ 2T1
+
+<PredictBeforeReveal
+  question="A qubit is put in $|1\rangle$. Its spec sheet says $T_1 = 100\,\mu\mathrm{s}$. You read it $100\,\mu\mathrm{s}$ later, with a perfect readout. What is the chance it still reads 1?"
+  options={[
+    { label: "0: it has decayed by then", value: "zero" },
+    { label: "About 37%", value: "e" },
+    { label: "About 50%", value: "half" },
+  ]}
+  correctValue="e"
+  explanation="$T_1$ is not a cutoff. It is the time in which the chance of reading 1 falls to $1/e$, about 0.37. It is also the average lifetime of the excited state, so a single qubit may decay much sooner or later than that."
+/>
 
 ### T1: energy relaxation
 

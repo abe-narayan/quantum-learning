@@ -12,8 +12,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "CSS Codes and the General Stabilizer Formalism",
+  searchTitle: "CSS Codes and the Steane Code",
   description:
-    "Building the seven-qubit Steane code from one classical Hamming code.",
+    "The Steane code stores one qubit in seven and corrects any error on one of them. Its checks are built from one classical Hamming code.",
   course: "quantum-information-theory",
   module: "css-codes-and-the-general-stabilizer-formalism",
   order: 7,
@@ -26,7 +27,7 @@ export const lessonMeta = {
   objectives: [
     "Define general [[n,k,d]] stabilizer codes and the CSS construction from two nested classical linear codes",
     "Construct the Steane [[7,1,3]] code's stabilizer generators explicitly from the classical Hamming[7,4,3] code",
-    "Verify every stabilizer generator commutes and compute the code's exact distance, both by classical linear algebra and by direct 128-dimensional operator computation",
+    "Check that every stabilizer generator commutes, by classical linear algebra and on the 128-dimensional operators, and find the code's exact distance",
   ],
   related: [
     {
@@ -174,8 +175,9 @@ encoded logical state.
 ### The CSS construction
 
 Given two classical linear codes $C_2\subseteq C_1\subseteq\mathbb F_2^n$
-(dimensions $k_2\leq k_1$), the **CSS** construction $\text{CSS}(C_1,C_2)$
-builds an $[[n,k_1-k_2]]$ stabilizer code:
+(dimensions $k_2\leq k_1$), the **CSS** construction $\text{CSS}(C_1,C_2)$,
+named for Calderbank, Shor and Steane, who found it in 1996, builds an
+$[[n,k_1-k_2]]$ stabilizer code:
 
 - **$Z$-type generators**: one $Z^h$ (a tensor product of $Z$ on every
   qubit where $h$ has a $1$) for each row $h$ of a parity-check matrix
@@ -281,8 +283,8 @@ The Steane code has a different structure from the
 3-qubit bit-flip code. It is built by
 running the *same* classical parity-check matrix in two roles at once
 ($Z$-checks from $C_1$'s parity structure, $X$-checks from $C_2$'s
-codeword structure), made possible only because the Hamming code has
-the special self-orthogonality property $HH^\top=0$. Many leading
+codeword structure), made possible only because the Hamming code
+contains its own dual, which is what $HH^\top=0$ says. Many leading
 fault-tolerant proposals, including the surface codes of Surface Codes: A
 Conceptual Introduction, are CSS codes built this same way, from a different, application-suited pair of
 classical codes (others are close variants). The Steane code is the
@@ -595,7 +597,7 @@ concept.
   codes $C_2\subseteq C_1$; commutation of every generator pair follows
   directly from that nesting condition.
 - The Steane $[[7,1,3]]$ code is built entirely from the classical
-  Hamming$[7,4,3]$ code, using its self-orthogonality ($HH^\top=0$) to
-  supply both the $X$- and $Z$-type generators from the same matrix $H$.
+  Hamming$[7,4,3]$ code, using the fact that it contains its own dual
+  ($HH^\top=0$) to supply both the $X$- and $Z$-type generators from the same matrix $H$.
 - On the $128\times128$ operators, all six generators commute, both logical
   operators commute with every stabilizer, and $\bar X,\bar Z$ anticommute.

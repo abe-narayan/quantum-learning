@@ -56,6 +56,7 @@ function validateMeta(meta, filePath) {
   };
   if (typeof meta.title !== "string" || !meta.title.trim()) fail("missing/empty title");
   if (typeof meta.description !== "string" || !meta.description.trim()) fail("missing/empty description");
+  if (meta.searchTitle !== undefined && (typeof meta.searchTitle !== "string" || !meta.searchTitle.trim())) fail("empty searchTitle");
   if (typeof meta.course !== "string" || !meta.course.trim()) fail("missing/empty course");
   if (typeof meta.module !== "string" || !meta.module.trim()) fail("missing/empty module");
   if (typeof meta.order !== "number" || !Number.isFinite(meta.order)) fail("missing/non-numeric order");

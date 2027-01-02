@@ -54,6 +54,11 @@ export const crosstalkFidelityAt01: NumericProblem = {
           "This is an additive error budget: per-gate loss multiplied out until the losses sum to one half. Fidelity compounds multiplicatively, and the product decays more slowly than the sum accumulates, so the true depth is longer than this.",
       },
       {
+        value: 15,
+        feedback:
+          "15 is right if every leak is the same rotation, so the angles add: $\\cos^{2}(N\\epsilon/2)$. This question asks for the other model, where each leak's factor multiplies.",
+      },
+      {
         value: 1,
         feedback:
           "A single gate costs only about 0.25% of the spectator's fidelity. The question is how far that small per-gate cost can be repeated before it adds up to half the state.",
@@ -90,7 +95,7 @@ export const crosstalkFidelityAt01: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "Crosstalk is a per-gate cost that looks trivial in isolation and sets a hard depth limit once compounded. Turning the per-gate figure into a depth shows what the fidelity number means in practice.",
+      "Crosstalk is a per-gate cost that looks trivial in isolation and sets a hard depth limit once compounded.",
     whyCorrect:
       "The half-angle gives $F \\approx 0.9975$ per gate, and the factors multiply, so the depth is $\\ln(0.5)/\\ln(F) \\approx 277.1$. Rounding down, because the requirement is a floor rather than a ceiling, gives 277: an idle neighbor is half-destroyed inside a circuit far shorter than any useful algorithm. The answer depends on the model. If every leak rotated the spectator the same way, the rotations would add coherently, the fidelity after $N$ gates would be $\\cos^{2}(N\\epsilon/2)$, and the answer would be 15. If each leak had a random sign, the average fidelity would be $(1 +\\cos^{N}\\epsilon)/2$, which never falls below one half.",
     whyWrong: [

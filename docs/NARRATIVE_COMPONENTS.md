@@ -8,6 +8,10 @@ A lesson is `src/content/lessons/<track>/<course>/<lesson>.mdx`: a
 `lessonMeta` export, then prose. To see it in development, give it a route
 first: `node scripts/audit/dev-lesson.mjs <track>/<course>/<lesson>`.
 
+`lessonMeta.searchTitle` is optional: the title for search results and browser
+tabs, where people search for other words than the heading. It is printed as
+typed, so it takes no math.
+
 ## MDX hazards: read before authoring
 
 Most of these give no build error, type error or warning. The page is wrong or

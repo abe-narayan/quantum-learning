@@ -23,8 +23,9 @@ export const interferenceBars = [
 
 export const lessonMeta = {
   title: "Quantum States and State Vectors",
+  searchTitle: "Qubit State Vectors and Superposition",
   description:
-    "The vector-space postulates that make superposition possible, and why a qubit's state has exactly two real degrees of freedom.",
+    "A qubit's state is a vector of two complex amplitudes, with length 1. Why vectors allow superposition and interference.",
   course: "qubits-and-quantum-states",
   module: "quantum-states-and-state-vectors",
   order: 1,
@@ -88,8 +89,8 @@ parameters:
 - Normalization, $a_1^2+a_2^2+b_1^2+b_2^2=1$, is **one** real equation,
   removing one degree of freedom: **3** remain.
 - Multiplying the *entire* state by $e^{i\gamma}$ for any real $\gamma$
-  changes none of its physical predictions. [The Bloch Sphere](/lessons/quantum-computing/qubits-and-quantum-states/the-bloch-sphere) uses that fact
-  to build the sphere, and [Global and Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) proves it. That's **one more** real parameter ($\gamma$) that
+  changes none of its physical predictions. The lesson [The Bloch Sphere](/lessons/quantum-computing/qubits-and-quantum-states/the-bloch-sphere) uses that fact
+  to build the sphere, and the lesson [Global Phase vs. Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) proves it. That's **one more** real parameter ($\gamma$) that
   carries no physical information: **2** remain.
 
 Two real numbers is what you need to specify a point on the surface of a
@@ -320,7 +321,7 @@ of the sum) before treating it as a physical state.
    condition says only "the two arrows are the same length", never "the two
    arrows point the same way". That gap is what separates $|+\rangle$
    from $|-\rangle$: identical measurement statistics in the computational
-   basis, different states, and [Global and Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) is about how to tell
+   basis, different states, and the lesson [Global Phase vs. Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) is about how to tell
    them apart.
 
    </details>

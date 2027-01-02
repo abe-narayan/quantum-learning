@@ -20,7 +20,7 @@ export const threeQubitUniformSuperposition: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "After applying H to each of 3 qubits starting from $|000\\rangle$, what is the probability of measuring any one specific 3-bit outcome $(e.g.|101\\rangle)$?",
+    prompt: "After applying H to each of 3 qubits starting from $|000\\rangle$, what is the probability of measuring any one specific 3-bit outcome (for example $|101\\rangle$)?",
     inputHint: "as a decimal",
   },
   answer: {

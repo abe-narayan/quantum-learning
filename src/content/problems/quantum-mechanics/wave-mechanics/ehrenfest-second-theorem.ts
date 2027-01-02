@@ -15,7 +15,7 @@ export const ehrenfestSecondTheorem: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Using the general Ehrenfest identity $d\\langle A\\rangle/dt = (i/\\hbar)\\langle[H,A]\\rangle$, and the fact that [$V(x)$,$p$] does not vanish in general, explain in one or two sentences what $d\\langle p\\rangle/dt$ should physically represent for a particle in a potential $V(x)$.",
+      "Using the general Ehrenfest identity $d\\langle A\\rangle/dt = (i/\\hbar)\\langle[H,A]\\rangle$, and the fact that $[V(x),p]$ does not vanish in general, explain in one or two sentences what $d\\langle p\\rangle/dt$ should physically represent for a particle in a potential $V(x)$.",
     placeholder: "Explain what Ehrenfest's theorem predicts for momentum...",
   },
   answer: {
@@ -40,7 +40,7 @@ export const ehrenfestSecondTheorem: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Set $A = p$ in the identity you were given, so the whole problem reduces to evaluating one commutator: [H,$p$]." },
+    { text: "Set $A = p$ in the identity you were given, so the whole problem reduces to evaluating one commutator: $[H,p]$." },
     { text: "Only the potential piece of H fails to commute with p. Act with [V,p] on a wavefunction and let the product rule do the work." },
     { text: "You are left with something proportional to the slope of V. Read the finished equation aloud and compare it with the equation of motion you would write for a classical particle in the same V." },
   ],

@@ -22,12 +22,12 @@ export const coherenceDecayRateHalfPopulation: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["one of the two terms", "one of its two terms", "only one term", "only one of the two", "just one of them contributes"],
+        phrases: ["one of the two terms", "one of its two terms", "only one term", "only one of the two", "only one of them", "only one product", "just one of them contributes", "only one of the terms", "just one term", "only rho p", "from one side", "only one side", "only one index", "counts once", "once not twice"],
         missingFeedback:
           "You have located the quantity in the right matrix entry. The numeric factor still needs its source. Two products land in that slot; work out how many of them actually survive there, and then combine that count with the numeric factor the Lindblad equation already carries.",
       },
       {
-        phrases: ["off-diagonal", "rho_01", "coherence"],
+        phrases: ["off-diagonal", "rho_01", "coherence", "01 entry", "rho01", "top right"],
         missingFeedback:
           "Say which matrix entry you are tracking. The factor only shows up for one of them, so the answer has to name it.",
       },

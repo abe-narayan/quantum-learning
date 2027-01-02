@@ -15,7 +15,6 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** What a signed-in reader's account is doing with this browser's work. */
 function accountState(): "question" | "stuck" | "synced" | "not yet" {
   try {
     const held = window.localStorage.getItem(CHECK_KEY) ? "question" : window.localStorage.getItem(HELD_KEY);
@@ -27,6 +26,11 @@ function accountState(): "question" | "stuck" | "synced" | "not yet" {
   }
 }
 
+/** What a signed-in reader's account is doing with this browser's work. */
+export function useAccountState() {
+  return useSyncExternalStore(subscribe, accountState, () => "not yet" as const);
+}
+
 const HELD = {
   question: "Answer a question on the account page to sync.",
   stuck: "The account page says why it isn’t syncing.",
@@ -35,7 +39,7 @@ const HELD = {
 export function LessonCompleteToggle({ slug }: { slug: string }) {
   const { progress, setCompleted } = useLessonProgress(slug);
   const signedIn = useAccountsOn() && hasSession();
-  const account = useSyncExternalStore(subscribe, accountState, () => "not yet" as const);
+  const account = useAccountState();
   const held = signedIn && (account === "question" || account === "stuck") ? HELD[account] : null;
 
   const completedDate = progress.completedAt
@@ -46,11 +50,13 @@ export function LessonCompleteToggle({ slug }: { slug: string }) {
       })
     : null;
 
-  const saved = !signedIn
-    ? "Saved in this browser only."
-    : held || account !== "synced"
-      ? "Saved in this browser."
-      : "Saved to your account too.";
+  const saved = held || account !== "synced" ? "Saved in this browser." : "Saved to your account too.";
+  // Signed out, where it is saved is said once there is something saved.
+  const status = progress.completed
+    ? `${completedDate ? `Marked done on ${completedDate}.` : "Marked done."}${signedIn ? "" : " Saved in this browser only."}`
+    : signedIn
+      ? saved
+      : "";
 
   return (
     // Its own row, so the status stays centred on the button whatever sits beside them.
@@ -78,7 +84,7 @@ export function LessonCompleteToggle({ slug }: { slug: string }) {
         )}
       </button>
       <p role="status" className="text-t1 text-ink-2 max-[700px]:w-full">
-        {progress.completed ? (completedDate ? `Marked done on ${completedDate}.` : "Marked done.") : saved}
+        {status}
         {held ? (
           <>
             {" "}

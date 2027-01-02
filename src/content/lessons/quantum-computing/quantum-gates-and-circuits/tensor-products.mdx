@@ -11,8 +11,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Tensor Products: Combining Qubits",
+  searchTitle: "Tensor Product of Two Qubits",
   description:
-    "How two qubits become a single four-amplitude system through the tensor product.",
+    "The tensor product joins two qubit states into one with four amplitudes. How to compute it, and why $n$ qubits need $2^n$ of them.",
   course: "quantum-gates-and-circuits",
   module: "tensor-products",
   order: 1,
@@ -197,7 +198,7 @@ parts' state spaces is itself a postulate of quantum mechanics, not
 something derivable from the single-qubit postulates you already know.
 It's an experimentally confirmed fact about how nature composes systems,
 and everything about multi-qubit computing follows from it, including a
-consequence that [Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors) is about: **not every vector in this combined space can be written as a
+consequence that the lesson [Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors) is about: **not every vector in this combined space can be written as a
 tensor product of two single-qubit states.**
 
 <InteractiveSection title="Factor order and the four cross terms" description="Apply X to qubit 1 to reach $|01\rangle$, then Reset and X to qubit 0 to reach $|10\rangle$. The two states put their probability in different cells. Then Reset and apply H to each qubit, and all four cross terms of the bilinear expansion appear at once.">

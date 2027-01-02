@@ -48,7 +48,7 @@ export const lhvSweepFrames = lhvOutcomeSettings.map(({ A, Ap, B, Bp }) => ({
 export const lessonMeta = {
   title: "Bell's Theorem and Local Hidden Variables",
   description:
-    "A proof that no local hidden-variable theory can give a CHSH value above 2.",
+    "Bell's theorem: no local hidden-variable theory can match all of quantum mechanics. A proof of the CHSH limit of 2 that such theories obey.",
   course: "entanglement-and-measurement",
   module: "bells-theorem-and-local-hidden-variables",
   order: 1,
@@ -122,7 +122,7 @@ Quantum mechanics, checked against that bound in [The CHSH
 Inequality and Quantum Violation](/lessons/quantum-computing/entanglement-and-measurement/the-chsh-inequality),
 reaches $2\sqrt2$.
 
-[Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement),
+The lesson [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement),
 in Quantum Gates & Circuits, already
 showed something suggestive: measuring both qubits of $|\Phi^+\rangle$ in
 the $X$ basis still gives perfect correlation. On its own that proves
@@ -341,6 +341,37 @@ $\pm2$ can't fall outside the range of the values being averaged, so its
 magnitude is *at most* 2.
 </Callout>
 
+## Try it yourself
+
+Every local hidden-variable model obeys $|S|\leq2$, and an
+<Term id="entanglement">entangled</Term> pair can exceed 2, as
+the lesson [The CHSH Inequality and Quantum Violation](/lessons/quantum-computing/entanglement-and-measurement/the-chsh-inequality) derives by hand.
+The argument about hidden variables says nothing about how far quantum
+mechanics can go, and on arithmetic alone four correlations each in
+$[-1,+1]$ would allow $S$ as large as $4$.
+
+<PredictBeforeReveal
+  question="Over every quantum state and every choice of the four observables, what is the largest S quantum mechanics can produce?"
+  options={[
+    { label: "4, the arithmetic maximum, given enough entanglement", value: "four" },
+    { label: "$2\\sqrt{2} \\approx 2.828$, and nothing beats it", value: "tsirelson" },
+    { label: "3, halfway between the classical bound and the arithmetic one", value: "three" },
+    { label: "There is no finite maximum; S keeps growing with system size", value: "unbounded" },
+  ]}
+  correctValue="tsirelson"
+  explanation="$2\sqrt{2}$ is a ceiling for quantum mechanics itself, known as Tsirelson's bound. So there are three levels: local hidden variables stop at 2, quantum mechanics stops at $2\sqrt{2}$, and only a theory more permissive than quantum mechanics could reach 4. Why the ceiling sits at $2\sqrt{2}$ is still studied: candidate principles such as information causality single out this value, but none is universally accepted as the explanation."
+/>
+
+The simulator below sends $|\Phi^+\rangle$ Bell pairs to Alice and
+Bob. Turn any of the four settings on their dials and watch the predicted
+$S$ move.
+
+<InteractiveSection title="A CHSH test, computed live" description="Turn the dials until the predicted S is past 2, press Run to watch the counted S settle near it, and then look for the largest S you can reach.">
+  <LazyCHSHBellTestExplorer />
+</InteractiveSection>
+
+It also has a page of its own, [the CHSH Bell test](/simulators/chsh-bell-test).
+
 ## Practice questions
 
 1. Suppose $A(a,\lambda)=A(a',\lambda)=+1$ always, but
@@ -516,7 +547,10 @@ magnitude is *at most* 2.
 
    So a CHSH violation refutes the conjunction of locality, definite
    pre-existing values and freely chosen settings, and does not by itself
-   say which one to give up. Non-local hidden variables remain logically
+   say which one to give up. Giving up definite
+   values is not enough on its own, though: if each side's outcome is random,
+   with chances set only by $\lambda$ and that side's setting, independently
+   of the other side, the bound of 2 still holds. Non-local hidden variables remain logically
    available, and Bohmian mechanics is a worked example of one, and they
    pay for it by needing an explanation of why the non-locality is
    permanently hidden from view.
@@ -543,34 +577,3 @@ magnitude is *at most* 2.
 - Bell's theorem rules out *local* hidden-variable theories;
   it says nothing about nonlocal hidden-variable theories like Bohmian
   mechanics.
-
-## Try it yourself
-
-Every local hidden-variable model obeys $|S|\leq2$, and an
-<Term id="entanglement">entangled</Term> pair can exceed 2, as
-[The CHSH Inequality and Quantum Violation](/lessons/quantum-computing/entanglement-and-measurement/the-chsh-inequality) derives by hand.
-The argument about hidden variables says nothing about how far quantum
-mechanics can go, and on arithmetic alone four correlations each in
-$[-1,+1]$ would allow $S$ as large as $4$.
-
-<PredictBeforeReveal
-  question="Over every quantum state and every choice of the four observables, what is the largest S quantum mechanics can produce?"
-  options={[
-    { label: "4, the arithmetic maximum, given enough entanglement", value: "four" },
-    { label: "$2\\sqrt{2} \\approx 2.828$, and nothing beats it", value: "tsirelson" },
-    { label: "3, halfway between the classical bound and the arithmetic one", value: "three" },
-    { label: "There is no finite maximum; S keeps growing with system size", value: "unbounded" },
-  ]}
-  correctValue="tsirelson"
-  explanation="$2\sqrt{2}$ is a ceiling for quantum mechanics itself, known as Tsirelson's bound. So there are three levels: local hidden variables stop at 2, quantum mechanics stops at $2\sqrt{2}$, and only a theory more permissive than quantum mechanics could reach 4. Why the ceiling sits at $2\sqrt{2}$ is still studied: candidate principles such as information causality single out this value, but none is universally accepted as the explanation."
-/>
-
-The simulator below sends $|\Phi^+\rangle$ Bell pairs to Alice and
-Bob. Turn any of the four settings on their dials and watch the predicted
-$S$ move.
-
-<InteractiveSection title="A CHSH test, computed live" description="Turn the dials until the predicted S is past 2, press Run to watch the counted S settle near it, and then look for the largest S you can reach.">
-  <LazyCHSHBellTestExplorer />
-</InteractiveSection>
-
-It also has a page of its own, [the CHSH Bell test](/simulators/chsh-bell-test).

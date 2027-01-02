@@ -14,8 +14,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Relative Entropy and Mixed-State Entanglement",
+  searchTitle: "Quantum Relative Entropy and Concurrence",
   description:
-    "A distance-like measure between states, and the concurrence of a two-qubit state that is mixed.",
+    "Quantum relative entropy measures how different two states are. Why it is never negative, then concurrence for a mixed two-qubit state.",
   course: "quantum-information-theory",
   module: "relative-entropy-and-mixed-state-entanglement",
   order: 5,
@@ -128,7 +129,7 @@ export const concurrenceFrames = [
 
 ## How is the entanglement of a mixed state measured?
 
-Concurrence: A Two-Qubit Entanglement Measure computed entanglement for pure
+The lesson [Concurrence: A Two-Qubit Entanglement Measure](/lessons/quantum-computing/entanglement-and-measurement/concurrence-a-two-qubit-measure) computed entanglement for pure
 states and named the general mixed-state Wootters formula without
 implementing it, because that formula needs the eigenvalues of a
 **non-Hermitian** matrix product, which the closed-form $2\times2$ Hermitian
@@ -224,6 +225,10 @@ $S(\rho\|\sigma)=+\infty$, since $\log_2(0)=-\infty$ appears with a
 nonzero $p_i$ weight; this is the standard, expected behavior of a
 divergence, not a computational error.)
 
+Relative entropy also measures entanglement. The smallest
+$S(\rho\|\sigma)$ over all separable states $\sigma$ is called the relative
+entropy of entanglement. It is zero exactly when $\rho$ is separable.
+
 ### The general (mixed-state) Wootters concurrence
 
 For a pure state, Concurrence: A Two-Qubit Entanglement Measure used
@@ -290,7 +295,7 @@ Concurrence: A Two-Qubit Entanglement Measure can't handle.
 <PredictBeforeReveal
   question="$p=0.7$ means this Werner state is a 70/30 mix of a maximally entangled singlet and pure noise ($I/4$). Is it still entangled at all, or has the noise already washed the entanglement out?"
   options={[
-    { label: "Still entangled, since 70% singlet should dominate", value: "entangled" },
+    { label: "Still entangled, though less than the pure singlet", value: "entangled" },
     { label: "Separable, since mixing in any maximally mixed state destroys entanglement", value: "separable" },
     { label: "Impossible to say without a full convex-roof optimization", value: "unknowable" },
   ]}

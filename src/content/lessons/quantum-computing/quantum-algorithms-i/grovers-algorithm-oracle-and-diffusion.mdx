@@ -28,7 +28,7 @@ export const reflectionLabels = reflectionStart.amplitudes.map((_, i) => reflect
 export const lessonMeta = {
   title: "Grover's Algorithm: Oracle and Diffusion",
   description:
-    "The two steps of quantum search: mark the item with a sign, then reflect about the average.",
+    "Grover's algorithm searches an unsorted list by repeating two steps: mark the wanted item with a sign, then reflect about the average.",
   course: "quantum-algorithms-i",
   module: "grovers-algorithm-oracle-and-diffusion",
   order: 1,
@@ -61,7 +61,8 @@ Suppose you have a list of one million unsorted items and want the one that sati
 ## How many guesses should you expect to need?
 
 With no structure to exploit, a classical search takes half a million
-checks on average. In general, when a "black box" marks one specific item
+checks on average. A check that fails rules out only the item checked and gives
+no clue which of the others is the target. In general, when a "black box" marks one specific item
 among $N=2^n$ unsorted possibilities, a classical algorithm needs
 $\Theta(N)$ queries on average.
 
@@ -70,7 +71,7 @@ speedup is provably the best possible for unstructured search, so no
 cleverer algorithm is going to do better.
 
 The algorithm alternates between two operators, an oracle and a diffusion
-step. [Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification) composes them and counts the
+step. The lesson [Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification) composes them and counts the
 iterations.
 
 ## The oracle and the diffusion operator
@@ -79,8 +80,8 @@ iterations.
 
 Grover's <Term id="oracle">oracle</Term> marks the target directly with a sign:
 $|x\rangle\to-|x\rangle$ for the marked $x$, unchanged
-otherwise. This is the phase-oracle form [Phase Kickback](/lessons/quantum-computing/quantum-algorithms-i/phase-kickback) derived
-from the bit-oracle model with the ancilla in $|-\rangle$.
+otherwise. In the lesson [Phase Kickback](/lessons/quantum-computing/quantum-algorithms-i/phase-kickback) we derived this
+phase-oracle form from the bit-oracle model with the ancilla in $|-\rangle$.
 
 ### The diffusion operator, derived
 
@@ -131,6 +132,15 @@ $H^{\otimes n}$ again.
   caption="The diffusion operator on three qubits. The highlighted box is the sign flip on every basis state except 000, drawn as one box and not broken into elementary gates."
 />
 
+Why does this reflect about the average? Write a state as
+$|\psi\rangle=\sum_x a_x|x\rangle$ and let $\bar a$ be the average of its $N$ amplitudes.
+Then $\langle s|\psi\rangle=\frac{1}{\sqrt N}\sum_x a_x=\sqrt N\,\bar a$, so
+$2|s\rangle\langle s|\psi\rangle$ puts $2\bar a$ on every basis state, and $D$
+sends each amplitude $a_x$ to $2\bar a-a_x$. It ends as far from the average as
+it started, on the other side. With eight items, after the oracle
+$\bar a=0.265$: the marked amplitude goes from $-0.354$ to $0.884$, and each of
+the other seven from $0.354$ to $0.177$.
+
 ### One iteration on three qubits
 
 Here is one full iteration on $n=3$ qubits with $|101\rangle$ marked. The
@@ -170,7 +180,7 @@ turns relative and measurable.
 Geometrically, both the oracle and the diffusion operator are reflections:
 the oracle reflects about the "unmarked" subspace, diffusion reflects
 about $|s\rangle$, and composing two reflections is always a rotation.
-[Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification) makes this rotation picture exact and uses it to derive
+The lesson [Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification) makes this rotation picture exact and uses it to derive
 Grover's $O(\sqrt N)$ query count directly.
 
 <InteractiveSection title="Watch the marked bar grow" description={`Each step is half an iteration, first the oracle and then diffusion. Press Reset, run two iterations and watch the marked bar grow while the others shrink. Then try 4 items, where one iteration takes the chance of the marked item to 100%.`}>

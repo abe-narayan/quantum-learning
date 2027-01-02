@@ -20,7 +20,7 @@ export const compositionLawRelativeError: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For $x_f=2$, $x_i=0$, $\\tau=1.5$, the relative error between the discretized two-slice path sum and the exact propagator is roughly $10^k$, on a well-resolved grid. What is $k$ (a negative integer)?",
+    prompt: "For $x_f=2$, $x_i=0$, $\\tau=1.5$, the relative error between the discretized two-slice path sum and the exact propagator is roughly $10^k$, on a well-resolved grid in double precision. What is $k$ (a negative integer)?",
     inputHint: "as a negative integer, e.g. -8",
   },
   answer: {
@@ -44,7 +44,7 @@ export const compositionLawRelativeError: NumericProblem = {
     finalAnswer: "$k \\approx -15$ (machine precision)",
   },
   explanation: {
-    correctIdea: "This reinforces that the near-exact numerical agreement is not a fluke of one particular $(x_f,x_i,\\tau)$ choice. It holds everywhere, because it reflects an exact mathematical identity rather than an approximation.",
+    correctIdea: "The composition law is an exact identity for these Gaussians, so on a fine and wide enough grid only rounding is left, whatever $x_f$, $x_i$ and $\\tau$ are.",
     whyCorrect: "Computing the two-slice sum on a fine grid and comparing it with the closed-form propagator for this $(x_f,x_i,\\tau)$ gives a relative difference near $10^{-15}$.",
     whyWrong: ["A relative error anywhere near 0.01 or larger would point to too coarse a grid or too narrow an integration range, neither of which a well-resolved grid produces."],
   },

@@ -43,7 +43,7 @@ export const variationalEnergyNeverBelowExact: NumericProblem = {
     incorrectFeedback: "Subtract: optimized trial energy minus exact ground energy. The variational theorem guarantees this is never negative.",
   },
   hints: [
-    { text: "$0.50002 - 0.5 = a$ very small positive number." },
+    { text: "The variational theorem compares any normalized trial state with $E_0$. Which of the two energies can never be the smaller one?" },
     { text: "The variational theorem guarantees this difference is always ≥0, for any trial family." },
     { text: "Subtract the exact energy from the trial energy, keeping all five decimal places. The variational theorem tells you which sign to expect before you compute anything." },
   ],

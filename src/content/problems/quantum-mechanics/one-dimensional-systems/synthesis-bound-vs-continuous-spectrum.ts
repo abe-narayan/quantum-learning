@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const synthesisBoundVsContinuousSpectrum: ConceptualProblem = {
   meta: {
     slug: "synthesis-bound-vs-continuous-spectrum",
-    title: "Synthesis: Bound vs. Continuous Spectra",
+    title: "Bound vs. Continuous Spectra",
     course: "one-dimensional-systems",
     lesson: "quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge",
     difficulty: "advanced",
@@ -26,12 +26,12 @@ export const synthesisBoundVsContinuousSpectrum: ConceptualProblem = {
       // energy above threshold" is not "any energy works"), so a correct answer
       // could not pass. Shorter phrases carry the same idea.
       {
-        phrases: ["decay on both sides", "decay on both", "confined", "normalizable requires specific energies", "only discrete energies", "discrete energies", "go to zero far", "vanish at infinity", "decay to zero", "quantized energies"],
+        phrases: ["decay on both sides", "decay on both", "confined", "normalizable requires specific energies", "only discrete energies", "discrete energies", "go to zero far", "goes to zero", "vanish at infinity", "decay to zero", "decay outside", "die off", "quantized energ", "quantised energ", "quantized levels", "so quantized", "confinement quantiz", "only certain energies", "certain energies", "certain e", "specific energies", "discrete levels", "trapped"],
         missingFeedback:
           "Take the bound case first. Say what the wavefunction has to do far away on either side, and what that requirement does to the allowed energies.",
       },
       {
-        phrases: ["any energy", "any e above", "continuum", "continuous spectrum", "oscillatory on both sides", "propagating on both sides", "not quantized", "no quantization", "above threshold", "every energy", "all energies", "continuous range of energies"],
+        phrases: ["any energy", "any e above", "continuum", "continuous spectrum", "oscillatory on both sides", "propagating on both sides", "oscillating on at least one side", "oscillate on at least one side","not quantized", "no quantization", "above threshold", "every energy", "all energies", "continuous range of energies", "energy is continuous", "continous", "energy can be anything", "e can be anything"],
         missingFeedback:
           "You have the bound case. Now say what a scattering solution does far away instead, and which energies are permitted once that is all you demand.",
       },
@@ -39,7 +39,7 @@ export const synthesisBoundVsContinuousSpectrum: ConceptualProblem = {
     incorrectFeedback: "A common first answer describes what the two kinds of state look like without saying what forces the difference. The mechanism is a boundary condition: ask which systems require the solution to die away far from the potential, what that requirement costs, and which systems impose no such demand. Then name a system of each kind from One-Dimensional Systems and from Wave Mechanics.",
     partialFeedback: "Give at least one concrete example from each category.",
     modelAnswers: [
-      "A bound state has to decay on both sides, and that can only be arranged at discrete energies, which is why the finite well has a countable ladder of levels. A scattering state stays oscillatory on both sides for any energy above threshold, so the step and the barrier give a continuous spectrum.",
+      "A bound state has to decay on both sides, and that can only be arranged at discrete energies, which is why the finite well has a countable ladder of levels. A scattering state may keep oscillating on at least one side, so no energy is singled out and the step and the barrier give a continuous spectrum.",
       "Confinement forces decay on both sides, which only works for discrete energies; the finite square well shows this. Above the step or barrier height the solutions are propagating on both sides and there is no quantization at all, so you get a continuum.",
     ],
   },
@@ -51,9 +51,9 @@ export const synthesisBoundVsContinuousSpectrum: ConceptualProblem = {
   solution: {
     steps: [
       { description: "Bound states (infinite well, harmonic oscillator, finite well) require the wavefunction to vanish or decay on both outer sides, a restrictive condition satisfiable only at specific, discrete energies." },
-      { description: "Scattering states (step, barrier with $E>V_0$) stay oscillatory (propagating) on both outer sides for any energy above the relevant threshold. Nothing forces discreteness, so the spectrum is continuous." },
+      { description: "Scattering states (step, barrier) keep oscillating far away on at least one side, so nothing forces discreteness. Every energy above the lowest value the potential takes far away is allowed. For the barrier that is every $E>0$, tunneling energies included. For the upward step it is also every $E>0$; below $V_0$ only the left side oscillates." },
     ],
-    finalAnswer: "Bound states require decay on both outer sides, satisfiable only at discrete energies; scattering states stay oscillatory on both sides for any energy above threshold, giving a continuous spectrum. The finite well's levels below zero illustrate the first case, the step and barrier the second.",
+    finalAnswer: "Bound states require decay on both outer sides, satisfiable only at discrete energies; scattering states keep oscillating on at least one side, giving a continuous spectrum. The finite well's levels below zero illustrate the first case, the step and barrier the second.",
   },
   explanation: {
     correctIdea: "This bound/continuous distinction is a completely general feature of 1D quantum mechanics, not specific to any one potential.",

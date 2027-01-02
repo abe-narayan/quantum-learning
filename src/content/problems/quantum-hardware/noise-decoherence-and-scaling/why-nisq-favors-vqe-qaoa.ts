@@ -21,12 +21,12 @@ export const whyNisqFavorsVqeQaoa: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["shallow", "few gates", "short circuit"],
+        phrases: ["shallow", "few gates", "short circuit", "low depth", "need a few", "want few", "keep n small", "not deep", "small number of gates"],
         missingFeedback:
           "Say what is distinctive about the circuits VQE and QAOA actually run, as circuits.",
       },
       {
-        phrases: ["compounding error", "compounding", "stays tolerable", "decays exponentially", "exponential in the depth", "exponentially with depth", "multiplies"],
+        phrases: ["compounding error", "compounding", "stays tolerable", "decays exponentially", "exponential in the depth", "exponentially with depth", "multiplies", "p^n", "errors multiply", "pile up", "dont pile up", "don't pile up", "build up", "errors grow", "grow with every gate"],
         missingFeedback:
           "You have named the circuit property. Now connect it to the Scaling Challenges lesson: say how total fidelity behaves as gates are added, and why that makes the property matter.",
       },
@@ -40,7 +40,7 @@ export const whyNisqFavorsVqeQaoa: ConceptualProblem = {
   },
   hints: [
     { text: "VQE and QAOA circuits are shallower than a Shor circuit of comparable size, with far fewer sequential gates." },
-    { text: "Scaling Challenges showed success probability decays as $p^N$, so a small $N$ keeps that decay manageable even at realistic, imperfect per-gate fidelity." },
+    { text: "Scaling Challenges showed how success shrinks with every added gate. Ask what a small gate count buys when each gate is slightly imperfect." },
     { text: "So VQE and QAOA can run on current hardware without full fault tolerance, unlike deep-circuit algorithms. Whether their results are useful is a separate question." },
   ],
   solution: {
@@ -52,7 +52,7 @@ export const whyNisqFavorsVqeQaoa: ConceptualProblem = {
     finalAnswer: "VQE and QAOA use shallow circuits (small $N$), keeping $p^N$ compounding error tolerable even on NISQ-era imperfect hardware, unlike deep-circuit algorithms that need fault tolerance to be practical.",
   },
   explanation: {
-    correctIdea: "VQE and QAOA from Quantum Algorithms II suit NISQ hardware for a reason you can check with the compounding-error formula from Scaling Challenges.",
+    correctIdea: "VQE and QAOA run shallow circuits. With a small gate count $N$, $p^N$ can stay large enough to give a usable signal on imperfect hardware.",
     whyCorrect: "Success falls as $p^N$, so the fidelity a device needs is fixed by gate count. On instances small enough for NISQ hardware, VQE and QAOA can keep $N$ in the hundreds or thousands rather than the billions, which puts $p^N$ within reach of today's gates, while deep algorithms sit far past that point and need correction first.",
     whyWrong: ["Saying VQE and QAOA are 'simpler algorithms' without connecting to circuit depth specifically and the $p^N$ compounding-error mechanism misses the quantitative reason."],
   },

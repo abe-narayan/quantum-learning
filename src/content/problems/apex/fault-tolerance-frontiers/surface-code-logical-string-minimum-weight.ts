@@ -12,10 +12,11 @@ export const surfaceCodeLogicalStringMinimumWeight: NumericProblem = {
     tags: ["surface-codes", "code-distance", "logical-operators", "stabilizer-formalism"],
     prerequisites: ["apex/fault-tolerance-frontiers/surface-codes-in-depth"],
   },
+  figure: "surface-patch-13",
   question: {
     type: "numeric",
     prompt:
-      "On the distance-3 unrotated surface-code patch of Surface Codes in Depth (13 data qubits $q_1$ to $q_{13}$, six X-stabilizers on the columns $x$ ∈ {0,2,4} and six Z-stabilizers on the rows $y$ ∈ {0,2,4}), a logical X operator is a string of physical X's running from the left rough boundary to the right rough boundary (logical X strings end on rough boundaries, logical Z strings on smooth ones): a support that commutes with every Z-stabilizer and is not itself a product of X-stabilizers. Over every such support, what is the smallest number of qubits it can act on?",
+      "On the unrotated surface-code patch of Surface Codes in Depth (13 data qubits $q_1$ to $q_{13}$, six X-stabilizers on the columns $x$ ∈ {0,2,4} and six Z-stabilizers on the rows $y$ ∈ {0,2,4}), a logical X operator is a string of physical X's running from the left rough boundary to the right rough boundary (logical X strings end on rough boundaries, logical Z strings on smooth ones): a support that commutes with every Z-stabilizer and is not itself a product of X-stabilizers. Over every such support, what is the smallest number of qubits it can act on?",
     inputHint: "an integer (a number of qubits)",
   },
   answer: {

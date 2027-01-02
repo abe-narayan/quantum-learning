@@ -22,12 +22,12 @@ export const localityAssumptionNonlocalHv: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["factor", "factoring", "b(b,lambda)", "b(b,λ)", "depend only", "depends only", "independent of a", "independent of alice", "single value", "same value", "one value"],
+        phrases: ["factor", "factoring", "b(b,lambda)", "b(b,λ)", "depend only", "depends only", "independent of a", "independent of alice", "single value", "same value", "one value", "same number", "same in both", "is the same in", "depends on a", "grouping the terms", "group the terms", "pull out a", "bracket", "brackets"],
         missingFeedback:
           "The proof breaks, but where? Point at the line: which algebraic move in the derivation of $|S(\\lambda)|=2$ needs Bob's outcome to be one fixed thing?",
       },
       {
-        phrases: ["no longer", "doesn't hold", "does not hold", "not valid", "invalid", "fails", "falls apart", "cannot group", "can't group", "can not group", "doesn't apply", "does not apply", "cannot be pulled out", "the step is invalid", "breaks", "break down", "breaks down", "does not work", "doesn't work", "would not work", "wouldn't work", "no longer valid", "no longer apply", "no longer applies"],
+        phrases: ["no longer", "doesn't hold", "does not hold", "not valid", "invalid", "fails", "falls apart", "cannot group", "can't group", "can not group", "doesn't apply", "does not apply", "cannot be pulled out", "the step is invalid", "so it breaks", "bound of 2 fails", "break down", "breaks down", "doesnt apply", "doesnt work", "doesnt hold", "cant pull", "cannot pull", "not allowed", "isnt allowed", "can be 4", "can exceed 2", "does not work", "doesn't work", "would not work", "wouldn't work", "no longer valid", "no longer apply", "no longer applies"],
         missingFeedback:
           "The step is located. Now say what actually happens to it once Bob's function is allowed to see Alice's setting, and therefore what the inequality does or does not cover.",
       },
@@ -46,7 +46,7 @@ export const localityAssumptionNonlocalHv: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "The proof's factoring step groups the four terms as $A(a,\\lambda)$[$B(b,\\lambda)+B(b',\\lambda)$]$+A(a',\\lambda)$[$B(b,\\lambda)-B(b',\\lambda)$]." },
+      { description: "The proof's factoring step groups the four terms as $A(a,\\lambda)[B(b,\\lambda)+B(b',\\lambda)]+A(a',\\lambda)[B(b,\\lambda)-B(b',\\lambda)]$." },
       { description: "This requires $B(b,\\lambda)$ to be the exact same value whether paired with $A(a,\\lambda)$ or $A(a',\\lambda)$. In other words, $B$ must be independent of Alice's setting." },
       { description: "If Bob's outcome depends on a, there are two different '$B(b,\\lambda)$' values, and the factoring (and hence $|S(\\lambda)| = 2$) breaks down." },
     ],

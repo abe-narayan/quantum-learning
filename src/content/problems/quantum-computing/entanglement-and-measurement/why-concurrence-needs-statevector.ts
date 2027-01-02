@@ -22,12 +22,12 @@ export const whyConcurrenceNeedsStatevector: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["amplitudes", "a,b,c,d", "pure-state formula", "pure state formula", "determinant", "state vector", "four numbers", "four coefficients"],
+        phrases: ["amplitudes", "a,b,c,d", "pure-state formula", "pure state formula", "determinant", "state vector", "four numbers", "four coefficients", "four coef", "4 coefficients"],
         missingFeedback:
           "The answer should say why, not only that. Name the formula and the objects it is written in terms of (the four amplitudes of a pure state).",
       },
       {
-        phrases: ["wrong answer", "not defined", "undefined", "meaningless", "plausible", "nonsense", "no meaning", "misleading", "does not measure", "doesn't measure", "silently"],
+        phrases: ["wrong answer", "not defined", "undefined", "meaningless", "plausible", "nonsense", "no meaning", "misleading", "does not measure", "doesn't measure", "silently", "doesnt measure", "not measure", "not the entanglement", "wrong number", "wrong value", "wrong result", "incorrect value", "incorrect number", "incorrect result", "false result", "garbage", "mislead", "made up"],
         missingFeedback:
           "The formula's scope is named. Now say what would go astray if it were applied to a density matrix of a mixed state anyway.",
       },

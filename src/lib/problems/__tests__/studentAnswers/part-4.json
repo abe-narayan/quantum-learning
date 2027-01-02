@@ -1,0 +1,348 @@
+{
+  "why-blank-wire-is-identity": {
+    "right": [
+      "the column is one big tensor product so every wire needs a factor. blank = identity, without it the matrix is the wrong size",
+      "doing nothing is still a matrix, the I. if you skip it your operator is too small to multiply the state",
+      "otherwise the dimensions dont match the state vector so you put I there",
+      "No, you cant ignore it. each qubit needs its own slot in the product, and an empty wire gets I or the matrix comes out 2x2 not 4x4",
+      "the state vector covers all the qubits so the operator has to cover all of them too, identity just leaves that one alone",
+      "if you ignore it the matrix would be smaller than the state, identity keeps the qubit the same and fills the gap",
+      "tensor product needs one matrix per qubit. for the blank one use the identity so that qubit is not changed"
+    ],
+    "wrong": [
+      "it can be ignored because a blank wire does nothing to the state",
+      "you leave it out of the tensor product since identity would make the matrix the wrong size",
+      "because that is how the math works for circuits",
+      "the blank wire is treated as an explicit identity operator in the column tensor product rather than ignored"
+    ]
+  },
+  "why-clifford-alone-isnt-universal": {
+    "right": [
+      "gottesman knill says clifford circuits can be simulated efficiently on a normal computer, so they cant do everything a quantum computer can",
+      "because anything made from H S CNOT is easy to simulate classically. a universal set would have to give circuits that arent",
+      "a laptop can keep up with any circuit built from these so they dont reach all unitaries",
+      "they only reach a finite set of states, and gottesman knill shows it is all classically simulable",
+      "if they were universal then a normal computer could simulate all of quantum computing fast, which we dont believe",
+      "Clifford cirucits are classicaly simulable so no quantum advantage from them alone",
+      "No its not universal. polynomial time classical simulation exists for it, and universal quantum computing is believed to be exponentially hard to simulate",
+      "gottesman-knill = cheap classical simulation. universality would include the hard circuits like shor, so this set cant be universal"
+    ],
+    "wrong": [
+      "it isnt universal because it has no T gate",
+      "gottesman knill says clifford circuits cannot be simulated classically so they are not universal",
+      "because the set is discrete and too small to do everything",
+      "H S CNOT is discrete and includes an entangling gate yet it is not universal because of the gottesman knill theorem"
+    ]
+  },
+  "why-cnot-squared-is-identity": {
+    "right": [
+      "the control never changes so the second cnot does the same thing again. if it flipped the target it flips it back",
+      "flipping a bit twice gets you back. and the control stays the same so both times it decides the same way",
+      "if control is 0 nothing happens both times. if its 1 the target gets flipped twice",
+      "either the target is left alone twice or it is flipped twice, both give the start state",
+      "control stays put, target flips two times which cancels",
+      "the contol doesnt change so the target gets fliped and then flipped back",
+      "Yes because the first one doesnt touch the control so the second one undoes the first"
+    ],
+    "wrong": [
+      "because cnot is its own inverse",
+      "the control flips each time so after two goes it is back",
+      "it just cancels itself out somehow",
+      "applying cnot twice in a row always returns the state to where it started"
+    ]
+  },
+  "why-testing-basis-states-isnt-enough": {
+    "right": [
+      "a real cloner has to copy any unknown state. quantum ops are linear so once you fix 0 and 1 the output for a superposition is forced and it is not two copies",
+      "the friend only checked easy cases. because of linearity a superposition comes out entangled instead of copied",
+      "No, it must work on states you dont know like plus. linearity decides what happens there and it fails",
+      "copying 0 and 1 works with a cnot but on a superposition linearity gives an entangled state, not a clone",
+      "the input could be anything. the machine is linear so it has no freedom on superpositions and gets them wrong",
+      "an unkown qubit could be a superposition and linearty means the cloner breaks down on it",
+      "unknown states include superpositions, and for those linearity gives 00 + 11 which is not two copies",
+      "passing on 0 and 1 says nothing new, linearity already fixes the rest and the result there is wrong for a copy"
+    ],
+    "wrong": [
+      "nothing is wrong, since 0 and 1 are a basis, linearity means it will clone any superposition too",
+      "0 and 1 are not the only states so he should test more",
+      "the friend is wrong because quantum mechanics is weird and you cant copy",
+      "a cloning device needs to copy unknown qubits not just 0 and 1"
+    ]
+  },
+  "amplitudes-vs-probabilities-mixture": {
+    "right": [
+      "in quantum you add amplitudes which can be negative so they can cancel. probabilities only add up",
+      "superposition can interfere, a coin flip mixture cant",
+      "amplitudes have a phase, probabilities dont, so only the quantum one shows interference",
+      "the quantum numbers can be negative or complex and cancel each other out before you square them",
+      "classical probabilities are always positive so nothing ever cancels. quantum amplitudes can",
+      "a superposition has a definite relative phase which can cause interference, a mixture is just not knowing which one it is",
+      "if you apply a hadamard the superposition can go back to 0 for sure because paths cancel, a random bit stays random"
+    ],
+    "wrong": [
+      "superposition is the same as the classical mixture, we just dont know which value it has",
+      "classical probabilities can interfere and cancel but quantum amplitudes only add up",
+      "quantum is random in a different way",
+      "a classical mixture is probabilistic while quantum superposition is partly 0 partly 1"
+    ]
+  },
+  "equator-states-same-theta-different-phi": {
+    "right": [
+      "same 50 50 chance of 0 or 1. different phase",
+      "both give 0 half the time. what differs is phi, the relative phase",
+      "they have the same probabilities but a different angle around the equator",
+      "measuring in the z basis looks identical, but the phase between 0 and 1 is not the same",
+      "equal odds of 0 and 1, and they differ by relative phase so an x measurement can tell them apart",
+      "the chance of getting 0 or 1 is one half for both. the difference is the phase angle",
+      "the size of the amplitudes is the same for both, only the relative phase of the 1 part changes"
+    ],
+    "wrong": [
+      "they are the same physical state, only a global phase differs",
+      "the probabilities of 0 and 1 differ but the phase is the same",
+      "they are at different places on the sphere",
+      "what is the same is that both are on the equator and what differs physically is the two points"
+    ]
+  },
+  "four-s-gates-sandwiched": {
+    "right": [
+      "yes its correct. four S gates make the identity and then H H is also identity",
+      "correct. S4 = I and H is its own inverse",
+      "Yes. S four times is a full 360 turn so nothing, then the two hadamards cancel",
+      "the friend is right because s^4 is I and h^2 is I",
+      "true, each s is a quarter turn so 4 is a whole turn, leaving H then H which undo each other",
+      "yes, the fourh S gates cancel and so do the two H gates",
+      "h is self inverse and s to the fourth is identity so nothing happens to any input"
+    ],
+    "wrong": [
+      "no, the four S gates make a Z so the circuit is HZH which is X",
+      "no the friend is wrong, S has order 8 so four of them do not cancel and H squared is not enough",
+      "yes because all the gates cancel",
+      "the circuit H S S S S H does nothing to any input state"
+    ]
+  },
+  "single-amplitude-phase-argument": {
+    "right": [
+      "no. there is only one amplitude so any phase is global and you cant measure a global phase",
+      "No, both are still just 1 times a phase. that is a global phase which never shows up in probabilities",
+      "a relative phase needs two terms and here there is only one, so no measurement in any basis",
+      "they only differ by a global phase so they are the same state",
+      "no because the phase multiplies the whole state",
+      "since there is no 0 part the phase gate only puts an overall phase on the state, which is unobservable",
+      "No. alpha is zero so nothing to compare the phase with"
+    ],
+    "wrong": [
+      "yes, the two phase gates give different relative phases so measuring in the x basis tells them apart",
+      "yes because a global phase can be measured in another basis",
+      "no because they look the same",
+      "you can tell them apart if there is a relative phase and not if there is a global phase"
+    ]
+  },
+  "superposition-vs-classical-uncertainty": {
+    "right": [
+      "the coin already has a side facing up, the qubit has no value until you measure it",
+      "the coin is already heads or tails we just cant see. the qubit only gets a value when measured",
+      "the coin has an answer already. the qubit doesnt until someone looks",
+      "The coin has a real outcome sitting there. The qubit is undetermined and picks one when you measure",
+      "the coin is already decided, the qubit gets decided when you meassure it",
+      "the coin has a definite state right now. the qubit gets it at the moment of measurement",
+      "under the cup it is one or the other already, for the qubit nothing is fixed until the measurement happens"
+    ],
+    "wrong": [
+      "nothing, both already have a value and we just dont know it until we look",
+      "the qubit already has a value and the coin only gets one when you lift the cup",
+      "the qubit is random and uncertain",
+      "the coin is under a cup and the qubit is in an equal superposition and nobody has measured it"
+    ]
+  },
+  "why-orthonormality-lets-terms-cancel": {
+    "right": [
+      "the cross terms have 0 with 1 and those are orthogonal so they are zero",
+      "because the basis is orthonormal, <0|1> = 0",
+      "0 and 1 are orthogonal so their inner product is zero, that kills the mixed terms",
+      "orthogonality. the terms that pair 0 with 1 vanish",
+      "the computational basis states dont overlap at all, so any term with two different ones drops out",
+      "when the bra and ket are different basis states you get zero because they are perpendicular",
+      "<1|0> and <0|1> are zero since 0 and 1 are orthogonal"
+    ],
+    "wrong": [
+      "the terms where both are the same vanish because the basis is orthonormal",
+      "they cancel each other because one is positive and one is negative",
+      "because of the properties of the computational basis",
+      "two of the four terms vanish because of a property of the computational basis"
+    ]
+  },
+  "why-repeated-measurement-fails": {
+    "right": [
+      "the first measurement collapsed it to 0 so you just get 0 again. prepare a new qubit each time",
+      "after measuring it is no longer plus, it is zero. make plus again and measure many times",
+      "measuring again will always give 0. you need fresh copies",
+      "the state changed to 0 so the second result tells nothing new. repeat the whole experiment many times with new qubits",
+      "No, the qubit is now in state 0. start over with another plus state and do it lots of times",
+      "the qubit is 0 now so the second shot is not independent, prepare many identical qubits and measure each once",
+      "the superposition is gone after one look. he should make lots of copies of the plus state by preparing them the same way and measure each one"
+    ],
+    "wrong": [
+      "nothing is wrong, measuring the same qubit many times gives a better estimate of P0",
+      "the second measurement is random again so he just needs to do it more times on the same qubit",
+      "measurement is probabilistic so the plan is not precise enough",
+      "the student measures the same qubit again to estimate P0 more precisely and should do something else instead"
+    ]
+  },
+  "why-rx-needs-full-turn-on-one": {
+    "right": [
+      "1 is on the z axis not the x axis, so rx moves it around a big circle and it only gets back after 360 degrees",
+      "it is perpendicular to the x axis so it goes all the way around a circle before returning",
+      "the south pole is not on the rotation axis. it traces a full circle, any smaller angle leaves it part way",
+      "only points on the x axis stay still. 1 is not on it so it needs a full turn",
+      "it rides a great circle around x and only comes back after a whole loop",
+      "its 90 degrees from the x axis so it goes round in a cirle and needs 2 pi to come back",
+      "the x axis goes through the equator, the south pole is off it so it swings round and needs a complete rotation",
+      "rx spins about x, 1 points along z, so the point travels a whole circle before it is home"
+    ],
+    "wrong": [
+      "1 is on the x axis so any rotation leaves it fixed",
+      "it needs 4 pi because spins need two turns, half the angle",
+      "because of the geometry of the bloch sphere",
+      "1 is fixed by rz for any angle but not by rx so it needs a full 2 pi before it returns"
+    ]
+  },
+  "why-t-eight-returns-exactly": {
+    "right": [
+      "each T multiplies the 1 amplitude by e to the i pi/4, eight of them give e to the 2 pi i which is 1",
+      "T is a phase of pi over 4 on the 1 state. 8 times that is 2 pi and e^2pi i = 1",
+      "T adds a 45 degree phase to 1. 8 x 45 = 360 so the phase is back to 1",
+      "T only changes the phase of 1 by an eighth of a turn, after eight the factor is exactly 1",
+      "each t gate puts a phase of pi/4 on |1>, after 8 of those the total phase is 2pi which equals 1",
+      "an eigth of a full turn each time so eight make a whole turn and the phase factor on 1 is just 1 (T does not add a minus sign)",
+      "T to the 8 is the identity matrix because the bottom entry e^(i pi/4) to the 8th is 1, each T being a 45 degree turn"
+    ],
+    "wrong": [
+      "eight T gates are a 2 pi rotation about z which gives back the same bloch point so the state is the same",
+      "each T is a 90 degree turn so eight of them is two full turns",
+      "because T to the 8 is the identity",
+      "applying T eight times returns the qubit to exactly 1 with no leftover phase"
+    ]
+  },
+  "readout-vs-gate-error-timing": {
+    "right": [
+      "gate errors happen during the computation and change the state. readout errors happen at the end when you measure and report the wrong bit",
+      "a gate error messes up the qubit while the circuit runs, readout error is just reading it wrong at the end",
+      "gate error changes the actual state, readout error only gets the answer wrong after the state is already fine",
+      "readout error is at measurement, the qubit was right but we record the wrong value. gate error is earlier and the qubit itself is wrong",
+      "gate = during the operations, the state really is off. readout = at the end, misread",
+      "a gate eror corrupts the state before measurement, readout error misidentifies a correct state",
+      "one happens while you are doing the gates and damages the qubit, the other happens when measuring and only the result is wrong",
+      "Gate errors are before measurement and alter the qubit. Readout errors are after, the detector says 0 when it was 1"
+    ],
+    "wrong": [
+      "gate errors happen at the end when measuring and readout errors change the state during the circuit",
+      "both happen during the computation and change the state",
+      "one is a gate error and one is a readout error and they happen at different times",
+      "the difference is when each occurs relative to the actual quantum state of the qubit"
+    ]
+  },
+  "why-4k-insufficient": {
+    "right": [
+      "at 4K n is about 16 so the qubit is full of thermal photons and wont start in the ground state",
+      "n bar comes out around 16 which is way more than 1, so the qubit gets excited by heat",
+      "there are about 16 thermal photons so you cant trust it to start in 0",
+      "nbar is roughly 16. much bigger than 1 so the state is randomized by heat",
+      "the thermal energy is bigger than the qubit energy, n is like 16, so it is often already excited",
+      "n = 16.2 >> 1, qubit thermaly populated",
+      "you get about sixteen photons on average so the qubit is not reliably in the ground state",
+      "15 or 16 thermal excitations on average, so the qubit starts in a random state before any gate"
+    ],
+    "wrong": [
+      "n bar is about 0.001 so the qubit is in the ground state but 4K is still noisy",
+      "at 4K n is about 16 which means the qubit stays in the ground state very well",
+      "4K is not cold enough for quantum things",
+      "4K despite being extremely cold is still insufficient for reliable qubit operation"
+    ]
+  },
+  "why-dispersive-not-direct": {
+    "right": [
+      "poking the qubit directly can flip it. dispersive readout probes the resonator instead",
+      "it avoids disturbing the qubit state, you measure the resonator frequency shift",
+      "direct probing could excite or flip the qubit, the cavity lets you read it indirectly",
+      "the risk is driving transitions in the qubit by accident, so you only send the tone to the resonator",
+      "if you hit the qubit at its own frequency you change its state. here you probe the cavity which is far off",
+      "avoids accidentally driving the qubit from 0 to 1 while trying to read it",
+      "probing it directly would change the very state you want to know, the indirect method doesnt"
+    ],
+    "wrong": [
+      "it avoids collapsing the qubit since the resonator measurement leaves the superposition intact",
+      "directly probing is safe but the resonator disturbs and flips the qubit",
+      "it avoids the risk of errors in measurement",
+      "dispersive readout measures a coupled resonator instead of probing the qubit energy levels directly"
+    ]
+  },
+  "why-p1-uses-half-angle": {
+    "right": [
+      "because of spin 1/2, a rotation by theta only puts theta/2 into the amplitudes",
+      "rotation operators have half the angle in them, so the amplitude is sin theta/2 and you square it",
+      "on the bloch sphere 0 and 1 are 180 apart but as states they are only 90 apart so angles get halved",
+      "with sin squared theta a pi pulse would give 0 but it has to give 1, because antipodal points are orthogonal",
+      "its a property of two level systems, the state vector turns half as much as the bloch vector",
+      "the rotation gate is e^(-i theta sigma/2) so the half is built into quantum rotations",
+      "Bloch angles are double the angles in hilbert space, so half the angle goes into the probability"
+    ],
+    "wrong": [
+      "because the control electronics only deliver half the angle",
+      "because the probability is the square of the amplitude so the angle gets halved",
+      "its just the convention",
+      "the measured population is sin^2 theta/2 with half the rotation angle rather than sin^2 theta"
+    ]
+  },
+  "crosstalk-vs-t1t2-distinction": {
+    "right": [
+      "T1 and T2 only involve one qubit, crosstalk needs at least two",
+      "crosstalk is between qubits, decoherence is one qubit losing information to its environment",
+      "T1/T2 happen to a single qubit on its own. crosstalk is when driving one qubit affects its neighbor",
+      "one vs two. relaxation and dephasing are single qubit things, crosstalk needs another qubit",
+      "you can have t1 and t2 with just 1 qubit, crosstalk needs 2 or more",
+      "crosstalk involves multiple qubits interfering with each other, t1 t2 is per qubit",
+      "decoherence is each qubit by itself with the enviroment, crosstalk is qubits disturbing each other"
+    ],
+    "wrong": [
+      "T1 and T2 involve two qubits while crosstalk only involves one qubit",
+      "both are single qubit errors from the environment",
+      "crosstalk is a different kind of noise than decoherence",
+      "they differ in how many qubits each error type fundamentally involves"
+    ]
+  },
+  "why-classification-matters-for-mitigation": {
+    "right": [
+      "tuning fixes systematic errors from a wrong setting. environmental noise is random so calibrating wont help, use dynamical decoupling or better isolation",
+      "calibration only corrects control parameters like pulse amplitude. it cant fix noise from the environment. use error correction instead",
+      "recalibrating repairs a miscalibrated pulse, but here the knobs were never wrong so nothing improves, shield the qubit",
+      "tuning fixes knobs set wrong. this error is the qubit leaking information to the surroundings, no knob can get that back, you need shielding",
+      "it only fixes repeatable errors. incoherent ones are random so its a waste of time, they should improve the shielding or use error correction",
+      "calibration fixes consistant over rotations. it doesnt help decoherence. they should use dynamical decoupling",
+      "a recalibration adjusts settings, it can not undo environmental loss, better materials or error correction are needed",
+      "you can only tune out errors that happen the same way every time. this one doesnt so tuning does nothing. filtering and colder temperatures help"
+    ],
+    "wrong": [
+      "tuning repairs environmental noise so they just need to recalibrate more often",
+      "tuning fixes the systematic part and this error is systematic so shielding will not fix it",
+      "they should have used a different method because tuning does not work",
+      "tuning repairs something, it cannot touch this fault, and something else should have been reached for instead"
+    ]
+  },
+  "why-nisq-favors-vqe-qaoa": {
+    "right": [
+      "they use short circuits so the errors dont pile up too much",
+      "shallow circuits. each gate adds error and fidelity multiplies, so fewer gates means the result survives",
+      "low depth means less compounding error",
+      "noisy gates compound so you want few of them, and vqe and qaoa only need a few and do the rest on a classical computer",
+      "success falls like p^n with the number of gates, vqe/qaoa keep n small",
+      "because the circuits are not deep, the error doesnt have time to build up exponentially",
+      "errors grow with every gate and these algorithms need only a small number of gates"
+    ],
+    "wrong": [
+      "they use very deep circuits so the errors average out",
+      "they are well suited because they correct their own errors",
+      "because they are made for nisq hardware",
+      "vqe and qaoa are well suited to nisq era hardware because of the compounding error problem"
+    ]
+  }
+}

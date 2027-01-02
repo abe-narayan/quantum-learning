@@ -9,7 +9,7 @@ const value = sum.get(1, 1).re;
 export const amplitudeDampingTraceCheck: NumericProblem = {
   meta: {
     slug: "amplitude-damping-trace-check",
-    title: "Checking K₀†K₀+K₁†K₁'s (1,1) Entry for γ=0.4",
+    title: "Checking Trace Preservation for γ = 0.4",
     course: "advanced-quantum-mechanics",
     lesson: "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
     difficulty: "intermediate",
@@ -20,7 +20,7 @@ export const amplitudeDampingTraceCheck: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For the amplitude damping channel with $\\gamma = 0.4$, $K_{0}^{\\dagger} K_{0}$ has (1,1) entry $(1-\\gamma)$ and $K_{1}^{\\dagger} K_{1}$ has (1,1) entry $\\gamma$. What is their sum?",
+    prompt: "For the amplitude damping channel with $\\gamma = 0.4$, the bottom-right entry of $K_{0}^{\\dagger} K_{0}$ is $1-\\gamma$ and that of $K_{1}^{\\dagger} K_{1}$ is $\\gamma$. What is their sum?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -40,11 +40,11 @@ export const amplitudeDampingTraceCheck: NumericProblem = {
     { text: "After the cancellation nothing $\\gamma$-dependent survives. Evaluate what remains; plugging $\\gamma = 0.4$ into each piece first gives the same total." },
   ],
   solution: {
-    steps: [{ description: "(1-0.4)+0.4 = 0.6+0.4 = 1.0, confirming the (1,1) entry of the trace-preservation identity." }],
+    steps: [{ description: "(1-0.4)+0.4 = 0.6+0.4 = 1.0, confirming the bottom-right entry of the trace-preservation identity." }],
     finalAnswer: "1.0",
   },
   explanation: {
-    correctIdea: "This is one entry of the full trace-preservation check, which has to hold across the whole matrix, computed here by hand for a specific entry.",
+    correctIdea: "Decay lowers this entry of $K_{0}^{\\dagger} K_{0}$ by $\\gamma$, and $K_{1}^{\\dagger} K_{1}$ puts exactly that amount back, so no probability is lost.",
     whyCorrect: "$(1-\\gamma)+\\gamma = 1$ algebraically for any $\\gamma$, confirmed here for $\\gamma = 0.4$ specifically.",
     whyWrong: ["A result other than 1.0 would indicate the channel is not trace-preserving at this entry, contradicting the lesson's worked example."],
   },

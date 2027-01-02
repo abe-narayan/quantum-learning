@@ -36,8 +36,9 @@ export const hydrogenShellLevels = hydrogenShells.map((n) => ({
 
 export const lessonMeta = {
   title: "Capstone: From Abstract Algebra to the Hydrogen Atom",
+  searchTitle: "Angular Momentum in the Hydrogen Atom",
   description:
-    "How the results of this course fit together, and which of them hydrogen needs.",
+    "How angular momentum theory gives the angular part of every hydrogen wavefunction. A review of the course, with practice questions.",
   course: "angular-momentum-and-spin",
   module: "capstone-from-abstract-algebra-to-the-hydrogen-atom",
   order: 1,
@@ -52,21 +53,21 @@ export const lessonMeta = {
 };
 
 <LessonHook>
-A $p$ subshell of hydrogen holds three orbital states, six once you count spin, and their angular shapes are fixed. All of that follows from one commutator, $[L_x,L_y]=i\hbar L_z$, before the Hydrogen Atom course writes down a single differential equation.
+A $p$ subshell of hydrogen holds three orbital states, six once you count spin, and their angular shapes are fixed. All of that follows from the commutator $[L_x,L_y]=i\hbar L_z$ with its two cyclic partners, and two facts: a wavefunction has one value at each point, and an electron has spin $\tfrac12$. It is settled before the Hydrogen Atom course writes down a single differential equation.
 </LessonHook>
 
 ## Where the course started
 
-The starting point was $[L_x,L_y]=i\hbar L_z$, an identity about operators
-with no obvious physical content. It forced $j$ to be an integer or a
+The starting point was $[L_x,L_y]=i\hbar L_z$ with its two cyclic partners,
+identities about operators with no obvious physical content. They forced $j$ to be an integer or a
 half-integer, which produced the explicit $Y_l^m$ functions on one branch
 and the $2\times2$ spin-$\tfrac12$ case on the other.
 
 ## The argument so far
 
 1. $\vec L=\vec r\times\vec p$ and the canonical commutators give
-   $[L_x,L_y]=i\hbar L_z$ ([Angular Momentum Commutation Relations](/lessons/quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations)).
-2. Ladder operators $J_\pm=J_x\pm iJ_y$, built from that commutator alone,
+   $[L_x,L_y]=i\hbar L_z$ and its two cyclic partners ([Angular Momentum Commutation Relations](/lessons/quantum-mechanics/angular-momentum-and-spin/angular-momentum-commutation-relations)).
+2. Ladder operators $J_\pm=J_x\pm iJ_y$, built from those commutators alone,
    force $j=0,\tfrac12,1,\tfrac32,\dots$ and $m=-j,\dots,j$ ([Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum)).
 3. Single-valuedness under $\varphi\to\varphi+2\pi$ restricts *orbital*
    $l$ to integers only, giving the explicit $Y_l^m(\theta,\varphi)$
@@ -80,7 +81,7 @@ and the $2\times2$ spin-$\tfrac12$ case on the other.
    unrelated reasons
    ([Addition of Angular Momentum](/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum)).
 
-The whole chain is a consequence of a single commutator. Beyond step 1,
+The whole chain is a consequence of these three commutators. Beyond step 1,
 it needed only the single-valuedness requirement in step 3, which is
 geometric rather than dynamical, and the experimental fact that electrons
 carry $j=\tfrac12$.
@@ -145,7 +146,7 @@ and the *positions* of the lines, through $E_n$, come from the radial
 equation.
 
 One caveat: the $n^2$ counting above ignores electron spin, which
-[Spin-1/2 Systems](/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems) showed doubles every count to $2n^2$. That factor of two doubles every
+the lesson [Spin-1/2 Systems](/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems) showed doubles every count to $2n^2$. That factor of two doubles every
 subshell capacity, so the periodic table's row lengths come out $2, 8, 8, 18$
 rather than $1, 4, 4, 9$. Which subshell fills when is a separate question, taken up in the Identical
 Particles course.
@@ -156,7 +157,7 @@ Particles course.
 >
   <MatrixGridExplorer
     presets={hydrogenPresets}
-    ariaLabel="Lz and L-squared operator matrices for orbital angular momentum l=0 through l=3, showing 2l+1 distinct Lz eigenvalues all sharing the same L-squared eigenvalue"
+    ariaLabel="Lz and L-squared operator matrices for orbital angular momentum l=1 through l=3, showing 2l+1 distinct Lz eigenvalues all sharing the same L-squared eigenvalue"
   />
 </InteractiveSection>
 
@@ -173,7 +174,7 @@ not on $l$, so states of different $l$ within one shell are
 degenerate too, which is a stronger statement than anything this course
 proved. That extra degeneracy is specific to the $1/r$ potential and
 breaks the moment the potential deviates from it, which is exactly what
-happens in every atom heavier than hydrogen.
+happens in every atom with more than one electron.
 
 ## The angular part of the hydrogen ground state
 
@@ -254,7 +255,7 @@ $R_{n,l}(r)$ and the resulting energy levels.
    $L_z$ commute, so the energy eigenstates can all be chosen in the form
    $\psi=R(r)\,Y_l^m(\theta,\varphi)$ with the angular factor drawn from
    the list in [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics). At $l=0$, the $2l+1$ count gives $2l+1=1$ allowed $m$
-   value, namely $m=0$. [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) supplies that single function
+   value, namely $m=0$. The lesson [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) supplies that single function
    explicitly: $Y_0^0=1/(2\sqrt\pi)$, a number with no $\theta$ or
    $\varphi$ in it. So $\psi=R(r)/(2\sqrt\pi)$ depends on distance alone.
    No radial equation was solved, and none needed to be: the radial
@@ -339,16 +340,16 @@ $R_{n,l}(r)$ and the resulting energy levels.
    for a kind of angular momentum that no single orbiting particle can
    have.
 
-   Then [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) supplies the constraint that separates the two families
+   Then the lesson [Orbital Angular Momentum and Spherical Harmonics](/lessons/quantum-mechanics/angular-momentum-and-spin/orbital-angular-momentum-and-spherical-harmonics) supplies the constraint that separates the two families
    and does it geometrically: a position-space wavefunction has to be
    single-valued, which kills the odd cases for orbital motion. So the
    half-integers are permitted by the algebra and excluded for orbital
-   motion, which leaves a labeled gap. [Spin-1/2 Systems](/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems) finds the electron sitting in it.
+   motion, which leaves a labeled gap. The lesson [Spin-1/2 Systems](/lessons/quantum-mechanics/angular-momentum-and-spin/spin-one-half-systems) finds the electron sitting in it.
 
    There are other good choices. The singlet state, derived
    by asking which two-spin combination has zero total angular momentum,
-   turning out to be the Bell state $|\Psi^-\rangle$ that Quantum Gates &
-   Circuits had already built from circuit gates: two questions with no
+   turning out to be the Bell state $|\Psi^-\rangle$ that the Quantum Gates &
+   Circuits course had already built from circuit gates: two questions with no
    visible relationship and one answer. A $2\pi$ rotation
    returning a spin-$\tfrac12$ state multiplied by $-1$, which sounds like
    an artefact of notation until you learn it was measured with a neutron

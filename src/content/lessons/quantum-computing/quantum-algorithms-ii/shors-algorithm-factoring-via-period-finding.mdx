@@ -22,7 +22,7 @@ export const orderBases = [2, 4, 7, 8, 11, 13, 14];
 export const lessonMeta = {
   title: "Shor's Algorithm: Factoring via Period Finding",
   description:
-    "How factoring N becomes finding the period of a power of a, modulo N.",
+    "Shor's algorithm factors N by finding the period of $a^x \\bmod N$ on a quantum computer. The classical steps around that are derived here.",
   course: "quantum-algorithms-ii",
   module: "shors-algorithm-factoring-via-period-finding",
   order: 1,
@@ -88,8 +88,10 @@ FOCS 1994 presentation, also available as arXiv:quant-ph/9508027.
 
 ### The order-finding problem
 
-For integers $a,N$ with $\gcd(a,N)=1$, the **order** of $a$ modulo $N$ is
-the smallest positive integer $r$ with $a^r\equiv1\pmod N$. Such an $r$
+Here $a \bmod N$ is the remainder when $a$ is divided by $N$, $a\equiv b
+\ (\mathrm{mod}\ N)$ means that $a$ and $b$ leave the same remainder, and $\gcd$ is the
+greatest common divisor. For integers $a,N$ with $\gcd(a,N)=1$, the **order** of $a$ modulo $N$ is
+the smallest positive integer $r$ with $a^r\equiv1\ (\mathrm{mod}\ N)$. Such an $r$
 always exists, as a consequence of Euler's theorem, taken as given here.
 You can find it by brute force, multiplying by $a$ until you get back to
 $1$. That works for checking answers and for small examples like the ones
@@ -105,7 +107,7 @@ the period change.
 ### Factoring from an even order
 
 Suppose you know $r$, the order of some $a$ modulo $N$, and $r$ happens to
-be **even**. Then $a^r\equiv1\pmod N$ can be rewritten as
+be **even**. Then $a^r\equiv1\ (\mathrm{mod}\ N)$ can be rewritten as
 
 $$
 \begin{aligned}
@@ -117,7 +119,7 @@ $$
 using the difference-of-squares factorization directly. This means $N$
 divides the product $(a^{r/2}-1)(a^{r/2}+1)$. If $N$ divides *neither*
 factor individually (which happens precisely when $a^{r/2}\not\equiv\pm1
-\pmod N$), then $N$ must share a nontrivial common factor with each one
+\ (\mathrm{mod}\ N)$), then $N$ must share a nontrivial common factor with each one
 separately. Computing $\gcd(a^{r/2}-1,\,N)$ and $\gcd(a^{r/2}+1,\,N)$
 therefore reveals nontrivial factors of $N$, by a classical calculation
 (Euclid's algorithm) once $r$ is known. The case $a^{r/2}\equiv1$ can't
@@ -126,13 +128,13 @@ happen, because $r$ is the smallest exponent that gives $1$.
 ### When the reduction fails
 
 Two things can go wrong: $r$ could be odd (no integer $r/2$, so the
-reduction has no power of $a$ to work with), or $a^{r/2}\equiv-1\pmod N$ (the product's second factor is
+reduction has no power of $a$ to work with), or $a^{r/2}\equiv-1\ (\mathrm{mod}\ N)$ (the product's second factor is
 divisible by $N$ outright, giving only the trivial factor $N$ itself from
 that side). Both failures are handled the same way: pick a different
 random $a$ and try again. It's a standard (but nontrivial, and not
 re-derived here) result of number theory that for an odd $N$ with at
 least two distinct prime factors and a randomly chosen $a$
-coprime to $N$, the order $r$ is even and $a^{r/2}\not\equiv-1\pmod N$
+coprime to $N$, the order $r$ is even and $a^{r/2}\not\equiv-1\ (\mathrm{mod}\ N)$
 with probability at least $1/2$, so a handful of random restarts succeeds
 with high probability.
 
@@ -150,7 +152,7 @@ table $x$ stands for $a^{r/2} \bmod 15$.
 | $a=14$ | 2 | 14 | 1 | 15 |
 
 Six of the seven bases give the factors 3 and 5. The exception is $a=14$: its
-order is even, but $14\equiv-1\pmod{15}$, so the two gcds are only 1 and 15.
+order is even, but $14\equiv-1\ (\mathrm{mod}\ 15)$, so the two gcds are only 1 and 15.
 
 ## Which step needs a quantum computer?
 
@@ -169,12 +171,12 @@ everything else is arithmetic a laptop can do.
 
 **Given $N=15$, $a=7$: verify that $r=4$ leads to nontrivial factors via the reduction above.**
 
-$r=4$ is even. $a^{r/2}=7^2=49\equiv49-45=4\pmod{15}$ (not $\equiv-1\equiv14$,
+$r=4$ is even. $a^{r/2}=7^2=49\equiv49-45=4\ (\mathrm{mod}\ 15)$ (not $\equiv-1\equiv14$,
 so the reduction applies). Compute
 $\gcd(4-1,15)=\gcd(3,15)=3$ and $\gcd(4+1,15)=\gcd(5,15)=5$, exactly the
 two prime factors of $15$. Both gcd computations and the modular
 exponentiation are classical arithmetic. The one number *assumed* rather
-than computed here is $r=4$ itself, which
+than computed here is $r=4$ itself, which the lesson
 [The Quantum Period-Finding Circuit](/lessons/quantum-computing/quantum-algorithms-ii/the-quantum-period-finding-circuit) obtains quantum-mechanically. Once you have $r$, three
 arithmetic steps finish the job:
 
@@ -198,7 +200,7 @@ $r$ is known, is entirely classical gcd arithmetic.
 </Callout>
 
 <Callout type="mistake">
-**Forgetting to check $a^{r/2}\not\equiv-1\pmod N$.** Skipping this check
+**Forgetting to check $a^{r/2}\not\equiv-1\ (\mathrm{mod}\ N)$.** Skipping this check
 can produce $\gcd(a^{r/2}+1,N)=N$, the trivial "factor" $N$ itself, not
 useful information. This is why a failed attempt calls for
 picking a new $a$, not for concluding $N$ is prime.
@@ -228,7 +230,10 @@ picking a new $a$, not for concluding $N$ is prime.
    multiplications is the worst case. The sharper bound is Carmichael's
    $\lambda(21)=\mathrm{lcm}(\lambda(3),\lambda(7))=\mathrm{lcm}(2,6)=6$,
    which every element's order divides, so in fact $r\in\{1,2,3,6\}$ and
-   six multiplications suffice. Here $r$ hits that ceiling exactly.
+   six multiplications suffice. Here $r$ hits that ceiling exactly. Both
+   bounds use the factors of 21, which someone trying to factor $N$ does not
+   have. Without them, all you know in advance is that $r$ is smaller than
+   $N$.
 
    That bound makes the algorithm's cost visible. Brute-force order-finding costs $O(r)$ multiplications, and $r$
    can be as large as $\lambda(N)$, which for a product of two large primes
@@ -257,8 +262,8 @@ picking a new $a$, not for concluding $N$ is prime.
 
    and $21=3\times7$. Both are nontrivial.
 
-   The other condition is $a^{r/2}\not\equiv-1\pmod N$. Here
-   $-1\equiv20\pmod{21}$ and $a^{r/2}=8\neq20$, so the reduction applies.
+   The other condition is $a^{r/2}\not\equiv-1\ (\mathrm{mod}\ N)$. Here
+   $-1\equiv20\ (\mathrm{mod}\ 21)$ and $a^{r/2}=8\neq20$, so the reduction applies.
    If $a^{r/2}\equiv-1$ then $N$ divides
    $a^{r/2}+1$ outright, so $\gcd(a^{r/2}+1,N)=N$ and the other gcd is
    $1$: both answers trivial, no factorization. The base $a=14$ with
@@ -288,7 +293,7 @@ picking a new $a$, not for concluding $N$ is prime.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   The reduction begins by rewriting $a^r\equiv1\pmod N$ as
+   The reduction begins by rewriting $a^r\equiv1\ (\mathrm{mod}\ N)$ as
    $(a^{r/2})^2\equiv1$, then factoring the difference of squares:
 
    $$
@@ -326,7 +331,7 @@ picking a new $a$, not for concluding $N$ is prime.
 
    </details>
 
-4. If $a^{r/2}\equiv-1\pmod N$ for your chosen $a$, what should you do
+4. If $a^{r/2}\equiv-1\ (\mathrm{mod}\ N)$ for your chosen $a$, what should you do
    next, and why does trying a *different* $a$ have a reasonable chance of
    avoiding the same failure?
 
@@ -348,7 +353,7 @@ picking a new $a$, not for concluding $N$ is prime.
 
    $N=15$ shows this. Among the seven bases
    coprime to $15$, only $a=14$ fails, and it fails for exactly this
-   reason: $r=2$ is even, but $14\equiv-1\pmod{15}$, so both gcd's come
+   reason: $r=2$ is even, but $14\equiv-1\ (\mathrm{mod}\ 15)$, so both gcd's come
    back trivial. Six of seven succeed, comfortably above the guaranteed
    half.
 
@@ -364,8 +369,8 @@ picking a new $a$, not for concluding $N$ is prime.
 
 ## Summary
 
-- Order-finding: the smallest $r$ with $a^r\equiv1\pmod N$.
-- If $r$ is even and $a^{r/2}\not\equiv-1\pmod N$,
+- Order-finding: the smallest $r$ with $a^r\equiv1\ (\mathrm{mod}\ N)$.
+- If $r$ is even and $a^{r/2}\not\equiv-1\ (\mathrm{mod}\ N)$,
   $\gcd(a^{r/2}\pm1,N)$ give nontrivial factors of $N$, derived directly
   from the difference-of-squares identity.
 - Every step of the reduction is classical and efficient; only

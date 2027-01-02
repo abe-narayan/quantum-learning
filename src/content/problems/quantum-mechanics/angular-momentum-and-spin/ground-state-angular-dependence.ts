@@ -21,12 +21,12 @@ export const groundStateAngularDependence: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["y_0^0", "y00", "y_00", "y zero zero", "only one m value", "single m value", "one allowed m", "only m=0", "m=0 only", "m must be 0", "m can only be 0", "l=0 has m=0", "m must equal 0", "m equals 0", "m is 0", "m must be zero", "m is zero", "only one spherical harmonic", "single spherical harmonic"],
+        phrases: ["y_0^0", "y00", "y_00", "y zero zero", "only one m value", "single m value", "one allowed m", "only m=0", "m=0 only", "m must be 0", "m can only be 0", "l=0 has m=0", "m must equal 0", "m equals 0", "m is 0", "m must be zero", "m is zero", "only one spherical harmonic", "only spherical harmonic", "single spherical harmonic", "angular part", "ladder", "raising", "lowering", "L+ and L-", "zero angular momentum", "zero total angular momentum", "rotating", "rotations leave"],
         missingFeedback:
           "Start from $l = 0$ and say what the general angular-momentum results leave available for $m$, and which single spherical harmonic that picks out.",
       },
       {
-        phrases: ["constant", "no theta", "no phi", "independent of theta", "independent of angle", "independent of direction", "angle-independent", "spherically symmetric", "same in all directions", "same in every direction", "no preferred direction", "does not depend on theta", "doesn't depend on theta", "does not depend on angle", "doesn't depend on angle", "no angular", "uniform", "isotropic", "rotationally symmetric", "rotationally invariant", "spherical symmetry", "same value at every angle", "same number at every angle", "does not depend on the angles", "no dependence on the angles"],
+        phrases: ["constant", "no theta", "no phi", "independent of theta", "independent of angle", "independent of direction", "angle-independent", "spherically symmetric", "same in all directions", "same in every direction", "no preferred direction", "does not depend on theta", "doesn't depend on theta", "does not depend on angle", "doesn't depend on angle", "no angular", "uniform", "isotropic", "rotationally symmetric", "rotationally invariant", "spherical symmetry", "same value at every angle", "same number at every angle", "does not depend on the angles", "no dependence on the angles", "no angle dependence", "same from all", "all angles"],
         missingFeedback:
           "Say what the spherical harmonic left over looks like as you move around the sphere, and what that means for the shape of the state.",
       },
@@ -53,7 +53,7 @@ export const groundStateAngularDependence: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "This prediction requires zero hydrogen-specific calculation. It follows entirely from the general angular momentum results.",
-    whyCorrect: "This is the capstone's worked example, restated as an explanation.",
+    whyCorrect: "The Coulomb potential is central, so the wavefunction splits into $R(r)$ times a spherical harmonic. All the angle dependence is in the harmonic, and for $l = m = 0$ it is a constant.",
     whyWrong: ["Appealing to 'hydrogen is simple' without citing the $Y_{0}^{0}$ formula and its $l = 0$ origin does not demonstrate the chain of reasoning."],
   },
 };

@@ -32,19 +32,24 @@ export const shorsAlgorithmDoesNotProvePNeqBqp: ConceptualProblem = {
           "easier than np-complete",
           "np-intermediate",
           "believed easier",
+          "isnt np complete",
+          "isnt known to be np complete",
+          "not npcomplete",
+          "isnt npcomplete",
+          "not np hard",
+          "not one of the hardest",
+          "easier than np",
+          "thought to be easier",
+          "is an easier",
+          "in np and conp",
         ],
         missingFeedback:
           "The missing mathematical claim is covered. The second point is about placement: what Shor gives is an algorithm for factoring. Say where that problem sits relative to the hardest problems in NP, and why that placement stops the algorithm from carrying over to them.",
       },
       {
-        phrases: ["unproven", "not proven", "conjecture", "widely believed", "assumption", "believed hard", "assumed hard"],
+        phrases: ["unproven", "not proven", "conjecture", "widely believed", "just believed", "only believed", "an assumption", "believed hard", "assumed hard", "nobody has proven", "nobody has proved", "no one has proven", "no one has proved", "havent proven", "havent found", "might be a fast", "could still be in p", "might be in p", "may be in p", "nobody has done", "need a lower bound", "need an unconditional", "have a lower bound", "dont have a lower bound", "do not have a lower bound", "open problem"],
         missingFeedback:
-          "You have located factoring in the class landscape. Now look at the other leg: what is the actual status of 'nobody has found a fast classical method', as a claim?",
-      },
-      {
-        phrases: ["unconditional", "lower bound", "circuit lower bound", "prove factoring is not in p", "no classical polynomial-time algorithm", "rule out a classical polynomial-time algorithm", "open problem"],
-        missingFeedback:
-          "You have said which parts rest on belief. Say what kind of result would have to replace them, and note that nobody has it.",
+          "You have located factoring in the class landscape. Now look at the other leg: what is the actual status of 'nobody has found a fast classical method', as a claim, and what kind of result would change it?",
       },
     ],
     incorrectFeedback:

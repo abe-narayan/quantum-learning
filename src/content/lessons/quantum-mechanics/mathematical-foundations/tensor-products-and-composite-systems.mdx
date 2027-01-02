@@ -44,6 +44,7 @@ export const bellCoeffMatrix = new Matrix([
 
 export const lessonMeta = {
   title: "Tensor Products and Composite Systems",
+  searchTitle: "Tensor Product in Quantum Mechanics",
   description:
     "How the state spaces of two systems combine, and why most states of the pair are entangled.",
   course: "mathematical-foundations",
@@ -66,11 +67,11 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Entanglement is the generic case">
-  Two qubits together need 4 complex amplitudes. Choosing a state for each
-  qubit separately gives a family with only about 3 free complex parameters,
-  so most joint states can't be built that way. They are entangled, and product
-  states are the special case. That is a statement about the space of states,
-  and it doesn't say which states are easy to prepare in a lab.
+  Two qubits together need 4 complex amplitudes. Give each qubit a state of
+  its own, and the joint states you can build that way are only a very thin slice of
+  all the states those 4 amplitudes allow. Every other state is entangled.
+  That is a statement about the space of states, and it doesn't say which
+  states are easy to prepare in a lab.
 </LessonHook>
 
 ## Combining two systems

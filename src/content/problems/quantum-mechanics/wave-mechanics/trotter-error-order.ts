@@ -20,10 +20,10 @@ export const trotterErrorOrder: NumericProblem = {
   answer: {
     type: "numeric",
     value: 3,
-    tolerance: 0.001,
+    tolerance: 0,
     incorrectFeedback: "The symmetric split cancels the $O(\\Delta t^2)$ term entirely, leaving the next order up as the leading error.",
     nearMisses: [
-      { value: 2, feedback: "2 is the naive split's order. Symmetrizing the half-step, full-step, half-step arrangement is what cancels that term." },
+      { value: 2, feedback: "2 is the naive split's error in one step. The symmetric split is often called second order: that counts the error over a whole run. This question asks for one step." },
       { value: 1, feedback: "Order 1 would be worse than the naive split. Symmetrizing improves the accuracy, it does not degrade it." },
     ],
   },
@@ -41,7 +41,7 @@ export const trotterErrorOrder: NumericProblem = {
   },
   explanation: {
     correctIdea: "Symmetric (Strang) splitting is a standard technique for canceling the leading-order error in operator splitting.",
-    whyCorrect: "This is why the simulator uses the half-step/full-step/half-step structure rather than a naive single ordering.",
+    whyCorrect: "The symmetric step reads the same forwards and backwards, so a step of $-\\Delta t$ exactly undoes it. Written as one exponential, its exponent can then hold only odd powers of $\\Delta t$. The $\\Delta t$ term is already right, so the first wrong one is $\\Delta t^3$. Over a fixed time $T$ there are $T/\\Delta t$ steps, so the total error goes as $\\Delta t^2$.",
     whyWrong: ["Reporting order 2 (the naive split's error) ignores that symmetrizing specifically cancels that term."],
   },
 };

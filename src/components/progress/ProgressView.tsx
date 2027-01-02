@@ -7,6 +7,7 @@ import { getCourseHref } from "@/components/curriculum/courseHref";
 import type { RowLesson } from "@/components/curriculum/CourseRow";
 import { DoneMark } from "@/components/curriculum/readingPosition";
 import { SideRail } from "@/components/curriculum/SideList";
+import { useInApp } from "@/lib/inApp";
 import { downloadFile } from "@/lib/learning/download";
 import { reminderStart, reviewReminderIcs } from "@/lib/learning/ics";
 import { lessonMeter, recordFinished } from "@/lib/learning/meter";
@@ -212,6 +213,7 @@ function Next({
   reviewUrl: string;
 }) {
   const [saved, setSaved] = useState(false);
+  const inApp = useInApp();
 
   function addReminder() {
     const now = new Date();
@@ -252,12 +254,17 @@ function Next({
           <NextRow href="/review" title="Nothing due for review today" meta={`${count(upcoming, "problem")} coming up`} />
         ) : null}
       </ul>
-      <button type="button" onClick={addReminder} className="btn-text mt-3">
-        Add a review reminder to your calendar
-      </button>
-      <p role="status" className="small min-h-6">
-        {saved ? "Downloaded. Open the file to add a 15-minute review two days from now." : ""}
-      </p>
+      {/* An app's own browser often ignores a download. */}
+      {inApp ? null : (
+        <>
+          <button type="button" onClick={addReminder} className="btn-text mt-3">
+            Add a review reminder to your calendar
+          </button>
+          <p role="status" className="small min-h-6">
+            {saved ? "Downloaded. Open the file to add a 15-minute review two days from now." : ""}
+          </p>
+        </>
+      )}
     </section>
   );
 }

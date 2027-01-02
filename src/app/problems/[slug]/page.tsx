@@ -16,7 +16,7 @@ import {
   buildProblemSchema,
   pillarUrl,
 } from "@/lib/structuredData";
-import { pageOpenGraph } from "@/lib/pageMetadata";
+import { pageOpenGraph, titleTag } from "@/lib/pageMetadata";
 import { problemDescription } from "@/lib/promptText";
 
 export function generateStaticParams() {
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: ProblemPageProps): Promise<Me
   const fullTitle = `${problem.meta.title} · StudyQuantum`;
 
   return {
-    title: problem.meta.title,
+    title: titleTag(problem.meta.title),
     description,
     alternates: { canonical: url },
     // See the note on the lesson route's `generateMetadata`: declaring
@@ -75,7 +75,7 @@ export default async function ProblemPage({ params }: ProblemPageProps) {
     description: describeProblem(problem),
     difficulty: problem.meta.difficulty,
     courseTitle: course?.title,
-    courseUrl: pillar ? pillarUrl(pillar.slug) : undefined,
+    courseUrl: course ? `${BASE_URL}/courses/${course.slug}` : undefined,
   });
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Problems", url: `${BASE_URL}/problems` },

@@ -24,7 +24,7 @@ export const totalCnotEquivalentOps: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "8 SWAPs × 3 CNOTs each, plus the 1 original CNOT.",
     nearMisses: [
       { value: 24, feedback: "24 counts the SWAPs' CNOT-equivalents only. The logical CNOT the circuit was there to perform still has to be added." },
@@ -33,15 +33,15 @@ export const totalCnotEquivalentOps: NumericProblem = {
   },
   hints: [
     { text: "8 SWAPs × 3 CNOTs/SWAP = 24 CNOT-equivalents from the SWAPs alone." },
-    { text: "Plus the original logical CNOT itself: +1." },
-    { text: "Add the single original logical CNOT to the twenty-four CNOT-equivalents from the SWAPs." },
+    { text: "Is every gate in the transpiled circuit part of a SWAP? Think about what the circuit was built to do." },
+    { text: "Add the CNOTs that are not part of any SWAP to the 24 that are." },
   ],
   solution: {
     steps: [{ description: "8×3 + 1 = 24 + 1 = 25 total CNOT-equivalent operations." }],
     finalAnswer: "25",
   },
   explanation: {
-    correctIdea: "This shows the real multiplicative cost of transpilation: one logical two-qubit gate becomes 25 physical CNOT-equivalent operations for a distant qubit pair.",
+    correctIdea: "Routed this way, one two-qubit gate between distant qubits becomes 25 CNOTs on the chip.",
     whyCorrect: "Each SWAP costs three CNOTs, so the routed circuit's two-qubit count follows from the SWAP count by one multiplication. Counting in CNOT-equivalents is what makes routing overhead comparable across architectures with different native gates.",
     whyWrong: ["Forgetting to add the original logical CNOT (answering just 24) undercounts the true total by one operation."],
   },

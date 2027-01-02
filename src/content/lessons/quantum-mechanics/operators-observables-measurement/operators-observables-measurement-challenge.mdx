@@ -24,8 +24,9 @@ export const hydrogenDegeneracyLevels = [1, 2, 3, 4].map((n) => ({
 
 export const lessonMeta = {
   title: "Operators, Observables & Measurement Challenge",
+  searchTitle: "Quantum Measurement Practice Problems",
   description:
-    "Problems that connect this course's general theory to the postulates it extends.",
+    "Practice problems with answers on degenerate measurements, compatible observables and complete sets, after a table recapping the course.",
   course: "operators-observables-measurement",
   module: "operators-observables-measurement-challenge",
   order: 1,
@@ -74,7 +75,7 @@ form of the measurement postulate does both.
 | Earlier, specific version | This course's general version |
 |---|---|
 | $A=\sum_i\lambda_i\lvert e_i\rangle\langle e_i\rvert$ (Math. Foundations, nondegenerate) | $A=\sum_i\lambda_iP_i$, $P_i$ possibly higher-rank (Spectral Decomposition) |
-| "$[A,B]=0$ removes the uncertainty tradeoff" (From Classical to Quantum) | $[A,B]=0\iff$ shared eigenbasis, proven both directions (Simultaneous Eigenstates) |
+| "$[A,B]=0$ removes the uncertainty tradeoff" (From Classical to Quantum) | $[A,B]=0\iff$ shared eigenbasis, both directions, degenerate case sketched (Simultaneous Eigenstates) |
 | A single observable's eigenvalue as a state label | A complete *set* of commuting observables, needed when any one is degenerate (Complete Sets) |
 | $P(a_i)=\lvert c_i\rvert^2$ (From Classical to Quantum, implicitly nondegenerate) | $P(a_i)=\langle\psi\rvert P_i\lvert\psi\rangle$, reducing exactly to $\lvert c_i\rvert^2$ (Measurement Postulate, Generalized) |
 | "Incompatible observables disturb each other" (stated) | A fully numeric $Z\to X\to Z$ sequence, tracking the disturbance step by step (Sequential Measurements) |
@@ -123,8 +124,8 @@ $a_i$-eigenspace, so $P_i$ applied to it returns it unchanged (projectors
 are idempotent, Spectral Decomposition), giving
 $P(a_i\text{ again})=\langle\psi'|P_i|\psi'\rangle=1$. Repeated
 immediate measurement of the same observable never disturbs its own
-outcome. Only an *incompatible* observable measured in between can, as
-Sequential Measurements demonstrated.
+outcome. Only an *incompatible* observable measured in between can, as the
+lesson Sequential Measurements demonstrated.
 
 </details>
 

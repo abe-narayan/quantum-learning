@@ -6,7 +6,7 @@ import { AGE_BLOCK_COOKIE, blockedByAge } from "@/lib/accounts/age";
 import { countVisit } from "@/lib/visitCounts";
 import { ACCOUNT_KEY, hasSession } from "./enabled";
 
-/** "no", or when the popup was shown (popupRule.ts). */
+/** "no", or when an account was last offered (popupRule.ts). */
 export const OFFER_KEY = "studyquantum:account-offer";
 
 /** A "no" given anywhere, or a refused age answer, ends every invitation in this browser. */
@@ -38,6 +38,9 @@ export function mayInvite(): boolean {
   }
 }
 
+/** One who may be invited, and has not been yet by a page or the popup. */
+export const neverOffered = () => mayInvite() && window.localStorage.getItem(OFFER_KEY) === null;
+
 /**
  * The same rule for the parser: it marks its parent with `data-invite` before
  * the page is painted, so the home page's line does not change under the reader.
@@ -66,23 +69,24 @@ export function useMayInvite(): boolean {
 
 /** What each place says. A build that can't send email doesn't promise any. */
 export const INVITE_WORDS = {
-  first: (emails: boolean, page: "lesson" | "problem" = "problem", inApp = false) =>
-    `Your ${page === "lesson" ? "finished lesson" : "solved problem"} is saved in this ${
-      inApp ? "app’s browser only, and may not be there when you open the site in your usual browser" : "browser only"
-    }. A free account keeps it on your other devices too${
-      !emails
-        ? ""
-        : page === "lesson"
-          ? ", and it can email you a summary on Mondays if you like"
-          : ", and it can email you when it’s time to try it again, if you like"
-    }. Or keep going without one.`,
+  first: (emails: boolean, page: "lesson" | "problem" = "problem", inApp = false) => {
+    // After a lesson, the line beside "Done" has already said where it is saved.
+    const where = inApp
+      ? "This is saved in this app’s browser only, and may not be there when you open the site in your usual browser. "
+      : page === "problem"
+        ? "This is saved in this browser only. "
+        : "";
+    const reminder =
+      emails && page === "problem" ? ", and can email you a review reminder, at most once a week, if you like" : "";
+    return `${where}A free account keeps your finished lessons, answers and reviews on every device${reminder}. You can delete it at any time.`;
+  },
   progress: (emails: boolean) =>
     `This is saved in this browser only. A free account keeps it on your other devices too${
       emails ? ", and it can email you a summary on Mondays if you like" : ""
     }. Or keep going without one.`,
   /** Shown only where email is on: the reminder is the reason to want an account there. */
   review: () =>
-    "Want to know when problems are ready? A free account can email you a reminder, at most once a week, and it keeps your progress on every device. Or keep going without one and look here when you like.",
+    "A free account can email you a review reminder, at most once a week, and it keeps your progress on every device. Or keep going without one and look here when you like.",
 };
 
 /** One sentence and two equal ways on. Render it only on a build with accounts. */

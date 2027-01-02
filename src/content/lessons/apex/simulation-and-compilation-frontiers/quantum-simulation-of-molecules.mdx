@@ -60,7 +60,7 @@ export const jordanWignerPresets = [
 export const lessonMeta = {
   title: "Quantum Simulation of Molecules",
   description:
-    "How electrons in a molecule are written on qubits, and what VQE and phase estimation each promise.",
+    "How electrons in a molecule are written on qubits with the Jordan-Wigner transformation, and what VQE and phase estimation each promise.",
   course: "simulation-and-compilation-frontiers",
   module: "quantum-simulation-of-molecules",
   order: 5,
@@ -365,13 +365,14 @@ the correct fermionic anticommutation.
 ### The matrices with and without the Z-string
 
 <PredictBeforeReveal
-  question="Drop the Z-string and map mode 2's operators to $I\otimes\sigma^{-}$ and $I\otimes\sigma^{+}$ directly. Does {$a_1$, $a_2^{\dagger}$} still come out to zero?"
+  question="Drop the Z-string, so that $a_2=I\otimes\sigma^{-}$. Which of the fermion rules break?"
   options={[
-    { label: "Yes, it is still zero", value: "yes-still-zero" },
-    { label: "No, it is not zero", value: "no-nonzero" },
+    { label: "All of them", value: "all" },
+    { label: "Only the rules that involve two different modes", value: "two-modes" },
+    { label: "None", value: "none" },
   ]}
-  correctValue="no-nonzero"
-  explanation="Operators on different tensor factors always commute, by definition of a tensor product. That is the natural, bosonic behavior, not the fermionic one the encoding needs. Without the Z-string, {$a_1$,$a_2^{\dagger}$} works out to $2(\sigma^{-}\otimes\sigma^{+})$, which is nonzero. The Z-string is the reason the first calculation gave zero: its whole job is to overwrite that natural commutation with the sign flip a real fermion swap requires. The toggle below shows the two anticommutators side by side."
+  correctValue="two-modes"
+  explanation="Each mode on its own still works: $\{a_1,a_1^{\dagger}\}=1$ and $\{a_2,a_2^{\dagger}\}=1$. Between modes, operators on different tensor factors commute, so $\{a_1,a_2^{\dagger}\}=2(\sigma^{-}\otimes\sigma^{+})$ is not zero. The Z-string supplies the missing sign. The toggle below shows this anticommutator both ways."
 />
 
 <InteractiveSection
@@ -624,9 +625,8 @@ Trotterization.
 - VQE (heuristic, NISQ-friendly, no proven advantage) and phase
   estimation (provably efficient given good initial-state overlap, but
   fault-tolerance-dependent) are this field's two distinct
-  paths forward, and molecular simulation is widely considered the
-  field's best near-term bet for a practically useful payoff of a
-  fault-tolerant quantum computer.
+  paths forward, and molecular simulation is widely cited as a candidate
+  first practical use of a large-scale fault-tolerant quantum computer.
 
 The resource numbers above come from published studies, and they spread
 widely. Producing such a number is a calculation. Next:

@@ -5,14 +5,17 @@ import { courseRowData } from "@/components/curriculum/courseRowData";
 import { MathText } from "@/components/ui/MathText";
 import { accountsEnabled } from "@/lib/accounts/config";
 import { PILLARS, getCoursesByPillar } from "@/lib/content/curriculum";
-import { getAllLessonsMeta } from "@/lib/content/lessons";
+import { getAllLessonsMeta, getLessonMeta } from "@/lib/content/lessons";
+import { DIFFICULTY_LABEL } from "@/lib/content/types";
+import { contactEmail } from "@/lib/legal/facts";
+import { START_LEARNING_HREF, START_LEARNING_SLUG } from "@/lib/nav";
 import { buildPageMetadata, BASE_URL } from "@/lib/pageMetadata";
 import { buildBreadcrumbSchema } from "@/lib/structuredData";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "For teachers",
   description:
-    "Using StudyQuantum with a class: free, with no student accounts needed. Link to a section or a simulator setting, print lessons with or without answers, and see what each course needs.",
+    "Using StudyQuantum with a class: free, no student accounts needed. Link to a section or a simulator setting, print lessons, and see what each course needs.",
   path: "/teachers",
 });
 
@@ -58,7 +61,10 @@ export default async function TeachersPage() {
         <h1 className="mt-6 min-[701px]:mt-13">For teachers</h1>
         <p className="lede mt-4.5 max-[700px]:mt-3">
           The lessons, problems and simulators are free, and your students don’t need accounts to use them. You can print
-          the lessons and hand them out, as long as you credit StudyQuantum.
+          the lessons and hand them out, as long as you credit StudyQuantum. To see what a lesson is like, open{" "}
+          <Link href={START_LEARNING_HREF} prefetch={false} className="underline">
+            {getLessonMeta(START_LEARNING_SLUG)!.title}
+          </Link>
         </p>
 
         <Part id="link-a-section" title="Linking to a section">
@@ -93,6 +99,7 @@ export default async function TeachersPage() {
             questions and any prediction you’ve opened. “Print without answers” leaves those out, and on the last lesson
             of a course it also leaves out the checkpoint.
           </p>
+          <p className="mt-3">On a problem page, the worked solution opens after a first answer.</p>
         </Part>
 
         <Part id="classroom" title="Google Classroom">
@@ -110,6 +117,13 @@ export default async function TeachersPage() {
             </Link>
             . It helps to quote the line you mean.
           </p>
+          <p className="mt-3">
+            {contactEmail() ? `Questions about using the site with a class go to ${contactEmail()}. ` : null}
+            <Link href="/about" prefetch={false} className="underline">
+              About
+            </Link>{" "}
+            says who makes the site and how answers are checked.
+          </p>
         </Part>
 
         {accountsEnabled() ? (
@@ -121,6 +135,14 @@ export default async function TeachersPage() {
                 privacy page
               </Link>{" "}
               lists what gets stored.
+            </p>
+            <p className="mt-3">
+              There are no class accounts, so you can’t see your students’ progress. On a shared computer, whoever uses
+              that browser next sees the progress saved in it. It can be deleted on the{" "}
+              <Link href="/progress" prefetch={false} className="underline">
+                progress page
+              </Link>
+              .
             </p>
           </Part>
         ) : null}
@@ -149,6 +171,7 @@ export default async function TeachersPage() {
                     </h4>
                     <p className="small">
                       {course.lessons} lessons, about {course.estimatedHours} hours.{" "}
+                      {DIFFICULTY_LABEL[course.difficulty]}.{" "}
                       {course.needs ? `${course.needs}.` : "Needs no earlier course."}
                     </p>
                     <p className="cap mt-1.5">

@@ -21,7 +21,7 @@ export const areaLawMinimumBondDimension: NumericProblem = {
   answer: {
     type: "numeric",
     value: 4,
-    tolerance: 0.01,
+    tolerance: 0,
     incorrectFeedback:
       "The key identity: a bond dimension $\\chi$ carries at most $\\log_2 \\chi$ bits of entropy, saturated by $\\chi$ equal Schmidt coefficients (the lesson's GHZ example saturates it at one bit). Set $\\log_2 \\chi$ against the entropy bound, solve for $\\chi$, and take the smallest integer that satisfies it.",
     nearMisses: [

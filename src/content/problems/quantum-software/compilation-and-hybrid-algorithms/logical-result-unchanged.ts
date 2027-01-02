@@ -21,14 +21,26 @@ export const logicalResultUnchanged: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["exact", "same result", "identical amplitudes"],
+        phrases: [
+          "same result", "same answer", "same output", "the same state", "same final", "same amplitudes",
+          "identical", "unchanged", "result is the same", "output is the same", "answer is the same",
+          "logical result stays the same", "output stays the same", "answer stays the same",
+          "it stays the same", "remains the same", "not change what", "does not change the result",
+          "not change the logic", "doesnt change what", "doesnt change the result",
+          "doesnt change the logic", "nothing about the computation",
+        ],
         missingFeedback:
           "Say whether the routed circuit and the direct one give the same result, at the level of the amplitudes that come out.",
       },
       {
-        phrases: ["only cost", "only execution path", "not the logical outcome"],
+        phrases: [
+          "only cost", "only execution path", "not the logical outcome", "the cost", "cost changes",
+          "execution cost", "physical execution", "more gates", "extra gates", "takes longer", "more time",
+          "more error", "move back", "moves them back", "them back", "back again", "undo", "undone",
+          "relabel", "is exact", "are exact", "exact rewrit",
+        ],
         missingFeedback:
-          "Say what transpilation does change, and be explicit that it is not the computed answer.",
+          "Give the reason: say what the inserted SWAPs do to the qubits, or what they add to the run.",
       },
     ],
     incorrectFeedback: "Compare the routed circuit's output amplitudes against the direct circuit's: each SWAP only exchanges which wire holds which qubit, and the network exchanges them back. Then separate the two things that could have changed: one of them does, and the other does not.",
@@ -40,8 +52,8 @@ export const logicalResultUnchanged: ConceptualProblem = {
   },
   hints: [
     { text: "Compare the routed circuit's output with the output of a direct, idealized CNOT between the same two qubits." },
-    { text: "Each SWAP exchanges which wire holds which qubit, and the network exchanges them back, so no amplitude changes." },
-    { text: "So only the physical execution path, and its cost, differs. The logical computation result is identical." },
+    { text: "Each SWAP exchanges which wire holds which qubit. Ask where each qubit sits once the whole network has run." },
+    { text: "Two things could differ between the routed circuit and the direct one: what comes out, and what it takes to get it. Check each." },
   ],
   solution: {
     steps: [
@@ -52,7 +64,7 @@ export const logicalResultUnchanged: ConceptualProblem = {
     finalAnswer: "Only the execution cost changes; the logical result is exactly identical, as a direct amplitude comparison confirms.",
   },
   explanation: {
-    correctIdea: "This distinguishes 'more expensive' from 'different or wrong', an important distinction for understanding what compilation does and does not affect.",
+    correctIdea: "Routing changes how much the circuit costs to run. The state it produces, with no noise, is the same.",
     whyCorrect: "Inserting SWAPs relabels which physical wire holds which logical qubit and then undoes the relabelling, so the unitary the circuit implements is untouched: routed and direct give the same amplitudes, while the routed version costs more gates.",
     whyWrong: ["Assuming transpilation could subtly alter the computed answer misunderstands that SWAP-network insertion is a provably exact rewriting, not an approximation."],
   },

@@ -17,7 +17,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "POVMs and Generalized Measurement",
   description:
-    "Measurements that aren't projections, and what they can do that projections can't.",
+    "A POVM is a more general quantum measurement. It can tell two overlapping states apart without error, if it may sometimes give no answer.",
   course: "quantum-shannon-theory",
   module: "povms-and-generalized-measurement",
   order: 1,
@@ -203,8 +203,9 @@ $\{P_i\}$: $P_iP_j=\delta_{ij}P_i$, $\sum_iP_i=I$, outcome probability
 $\text{Tr}(P_i\rho)$. That limits you in two ways. An orthogonal
 projective measurement on a $d$-dimensional system can have **at most $d$
 outcomes** (a qubit gets at most 2), and it can never unambiguously
-identify both of two *non-orthogonal* quantum states (for minimum-error
-discrimination the Helstrom measurement is projective, as shown below).
+identify both of two *non-orthogonal* quantum states (for telling two
+states apart with the least probability of error, by contrast, a
+projective measurement is already the best).
 A device, or an eavesdropper, runs into this as soon as it has to
 guess which of several possible signal states it was handed. The
 <Term id="povm">POVM</Term> is the strictly more general object that
@@ -250,9 +251,9 @@ $E_i\geq0$.
 
 **Normalization.** $\sum_iP(i)=1$ must hold for every $\rho$, i.e.
 $\text{Tr}\big((\sum_iE_i)\rho\big)=\text{Tr}(\rho)=1$ for every density
-matrix. This is the argument
-[Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi) used to
-pin down trace-preservation from the Choi matrix: test this identity on
+matrix. This is the argument used in the lesson
+[Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi)
+to pin down trace-preservation from the Choi matrix: test this identity on
 the spanning set of basis matrices $\rho=|j\rangle\langle k|$ (extending
 by linearity past just density matrices). Writing $A\equiv\sum_iE_i$,
 $\text{Tr}(A|j\rangle\langle k|)=A_{kj}$ must equal
@@ -348,8 +349,8 @@ post-measurement state is not determined by $E_i$ alone.
 
 An **instrument** is a collection of completely positive maps
 $\{\mathcal I_i\}$, each with a Kraus form
-$\mathcal I_i(\rho)=\sum_kK_{i,k}\rho K_{i,k}^\dagger$ (Quantum
-Channels: Kraus and Choi's own Kraus operators, one Kraus family per
+$\mathcal I_i(\rho)=\sum_kK_{i,k}\rho K_{i,k}^\dagger$ (the Kraus
+operators of the lesson Quantum Channels: Kraus and Choi, one family per
 outcome), such that $\sum_i\mathcal I_i$ is a full CPTP channel. The
 associated POVM element is $E_i=\sum_kK_{i,k}^\dagger K_{i,k}$, and the
 (unnormalized) post-measurement state on outcome $i$ is
@@ -424,6 +425,17 @@ on this qubit can do against the same standard.
 />
 </Figure>
 
+<PredictBeforeReveal
+  question="The two states overlap by $s=0.6$ and each is equally likely. A measurement that is never wrong must sometimes answer “I can't tell”. How often, at the least?"
+  options={[
+    { label: "36% of the time", value: "square" },
+    { label: "60% of the time", value: "overlap" },
+    { label: "10% of the time", value: "helstrom" },
+  ]}
+  correctValue="overlap"
+  explanation="60% of the time, the overlap itself. The three operators built just below reach this. 36% is $s^2$, the chance that $\psi_2$ passes for $|0\rangle$ in the computational basis, and 10% is the smallest error if you must name a state every time."
+/>
+
 ### Setting up the three effects
 
 Outcome 1 ("it must be $\psi_1$") must **never** fire on $\psi_2$:
@@ -434,9 +446,13 @@ orthogonal to $\psi_2$. Symmetrically, outcome 2 must never fire on
 $\psi_1$: $E_2=\kappa\,|\psi_1^\perp\rangle\langle\psi_1^\perp|=\kappa|1\rangle\langle1|$.
 The inconclusive outcome takes whatever is left: $E_?=I-E_1-E_2$.
 Requiring $E_?\geq0$ (the completeness-relation argument above, applied
-in reverse) bounds $\kappa$; solving $\det(E_?)=0$ for the boundary case
-(the largest $\kappa$ compatible with positivity, hence the smallest
-possible inconclusive probability) gives the closed form
+in reverse) bounds $\kappa$. The projectors
+$|\psi_2^\perp\rangle\langle\psi_2^\perp|$ and
+$|\psi_1^\perp\rangle\langle\psi_1^\perp|$ belong to states whose overlap
+has size $s$, so their sum has eigenvalues $1\pm s$ and $E_?$ has
+eigenvalues $1-\kappa(1\pm s)$. Both are non-negative exactly when
+$\kappa\leq1/(1+s)$. The largest allowed $\kappa$ gives the smallest
+possible inconclusive probability, so
 
 $$
 \kappa = \frac{1}{1+s} = \frac{1}{1.6} = 0.625
@@ -445,7 +461,7 @@ $$
 The three effects, in the computational basis, are
 
 <MatrixGrid matrix={E1} basis={["0", "1"]} label="$E_1 = 0.625\,|\psi_2^\perp\rangle\langle\psi_2^\perp|$" compareTo={E2} compareLabel="$E_2 = 0.625\,|1\rangle\langle1|$" digits={3} ariaLabel="The E1 and E2 effects, two 2 by 2 matrices" />
-<MatrixGrid matrix={E3} basis={["0", "1"]} label="$E_? = \kappa_3\,|\phi\rangle\langle\phi|$" digits={3} ariaLabel="The inconclusive effect, a 2 by 2 matrix" />
+<MatrixGrid matrix={E3} basis={["0", "1"]} label="$E_? = 0.75\,|\phi\rangle\langle\phi|$" digits={3} ariaLabel="The inconclusive effect, a 2 by 2 matrix" />
 
 Computing $I-E_1-E_2$ gives the third matrix,
 $E_?=0.75\,|\phi\rangle\langle\phi|$ with
@@ -484,17 +500,6 @@ discrimination is impossible at any inconclusive rate: an effect that
 annihilates one state then annihilates the other too. Supports
 that merely overlap, with neither inside the other, do not rule it out.
 
-<PredictBeforeReveal
-  question="This 3-outcome POVM can name either $|\psi_{1}\rangle$ or $|\psi_{2}\rangle$ (overlap $s = 0.6$) and is never wrong when it does. Can some ordinary 2-outcome projective measurement on this same qubit do the same: name either state, with zero chance of misidentification?"
-  options={[
-    { label: "Yes, with the right choice of basis", value: "yes" },
-    { label: "No, not in any basis", value: "no" },
-    { label: "Yes, but only with a second qubit", value: "twoqubit" },
-  ]}
-  correctValue="no"
-  explanation="No 2-outcome projective measurement can name both states without ever being wrong, whatever the basis. The derivation just below shows the two required projectors $P_{1}$, $P_{2}$ would have to be mutually orthogonal, which forces $\psi_{1}$ and $\psi_{2}$ to have been orthogonal to begin with. A projective measurement can stay error-free only by giving up on naming one of the two states, and even then it is inconclusive more often than the POVM."
-/>
-
 ### What two projectors can do
 
 A projective measurement on a qubit has at most 2 outcomes, so there is no
@@ -529,8 +534,8 @@ inconclusive rate.
 
 All three effects have rank 1, so take $M_i=\sqrt{E_i}$ in row form, counting $E_?$ as $E_3$:
 $M_1=\sqrt\kappa\langle\psi_2^\perp|$,
-$M_2=\sqrt\kappa\langle\psi_1^\perp|$, $M_3=\sqrt{\kappa_3}\langle\phi|$,
-each a $1\times2$ bra with $M_i^\dagger M_i=E_i$.
+$M_2=\sqrt\kappa\langle\psi_1^\perp|$, $M_3=\sqrt{\kappa_3}\langle\phi|$
+(with $\kappa_3=0.75$, the weight in $E_?$), each a $1\times2$ bra with $M_i^\dagger M_i=E_i$.
 Stacking them gives the $3\times2$ isometry $V$:
 
 <MatrixGrid matrix={isometryV} basis={{ rows: ["$M_1$", "$M_2$", "$M_3$"], cols: ["$|0\\rangle$", "$|1\\rangle$"] }} label="$V$ (stacked $M_1, M_2, M_3$)" compareTo={isometryCheck} compareBasis={["0", "1"]} compareLabel="$V^\dagger V$" ariaLabel="The 3 by 2 isometry V built from the three POVM square-root operators, alongside V-dagger V verified equal to the 2x2 identity" />
@@ -775,8 +780,8 @@ choice is a common *default*, not a fact forced by the POVM itself.
    $E_1^2=0.49|0\rangle\langle0|\neq E_1$,
    so $E_1$ is not a projector and this is not a projective measurement in
    disguise. It models a detector that fires on $|0\rangle$ only $70\%$ of
-   the time and never on $|1\rangle$: outcome $1$ means "definitely was
-   $|0\rangle$", while outcome $2$ is inconclusive, since it occurs with
+   the time and never on $|1\rangle$: outcome $1$ rules out
+   $|1\rangle$, while outcome $2$ is inconclusive, since it occurs with
    probability $0.3$ on $|0\rangle$ and $1$ on $|1\rangle$. Explicitly,
    $P(1)=0.7\rho_{00}$ and $P(2)=1-0.7\rho_{00}$. An inefficient detector
    is a POVM, not a projective measurement with noise bolted on, which is
@@ -818,7 +823,7 @@ choice is a common *default*, not a fact forced by the POVM itself.
   space's dimension.
 - $\sum_iE_i=I$ is forced by requiring $\text{Tr}(E_i\rho)$ to be a
   valid probability distribution for every physical state, proved the same
-  way [Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi) proved
+  way as in the lesson [Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi), which proved
   trace-preservation on the Choi matrix.
 - **Naimark's theorem**: every POVM is a projective measurement on a
   larger (system + ancilla) space. The proof is constructive, and for the

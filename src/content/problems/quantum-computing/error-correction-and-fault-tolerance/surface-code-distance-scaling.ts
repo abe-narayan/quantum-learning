@@ -14,7 +14,7 @@ export const surfaceCodeDistanceScaling: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "A surface code's checks are the same two local stabilizer types, the vertex and face operators, whatever the size of the lattice: weight 4 in the bulk, and smaller where a finite patch's boundary truncates them. What does an engineer moving from distance 3 to distance 5 have to build, compared with someone doing the same for the Shor-code family?",
+    prompt: "An engineer wants to go from distance 3 to distance 5. What has to be built for a surface code, compared with the same step for the Shor-code family?",
     options: [
       { id: "a", text: "Surface code: a larger grid of the same repeated stabilizer pattern; Shor-style: bigger or concatenated blocks with ever wider checks, or a new design" },
       { id: "b", text: "Both codes: a new hand-designed construction at each distance, with no reusable pattern" },
@@ -33,7 +33,7 @@ export const surfaceCodeDistanceScaling: MultipleChoiceProblem = {
     defaultIncorrectFeedback: "Ask, for each family, whether the stabilizer operators themselves change when the distance goes up, or only how many of them there are.",
   },
   hints: [
-    { text: "A surface code's stabilizer pattern is identical at every grid size; only the grid grows." },
+    { text: "Look at the widest check in each code: how many qubits does it touch at distance 3, and at distance 5?" },
     { text: "Concatenating the Shor code gives bigger blocks, but its outer checks stretch across more qubits at each level." },
     { text: "Ask which family lets an engineer reach distance 5 by repeating work already done, and which has to measure wider checks to get there." },
   ],

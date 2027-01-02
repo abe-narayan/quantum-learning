@@ -26,7 +26,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
   meta: {
     slug: "synthesis-zero-energy-uncertainty-consequence",
-    title: "Synthesis: Repeated Measurement on a Zero-Uncertainty State",
+    title: "Repeated Measurement on a Zero-Uncertainty State",
     course: "operators-observables-measurement",
     lesson: "quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge",
     difficulty: "advanced",
@@ -56,6 +56,12 @@ export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
           "measurement changes the state",
           "measurement disturbs the state",
           "first measurement changes",
+          "collaps",
+          "changes the state",
+          "disturbs the system",
+          "projects the state",
+          "isnt in an energy eigenstate",
+          "only true before",
         ],
         missingFeedback:
           "Locate the gap precisely. $\\Delta E = 0$ describes the state you started with. Something happens between the two measurements that the argument never accounts for, and it is not the waiting. Say what the first measurement leaves behind and why that object no longer satisfies the hypothesis.",
@@ -72,6 +78,13 @@ export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
           "a and h commute",
           "commute with the hamiltonian",
           "shares an eigenbasis with h",
+          "[A,H]=0",
+          "[A, H]=0",
+          "[H,A]=0",
+          "h commute",
+          "commute with h",
+          "a is a conserved",
+          "if a is conserved",
         ],
         missingFeedback:
           "The gap has to be closed: state the condition on A that would make the collapsed state stationary after all, so that the tempting conclusion becomes true rather than merely plausible.",
@@ -89,6 +102,20 @@ export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
           "may disagree",
           "may differ",
           "opposite result",
+          "can be different",
+          "might get a different",
+          "could get a different",
+          "could get another",
+          "get a different",
+          "different answer",
+          "different eigenvalue",
+          "another value",
+          "need not match",
+          "may not match",
+          "can even be zero",
+          "depending on the time",
+          "depending on how long",
+          "changes with time",
         ],
         missingFeedback:
           "Say what actually happens when the condition fails. The interesting claim is not that agreement becomes uncertain; it is stronger than that, and it depends on the interval you waited.",
@@ -130,9 +157,9 @@ export const synthesisZeroEnergyUncertaintyConsequence: ConceptualProblem = {
   },
   explanation: {
     correctIdea:
-      "Synthesis questions are where a half-remembered result gets applied past its hypothesis. Both ingredients here are real, and the join between them is where the reasoning fails: stationarity belongs to the state you prepared, and measurement replaces that state.",
+      "Stationarity belongs to the state you prepared, and a measurement replaces that state. Unless $A$ commutes with $H$, the new state can evolve during the wait.",
     whyCorrect:
-      "Checking a hypothesis still holds at the moment you invoke it is the habit this question is for, and the counterexample is sharp rather than marginal: the conclusion is not merely uncertain, it is exactly reversed at the right waiting time.",
+      "The hypothesis has to hold at the moment it is used. In the counterexample the conclusion is not merely uncertain: at the right waiting time it is exactly reversed.",
     whyWrong: [
       "Answering that the results always agree applies $\\Delta E = 0$ to a state that no longer has it, because the first measurement has already replaced the prepared state.",
       "Saying the second result is simply random again overshoots. It is a definite probability, cos-squared of $\\omega$ times the interval over two, which reaches both 1 and 0.",

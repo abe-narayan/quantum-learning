@@ -37,14 +37,14 @@ export const thetaPreservedUnderRz: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$R_{z}(\\theta)$ is a rotation about the $z$-axis." },
+    { text: "$R_z$ is a rotation about the $z$-axis." },
     { text: "A rotation about the $z$-axis changes longitude $(\\varphi)$ but never latitude $(\\theta)$." },
     { text: "$|+\\rangle$ starts at $\\theta = \\pi/2$. What does $R_{z}(1.3)$ do to that value?" },
   ],
   solution: {
     steps: [
       { description: "$|+\\rangle$ has Bloch angle $\\theta=\\pi/2$." },
-      { description: "$R_z(\\theta)$ changes only $\\varphi$, never $\\theta$, regardless of the rotation angle used." },
+      { description: "$R_z$ changes only $\\varphi$, never $\\theta$, for any rotation angle." },
       { description: "So after $R_z(1.3)$, $\\theta$ is still exactly $\\pi/2$, no matter that the applied angle (1.3) has nothing to do with $\\theta$ itself." },
     ],
     finalAnswer: `$\\theta \\approx ${theta.toFixed(3)}$ (i.e. $\\pi/2$)`,

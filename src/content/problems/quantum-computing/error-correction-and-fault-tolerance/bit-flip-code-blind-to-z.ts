@@ -28,7 +28,7 @@ export const bitFlipCodeBlindToZ: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     nearMisses: [
       { value: 1, feedback: "1 would mean exactly one parity check fired. A $Z$ error commutes with both $ZZ$ checks, so neither of them registers anything at all." },
       { value: 2, feedback: "2 would mean both checks fired, which is the syndrome for an error on the middle qubit. That is what an X error on qubit 1 produces; a Z error is a different matter entirely." },
@@ -48,7 +48,7 @@ export const bitFlipCodeBlindToZ: NumericProblem = {
     finalAnswer: "0",
   },
   explanation: {
-    correctIdea: "This confirms directly, not just by argument, that the bit-flip code is completely blind to Z errors.",
+    correctIdea: "A $Z$ error changes only signs, never bits, so the bit-flip code's parity checks cannot see it.",
     whyCorrect: "A $Z$ on qubit 1 puts a minus sign on $\\beta|111\\rangle$ and changes no bit. Each check asks whether two neighboring qubits agree, and in both $|000\\rangle$ and $|111\\rangle$ they still do.",
     whyWrong: ["Expecting a nonzero syndrome here misunderstands that Z errors are a different error type, one this code was never designed to catch."],
   },

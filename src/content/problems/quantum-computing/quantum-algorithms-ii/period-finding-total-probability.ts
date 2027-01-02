@@ -42,8 +42,8 @@ export const periodFindingTotalProbability: NumericProblem = {
     finalAnswer: "1.0",
   },
   explanation: {
-    correctIdea: "This is a basic normalization sanity check, not specific to period finding's structure.",
-    whyCorrect: "Confirmed by summing the computed distribution.",
+    correctIdea: "The outcome probabilities of a normalized state add to 1, for period finding as for any other circuit.",
+    whyCorrect: "Every gate in the circuit is unitary, so the state stays normalized and the 64 probabilities add to 1.",
     whyWrong: ["Any answer other than 1 would mean either a normalization error or a misreading of what a probability distribution is."],
   },
 };

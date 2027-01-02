@@ -9,6 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Simulators vs. Real Hardware",
+  searchTitle: "Quantum Simulator vs Real Quantum Computer",
   description:
     "Hardware runs into noise and queues, and a simulator runs into memory.",
   course: "programming-quantum-computers",
@@ -19,29 +20,29 @@ export const lessonMeta = {
   prerequisites: ["quantum-software/programming-quantum-computers/writing-your-first-circuit"],
   objectives: [
     "List the practical differences between running a circuit on a simulator vs. real hardware",
-    "Explain why an ideal noiseless simulator's cost grows exponentially with qubit count",
+    "Explain why a state-vector simulator's memory grows exponentially with qubit count",
     "Decide, for a given development stage, whether a simulator or real hardware is the more appropriate target",
   ],
 };
 
 <LessonHook eyebrow="Two different walls">
-On a noiseless simulator, a 3-qubit GHZ circuit only ever returns `000` or `111`. Run it on a real chip and some shots come back as `010` or `110`, strings the ideal circuit gives probability zero. The simulator has a different problem: it runs out of memory somewhere in the forties of qubits.
+On a noiseless simulator, a 3-qubit GHZ circuit only ever returns `000` or `111`. Run it on a real chip and some shots come back as `010` or `110`, strings the ideal circuit gives probability zero. A state-vector simulator, the kind used here, has a different problem: it runs out of memory somewhere in the forties of qubits.
 </LessonHook>
 
 ## What a noiseless simulator leaves out
 
-Writing Your First Circuit had shot noise alone, on a perfect, noiseless
-simulator. A real machine adds physical error to it, and getting time on one
+The lesson Writing Your First Circuit had only shot noise, on a perfect,
+noiseless simulator. A real machine adds physical error to it, and getting time on one
 brings its own constraints.
 
 ## Hardware errors and simulator memory limits
 
 ### What real hardware adds on top of shot noise
 
-Every physical error source Noise, Decoherence & Scaling covered
+Every physical error source that the course Noise, Decoherence & Scaling covered
 (<Term id="t1-t2-coherence-times">T1/T2 decay</Term>, <Term id="crosstalk">crosstalk</Term>, readout error, compounding multi-gate error)
-comes on top of the pure statistical shot noise Writing Your First
-Circuit already demonstrated. A real device's reported counts deviate
+comes on top of the pure statistical shot noise that the lesson Writing Your
+First Circuit demonstrated. A real device's reported counts deviate
 from the ideal probabilities by more than shot noise alone predicts. The
 excess deviation is a measurable signature of physical error, which a
 noiseless simulator never shows.
@@ -67,7 +68,7 @@ strings start to appear:
 
 ### How much memory state-vector simulation needs
 
-An ideal, noiseless simulator represents a state as a list of $2^n$
+A state-vector simulator represents a state as a list of $2^n$
 complex <Term id="amplitude">amplitudes</Term> (the `StateVector` class), doubling with
 every additional qubit.
 
@@ -87,8 +88,8 @@ At 16 bytes per amplitude, 20 qubits take about 16.8 MB, which a laptop
 handles easily, and by $n=50$ the memory requirement is 18 PB, more than the
 total memory of almost any supercomputer of the mid-2020s. So exact
 state-vector simulation can't stand in for real hardware at large qubit
-counts. Simulating Quantum Systems works this out in full in its
-Computational Cost & Scaling lesson.
+counts. The course Simulating Quantum Systems works this out in full, in its
+lesson Computational Cost & Scaling.
 
 Plotted against $n$, the memory is a straight line on a log scale, and it
 crosses the memory of a laptop and then of a supercomputer:
@@ -97,7 +98,7 @@ crosses the memory of a laptop and then of a supercomputer:
 
 ## Simulators compared with hardware
 
-Simulators and real hardware fail in *opposite* ways: a simulator is
+Simulators and real hardware fail in *opposite* ways: a state-vector simulator is
 perfectly accurate (no physical error) but limited by classical memory,
 scaling exponentially badly with qubit count; real hardware has no such
 memory limit (a physical qubit doesn't cost exponentially more per
@@ -126,7 +127,7 @@ entirely, something real hardware cannot do.
 </Callout>
 
 <Callout type="mistake">
-**Assuming simulators can scale to arbitrarily many qubits just by using
+**Assuming state-vector simulators can scale to arbitrarily many qubits just by using
 a bigger classical computer.** The $2^n$ memory cost means even a
 substantial hardware upgrade buys only a few more qubits of simulation
 capacity. Exponential growth overwhelms any realistic linear resource
@@ -271,7 +272,7 @@ increase.
    Because each is strong exactly where the other is weak, and the two
    limits sit on different axes.
 
-   **A simulator is exact and pays in memory.** It does exact linear algebra, so its answer is right to floating-point precision and no
+   **A state-vector simulator is exact and pays in memory.** It does exact linear algebra, so its answer is right to floating-point precision and no
    physical error enters anywhere. Being exact is precisely what makes it
    expensive: representing a general $n$-qubit state requires holding all
    $2^n$ amplitudes, so the binding limit is *width*. Somewhere in the
@@ -328,7 +329,7 @@ increase.
 - Real hardware adds physical error (on top of pure shot noise)
   plus practical constraints (queue time, fixed qubit count,
   connectivity) that a simulator doesn't face.
-- An ideal simulator instead faces exponential memory cost ($2^n$
+- A state-vector simulator instead faces exponential memory cost ($2^n$
   amplitudes), a hard wall well before large qubit counts.
 - Simulators and hardware fail in opposite ways; the right choice
   depends on development stage: simulators for isolating logic bugs at

@@ -53,7 +53,7 @@ export const factorsOf21ViaGcd: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "21=3×7, and the gcd reduction recovers exactly this factorization from the order of 2.",
-    whyCorrect: "Matches direct computation of the order and the gcd reduction.",
+    whyCorrect: "$8^2 = 64$ leaves remainder 1 on division by 21, so $(8-1)(8+1) = 63$ is a multiple of 21. Neither 7 nor 9 is, so the factors of 21 are split between the two brackets, and each gcd pulls one out.",
     whyWrong: [
       { optionId: "b", text: "Trivial factors are what you get when the reduction fails, and it doesn't fail here: $2^3 = 8$, which is not ±1 mod 21." },
       { optionId: "c", text: "Stops at the gcd's inputs. 9 shares a factor with 21 but is not one; the gcd extracts the 3." },

@@ -8,8 +8,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Quantum Compilation & Transpilation",
+  searchTitle: "Quantum Transpilation and SWAP Gates",
   description:
-    "How a CNOT between distant qubits is routed with SWAP gates on a chip with few connections.",
+    "Transpilation rewrites a circuit to fit a real chip. Here SWAP gates route a CNOT between qubits that are not connected.",
   course: "compilation-and-hybrid-algorithms",
   module: "quantum-compilation-and-transpilation",
   order: 1,
@@ -203,7 +204,9 @@ efficiently than one that ignores it.
 The sequence is the $d=5$ step of the circuit above: four SWAPs carry qubit
 0's data forward to sit next to qubit 5, the CNOT fires, and four SWAPs undo
 the walk. Only the CNOT does the work you asked for. The other eight columns
-are overhead forced by the wiring.
+are overhead that this method pays for the wiring. Swapping there and back is
+the simplest method, and there are cheaper ones: a ladder of CNOTs between
+neighbors performs the same CNOT(0, 5) exactly with 16 CNOTs instead of 25.
 
 ## Common mistakes
 

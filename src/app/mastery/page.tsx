@@ -23,7 +23,7 @@ export default async function MasteryPage() {
   const lessons = await getAllLessonsMeta();
   const courses = getCoursesByPillar("quantum-mastery");
   const url = pillarUrl("quantum-mastery");
-  const courseListSchema = buildCourseListSchema(courses.map((course) => ({ course, url })));
+  const courseListSchema = buildCourseListSchema(courses);
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", url: BASE_URL },
     { name: "Quantum Mastery", url },

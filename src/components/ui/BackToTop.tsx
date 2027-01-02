@@ -5,6 +5,17 @@ import { useEffect, useState } from "react";
 /** How many screens down before the way back is worth offering. */
 const SCREENS = 4;
 
+/** The height of the strip at the foot of the screen that the button takes. */
+const STRIP = 64;
+
+/** Whether something marked `data-keep-clear`, such as the answers of a guess
+ *  question, reaches into that strip. */
+const covers = () =>
+  [...document.querySelectorAll("[data-keep-clear]")].some((element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return bottom > window.innerHeight - STRIP && top < window.innerHeight;
+  });
+
 /**
  * "Top", bottom right, on phones only, once a long page has been read a few
  * screens down and the reader scrolls back up. Wider screens have the Home key
@@ -19,7 +30,7 @@ export function BackToTop() {
     const onScroll = () => {
       const y = window.scrollY;
       if (y < SCREENS * window.innerHeight) setShown(false);
-      else if (y !== last) setShown(y < last);
+      else if (y !== last) setShown(y < last && !covers());
       last = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });

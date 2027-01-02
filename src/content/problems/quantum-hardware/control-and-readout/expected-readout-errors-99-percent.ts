@@ -41,7 +41,7 @@ export const expectedReadoutErrors99Percent: NumericProblem = {
     finalAnswer: "10",
   },
   explanation: {
-    correctIdea: "This is 3x fewer errors than the 30 expected at 97% fidelity, which shows how sensitive the error count is to the fidelity percentage.",
+    correctIdea: "About 10 of the 1000 shots are read wrongly. At 97% fidelity it would be about 30, three times as many.",
     whyCorrect: "Expected errors are shots times infidelity, 1000 × (1 − F), and infidelity went from 0.03 to 0.01.",
     whyWrong: ["Confusing fidelity with error rate directly (answering 990, using 0.99 instead of 0.01) inverts the calculation."],
   },

@@ -76,8 +76,9 @@ export const radialWaveFrames = Array.from({ length: radialWaveFrameCount }, (_,
 
 export const lessonMeta = {
   title: "Three-Dimensional Scattering and the S-Matrix",
+  searchTitle: "Partial Wave Analysis and Phase Shifts",
   description:
-    "Partial waves, phase shifts and cross sections, worked out for a hard sphere.",
+    "Partial wave analysis splits 3D scattering by angular momentum, with one phase shift for each. Used for the cross section of a hard sphere.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "three-dimensional-scattering-and-the-s-matrix",
   order: 1,
@@ -102,7 +103,7 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="Same idea, three real dimensions">
-  Fire electrons at an atom, or alpha particles at a nucleus, and they come
+  Fire slow electrons at atoms, or neutrons at nuclei, and they come
   off in every direction. How many go each way is set by one number for each
   angular momentum $l$, the phase shift, which comes from matching $\psi$ and
   $\psi'$ as in one dimension.
@@ -110,8 +111,7 @@ export const lessonMeta = {
 
 ## Scattering in three dimensions
 
-Scattering Off a Step Potential and Resonant Transmission Through a
-Barrier solved 1D scattering completely: match $\psi,\psi'$ at each
+The lessons [Scattering Off a Step Potential](/lessons/quantum-mechanics/one-dimensional-systems/scattering-off-a-step-potential) and [Resonant Transmission Through a Barrier](/lessons/quantum-mechanics/one-dimensional-systems/resonant-transmission-through-a-barrier) solved 1D scattering completely: match $\psi,\psi'$ at each
 boundary, read off reflection and transmission. Scattering experiments
 happen in three dimensions, off a potential $V(r)$ depending only on
 distance from a center. Rutherford's 1911 analysis, done at Manchester, of
@@ -128,7 +128,11 @@ $$
 $$
 
 and the scattering amplitude $f(\theta)$ fixes how many particles leave in
-each direction.
+each direction. The total cross section $\sigma$ says how much is scattered,
+as an area: it is the area of the incoming beam through which as many
+particles pass each second as are scattered. The differential cross section
+$d\sigma/d\Omega$ is the part of that area sent into each unit of solid
+angle.
 
 <ScatteringSetup />
 

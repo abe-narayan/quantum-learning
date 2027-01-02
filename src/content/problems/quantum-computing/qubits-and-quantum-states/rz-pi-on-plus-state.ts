@@ -37,10 +37,10 @@ export const rzPiOnPlusState: MultipleChoiceProblem = {
       c: "$R_z$ never changes $\\theta$, so the result stays on the equator where $|+\\rangle$ began and cannot land on a pole.",
       d: "That would correspond to adding $3\\pi/2$ (or $-\\pi/2$) to $\\varphi$, not $\\pi$.",
     },
-    defaultIncorrectFeedback: "$R_{z}(\\theta)$ adds $\\theta$ to $\\varphi$ and leaves $\\theta$ (the latitude) fixed. $|+\\rangle$ starts at $\\varphi = 0$; add $\\pi$ to it and identify the resulting equatorial state.",
+    defaultIncorrectFeedback: "A rotation about $z$ leaves the latitude $\\theta$ fixed and adds the rotation angle to the longitude $\\varphi$. $|+\\rangle$ starts at $\\varphi = 0$; add $\\pi$ to it and identify the resulting equatorial state.",
   },
   hints: [
-    { text: "$R_{z}(\\theta)$ leaves the Bloch $\\theta$ (latitude) fixed and adds $\\theta$ (the rotation angle) to $\\varphi$ (longitude)." },
+    { text: "A rotation about $z$ leaves the latitude $\\theta$ fixed and adds the rotation angle to the longitude $\\varphi$." },
     { text: "$|+\\rangle$ has $\\varphi = 0$. Adding $\\pi$ gives $\\varphi = \\pi$, still on the equator." },
     { text: "Which of the equatorial states $(|+\\rangle,|-\\rangle,|{+i}\\rangle,|{-i}\\rangle)$ sits at $\\varphi = \\pi$?" },
   ],
@@ -48,12 +48,12 @@ export const rzPiOnPlusState: MultipleChoiceProblem = {
     steps: [
       { description: "$|+\\rangle$ has $\\theta=\\pi/2$, $\\varphi=0$." },
       { description: "$R_z(\\pi)$ adds $\\pi$ to $\\varphi$, giving $\\theta=\\pi/2$, $\\varphi=\\pi$, the coordinates of $|-\\rangle$." },
-      { description: `Confirmed directly by applying the gate: the result is $${formatKetLatex(result)}$.` },
+      { description: `Confirmed directly by applying the gate: the result is $${formatKetLatex(result)}$. This is $-i|{-}\\rangle$, and the factor $-i$ is a global phase.` },
     ],
     finalAnswer: "$|-\\rangle$",
   },
   explanation: {
-    correctIdea: "Rz's only effect is $\\varphi \\to \\varphi  +\\theta$; tracking $\\varphi$ alone is enough to identify the resulting named state on the equator.",
+    correctIdea: "Rz only moves the longitude: it adds the rotation angle to $\\varphi$. Tracking $\\varphi$ alone is enough to identify the resulting named state on the equator.",
     whyCorrect: "Starting at $\\varphi = 0$ and adding $\\pi$ lands exactly at $\\varphi = \\pi$, which is $|-\\rangle$'s defining longitude.",
     whyWrong: [
       { optionId: "b", text: "Applies half the requested angle. $R_{z}(\\pi/2)$ is the lesson's worked example, and it lands here instead." },

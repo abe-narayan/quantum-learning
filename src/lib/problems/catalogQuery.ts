@@ -89,10 +89,11 @@ function fold(text: string): string {
     .replace(/[⟨〈]/g, "<");
 }
 
-/** Every word typed must appear in the title, the tags or the lesson's name. */
-function matchesQuery(problem: ProblemMeta, query: string): boolean {
+/** Every word typed must appear in the title, the tags, the lesson's name or the
+ *  course's title, which heads each group of the list. */
+function matchesQuery(problem: ProblemMeta, query: string, courseTitle: string): boolean {
   const lesson = problem.lesson?.split("/").pop() ?? "";
-  const text = fold(`${problem.title} ${`${problem.tags.join(" ")} ${lesson}`.replaceAll("-", " ")}`);
+  const text = fold(`${problem.title} ${`${problem.tags.join(" ")} ${lesson}`.replaceAll("-", " ")} ${courseTitle}`);
   return fold(query)
     .split(/\s+/)
     .every((word) => text.includes(word));
@@ -102,13 +103,14 @@ export function matchesFilters(
   problem: ProblemMeta,
   filters: CatalogFilters,
   /** The track of the problem's course. */
-  pillar: Pillar | undefined
+  pillar: Pillar | undefined,
+  courseTitle = ""
 ): boolean {
   if (filters.course && problem.course !== filters.course) return false;
   if (filters.pillar !== "all" && pillar !== filters.pillar) return false;
   if (filters.difficulty !== "all" && problem.difficulty !== filters.difficulty) return false;
   if (filters.type !== "all" && problem.problemType !== filters.type) return false;
-  return matchesQuery(problem, filters.query);
+  return matchesQuery(problem, filters.query, courseTitle);
 }
 
 /** Cuts a list already in lesson order into one run per course. */

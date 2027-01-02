@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const linearSystemsReadoutVsFullVector: ConceptualProblem = {
   meta: {
     slug: "linear-systems-readout-vs-full-vector",
-    title: "Why a Small Readout Preserves the Speedup and Full Readout Doesn't",
+    title: "Does the Linear-Systems Algorithm Really Output x?",
     course: "algorithmic-frontiers",
     lesson: "apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems",
     difficulty: "master",
@@ -22,7 +22,7 @@ export const linearSystemsReadoutVsFullVector: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["small readout", "expectation value", "observable", "few measurements", "O(1) measurements"],
+        phrases: ["small readout", "expectation value", "expectaion value", "observable", "few measurements", "O(1) measurements", "few shots", "few numbers", "single number", "one number", "one value", "one average", "average value", "one property", "property of x", "summary", "global quantit", "small thing"],
         missingFeedback:
           "You have said what full readout costs. Now say what kind of output would be cheap enough to leave the advantage standing, and roughly how much of the state you would have to touch to get it.",
       },
@@ -41,6 +41,19 @@ export const linearSystemsReadoutVsFullVector: ConceptualProblem = {
           "exponential in n",
           "every amplitude",
           "all n amplitudes",
+          "takes forever",
+          "costs n",
+          "costs at least n",
+          "linear in n",
+          "grow with n",
+          "n measurements",
+          "speedup is gone",
+          "no exponential speedup",
+          "throws away the advantage",
+          "slow as classical",
+          "cant see",
+          "can not see them",
+          "reading all of them",
         ],
         missingFeedback:
           "You have named the cheap side but not the expensive one. Rebuilding the entire solution vector to fixed precision is a measurement job in its own right, and its price is what cancels the advantage of holding $N$ numbers on $\\log_2N$ qubits.",

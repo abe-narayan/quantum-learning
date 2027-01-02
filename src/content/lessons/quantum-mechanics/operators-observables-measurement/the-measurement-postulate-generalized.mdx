@@ -53,8 +53,9 @@ export const collapseVectors = [
 
 export const lessonMeta = {
   title: "The Measurement Postulate, Generalized",
+  searchTitle: "Born Rule for Degenerate Eigenvalues",
   description:
-    "Born's rule with projectors, which also covers eigenvalues with more than one eigenvector.",
+    "When several states share one eigenvalue, a projector onto all of them gives the probability and the collapsed state. With an example.",
   course: "operators-observables-measurement",
   module: "the-measurement-postulate-generalized",
   order: 1,
@@ -81,13 +82,13 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook eyebrow="The old formula does not typecheck">
+<LessonHook eyebrow="The old formula has nothing to compute">
 Measure $N=\mathrm{diag}(1,1,2)$ and get $1$. Two eigenvectors, $|0\rangle$ and $|1\rangle$, go with that result, so which coefficient do you square to find its probability?
 </LessonHook>
 
 ## Why the |cᵢ|² rule fails for degenerate eigenvalues
 
-From Classical to Quantum's measurement postulate defined
+The measurement postulate in the course From Classical to Quantum defined
 $c_i=\langle a_i|\psi\rangle$ for a *single* eigenvector $|a_i\rangle$, and
 $P(a_i)=|c_i|^2$ is exactly right when $a_i$ is nondegenerate. Once several
 eigenvectors share an eigenvalue there is no single $|a_i\rangle$ to take a

@@ -14,19 +14,19 @@ export const whyShorsEvadesWallOne: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "BQP and Oracle Complexity showed that Deutsch-Jozsa's and Simon's algorithms' speedups are oracle-relative, not unconditional proof of quantum advantage on real problems, and that BBBV's bound only rules out black-box search. Explain precisely why Shor's algorithm is not vulnerable to either critique. What specifically about factoring makes it different from an unstructured black-box promise problem?",
+    prompt: "The lesson BQP and Oracle Complexity showed that Deutsch-Jozsa's and Simon's algorithms' speedups are oracle-relative, not unconditional proof of quantum advantage on real problems, and that BBBV's bound only rules out black-box search. Explain precisely why Shor's algorithm is not vulnerable to either critique. What specifically about factoring makes it different from an unstructured black-box promise problem?",
     placeholder: "Think about whether factoring's structure is ever hidden from the algorithm the way an oracle hides f...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["structure", "structured", "not a black box", "explicit", "number-theoretic"],
+        phrases: ["structure", "structured", "not a black box", "explicit", "number-theoretic", "known function", "built from the number", "built from n itself", "build the circuit", "write the circuit", "no oracle", "no hidden oracle", "made from n", "knows exactly what f", "knows what f", "compile into gates", "concrete", "not a promise", "nothing is hidden", "not hidden", "function is public"],
         missingFeedback:
           "Say what the algorithm is actually given when it factors a number, and whether that is the same kind of access an oracle problem grants.",
       },
       {
-        phrases: ["period", "modular", "period-finding", "qft", "fourier"],
+        phrases: ["period", "modular", "period-finding", "order finding", "qft", "fourier", "finds the order", "order of a number"],
         missingFeedback:
           "You have said the input is not opaque. Now say what property of the function the algorithm goes after, and the transform it uses to get at it.",
       },
@@ -53,7 +53,7 @@ export const whyShorsEvadesWallOne: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "The oracle-relative critique targets claims proved only about access to an opaque function; Shor's claim is about factoring, an explicitly given problem, and rests on periodic structure that unstructured search lacks.",
-    whyCorrect: "BQP and Oracle Complexity separates 'provably optimal for black-box search' from 'structured problems remain fair game'. Shor's algorithm is the concrete inhabitant of the second category, which is why the first says nothing about it.",
+    whyCorrect: "The lesson BQP and Oracle Complexity separates 'provably optimal for black-box search' from 'structured problems remain fair game'. Shor's algorithm is the concrete inhabitant of the second category, which is why the first says nothing about it.",
     whyWrong: ["Attributing Shor's speedup to 'quantum parallelism' alone, without naming the specific structural exploitation (period-finding via the QFT), misses the actual reason it evades the oracle-model critique."],
   },
 };

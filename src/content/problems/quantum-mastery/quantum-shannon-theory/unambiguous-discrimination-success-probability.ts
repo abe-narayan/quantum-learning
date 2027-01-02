@@ -23,15 +23,15 @@ export const unambiguousDiscriminationSuccessProbability: NumericProblem = {
     value: 0.2,
     tolerance: 0.001,
     incorrectFeedback:
-      "The optimal POVM has $P(\\text{correct}) = 1 - s$ and $P(\\text{inconclusive}) = s$ for the optimal POVM. A common slip is reporting the inconclusive probability $s$ itself instead of its complement. With $s = 0.8$, take the complement.",
+      "The optimal POVM has $P(\\text{correct}) = 1 - s$ and $P(\\text{inconclusive}) = s$. A common slip is reporting the inconclusive probability $s$ itself instead of its complement. With $s = 0.8$, take the complement.",
     nearMisses: [
       { value: 0.8, feedback: "0.8 is the inconclusive probability, which equals the overlap s. The success probability is its complement." },
-      { value: 0.36, tolerance: 0.002, feedback: "That is $1 - s^2$, using the squared overlap. The unambiguous-discrimination result is linear in the overlap, not in its square." },
+      { value: 0.36, tolerance: 0.002, feedback: "0.36 is $|\\langle\\psi_2^\\perp|\\psi_1\\rangle|^2 = 1 - s^2$ with the factor $1/(1+s)$ left off." },
     ],
   },
   hints: [
     { text: "$P(E_1 \\mid \\text{true state } \\psi_1) = \\mathrm{Tr}(E_1 |\\psi_1\\rangle\\langle\\psi_1|) = \\kappa\\,|\\langle\\psi_2^\\perp|\\psi_1\\rangle|^2$, with $\\kappa = 1/(1+s)$." },
-    { text: "Here $s = 0.8$, so compute 1 - $s$ directly." },
+    { text: "To write $|\\psi_2^\\perp\\rangle$, swap the two amplitudes of $\\psi_2$ and flip one sign. Then take its overlap with $|0\\rangle$." },
     { text: "Double check you are not reporting $P(E_3) = s = 0.8$, the inconclusive probability, instead of the success probability." },
   ],
   solution: {

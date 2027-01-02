@@ -24,7 +24,7 @@ export const physicalQubitsFor10Logical: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 10,
+    tolerance: 0,
     incorrectFeedback: "Multiply 1000 physical qubits per logical qubit by 10 logical qubits.",
     nearMisses: [
       { value: 1000, feedback: "1000 is the overhead for a single logical qubit. Ten of them cost ten times that." },

@@ -21,7 +21,7 @@ export const costUnitaryIsPurePhase: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["phase factor", "pure phase", "only a phase", "just a phase", "only phases", "just phases", "by a phase", "phases only", "diagonal", "multiplies by", "magnitude 1", "magnitude one", "unit magnitude", "modulus 1", "modulus one", "doesn't change magnitude", "same magnitude"],
+        phrases: ["phase factor", "pure phase", "only a phase", "just a phase", "only phases", "just phases", "by a phase", "phases only", "diagonal", "multiplies by", "magnitude 1", "magnitude one", "unit magnitude", "modulus 1", "modulus one", "doesn't change magnitude", "same magnitude", "only changes phase", "changes only phase", "changes only the phase", "adds a phase", "attach a phase", "size 1", "size one", "only its phase", "phaze factor", "phases never interfere"],
         missingFeedback:
           "Say what $U_C$ actually does to each basis state's amplitude. Be precise about what it alters and what it leaves alone.",
       },
@@ -30,7 +30,7 @@ export const costUnitaryIsPurePhase: ConceptualProblem = {
       // change" forms were already satisfied by the first group's "doesn't
       // change magnitude", collapsing two required ideas into one.
       {
-        phrases: ["|amplitude|", "amplitude squared", "squared magnitude", "magnitude squared", "born rule", "probabilities unchanged", "probability unchanged", "probabilities are unchanged", "probabilities don't change", "probabilities do not change", "probabilities stay", "same probabilit", "same measurement", "measurement statistics", "statistics unchanged", "expected cut is unchanged", "stays exactly the same", "stay exactly the same"],
+        phrases: ["|amplitude|", "amplitude squared", "squared magnitude", "magnitude squared", "born rule", "probabilities unchanged", "probability unchanged", "probabilities are unchanged", "probabilities don't change", "probabilities do not change", "probabilities stay", "same probabilit", "same measurement", "measurement statistics", "statistics unchanged", "expected cut is unchanged", "stays exactly the same", "stay exactly the same", "same chance", "stays the same", "stay the same", "dont affect measurement", "do not affect measurement", "still has probability", "stay uniform", "still uniform"],
         missingFeedback:
           "Connect what happens to the amplitudes with what a measurement is able to see, and therefore to the average you were asked about.",
       },
@@ -45,7 +45,7 @@ export const costUnitaryIsPurePhase: ConceptualProblem = {
   hints: [
     { text: "Apply $U_C(\\gamma)$ to one computational basis state $|z\\rangle$. What kind of number multiplies it, and does the state's direction in the basis change?" },
     { text: "What is the absolute value of $e^{i\\theta}$ for any real $\\theta$?" },
-    { text: "Recall how measurement outcomes get their likelihoods from the coefficients. Which feature of each coefficient enters that rule, and did the factor from the first rung alter it?" },
+    { text: "Recall how measurement outcomes get their likelihoods from the coefficients. Which feature of each coefficient enters that rule, and did the factor from the first hint alter it?" },
   ],
   solution: {
     steps: [

@@ -16,7 +16,7 @@ export const threeWallsClassificationMc: MultipleChoiceProblem = {
     type: "multiple-choice",
     prompt: "The $O(2^{-n})$ gradient variance scaling of barren plateaus and Trotterization's $t^2\\Vert [A,B]\\Vert/2n$ error bound are both 'walls' this capstone names. What do they have in common, as this capstone characterizes them?",
     options: [
-      { id: "a", text: "Both are quantitative, derived scaling laws describing a real cost or degradation, not proofs that the underlying task is impossible" },
+      { id: "a", text: "Both are quantitative scaling laws describing a real cost or degradation, not proofs that the underlying task is impossible" },
       { id: "b", text: "Both are asymptotic statements whose constants are unknown, so neither can be turned into a concrete resource estimate for a given circuit" },
       { id: "c", text: "Both are unconditional complexity-theoretic separations between BPP and BQP, established without any further assumption" },
       { id: "d", text: "Neither has been verified numerically anywhere in this course; both are asserted on the authority of the published literature" },
@@ -41,13 +41,13 @@ export const threeWallsClassificationMc: MultipleChoiceProblem = {
     steps: [
       { description: "The Trotter bound describes how simulation error scales with step count and Hamiltonian structure." },
       { description: "The barren-plateau result describes how gradient variance scales with qubit count and circuit depth." },
-      { description: "Both are derived, numerically verified quantitative scaling laws: real costs to manage, not proofs that the underlying task is impossible." },
+      { description: "Both are numerically verified, quantitative scaling laws: real costs to manage, not proofs that the underlying task is impossible." },
     ],
-    finalAnswer: "Both are quantitative, derived scaling laws describing a real cost, not proofs that the underlying task is impossible.",
+    finalAnswer: "Both are quantitative scaling laws describing a real cost, not proofs that the underlying task is impossible.",
   },
   explanation: {
-    correctIdea: "This capstone's central methodological point is the difference between a quantified cost and an impossibility proof.",
-    whyCorrect: "Both lessons derived explicit formulas and verified them against real computation, giving actionable numbers rather than qualitative claims.",
+    correctIdea: "A quantified cost is not an impossibility proof.",
+    whyCorrect: "One says how many steps buy a given accuracy, the other how fast a signal shrinks with qubit count. The Trotter bound was derived in its lesson and the variance law cited there, and both were checked numerically.",
     whyWrong: [
       { optionId: "b", text: "Treats both as unusable asymptotics. The Trotter bound states its constant, and the variance law, though stated only as an order, was measured on a concrete ansatz in its own lesson." },
       { optionId: "c", text: "Neither result concerns BPP versus BQP. That is the separate topic of oracle separations in BQP and Oracle Complexity." },

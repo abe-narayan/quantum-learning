@@ -141,7 +141,8 @@ describe.each(SIMULATORS.map((s) => [s.id, s] as const))("%s", (id, simulator) =
     expect(dynamicParams).toBe(false);
     expect(generateStaticParams()).toContainEqual({ id });
     const meta = await generateMetadata({ params: Promise.resolve({ id }) });
-    expect(meta.title).toBe(`${simulator.name} simulator`);
+    expect(meta.title).toBe(simulator.searchTitle);
+    expect(simulator.searchTitle).toMatch(/simulator/);
     expect(meta.description!.length).toBeLessThan(160);
     expect(meta.alternates?.canonical).toBe(`${BASE_URL}/simulators/${id}`);
     expect(await SIMULATOR_LOADERS[simulator.id]()).toBeTypeOf("function");

@@ -46,8 +46,9 @@ export const sigmaCompareExplanation = `σ=${compareSigmaA} gives E(σ) ≈ ${co
 
 export const lessonMeta = {
   title: "The Variational Method",
+  searchTitle: "Variational Method: Ground-State Energy",
   description:
-    "Guess a wavefunction, compute its average energy, and you have an upper bound on the ground energy.",
+    "The average energy of any trial wavefunction is an upper bound on the ground-state energy. Tried with a Gaussian on two potential wells.",
   course: "approximation-methods",
   module: "the-variational-method",
   order: 1,
@@ -177,6 +178,13 @@ perturbative energies carry no such guarantee.
 
 **Minimize the Gaussian trial energy for the <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term>
 ($m=\omega=1$), and compare to the exact $E_0=0.5$.**
+
+For this Gaussian, $\langle T\rangle=1/(8\sigma^2)$ and
+$\langle V\rangle=\sigma^2/2$, so
+$E(\sigma)=\frac{1}{8\sigma^2}+\frac{\sigma^2}{2}$. Setting
+$dE/d\sigma=-\frac{1}{4\sigma^3}+\sigma=0$ gives $\sigma^2=\tfrac12$ and
+$E=\tfrac14+\tfrac14=\tfrac12$. A computer can find the same minimum
+numerically.
 
 Scanning $\sigma$ from 0.2 to 3 in 300 steps and evaluating
 $\langle H\rangle$ at each gives a minimum at $\sigma\approx0.704$ with
@@ -372,7 +380,7 @@ value. Question 3 below shows what a known energy gap adds.
 
    Perturbation theory is a different kind of object. It produces an
    expansion in $\lambda$ that is only useful while successive terms
-   shrink, and [Time-Independent Perturbation Theory](/lessons/quantum-mechanics/approximation-methods/time-independent-perturbation-theory) showed how its failure
+   shrink, and the lesson [Time-Independent Perturbation Theory](/lessons/quantum-mechanics/approximation-methods/time-independent-perturbation-theory) showed how its failure
    sets in: as $\lambda$ grows, the second-order term goes from
    negligible to about a third of the first by $\lambda=0.1$. That requirement is structural, not a matter of care. Without a
    solvable $H_0$ and a small $H'$, the method has no starting

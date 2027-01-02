@@ -56,7 +56,7 @@ export const bb84MismatchedBasisProbability: NumericProblem = {
   },
   explanation: {
     correctIdea: "A mismatched basis always gives a uniformly random result (probability 1/2 on each outcome), regardless of which specific bit Alice encoded.",
-    whyCorrect: "This is the same mismatch mechanism the lesson derives for bit 1 ($Z/X$ and $X/Z$ combinations), just rerun independently for bit 0 by direct computation.",
+    whyCorrect: "$H$ turns $|0\\rangle$ into $|+\\rangle$, whose two amplitudes have the same size, so Bob reads 0 or 1 with probability $\\frac12$ each, as he does when Alice sends bit 1.",
     whyWrong: [
       "Answering 0 or 1 confuses this with the matching-basis case. Bob's basis here is X, and Alice encoded in Z.",
     ],

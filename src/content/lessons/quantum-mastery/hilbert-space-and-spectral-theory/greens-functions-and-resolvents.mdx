@@ -88,8 +88,9 @@ export const lorentzFrames = lorentzEpsValues.map((eps) => ({
 
 export const lessonMeta = {
   title: "Green's Functions and Resolvents",
+  searchTitle: "Green's Functions in Quantum Mechanics",
   description:
-    "One function of energy whose poles are the bound states and whose branch cut is the continuous spectrum.",
+    "As a function of energy, a Green's function has a pole at each bound state and a branch cut along the continuous spectrum. Two are derived.",
   course: "hilbert-space-and-spectral-theory",
   module: "greens-functions-and-resolvents",
   order: 4,
@@ -113,7 +114,8 @@ export const lessonMeta = {
 };
 
 <LessonHook>
-  Solving the Finite Well Numerically had to bisect, because
+  In the lesson [Solving the Finite Well Numerically](/lessons/quantum-mechanics/one-dimensional-systems/solving-the-finite-well-numerically)
+  we had to bisect, because
   $k\tan(ka)=\kappa$ has no closed-form solution. Yet every bound-state
   energy of *any* Hamiltonian, solvable or not, is encoded in one analytic
   function of a complex variable $E$, its
@@ -486,7 +488,7 @@ points) but never *where* the poles are.
    than a requirement: a family whose mass only tends to $\pi$ would still
    work, but not one whose mass has a different limit, or none.
 
-   Because a delta-sequence has to get two independent things right, and
+   A delta-sequence has to get two independent things right, and
    an exact mass settles one of them before the limit is ever taken. The
    family must concentrate, which the shrinking width does, *and* it must
    carry a fixed total weight, so that the limit has a definite

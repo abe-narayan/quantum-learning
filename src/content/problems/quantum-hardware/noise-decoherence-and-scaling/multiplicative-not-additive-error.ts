@@ -35,7 +35,7 @@ export const multiplicativeNotAdditiveError: MultipleChoiceProblem = {
   hints: [
     { text: "Overall success requires all N gates to succeed, not just one." },
     { text: "For independent events, the probability that all succeed is the product of their individual probabilities." },
-    { text: "$p \\times p \\times \\cdots \\times p$ ($N$ times) $= p^N$." },
+    { text: "Try $N = 2$: what is the chance both gates work? Test each option against it." },
   ],
   solution: {
     steps: [{ description: "Independent sequential successes multiply: $P(\\text{all } N \\text{ succeed}) = p^N$." }],

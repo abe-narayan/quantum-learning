@@ -64,6 +64,7 @@ export const sturmLiouvilleNumericalEnergies = convergenceQuantumNumbers.map((n)
 
 export const lessonMeta = {
   title: "Capstone: What Rigor Buys You",
+  searchTitle: "Rigor in Quantum Mechanics: When It Matters",
   description:
     "Four shortcuts from the earlier courses, checked against the theorems, and one case where a shortcut fails.",
   course: "hilbert-space-and-spectral-theory",
@@ -110,8 +111,10 @@ there is one place where they come apart.
 
 ### 1. "Check $\hat p=\hat p^\dagger$ by integration by parts, done."
 
-Position and Momentum Operators did exactly this and stopped. Hilbert
-Spaces and Self-Adjointness showed the full statement needs
+The lesson [The Position and Momentum Operators](/lessons/quantum-mechanics/wave-mechanics/the-position-and-momentum-operators)
+did exactly this and stopped. The lesson
+[Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness)
+showed the full statement needs
 $D(\hat p)=D(\hat p^\dagger)$, not just the boundary-term calculation,
 and then *derived*, via the Fourier-transform equivalence to a
 self-adjoint multiplication operator, that this stronger condition
@@ -123,8 +126,10 @@ half-line worked example showed.
 
 ### 2. "Write $A=\sum_i\lambda_iP_i$ and move on."
 
-Spectral Decomposition and Degeneracy stated this as *the* spectral
-decomposition. The Spectral Theorem for Unbounded Operators showed it's
+The lesson [Spectral Decomposition and Degeneracy](/lessons/quantum-mechanics/operators-observables-measurement/spectral-decomposition-and-degeneracy)
+stated this as *the* spectral decomposition. The lesson
+[The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)
+showed it's
 one special case (a staircase-measure projection-valued measure) of a
 strictly more general theorem that also has to cover $\hat x$'s
 continuous spectrum. The discrete formula was never wrong for a discrete
@@ -134,8 +139,10 @@ full in [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/
 
 ### 3. "Use $|p\rangle$ like any other ket: expand in it, integrate over it."
 
-Momentum Space and the Fourier Transform did this freely, and Continuous
-Spectra and Rigged Hilbert Space showed $|p\rangle\notin L^2(\mathbb R)$
+The lesson [Momentum Space and the Fourier Transform](/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform)
+did this freely, and the lesson
+[Continuous Spectra and Rigged Hilbert Space](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/continuous-spectra-and-rigged-hilbert-space)
+showed $|p\rangle\notin L^2(\mathbb R)$
 outright, yet every manipulation built on it was still valid, because
 the Gelfand triple $\Phi\subset\mathcal H\subset\Phi'$ makes $|p\rangle$
 a fully legitimate object of a different, precisely-defined kind. Using
@@ -147,12 +154,15 @@ calculation ever needed.
 ### 4. "Match $\psi,\psi'$ at the boundary, solve, done."
 
 The Finite Square Well and every other solved potential matched boundary
-conditions and moved directly to the answer. Sturm-Liouville Theory
+conditions and moved directly to the answer. The lesson
+[Sturm-Liouville Theory](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory)
 showed why that works for each of these potentials: every one of them is
 the same self-adjoint boundary-value structure underneath (Lagrange's
 identity's boundary term vanishing), which forces real eigenvalues and
 orthogonal eigenfunctions *before* any algebra specific to the potential
-is done. Green's Functions and Resolvents showed the
+is done. The lesson
+[Green's Functions and Resolvents](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/greens-functions-and-resolvents)
+showed the
 same domain choice is what places the resolvent's poles at the physical
 bound-state energies.
 
@@ -186,8 +196,9 @@ question.
 
 ## The exception: momentum on a half-line
 
-This agreement is not a theorem that always holds. Hilbert Spaces and
-Self-Adjointness's half-line momentum operator is the counterexample.
+This agreement is not a theorem that always holds. The half-line momentum operator of
+[Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness)
+is the counterexample.
 A particle confined to a half-line
 by a hard wall has *no* self-adjoint momentum operator at all, for any
 domain choice: deficiency indices $(1,0)$, unequal, no self-adjoint
@@ -212,7 +223,7 @@ $e^{-x}$ and $e^{x}$ is square-integrable:
 ## The infinite-well spectrum computed four ways
 
 The infinite well's ladder $E_n=n^2\pi^2/8a^2$ (natural units, $a=1$)
-can be reached four ways: directly
+can be checked four ways: directly
 solving $-y''=2Ey$ (Wave Mechanics, before this course began), as the
 discrete case of the spectral theorem's staircase PVM ([The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators)), as the
 pole locations of a resolvent derived from a completely different jump
@@ -220,20 +231,22 @@ condition ([Green's Functions and Resolvents](/lessons/quantum-mastery/hilbert-s
 $p=w=1,q=0$ ([Sturm-Liouville Theory](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/sturm-liouville-theory)). In the table below, the four columns are
 the closed formula; a literal $\sum_iE_iP_i$ built from projectors and read
 out as an expectation value; a resolvent pole found by bisecting the jump
-condition $\sin(2ka)=0$, without looking the answer up; and a
+condition $\sin(2ka)=0$ on a window around each expected root; and a
 Sturm-Liouville Rayleigh quotient computed from the well's eigenstates on a
 2048-point grid with a Fourier-space kinetic energy, which never touches
-the closed formula.
+the closed formula. The second column is a consistency check, not a
+derivation: the spectral theorem does not say what the energies are, so the
+closed-form values go into $\sum_iE_iP_i$ and are read back.
 
 <PredictBeforeReveal
-  question="Three of these four derivations (closed form, spectral-theorem sum, resolvent pole) are provably the same algebraic statement in disguise. The fourth (Sturm-Liouville) is a numerical measurement: the energy of the known sine eigenstates sampled on a grid, with the kinetic term taken by FFT, never using the $n^2\pi^2/8a^2$ formula. How closely do you expect that fourth one to match?"
+  question="Three of these four columns (closed form, spectral-theorem sum, resolvent pole) are not independent of one another. The fourth (Sturm-Liouville) is a numerical measurement: the energy of the known sine eigenstates sampled on a grid, with the kinetic term taken by FFT, never using the $n^2\pi^2/8a^2$ formula. How closely do you expect that fourth one to match?"
   options={[
     { label: "Machine precision, same as the other three", value: "machine" },
     { label: "Close, but short of it, with a small residual left by the grid", value: "percent" },
     { label: "Not close at all, since it's a different calculation", value: "off" },
   ]}
   correctValue="percent"
-  explanation="The table below shows the first three columns agreeing to all six displayed digits, because they are the same statement proved three ways. The Sturm-Liouville column is a numerical measurement on a discretized grid, so it lands close but not identical: high by 0.0369%, which is a discretization residual that shrinks with finer resolution, not a disagreement."
+  explanation="The table below shows the first three columns agreeing to all six displayed digits, because they are not independent: one is the formula, one reads it back, and one solves the equation it comes from. The Sturm-Liouville column is a numerical measurement on a discretized grid, so it lands close but not identical: high by 0.0369%, which is a discretization residual that shrinks with finer resolution, not a disagreement."
 />
 
 | $n$ | Direct, $-y''=2Ey$ | Spectral theorem, $\sum_iE_iP_i$ | Resolvent pole, $\sin 2ka=0$ | Sturm-Liouville, numerical |
@@ -245,11 +258,9 @@ the closed formula.
 
 <Callout type="note">
 The first three columns agree to machine precision, identical out to all six
-displayed decimal places, because they are, underneath, the same
-algebraic statement proved three different ways: the spectral theorem says
-the discrete sum over projectors *is* the closed form once $E(\lambda)$
-is a staircase, and the resolvent's pole condition $\sin(2ka)=0$ reduces
-to exactly the same $k=n\pi/2a$. The last column is the only independent
+displayed decimal places, because they are not independent:
+the second puts the closed-form energies into a sum over projectors and reads
+them back, and the third solves $\sin(2ka)=0$, whose roots are $k=n\pi/2a$. The last column is the only independent
 *numerical* check, an FFT-based kinetic-energy expectation
 on a discretized grid that never touches the $n^2\pi^2/8a^2$ formula.
 It lands high, by $0.0369\%$, at *every* one of the four levels, the same figure to four
@@ -300,10 +311,10 @@ calculation breaks.
    measure be a staircase, which is to say the spectrum is purely
    discrete. Two smaller hypotheses ride along and that lesson names them
    both: $\sum_iP_i=I$ can hold only in the strong sense once there are
-   infinitely many eigenvalues, and the $\lambda_i$ must have no finite
-   accumulation point for the integral to reduce to an elementary sum
-   over jumps. Hydrogen's bound states violate the second, accumulating
-   at $E=0$.
+   infinitely many eigenvalues, and the lesson also assumes the $\lambda_i$
+   have no finite accumulation point, which keeps the sum over jumps
+   elementary. Hydrogen breaks both: its bound energies accumulate at $E=0$,
+   and its bound states alone do not add up to $I$.
 
    Shortcut 3, "use $|p\rangle$ like any other ket": **Continuous Spectra
    and Rigged Hilbert Space**. The condition is that $|p\rangle$ be read
@@ -463,6 +474,6 @@ calculation breaks.
 - Assuming that the states found by boundary matching form a complete
   basis can fail outright. Hydrogen's bound states are orthogonal and are
   not a basis, because the scattering continuum is missing from them.
-- The infinite well's spectrum, reached four ways across this course,
-  agrees: three derivations to machine precision, and the grid-based
+- The infinite well's spectrum, checked four ways across this course,
+  agrees: three columns to machine precision, and the grid-based
   fourth to about 0.037%.

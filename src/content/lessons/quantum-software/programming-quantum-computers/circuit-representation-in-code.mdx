@@ -11,6 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Circuit Representation in Code",
+  searchTitle: "How a Quantum Circuit Is Stored in Code",
   description:
     "Why software stores a circuit as a list of instructions before it runs anything.",
   course: "programming-quantum-computers",
@@ -42,19 +43,9 @@ immediate matrix applications is welded to whatever machine ran it. A circuit
 written as an instruction list can be re-aimed at a different backend without
 rewriting a line of it.
 
-<ExternalFigure
-  src="/images/photos/full-wafer-of-intel-quantum-computers.webp"
-  width={1280}
-  height={895}
-  alt="A round silicon wafer covered in a grid of identical chip patterns that reflect the light in bands of color"
-  caption="A wafer of Intel quantum processor chips before they are cut apart. Each chip will have its own qubit frequencies and calibration, so a circuit kept as a list of instructions can be translated for whichever chip runs it."
-  title="Full wafer of Intel quantum computers"
-  credit="Steve Jurvetson, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Full_wafer_of_Intel_quantum_computers.jpg"
-  license="CC BY 2.0"
-  licenseUrl="https://creativecommons.org/licenses/by/2.0/"
-  changes="resized"
-/>
+Chips differ too: each has its own qubit frequencies and calibration, and a
+circuit kept as a list of instructions can be translated for whichever chip
+runs it.
 
 ## Building a circuit and running it
 

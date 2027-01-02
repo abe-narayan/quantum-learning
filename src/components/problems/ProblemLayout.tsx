@@ -6,11 +6,13 @@ import { CopyLink } from "@/components/lessons/SectionLink";
 import { ReportLink } from "@/components/report/ReportLink";
 import { accountsEnabled, emailEnabled } from "@/lib/accounts/config";
 import { getCourse } from "@/lib/content/curriculum";
+import { curlQuotes } from "@/lib/mdx/remarkCurlyQuotes.mjs";
 import { DIFFICULTY_LABEL, type LessonMetaWithSlug } from "@/lib/content/types";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { PROBLEM_TO_DIFFICULTY, type Problem, type ProblemMeta } from "@/lib/problems/types";
 import { MathHtml } from "@/lib/math/MathHtml";
 import { cn } from "@/lib/utils";
+import { ProblemFigure } from "./ProblemFigure";
 import { ProblemPager } from "./ProblemPager";
 import { ProblemRail, type ProblemLink } from "./ProblemRail";
 import { RenderedMathText, RenderedScrollableMathText } from "./RenderedMathText";
@@ -49,7 +51,7 @@ export function ProblemLayout({
     .filter((entry) => entry !== lesson)
     .flatMap((entry) => lessonBySlug.get(entry) ?? []);
   const course = getCourse(problem.meta.course);
-  const { previous, next } = neighbors(slug, allLessons);
+  const { previous, next, nextLesson } = neighbors(slug, allLessons);
   const heading = linkTo(problem.meta);
 
   return (
@@ -131,10 +133,17 @@ export function ProblemLayout({
           )}
         </div>
 
+        {problem.figure ? <ProblemFigure name={problem.figure} /> : null}
+
         {children}
 
         {accountsEnabled() ? <AccountPopup key={`account-${slug}`} page="problem" emails={emailEnabled()} /> : null}
-        <ProblemPager slug={slug} previous={previous && linkTo(previous)} next={next && linkTo(next)} />
+        <ProblemPager
+          slug={slug}
+          previous={previous && linkTo(previous)}
+          next={next && linkTo(next)}
+          nextLesson={nextLesson && { slug: nextLesson.slug, title: curlQuotes(nextLesson.title) }}
+        />
 
         <div key={slug} className="mt-3 flex flex-wrap items-center gap-x-4 print:hidden">
           {/* One flex item: the button and its status line. */}

@@ -13,8 +13,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "What Is a Qubit?",
+  searchTitle: "What Is a Qubit? Formula and Notation",
   description:
-    "Why quantum computers need a new unit of information, and what a qubit is mathematically.",
+    "A qubit is the quantum version of a bit. It can combine 0 and 1 until measured, and its state is written $\\alpha|0\\rangle+\\beta|1\\rangle$.",
   course: "qubits-and-quantum-states",
   module: "what-is-a-qubit",
   order: 1,
@@ -88,10 +89,18 @@ since has touched the vertical axis.
 A two-outcome system with no fixed answer in storage needs a unit of
 information that a bit can't supply, and that unit is the **qubit**.
 
-Silver atoms aren't the only qubits. Today they're also superconducting circuits
-etched onto chips, trapped ions and more (the
-[Physical Qubit Platforms](/courses/physical-qubit-platforms) course covers each
-in turn). The same mathematics describes all of them.
+Silver atoms aren't the only qubits. Today qubits are built in several other ways
+(the [Physical Qubit Platforms](/courses/physical-qubit-platforms) course covers
+each in turn). The same mathematics describes all of them.
+
+What a qubit looks like depends on what it is made of. A superconducting qubit
+such as the transmon is a metal circuit on a chip, often hundreds of micrometers
+across. A trapped-ion qubit is a single charged atom held in a vacuum. A spin
+qubit can be one electron, with its own tiny compass needle, in a patch of
+semiconductor tens of nanometers across. The ball that is often drawn for a
+qubit, the Bloch sphere further down, is a map of the qubit's possible states
+and not a picture of the object.
+
 
 ## Is a qubit like a spinning coin?
 
@@ -157,8 +166,8 @@ for the whole beam.
 
 Below is one qubit, $\alpha|0\rangle + \beta|1\rangle$. You set $\alpha$,
 normalization sets $\beta$, and each measurement draws an outcome with the
-Born-rule probabilities and leaves the qubit in that ket. The next measurement
-starts from a fresh copy of the same superposition.
+Born-rule probabilities and leaves the qubit in $|0\rangle$ or $|1\rangle$,
+matching the outcome. The next measurement starts from a fresh copy of the same superposition.
 
 Measure ten times with $\alpha$ near 0.71. An even split, five and five, is the
 likeliest result, but it comes up only about one time in four. With $\alpha$ at
@@ -294,7 +303,7 @@ others later on.
    $\left(\tfrac12, \tfrac{\sqrt3}{2}i\right)$ are equally correct answers to
    this question. They are different states, they just happen to be
    indistinguishable by this one measurement. The lesson on
-   [Global and Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase)
+   [Global Phase vs. Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase)
    shows which part of that leftover freedom is physical.
 
    The common wrong answer is $\alpha = 0.25$: reading "25%" straight into the

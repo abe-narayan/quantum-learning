@@ -36,6 +36,7 @@ export const hadamardUnitarityCheck = hadamardDagger.mul(HADAMARD);
 
 export const lessonMeta = {
   title: "From Postulates to Quantum Computing",
+  searchTitle: "Qubits and Gates from the Quantum Postulates",
   description:
     "How states, observables and time evolution become qubits, measurements and gates.",
   course: "classical-to-quantum",
@@ -53,7 +54,7 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="The same physics, in two dimensions">
-Apply a Hadamard gate, the first gate any quantum computing course introduces, to a qubit in $|0\rangle$ and you get $(|0\rangle+|1\rangle)/\sqrt2$. No physics beyond the four postulates goes into that step, because a qubit is the smallest Hilbert space where anything interesting can happen.
+Apply a Hadamard gate, the first gate any quantum computing course introduces, to a qubit in $|0\rangle$ and you get $(|0\rangle+|1\rangle)/\sqrt2$. No physics beyond the four postulates goes into that step. A qubit's states live in $\mathbb{C}^2$, the smallest Hilbert space where anything interesting can happen.
 </LessonHook>
 
 ## How does a qubit fit the four postulates?
@@ -83,7 +84,7 @@ the only property Postulate 4 ever demanded of time evolution.
 
 ## The postulates, rewritten for a qubit
 
-| This course's postulate | Quantum Computing's version |
+| From this course | In quantum computing |
 |---|---|
 | State = unit vector in $\mathbb{C}^n$, up to phase | Qubit state $\alpha\lvert0\rangle+\beta\lvert1\rangle$, $\lvert\alpha\rvert^2+\lvert\beta\rvert^2=1$ |
 | Observable = Hermitian operator | The computational-basis measurement (a projective measurement in the $\{\lvert0\rangle,\lvert1\rangle\}$ basis) |
@@ -162,7 +163,7 @@ equator with a Hadamard, then apply a Z-axis rotation in place of the phase
 gate, and the $\varphi$-dependence that moved the bars above shows up as the
 vector turning.
 
-<InteractiveSection title="A Hadamard, then a Z rotation" description="Prepare $|0\rangle$ and apply a Hadamard gate to reach $|+\rangle$ on the equator. Then apply a Z-axis rotation gate to play the role of the phase gate in the bar chart above, and watch the Bloch vector sweep around the equator by the same angle $\varphi$ that moved the bars above.">
+<InteractiveSection title="A Hadamard, then a Z rotation" description="Prepare $|0\rangle$ and press $H$ to reach $|+\rangle$ on the equator. Then set “Turn about” to z and press Apply: each press adds the angle on the slider to $\varphi$, the phase that moved the bars above.">
   <LazyBlochSphereExplorer />
 </InteractiveSection>
 

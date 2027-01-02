@@ -17,8 +17,9 @@ export const uncertaintyBoxFrames = Array.from({ length: 21 }, (_, i) => {
 
 export const lessonMeta = {
   title: "Position and Momentum",
+  searchTitle: "Position and Momentum Commutator",
   description:
-    "The commutator [x, p] = iħ, the Heisenberg uncertainty bound, and the oscillator's ladder operators.",
+    "The commutator [x, p] = iħ, the Heisenberg uncertainty bound it gives, and x and p written in terms of the oscillator's ladder operators.",
   course: "classical-to-quantum",
   module: "position-and-momentum",
   order: 1,
@@ -148,6 +149,58 @@ with nothing extra. Make it narrower in position and its momentum
 distribution gets wider by the same factor.
 
 <GaussianSpreads />
+
+### The commutator of $x$ and $p^2$
+
+Kinetic energy is $\hat p^2/2m$, so calculations with it need
+$[\hat x,\hat p^2]$. That follows from $[\hat x,\hat p]=i\hbar$ and a rule that
+holds for any three operators. Subtract $BAC$ and add it back:
+
+$$
+\begin{aligned}
+[A,BC] &= ABC - BCA \\
+&= (AB-BA)\,C + B\,(AC-CA) \\
+&= [A,B]\,C + B\,[A,C]
+\end{aligned}
+$$
+
+Take $A=\hat x$ and $B=C=\hat p$:
+
+$$
+\begin{aligned}
+[\hat x,\hat p^2] &= [\hat x,\hat p]\,\hat p + \hat p\,[\hat x,\hat p] \\
+&= 2i\hbar\,\hat p
+\end{aligned}
+$$
+
+The same step gives every higher power. Suppose that
+$[\hat x,\hat p^n]=i\hbar\,n\,\hat p^{n-1}$, which is true for $n=1$. Apply the
+rule with $B=\hat p^n$ and $C=\hat p$:
+
+$$
+\begin{aligned}
+[\hat x,\hat p^{n+1}] &= [\hat x,\hat p^n]\,\hat p + \hat p^n\,[\hat x,\hat p] \\
+&= i\hbar\,n\,\hat p^{n} + i\hbar\,\hat p^{n} \\
+&= i\hbar\,(n+1)\,\hat p^{n}
+\end{aligned}
+$$
+
+That is the same formula with $n+1$ in place of $n$, so by induction it holds
+for every whole number $n\ge1$:
+
+$$
+[\hat x,\hat p^n] = i\hbar\,n\,\hat p^{n-1}
+$$
+
+This is the power rule for derivatives with $i\hbar$ in front. The commutator is
+linear, so $[\hat x,f(\hat p)]=i\hbar\,f'(\hat p)$ for any polynomial $f$: taking
+the commutator with $\hat x$ acts like $i\hbar\,d/dp$. That is also the form
+$\hat x$ takes in
+[momentum space](/lessons/quantum-mechanics/wave-mechanics/momentum-space-and-the-fourier-transform).
+In [Wave Packet Dynamics and Dispersion](/lessons/quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion),
+the case $n=2$ gives the velocity of a packet's average position,
+$\langle p\rangle/m$.
+
 
 ### Connecting to the harmonic oscillator
 
@@ -483,8 +536,8 @@ no need for a separate argument specific to position and momentum.
 <ChallengePrompt prompt="Confine a particle to a proton-sized region, Δx ≈ 10⁻¹⁵ m, five orders of magnitude tighter than the worked example's atomic 10⁻¹⁰ m. What is the minimum Δp, and how many orders of magnitude larger is it than the worked example's answer?">
   Same formula, $\Delta p_{\min}=\hbar/(2\Delta x)$, with a different
   $\Delta x$. Compare the exponents rather than the mantissas, then ask
-  what kinetic energy that momentum implies for an electron and whether
-  a nucleus could hold onto it.
+  what energy that momentum implies for an electron (this momentum is too
+  large for $p^2/2m$, so use $E\approx pc$) and whether a nucleus could hold onto it.
 </ChallengePrompt>
 
 <PracticeLinks problems={practiceProblems} />

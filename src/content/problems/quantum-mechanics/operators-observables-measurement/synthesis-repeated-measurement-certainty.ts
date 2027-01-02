@@ -3,7 +3,7 @@ import type { NumericProblem } from "@/lib/problems/types";
 export const synthesisRepeatedMeasurementCertainty: NumericProblem = {
   meta: {
     slug: "synthesis-repeated-measurement-certainty",
-    title: "Synthesis: Repeating the Same Measurement",
+    title: "Repeating the Same Measurement",
     course: "operators-observables-measurement",
     lesson: "quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge",
     difficulty: "intermediate",
@@ -21,8 +21,9 @@ export const synthesisRepeatedMeasurementCertainty: NumericProblem = {
     type: "numeric",
     value: 1,
     tolerance: 0.001,
-    incorrectFeedback: "The post-measurement state already lies entirely within the $a_i$ eigenspace. Use idempotence ($P_i^2 = P_i$) to see what a second measurement of $P_i$ must give.",
+    incorrectFeedback: "The post-measurement state already lies entirely within the eigenvalue-1 eigenspace. Its projector $P_1$ obeys $P_1^2=P_1$; use that to see what a second measurement must give.",
     nearMisses: [
+      { value: 2 / 3, tolerance: 0.005, feedback: "2/3 is the chance of outcome 1 on the state you started with. After the first result the state is $(|0\\rangle+|1\\rangle)/\\sqrt2$, which lies entirely in the eigenvalue-1 subspace." },
       { value: 0.5, feedback: "A half would describe a measurement of an incompatible observable. Repeating the same measurement projects a state that is already inside the eigenspace, so nothing changes." },
     ],
   },
@@ -32,8 +33,8 @@ export const synthesisRepeatedMeasurementCertainty: NumericProblem = {
   ],
   solution: {
     steps: [
-      { description: "The post-measurement state $|\\psi'\\rangle$ satisfies $P_i|\\psi'\\rangle=|\\psi'\\rangle$ (it's already entirely within the eigenspace)." },
-      { description: "$P(a_i\\text{ again}) = \\langle\\psi'|P_i|\\psi'\\rangle = \\langle\\psi'|\\psi'\\rangle = 1$." },
+      { description: "The post-measurement state $|\\psi'\\rangle$ satisfies $P_1|\\psi'\\rangle=|\\psi'\\rangle$, where $P_1$ projects onto the eigenvalue-1 eigenspace." },
+      { description: "$P(1\\text{ again}) = \\langle\\psi'|P_1|\\psi'\\rangle = \\langle\\psi'|\\psi'\\rangle = 1$." },
     ],
     finalAnswer: "$1$ (certainty)",
   },

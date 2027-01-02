@@ -14,7 +14,7 @@ export const whyTheMaslovHalfMatters: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "If the quantization condition were mistakenly used as ∫$p$ $dx = n\\pi\\hbar$ (dropping the +1/2), what would happen to the predicted harmonic-oscillator ground-state energy $(n = 0)$?",
+    prompt: "If the quantization condition were mistakenly used as $\\int p\\,dx = n\\pi\\hbar$ (dropping the +1/2), what would happen to the predicted harmonic-oscillator ground-state energy $(n = 0)$?",
     options: [
       { id: "a", text: "It would predict $E = 0$ for the ground state, instead of the correct $E = 0.5\\hbar\\omega$" },
       { id: "b", text: "Nothing would change, since the +1/2 only matters for large n" },
@@ -27,18 +27,18 @@ export const whyTheMaslovHalfMatters: MultipleChoiceProblem = {
     correctOptionId: "a",
     optionFeedback: {
       b: "The +1/2 shifts every predicted level by the same fixed amount, including (very visibly) the $n = 0$ ground state.",
-      c: "∫$p$ $dx = 0$ has the trivial solution of zero turning-point separation, that is $E=V_{\\min}=0$ in this potential's units. Not negative, but wrong: it misses the zero-point energy.",
+      c: "$\\int p\\,dx = 0$ has the trivial solution of zero turning-point separation, that is $E=V_{\\min}=0$ in this potential's units. Not negative, but wrong: it misses the zero-point energy.",
       d: "The action integral is still perfectly well-defined; only the target value on the right-hand side of the quantization condition changes.",
     },
-    defaultIncorrectFeedback: "Setting $n = 0$ in ∫$p$ $dx = n\\pi\\hbar$ requires the action integral to be exactly 0, which happens only at $E = 0$, the bottom of the potential. That misses the zero-point energy entirely.",
+    defaultIncorrectFeedback: "Setting $n = 0$ in $\\int p\\,dx = n\\pi\\hbar$ requires the action integral to be exactly 0, which happens only at $E = 0$, the bottom of the potential. That misses the zero-point energy entirely.",
   },
   hints: [
     { text: "Substitute $n = 0$ into the modified condition and read off what it demands of the action integral." },
-    { text: "The action integral ∫p dx runs between the two classical turning points. Ask what energy makes it vanish." },
+    { text: "The action integral $\\int p\\,dx$ runs between the two classical turning points. Ask what energy makes it vanish." },
     { text: "Turning points coincide at the bottom of the well, so compare the energy that forces against the oscillator's true ground state." },
   ],
   solution: {
-    steps: [{ description: "Setting $n = 0$ in ∫$p$ $dx = n\\pi\\hbar$ demands ∫$p$ $dx = 0$. The integral runs between the classical turning points, and it vanishes only when they coincide, which happens at the bottom of the well. So the modified condition predicts $E = 0$, missing the oscillator's zero-point energy of $0.5\\hbar\\omega$." }],
+    steps: [{ description: "Setting $n = 0$ in $\\int p\\,dx = n\\pi\\hbar$ demands $\\int p\\,dx = 0$. The integral runs between the classical turning points, and it vanishes only when they coincide, which happens at the bottom of the well. So the modified condition predicts $E = 0$, missing the oscillator's zero-point energy of $0.5\\hbar\\omega$." }],
     finalAnswer: "It would predict $E = 0$ for the ground state, missing the oscillator's zero-point energy of $0.5\\hbar\\omega$.",
   },
   explanation: {

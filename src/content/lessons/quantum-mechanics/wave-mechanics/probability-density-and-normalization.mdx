@@ -9,8 +9,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Probability Density and Normalization",
+  searchTitle: "Probability Density in Quantum Mechanics",
   description:
-    "What it means for |ψ|² to be a density, and why the total stays 1 as time passes.",
+    "The probability density |ψ(x)|², integrated over a region, is the chance of finding the particle there. Normalization, with an example.",
   course: "wave-mechanics",
   module: "probability-density-and-normalization",
   order: 1,
@@ -33,8 +34,8 @@ shape of the probability density $|\psi(x)|^2$.
 </LessonHook>
 
 You impose normalization, $\int|\psi|^2dx=1$, once, at $t=0$, and after that
-the dynamics keep the total probability at 1 on their own. What Is a
-Wavefunction? derived the condition from a continuum limit.
+the dynamics keep the total probability at 1 on their own. The
+condition itself came from a continuum limit, in the lesson [What Is a Wavefunction?](/lessons/quantum-mechanics/wave-mechanics/what-is-a-wavefunction).
 
 ## Probability density
 
@@ -296,9 +297,9 @@ handling (see Free-Particle Wave Packets).
    means the model is behaving as designed.
 
    What the number does *not* tell you is how accurate the run was. It can go
-   the other way too, as Numerically Evolving Quantum States shows: a method
-   can hold the norm at exactly $1.0000$ while getting the energy
-   wrong by a factor of thirty. Norm conservation and accuracy are separate
+   the other way too, as the lesson [Numerically Evolving Quantum States](/lessons/quantum-mechanics/wave-mechanics/numerically-evolving-quantum-states) shows: a method
+   can hold the norm at exactly $1.0000$ while its energy comes out
+   hundreds of times too large. Norm conservation and accuracy are separate
    guarantees, so $0.998$ is evidence of one specific defect, and $1.0000$
    is evidence of the absence of that one specific defect and nothing more.
 

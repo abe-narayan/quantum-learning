@@ -112,7 +112,9 @@ describe("nav labels name their destinations", () => {
 
   // The one decided exception: the nav word is "Learn" and the page is headed
   // "Courses". Both sides are pinned, so renaming either one alone still fails.
-  const DECIDED: Record<string, [label: string, title: string]> = { "/learn": ["Learn", "Courses"] };
+  const DECIDED: Record<string, [label: string, title: string]> = {
+    "/learn": ["Learn", "Quantum Mechanics and Computing Courses"],
+  };
 
   it("matches each label against the title of the page it opens", () => {
     // The failure this catches is "Map": the label was a truncation of the

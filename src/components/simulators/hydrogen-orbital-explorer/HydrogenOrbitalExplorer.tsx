@@ -229,7 +229,7 @@ export function HydrogenOrbitalExplorer({ initialOrbitalId = "2pz" }: { initialO
       }
       action={{
         // Short enough to keep the strip on one row at 320px.
-        label: lit === null ? "Light one shell" : "Show all",
+        label: lit === null ? "Show one shell" : "Show all",
         onClick: () => setLit(lit === null ? radius : null),
       }}
       onReset={() => {

@@ -21,12 +21,12 @@ export const bohrRadiusAgreementMeaning: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["most probable", "single most likely", "the peak", "peak of", "peaks at", "peak value", "argmax", "maximum of", "maximizes", "maximises", "where the density is largest", "most likely", "the mode", "highest probability", "largest probability"],
+        phrases: ["likeliest", "most probable", "single most likely", "the peak", "peak of", "peaks at", "peak value", "argmax", "maximum of", "maximizes", "maximises", "where the density is largest", "most likely", "the mode", "highest probability", "largest probability", "most likley", "most often", "probability is highest"],
         missingFeedback:
           "Say precisely what quantity the function returns. It is one number extracted from a whole curve, so say which number.",
       },
       {
-        phrases: ["does not mean", "no fixed orbit", "distribution", "any radius", "nonzero probability", "not a fixed orbit", "not a trajectory", "not an orbit", "spread out", "probability cloud"],
+        phrases: ["does not mean", "no fixed orbit", "distribution", "any radius", "nonzero probability", "not a fixed orbit", "not a trajectory", "not an orbit", "spread out", "probability cloud", "closer or farther", "all distances", "other radii too", "other radii are possible", "other radii happen", "smeared", "no orbit", "no fixed path", "not the only", "can be anywhere", "could be anywhere", "can be anything", "other distances", "is a cloud"],
         missingFeedback:
           "You have said what the number is. Now answer the question that was actually asked: say what the result does not license, and what the electron's radial position is really described by.",
       },
@@ -52,7 +52,7 @@ export const bohrRadiusAgreementMeaning: ConceptualProblem = {
     finalAnswer: "$r = 1$ is the peak of a continuous probability distribution over all $r$, not a fixed orbit. The Bohr-model agreement is a shared length scale, not a vindication of classical orbits.",
   },
   explanation: {
-    correctIdea: "This distinguishes a checkable numerical fact (the location of a distribution's peak) from an interpretive overreach (concluding the electron 'orbits' there).",
+    correctIdea: "$r = 1$ is the most probable radius, the peak of a continuous distribution. The electron can be found at any radius, so this does not mean there is a fixed orbit.",
     whyCorrect: "An argmax locates a distribution's peak and says nothing about its width. Here the distribution has substantial weight on both sides of the peak, which is exactly what a fixed-radius orbit would forbid.",
     whyWrong: ["Concluding the Bohr model was 'basically right' ignores that quantum mechanics gives a full probability distribution, with the Bohr radius being only its single most likely value, not its only possible value."],
   },

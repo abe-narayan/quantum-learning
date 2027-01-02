@@ -45,7 +45,7 @@ export const jRaisingOperatorTopState: NumericProblem = {
     finalAnswer: "0",
   },
   explanation: {
-    correctIdea: "This is a direct consequence of the boundedness derivation, not a separate assumption.",
+    correctIdea: "At the top rung, $m = j = 3/2$, the coefficient $\\hbar\\sqrt{j(j+1)-m(m+1)}$ is zero, so $J_+$ gives the zero vector: there is no state with $m = 5/2$.",
     whyCorrect: "Building J+ as a matrix from the standard matrix-element formula and applying it to the top rung gives the zero vector, matching the derivation.",
     whyWrong: ["A nonzero answer would mean the raising operator could push m past its theoretical bound, contradicting the derivation."],
   },

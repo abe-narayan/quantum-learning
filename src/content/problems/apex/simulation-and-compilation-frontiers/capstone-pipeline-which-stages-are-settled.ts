@@ -23,32 +23,41 @@ export const capstonePipelineWhichStagesAreSettled: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["classical simulability", "t-count", "synthesis", "routing", "compilation", "swap overhead", "engineering practice", "solved", "routine", "toolchain", "transpiler"],
+        phrases: ["classical simulability", "simulability check", "classical check", "t-count", "t counting", "t gate", "synthesis", "routing", "compilation", "swap overhead", "engineering practice", "solved", "routine", "toolchain", "transpiler", "first three", "first 3", "stages 1", "up to the resource estimate"],
         missingFeedback:
           "Name the stages that already have automated tool support today. The answer has to separate them from the one that does not.",
       },
       {
-        phrases: ["decoder", "physical error rate", "code choice", "architecture", "qldpc", "still evolving", "moving target", "assumption", "not settled yet"],
-        missingFeedback:
-          "Naming the settled stages is half the answer. The other half is what remains uncertain in the last stage, in terms of the specific quantities that are still moving.",
-      },
-      {
         phrases: [
           "input",
-          "not the method",
-          "method itself",
-          "methodology",
-          "method is solid",
-          "method is sound",
-          "structure is solid",
-          "structure of the method",
-          "four-step",
-          "four step",
+          "numbers you put in",
           "numbers it is fed",
           "numbers fed into",
+          "values it is given",
+          "not the method",
+          "not the four step",
+          "not the 4 step",
+          "not the steps",
+          "method is fine",
+          "method is solid",
+          "method is sound",
+          "formulas are fine",
+          "recipe is solid",
+          "not because the calculation",
+          "decoder",
+          "code choice",
+          "which code",
+          "architecture",
+          "qldpc",
+          "still evolving",
+          "moving target",
+          "assumption",
+          "guesses about",
+          "unknown values",
+          "hardware parameters",
         ],
         missingFeedback:
-          "The soft spot is inside Stage 4, and the question is where in it. The recipe there is as settled as the three stages before it; what moves is the values it is handed, and there are three of those worth naming.",
+          "Naming the settled stages is half the answer. The soft spot is in Stage 4: say whether what moves there is the recipe or the values it is handed.",
       },
     ],
     incorrectFeedback:
@@ -69,7 +78,7 @@ export const capstonePipelineWhichStagesAreSettled: ConceptualProblem = {
     steps: [
       { description: "Stage 1 (checking the two named classical-simulability criteria, Gottesman-Knill and bounded bond dimension) and Stage 2 (T-count via Clifford+T synthesis) are deterministic computations: given a circuit, there is no open question about how to evaluate those criteria or count T gates after synthesis. Escaping both criteria is necessary for classical hardness, not sufficient." },
       { description: "Stage 3 (routing/SWAP overhead from a device's real connectivity graph) is likewise routine: real compiler toolchains (Qiskit's transpiler, tket, and others) perform exactly this optimization automatically today." },
-      { description: "Stage 4's four-step resource-estimation methodology (error budget via union bound, code distance from the threshold scaling law, magic-state factory sizing, total qubit sum) is equally solid as a structure. But the numbers it outputs are only as good as its inputs, and those inputs (the physical error rate a real device achieves, real-time decoder throughput and accuracy, and the choice of code/architecture family) are still active research questions whose answers are evolving as hardware and decoding algorithms mature." },
+      { description: "Stage 4's four-step resource-estimation methodology (error budget via union bound, code distance from the distance-scaling law, magic-state factory sizing, total qubit sum) is equally solid as a structure. But the numbers it outputs are only as good as its inputs, and those inputs (the physical error rate a real device achieves, real-time decoder throughput and accuracy, and the choice of code/architecture family) are still active research questions whose answers are evolving as hardware and decoding algorithms mature." },
     ],
     finalAnswer:
       "Stages 2 and 3 (T-count synthesis, routing overhead) are routine, already-automated engineering practice, and Stage 1 is a routine check against named simulability criteria, which cannot certify hardness. Stage 4's four-step method is equally solid as a structure, but its numeric inputs (achieved physical error rate, decoder performance, code/architecture choice) are still active research uncertainty. The uncertainty is in the inputs, not the method.",

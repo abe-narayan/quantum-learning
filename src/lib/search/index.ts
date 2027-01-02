@@ -71,7 +71,7 @@ const OTHER_PAGES = [
     description: "Teachers using the site with a class: links, printing, Google Classroom and what each course needs.",
   },
   { label: "Saved lessons", href: "/saved", description: "The lessons you saved for later and the notes you wrote on them." },
-  { label: "Changes", href: "/changes", description: "New courses, lessons and simulators, by date." },
+  { label: "Changes", href: "/changes", description: "New courses, lessons, simulators and corrections, by date." },
   { label: "Report a mistake", href: "/report", description: "Tell us about a mistake, a typo, something broken or something you could not use." },
   { label: "Privacy", href: "/privacy", description: "What StudyQuantum keeps about you, who else handles it and how to delete it." },
   { label: "Terms", href: "/terms", description: "The rules for using StudyQuantum, in plain words. It is free, and you can use the lessons if you give credit." },

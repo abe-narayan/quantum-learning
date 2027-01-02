@@ -21,12 +21,22 @@ export const whyGlobalPhaseToleranceCorrect: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["unobservable", "no measurement can detect", "cancels in probabilities"],
+        phrases: [
+          "unobservable", "not observable", "not observabel", "not measurable", "can not be measured",
+          "cannot be measured", "can not be observed", "cannot be observed", "cant be measured",
+          "cant be observed", "cant be detected", "cant tell", "isnt observable", "no effect",
+          "no measurement can detect", "no experiment", "can not tell", "can never detect", "cancels",
+          "cancel out", "identical measurement", "same measurement", "same probabilit",
+        ],
         missingFeedback:
           "Say why an overall phase makes no difference to anything measurable. That is the physics the tool is built on.",
       },
       {
-        phrases: ["same physical gate", "identical physical gate", "physically identical", "identical gate", "same gate", "correct decomposition"],
+        phrases: [
+          "same physical gate", "identical physical gate", "physically identical", "physically the same",
+          "physically one gate", "identical gate", "same gate", "same operation", "same thing",
+          "equivalent", "correct decomposition", "still correct",
+        ],
         missingFeedback:
           "Say what follows about two matrices that differ only by that factor, and therefore why the looser-looking check is actually the right one.",
       },
@@ -53,7 +63,7 @@ export const whyGlobalPhaseToleranceCorrect: ConceptualProblem = {
     finalAnswer: "Global phase is unobservable in any measurement, so two matrices differing only by phase implement the identical physical gate. Checking equality up to phase is the physically correct verification, not an approximation (as long as the gate is not later controlled, which turns its phase into a relative phase).",
   },
   explanation: {
-    correctIdea: "This connects a practical compilation-verification tool back to a foundational physics fact, global phase invariance, showing why the engineering choice is correct rather than merely convenient.",
+    correctIdea: "An overall phase changes no measurement probability, so a check of a decomposition should ignore it.",
     whyCorrect: "Probabilities come from $|\\text{amplitude}|^2$, where an overall $e^{i\\phi}$ cancels against its own conjugate. Two matrices differing only by that factor therefore agree on every outcome of every experiment, so tolerating it is the exact equivalence and demanding literal equality would reject correct work.",
     whyWrong: ["Treating phase tolerance as a looser or less strict check misunderstands that it is the more precise physical equivalence, excluding only unobservable differences."],
   },

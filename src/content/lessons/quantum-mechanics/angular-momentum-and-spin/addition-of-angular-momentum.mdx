@@ -25,8 +25,9 @@ export const totalJSquared = totalJx
 
 export const lessonMeta = {
   title: "Addition of Angular Momentum",
+  searchTitle: "Addition of Angular Momentum: Two Spins",
   description:
-    "How two spin-1/2 particles combine into a triplet and a singlet, which is a Bell state.",
+    "Two spin-1/2 particles can have total spin 1 or 0: three triplet states and one singlet. The singlet turns out to be a Bell state.",
   course: "angular-momentum-and-spin",
   module: "addition-of-angular-momentum",
   order: 1,
@@ -49,7 +50,7 @@ export const lessonMeta = {
 <LessonHook>
   Take two spin-1/2 particles and ask for the total spin of the pair.
   Depending on their state the answer is spin 1 or spin 0, and the spin-0
-  state is a Bell state that Quantum Gates & Circuits built with gates, for
+  state is a Bell state that the Quantum Gates & Circuits course built with gates, for
   a different reason.
 </LessonHook>
 
@@ -176,8 +177,9 @@ $|{\uparrow}\rangle\leftrightarrow|0\rangle$ and
 $|{\downarrow}\rangle\leftrightarrow|1\rangle$ they agree term for term.
 
 These are the same vector. The Bell states were reached by asking what a
-Hadamard and a CNOT do to $|00\rangle$; the singlet was reached by asking
-which two-spin states have zero total angular momentum. The two questions
+Hadamard and then a CNOT do to each of the four two-qubit basis states
+($|\Psi^-\rangle$ comes from $|11\rangle$); the singlet was reached by
+asking which two-spin states have zero total angular momentum. The two questions
 have no obvious relationship, yet they have the same answer.
 (The triplet's $m=0$ state, $|1,0\rangle$, is $|\Psi^+\rangle$ in the same
 way.)
@@ -304,12 +306,11 @@ names, and the $\vec J^{\,2}=0$ check above is performed on that vector.
 
    </details>
 
-2. Work out which of the four Bell states from Quantum Gates & Circuits
-   $|1,-1\rangle$ and $|0,0\rangle$ correspond to, if either does, and say
-   which Bell state the decomposition supplies in place of any that turns
-   out to be missing (Hint:
+2. Which of $|1,-1\rangle$ and $|0,0\rangle$ is one of the four Bell states
+   from Quantum Gates & Circuits? One more of this lesson's four states is a
+   Bell state too. Which one is it, and which Bell state? (Hint:
    $|1,-1\rangle=|{\downarrow}{\downarrow}\rangle$ is a product state, not
-   entangled at all).
+   entangled at all.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>

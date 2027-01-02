@@ -9,8 +9,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Free-Particle Wave Packets",
+  searchTitle: "Wave Packets in Quantum Mechanics",
   description:
-    "Why a plane wave can't describe a localized particle, and how a narrow band of momenta can.",
+    "A wave packet is a localized wave made of plane waves with nearby momenta. How to build a Gaussian one, and how fast it moves.",
   course: "wave-mechanics",
   module: "free-particle-wave-packets",
   order: 1,
@@ -41,7 +42,7 @@ plane waves, and that superposition is what a wave packet is.
 
 ## Building a localized packet from plane waves
 
-[Superposition, Interference, and Phase](/lessons/quantum-mechanics/classical-to-quantum/superposition-interference-and-phase)
+The lesson [Superposition, Interference, and Phase](/lessons/quantum-mechanics/classical-to-quantum/superposition-interference-and-phase)
 already established that combining amplitudes with the right relative
 phases builds new, structured states. A wave packet superposes plane
 waves across a narrow band of momenta centered on $p_0$, with phases
@@ -123,16 +124,16 @@ A wave packet is the quantum object closest to "a particle with a
 definite position and momentum." It has *some* spread in both (bounded
 below by $\Delta x\Delta p\ge\hbar/2$, from Momentum Space and the Fourier Transform),
 but for a macroscopic object the spread is far below anything measurable.
-Take a $1$ g grain of sand localized to $\Delta x = 1\ \mu\mathrm{m}$.
+Take a $1$ g bead localized to $\Delta x = 1\ \mu\mathrm{m}$.
 The bound gives $\Delta p \ge \hbar/(2\Delta x) \approx
 5.3\times10^{-29}\ \mathrm{kg\,m/s}$, so
 $\Delta v \gtrsim 5\times10^{-26}\ \mathrm{m/s}$. Left alone for the entire
-age of the universe, that velocity spread would blur the grain's position
+age of the universe, that velocity spread would blur the bead's position
 by about $20$ nm, a fiftieth of the micron you started with.
 <Term id="ehrenfest-theorem">Ehrenfest's theorem</Term> says a wave packet's average position obeys
 Newton's laws exactly when the potential is at most quadratic, and
 approximately when the packet is narrow compared with the scale on which
-the potential varies. For a grain of sand the average is all anyone can
+the potential varies. For a bead the average is all anyone can
 measure.
 
 <InteractiveSection title="Time the packet" description="Press Play on the Free packet setup, or drag the time slider, and compare how fast the Mean position $\langle x\rangle$ changes with the Mean momentum $\langle p\rangle$. In these units $m = 1$, so $v = p_0/m$ says the two should be equal, and the rate should hold steady.">
@@ -186,8 +187,8 @@ the classical particle velocity.
    The construction above shows it in one step. Starting from
    $\phi(k)\propto e^{-(k-k_0)^2/(4\Delta k^2)}$ and transforming gives
    $\psi(x,0)\propto e^{-x^2/(4\sigma^2)}e^{ik_0x}$ with
-   $\sigma=1/(2\Delta k)$. The transform sends the exponent's
-   coefficient to its reciprocal, so the two widths cannot both shrink: a
+   $\sigma=1/(2\Delta k)$. The transform turns a coefficient
+   $a$ in the exponent into $1/(4a)$, so the two widths cannot both shrink: a
    narrower band of $k$ is a broader envelope in $x$, and conversely.
 
    In words, the mechanism is interference. The
@@ -234,7 +235,7 @@ the classical particle velocity.
    $\sigma_0$ and $|t|$, not on $p_0$, so the leftward packet spreads at
    exactly the rate the rightward one does. Momentum sets where the packet
    goes and the momentum *spread* sets how fast it smears, and the two can
-   be set independently. [Wave Packet Dynamics and Dispersion](/lessons/quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion) makes that separation exact.
+   be set independently. The lesson [Wave Packet Dynamics and Dispersion](/lessons/quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion) makes that separation exact.
 
    A negative $p_0$ also leaves the energy unchanged. A free
    packet's mean energy is $\left(p_0^2+(\Delta p)^2\right)/2m$, which is
@@ -270,7 +271,7 @@ the classical particle velocity.
    means $V$ at most quadratic: free, uniform force, harmonic. For any
    other potential the classical trajectory and the quantum mean
    part company once the packet is wide enough to sample different forces,
-   and [Wave Packet Dynamics and Dispersion](/lessons/quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion) derives where that shows up.
+   and the lesson [Wave Packet Dynamics and Dispersion](/lessons/quantum-mechanics/wave-mechanics/wave-packet-dynamics-and-dispersion) derives where that shows up.
 
    Second, even where the means do follow classical equations exactly, the
    *predictions* are not classical. A single measurement returns a value

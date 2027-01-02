@@ -10,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Why Quantum Errors Are Different",
+  searchTitle: "Why Quantum Error Correction Is Hard",
   description:
-    "No copies, a continuous range of errors and measurements that disturb the state, all of which a code has to work around.",
+    "An unknown qubit can't be copied, its errors can be of any size, and measuring it disturbs it. A code has to get around all three.",
   course: "error-correction-and-fault-tolerance",
   module: "why-quantum-errors-are-different",
   order: 1,
@@ -85,8 +86,8 @@ angle.
 So the continuum comes down to a finite set. Any single-qubit
 error can be expanded as a
 linear combination of four fixed operators, $I,X,Y,Z$ (the
-identity and the three <Term id="pauli-matrices">Pauli matrices</Term> in use since Course
-1), because those four form a basis for all
+identity and the three <Term id="pauli-matrices">Pauli matrices</Term>, first met in the
+course Qubits & Quantum States), because those four form a basis for all
 $2\times2$ matrices. **Correcting $X$ and $Z$ errors, including both at
 once on the same qubit (which is $Y=iXZ$), is enough to correct against
 an arbitrary, continuously-varying single-qubit error.** That's why you

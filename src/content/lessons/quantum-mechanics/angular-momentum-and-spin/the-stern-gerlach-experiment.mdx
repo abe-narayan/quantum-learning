@@ -60,8 +60,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "The Stern-Gerlach Experiment",
+  searchTitle: "Sequential Stern-Gerlach Experiment",
   description:
-    "The 1922 experiment that split a beam of silver atoms in two, treated as a series of qubit measurements.",
+    "The 1922 experiment that split a beam of silver atoms in two, then three Stern-Gerlach measurements in a row and their probabilities.",
   course: "angular-momentum-and-spin",
   module: "the-stern-gerlach-experiment",
   order: 1,
@@ -198,8 +199,9 @@ In the standard account this is not the
 apparatus jostling the atom. A two-dimensional state space has room for
 one sharp answer at a time, so an $x$-answer takes the place of the
 $z$-answer. (Interpretations differ on what happens beneath the state;
-the predictions do not.) The uncertainty relation from the Expectation
-Values lesson states this quantitatively.
+the predictions do not.) Once the $x$-measurement has given $S_x$ a
+definite value, $S_z$ is as uncertain as it can be:
+$\Delta S_z=\hbar/2$.
 
 ## Could each atom carry a definite value all along?
 

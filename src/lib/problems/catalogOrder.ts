@@ -1,4 +1,4 @@
-import { compareProblemDifficulty, type ProblemMeta } from "./types";
+import { compareInLesson, type ProblemMeta } from "./types";
 
 type CourseOrder = { slug: string; modules: readonly { slug: string }[] };
 type LessonPosition = { slug: string; module: string; order: number };
@@ -35,6 +35,6 @@ export function sortByLessonOrder(
   return [...problems].sort((a, b) => {
     const ka = key(a);
     const kb = key(b);
-    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || compareProblemDifficulty(a.difficulty, b.difficulty);
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || compareInLesson(a, b);
   });
 }

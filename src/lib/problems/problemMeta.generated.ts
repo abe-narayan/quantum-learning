@@ -163,7 +163,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "linear-systems-readout-vs-full-vector",
-    "title": "Why a Small Readout Preserves the Speedup and Full Readout Doesn't",
+    "title": "Does the Linear-Systems Algorithm Really Output x?",
     "course": "algorithmic-frontiers",
     "lesson": "apex/algorithmic-frontiers/applications-eigenvalues-and-linear-systems",
     "difficulty": "master",
@@ -886,7 +886,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "quantum-advantage-weak-classical-baseline-mc",
-    "title": "A Quantum Advantage Claim Against the Wrong Baseline",
+    "title": "Checking a 'Quantum Advantage' Announcement",
     "course": "research-methods-and-synthesis",
     "lesson": "apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims",
     "difficulty": "master",
@@ -958,7 +958,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "theorem-vs-heuristic-qaoa-vs-grover-mc",
-    "title": "Why QAOA's Heuristic Status Doesn't Make It Worthless",
+    "title": "A Colleague Says QAOA Results Cannot Be Trusted",
     "course": "research-methods-and-synthesis",
     "lesson": "apex/research-methods-and-synthesis/distinguishing-theorem-from-heuristic",
     "difficulty": "master",
@@ -2154,7 +2154,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "provably-optimal-vs-best-known",
-    "title": "Grover's Optimality vs. Deutsch-Jozsa's Separation",
+    "title": "What Is Proven About Grover and About Deutsch-Jozsa",
     "course": "quantum-algorithms-i",
     "lesson": "quantum-computing/quantum-algorithms-i/capstone-comparing-quantum-advantage",
     "difficulty": "advanced",
@@ -2404,7 +2404,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "accounting-table-recall",
-    "title": "What Was Scoped Out of the Shor's Algorithm Implementation",
+    "title": "What Shor's Speedup Needs from Its Circuit",
     "course": "quantum-algorithms-ii",
     "lesson": "quantum-computing/quantum-algorithms-ii/capstone-hybrid-algorithms-nisq-and-honest-scope",
     "difficulty": "intermediate",
@@ -2420,7 +2420,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "ansatz-expressivity-check",
-    "title": "Why Rz(φ)Ry(θ)|0⟩ Reaches Every Point on the Bloch Sphere",
+    "title": "What a Two-Angle Qubit Ansatz Can Reach",
     "course": "quantum-algorithms-ii",
     "lesson": "quantum-computing/quantum-algorithms-ii/the-variational-principle-and-ansatz-circuits",
     "difficulty": "intermediate",
@@ -2497,7 +2497,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "gcd-of-7-and-15",
-    "title": "Confirming gcd(7, 15) = 1",
+    "title": "The Greatest Common Divisor of 7 and 15",
     "course": "quantum-algorithms-ii",
     "lesson": "quantum-computing/quantum-algorithms-ii/worked-example-factoring-15",
     "difficulty": "beginner",
@@ -4781,7 +4781,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "fourth-rung-of-the-ladder",
-    "title": "The Third Rung, From Any of the Four Directions",
+    "title": "The Third Rung, Checked Four Ways",
     "course": "hilbert-space-and-spectral-theory",
     "lesson": "quantum-mastery/hilbert-space-and-spectral-theory/capstone-what-rigor-buys-you",
     "difficulty": "master",
@@ -5210,7 +5210,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "data-processing-locc-entanglement",
-    "title": "Why a Local Operation Cannot Raise Mutual Information",
+    "title": "What a Local Operation Can Do to Mutual Information",
     "course": "quantum-shannon-theory",
     "lesson": "quantum-mastery/quantum-shannon-theory/the-data-processing-inequality",
     "difficulty": "master",
@@ -5396,7 +5396,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "2p-to-3p-splitting-ratio",
-    "title": "The n³ Scaling of Spin-Orbit Splitting",
+    "title": "Comparing the 2p and 3p Spin-Orbit Splittings",
     "course": "symmetry-scattering-and-semiclassical-methods",
     "lesson": "quantum-mastery/symmetry-scattering-and-semiclassical-methods/degenerate-perturbation-theory-and-fine-structure",
     "difficulty": "intermediate",
@@ -5599,7 +5599,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "amplitude-damping-trace-check",
-    "title": "Checking K₀†K₀+K₁†K₁'s (1,1) Entry for γ=0.4",
+    "title": "Checking Trace Preservation for γ = 0.4",
     "course": "advanced-quantum-mechanics",
     "lesson": "quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators",
     "difficulty": "intermediate",
@@ -5740,7 +5740,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "strongest-consistency-evidence",
-    "title": "The Strongest Evidence for Operator/Path-Integral Consistency in This Course",
+    "title": "Testing the Path Sum Against the Exact Propagator",
     "course": "advanced-quantum-mechanics",
     "lesson": "quantum-mechanics/advanced-quantum-mechanics/capstone-operators-and-paths",
     "difficulty": "intermediate",
@@ -6023,7 +6023,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "bad-width-gives-worse-bound",
-    "title": "A Poorly-Chosen Trial Width Gives a Worse Bound",
+    "title": "A Trial Width of 3 Instead of 0.7",
     "course": "approximation-methods",
     "lesson": "quantum-mechanics/approximation-methods/the-variational-method",
     "difficulty": "beginner",
@@ -6463,7 +6463,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "qubit-as-instance-of-postulates",
-    "title": "Synthesis: Does a Qubit Need Its Own Physics?",
+    "title": "Does a Qubit Need Its Own Physics?",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
     "difficulty": "intermediate",
@@ -6511,7 +6511,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "three-qubit-dimension-synthesis",
-    "title": "Synthesis: Three-Qubit State Space Dimension",
+    "title": "Three-Qubit State Space Dimension",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
     "difficulty": "beginner",
@@ -6591,7 +6591,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-gates-are-unitary",
-    "title": "Synthesis: What Constrains a Quantum Gate?",
+    "title": "What Constrains a Quantum Gate?",
     "course": "classical-to-quantum",
     "lesson": "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
     "difficulty": "intermediate",
@@ -6625,7 +6625,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "antisymmetric-eigenvalue-check",
-    "title": "Confirming the −1 Eigenvalue by Hand",
+    "title": "Exchanging the Two Particles",
     "course": "identical-particles",
     "lesson": "quantum-mechanics/identical-particles/bosons-and-fermions",
     "difficulty": "intermediate",
@@ -7098,7 +7098,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-eigenvalue-from-trace-det",
-    "title": "Synthesis: Eigenvalues From Trace and Determinant",
+    "title": "Eigenvalues From Trace and Determinant",
     "course": "mathematical-foundations",
     "lesson": "quantum-mechanics/mathematical-foundations/mathematical-foundations-challenge",
     "difficulty": "intermediate",
@@ -7114,7 +7114,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-hermitian-and-unitary",
-    "title": "Synthesis: Real, Symmetric, and Its Own Inverse",
+    "title": "Real, Symmetric, and Its Own Inverse",
     "course": "mathematical-foundations",
     "lesson": "quantum-mechanics/mathematical-foundations/mathematical-foundations-challenge",
     "difficulty": "intermediate",
@@ -7132,7 +7132,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-measurement-postulates",
-    "title": "Synthesis: How the Postulates Fit Together",
+    "title": "How the Postulates Fit Together",
     "course": "mathematical-foundations",
     "lesson": "quantum-mechanics/mathematical-foundations/mathematical-foundations-challenge",
     "difficulty": "advanced",
@@ -7279,7 +7279,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-bound-vs-continuous-spectrum",
-    "title": "Synthesis: Bound vs. Continuous Spectra",
+    "title": "Bound vs. Continuous Spectra",
     "course": "one-dimensional-systems",
     "lesson": "quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge",
     "difficulty": "advanced",
@@ -7296,7 +7296,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-tunneling-vs-resonance-regimes",
-    "title": "Synthesis: The Two Barrier-Scattering Regimes",
+    "title": "The Two Barrier-Scattering Regimes",
     "course": "one-dimensional-systems",
     "lesson": "quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge",
     "difficulty": "advanced",
@@ -7313,7 +7313,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-well-depth-and-bound-state-count",
-    "title": "Synthesis: Well Depth and Bound-State Count",
+    "title": "Well Depth and Bound-State Count",
     "course": "one-dimensional-systems",
     "lesson": "quantum-mechanics/one-dimensional-systems/one-dimensional-systems-challenge",
     "difficulty": "advanced",
@@ -7570,7 +7570,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-not-a-strict-generalization",
-    "title": "Synthesis: The Result That Stands Apart",
+    "title": "The Result That Stands Apart",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge",
     "difficulty": "advanced",
@@ -7586,7 +7586,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-repeated-measurement-certainty",
-    "title": "Synthesis: Repeating the Same Measurement",
+    "title": "Repeating the Same Measurement",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge",
     "difficulty": "intermediate",
@@ -7603,7 +7603,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-what-complete-means",
-    "title": "Synthesis: What 'Complete' Means in CSCO",
+    "title": "What 'Complete' Means in CSCO",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge",
     "difficulty": "advanced",
@@ -7619,7 +7619,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-zero-energy-uncertainty-consequence",
-    "title": "Synthesis: Repeated Measurement on a Zero-Uncertainty State",
+    "title": "Repeated Measurement on a Zero-Uncertainty State",
     "course": "operators-observables-measurement",
     "lesson": "quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge",
     "difficulty": "advanced",
@@ -8264,7 +8264,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-beat-frequency-calculation",
-    "title": "Synthesis: Beat Frequency of a Superposition",
+    "title": "Beat Frequency of a Superposition",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
     "difficulty": "intermediate",
@@ -8281,10 +8281,10 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-continuum-vs-finite-mapping",
-    "title": "Synthesis: What Is New About Continuous Position",
+    "title": "What Is New About Continuous Position",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
-    "difficulty": "advanced",
+    "difficulty": "intermediate",
     "estimatedMinutes": 7,
     "problemType": "conceptual",
     "tags": [
@@ -8297,7 +8297,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "synthesis-stationary-density-constant",
-    "title": "Synthesis: Two Routes to Stationary Averages",
+    "title": "Two Routes to Stationary Averages",
     "course": "wave-mechanics",
     "lesson": "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
     "difficulty": "advanced",
@@ -8558,7 +8558,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "only-quantum-step",
-    "title": "Which Step of the Hybrid Loop Must Run on a Quantum Device?",
+    "title": "Which Step of the Hybrid Loop Needs a Quantum Device?",
     "course": "compilation-and-hybrid-algorithms",
     "lesson": "quantum-software/compilation-and-hybrid-algorithms/hybrid-workflows",
     "difficulty": "intermediate",
@@ -8914,7 +8914,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "flops-for-1000-gates-30-qubits",
-    "title": "Estimated Operations for 1000 Gates on 30 Qubits",
+    "title": "Estimated Amplitude Updates for 1000 Gates on 30 Qubits",
     "course": "simulating-quantum-systems",
     "lesson": "quantum-software/simulating-quantum-systems/computational-cost-and-scaling",
     "difficulty": "intermediate",
@@ -8975,7 +8975,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "name-a-prior-simulation-result",
-    "title": "Which Prior Result Used State-Vector Simulation?",
+    "title": "Which Calculation Is a State-Vector Simulation?",
     "course": "simulating-quantum-systems",
     "lesson": "quantum-software/simulating-quantum-systems/state-vector-simulation",
     "difficulty": "beginner",
@@ -9069,7 +9069,7 @@ export const PROBLEM_METAS: ProblemMeta[] = [
   },
   {
     "slug": "why-single-qubit-scope",
-    "title": "Why runNoisyCircuit Is Scoped to a Single Qubit",
+    "title": "How Big Is the State of a Noisy Simulator?",
     "course": "simulating-quantum-systems",
     "lesson": "quantum-software/simulating-quantum-systems/noise-simulation",
     "difficulty": "intermediate",

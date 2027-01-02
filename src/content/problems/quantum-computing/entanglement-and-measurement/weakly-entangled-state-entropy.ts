@@ -52,7 +52,7 @@ export const weaklyEntangledStateEntropy: NumericProblem = {
   },
   explanation: {
     correctIdea: "A 99/1 amplitude split gives a nearly-pure reduced state, hence low but nonzero entanglement entropy.",
-    whyCorrect: "This matches the general pattern: entanglement entropy grows as the amplitude split moves from lopsided toward balanced (50/50 at $\\theta = \\pi/4$).",
+    whyCorrect: "This matches the general pattern: entanglement entropy grows as the amplitude split moves from lopsided toward balanced (for $\\cos\\theta|00\\rangle+\\sin\\theta|11\\rangle$, 50/50 is at $\\theta=\\pi/4$).",
     whyWrong: ["Answering close to 1 bit would incorrectly treat any nonzero entanglement as maximal entanglement."],
   },
 };

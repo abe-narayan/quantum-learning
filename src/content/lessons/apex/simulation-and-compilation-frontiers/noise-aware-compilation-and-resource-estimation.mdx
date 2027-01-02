@@ -55,8 +55,9 @@ export const successProbabilityRelativeGainPercent =
 
 export const lessonMeta = {
   title: "Noise-Aware Compilation and Resource Estimation",
+  searchTitle: "Noise-Aware Compilation and SWAP Overhead",
   description:
-    "The same circuit routed on two sets of couplers, and what the difference costs in fidelity.",
+    "Noise-aware compilation uses each coupler's measured error rate to choose which physical qubits to use. Worked on a four-qubit chain.",
   course: "simulation-and-compilation-frontiers",
   module: "noise-aware-compilation-and-resource-estimation",
   order: 4,
@@ -89,7 +90,7 @@ A circuit with several two-qubit interactions rarely maps cleanly onto a
 small device's connectivity graph, so SWAP overhead compounds across many
 gates, not just one. And error rates vary qubit to qubit and coupler to
 coupler, so the same gate count can carry very different odds of success.
-[Quantum Compilation and Transpilation](/lessons/quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation)
+[Quantum Compilation & Transpilation](/lessons/quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation)
 worked routing on an idealized linear chain where every coupler was equally
 reliable. A circuit with five interactions on four qubits is enough to show
 both effects.
@@ -108,7 +109,7 @@ $$
 Compile it for a 4-qubit linear-chain device, physical qubits
 $P_0\!-\!P_1\!-\!P_2\!-\!P_3$, where only adjacent physical qubits share
 a coupler (Physical Qubit Platforms' nearest-neighbor connectivity
-graph, the same constraint Quantum Compilation & Transpilation
+graph, the same constraint the lesson on compilation and transpilation
 introduced for a single pair). Start with the simplest valid mapping,
 the **identity mapping** $q_i \mapsto P_i$.
 
@@ -121,8 +122,8 @@ and so does $(q_1,q_3)$ (with $P_2$ in between).
 
 ### Adding up the inserted SWAPs
 
-Reusing Quantum Compilation & Transpilation's own result for a linear
-chain, bridging a gap of distance $d$ costs $2(d-1)$
+Reusing the result of the lesson Quantum Compilation & Transpilation
+for a linear chain, bridging a gap of distance $d$ costs $2(d-1)$
 SWAP gates: walk one qubit's data into adjacency, apply the two-qubit
 gate, walk it back. For $(q_0,q_2)$: SWAP $P_0\leftrightarrow P_1$
 (carrying $q_0$'s data to sit next to $q_2$ at $P_2$), apply the gate on
@@ -173,9 +174,11 @@ neighbors, and this is exactly what a device's published calibration
 data reports. A compiler that is blind to this, one that only counts
 gates and SWAPs, treats every coupler in the routing problem above as
 interchangeable. A **noise-aware compiler** instead consults the
-device's actual calibration data and chooses, among the mappings that
-achieve the *same* SWAP count, the one that routes the most heavily used
-operations through the *better* couplers.
+device's actual calibration data and looks for the mapping and routing
+with the best estimated success, sometimes accepting an extra SWAP to
+stay off a bad coupler. The comparison below is narrower: it keeps all 4
+SWAPs and changes only the mapping, so that the worst coupler carries fewer
+of the operations.
 
 In the routing example above, tally how many of the 17 CNOT-equivalent
 operations use each of the three physical couplers under the identity
@@ -493,9 +496,9 @@ effect computed above.
   layout needs only 1.
 - Real devices have non-uniform, individually-calibrated error rates
   across their qubits and couplers (Sources of Noise, Calibration). A
-  noise-aware compiler chooses among mappings with identical gate count
-  to favor the device's better-calibrated components for its
-  heaviest-used operations.
+  noise-aware compiler favors the device's better-calibrated components
+  for its heaviest-used operations; this example compares only mappings
+  with identical gate count.
 - In this example the same 17-gate circuit reaches {(naiveSuccessProbability * 100).toFixed(1)}% estimated success
   probability under a naive, calibration-blind mapping, versus
   {(noiseAwareSuccessProbability * 100).toFixed(1)}% under a noise-aware

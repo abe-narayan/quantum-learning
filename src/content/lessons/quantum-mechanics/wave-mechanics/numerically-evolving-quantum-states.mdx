@@ -9,6 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Numerically Evolving Quantum States",
+  searchTitle: "Split-Operator Method: Schrödinger Equation",
   description:
     "How a computer steps the Schrödinger equation forward in time, and where its errors come from.",
   course: "wave-mechanics",
@@ -26,8 +27,8 @@ export const lessonMeta = {
 
 <LessonHook>
 A simulation of a state in an infinite well can keep a norm of exactly 1.0000
-while its energy comes out wrong by thousands of percent. Keeping the norm and getting the answer right are separate
-guarantees.
+while its energy comes out hundreds of times too large. Keeping the norm and getting the answer right are
+separate guarantees.
 </LessonHook>
 
 ## How the simulator solves the Schrödinger equation
@@ -135,7 +136,7 @@ the step is ordered potential-half, kinetic, potential-half.
     { label: "None of them: the method is stable for any step", value: "none" },
   ]}
   correctValue="energy"
-  explanation="$\langle H\rangle$. Norm conservation comes from every factor in the split being a pure phase, which holds for any $\Delta t$, so the norm cannot flag the problem. Accuracy comes from the commutator error derived above, which shrinks only as $\Delta t$ shrinks, and $\langle p^2\rangle$ weights poorly resolved high-frequency content near the wall very heavily. The example below falls in this gap: the norm holds at 1.0000 and the density looks fine while the energy drifts by thousands of percent."
+  explanation="$\langle H\rangle$. Norm conservation comes from every factor in the split being a pure phase, which holds for any $\Delta t$, so the norm cannot flag the problem. Accuracy comes from the commutator error derived above, which shrinks only as $\Delta t$ shrinks, and here a very small share of the probability leaks into the wall, where the huge wall height multiplies it. The example below falls in this gap: the norm holds at 1.0000 and the density looks fine while the energy climbs to hundreds of times its true value."
 />
 
 ### The kinetic step and the FFT
@@ -156,11 +157,11 @@ error just derived.
 
 One run shows it. Give the infinite well a tall but finite wall, and make the wall
 height times the time step too large. The *state* still evolves with norm locked at exactly
-$1.0000$ and a visibly correct, stationary density, but the *energy*
-expectation value, computed via the momentum-space kinetic term, drifts
-by thousands of percent, because $\langle p^2\rangle$ is disproportionately
-sensitive to poorly-resolved high-frequency content near the (very tall,
-under-resolved) wall. The fix is to keep
+$1.0000$ and a density that looks right and stationary, but the *energy*
+expectation value swings up to hundreds of times its true value. The reason
+is the potential term $\langle V\rangle$: a few parts in $10^5$ of the
+probability leak into the wall, where they are multiplied by the wall's
+height, here $10^6$. The fix is to keep
 the product of wall height and $\Delta t$ small. That is the commutator error
 at work, since a large $V$ makes $[\hat T,\hat V]$'s
 contribution large for a fixed $\Delta t$. The simulator's stepped setups are
@@ -199,7 +200,7 @@ substantial win for a $10\times$ smaller time step.
 <Callout type="mistake">
 **Assuming norm conservation proves accuracy.** It doesn't. In the
 infinite-well energy blowup above, the norm holds at $1.0000$ while the energy
-is off by a factor of 30. Different quantities can be sensitive to
+climbs to hundreds of times its true value. Different quantities can be sensitive to
 different kinds of numerical error.
 </Callout>
 
@@ -335,14 +336,12 @@ animation stays smooth and responsive.
    taller wall winds that phase faster, so the step has to be shorter to
    keep it small.
 
-   The reason this bites hardest at a very tall wall is that the wall is
-   also where $\psi$ has its sharpest features. A steep potential produces
-   rapidly varying, high-$k$ content, and $\langle p^2\rangle$ weights high
-   $k$ quadratically, so the energy readout is far more sensitive to
-   under-resolution there than the density is. That is what happens in the
-   example above: the norm stays at $1.0000$ and the
-   density looks stationary, both of which are insensitive to this error,
-   while $\langle H\rangle$ is off by a factor of thirty.
+   The energy readout shows it first because $\langle V\rangle$ multiplies
+   whatever leaks into the wall by the wall's height. With a wall of $10^6$, a
+   few parts in $10^5$ outside the well already amount to hundreds of times
+   $E_1$. That is what happens in the example above: the norm stays at
+   $1.0000$ and the density looks stationary, neither of which notices so
+   small a leak, while $\langle H\rangle$ is off by a factor of hundreds.
 
    The practical conclusion is that the infinite well's idealization is
    numerically expensive. A literally infinite wall would demand

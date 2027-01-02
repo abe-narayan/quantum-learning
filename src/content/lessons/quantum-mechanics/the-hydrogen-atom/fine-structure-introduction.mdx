@@ -23,8 +23,9 @@ export const fineStructureRatio = [
 
 export const lessonMeta = {
   title: "Fine Structure (Introduction)",
+  searchTitle: "Fine Structure of Hydrogen",
   description:
-    "The small corrections, about 10⁻⁴ eV, that the formula −13.6 eV/n² leaves out.",
+    "Fine structure is the small shift and splitting of hydrogen's energy levels that comes from spin-orbit coupling and relativity.",
   course: "the-hydrogen-atom",
   module: "fine-structure-introduction",
   order: 1,
@@ -68,10 +69,11 @@ energies by an amount that depends on both $n$ and $l$.
 
 ### How large the corrections are
 
-Both corrections scale as roughly $\alpha^2\times13.6\text{ eV}/n^3$
-(times an order-one factor that depends on $j$), where
-$\alpha\approx1/137$ is the fine-structure constant, so
-$\alpha^2\approx5.3\times10^{-5}$. The correction is small enough
+Both corrections scale as roughly $\alpha^2\times13.6\text{ eV}/n^3$ times an
+order-one factor, where $\alpha\approx1/137$ is the fine-structure constant, so
+$\alpha^2\approx5.3\times10^{-5}$. Taken alone, each correction has a factor
+that depends on $l$. In the total, with a third term described below, $l$
+drops out and $j$ remains. The correction is small enough
 that $E_n=-13.6\text{ eV}/n^2$ is an excellent approximation for most
 purposes, and still large enough to measure. Fine structure was discovered
 spectroscopically, before there was any theory for it, and the Bohr model of
@@ -121,9 +123,31 @@ $$
   caption="The fine-structure scale α²×13.6 eV/n³ as a fraction of |Eₙ| = 13.6 eV/n², which is α²/n. The order-one factor that depends on j is left out."
 />
 
-At $n=2$ the single level becomes two, both lower than before:
+At $n=2$ the single level becomes two, both lower than before. With one
+electron, $j=l\pm\tfrac12$ (only $\tfrac12$ when $l=0$), and the subscript in
+each name is $j$: $2p_{3/2}$ is the $2p$ state with $j=\tfrac32$.
 
 <FineStructureLevels />
+
+These levels are why the red line is two lines. That line is the jump from
+$n=3$ to $n=2$. The $n=3$ level splits too, but by less, so the light falls in
+two close groups, separated mainly by the $45.3$ µeV between the two $n=2$
+levels. At $656$ nm the strongest lines of the two groups are about $0.014$ nm
+apart.
+
+<ExternalFigure
+  src="/images/photos/quantum-mechanical-spin-orbit-coupling-in-a-candle-flame.webp"
+  width={1280}
+  height={960}
+  alt="A horizontal band of color shading from olive green through orange to red on a dark ground, crossed by two thin, close, bright yellow lines that continue below it"
+  caption="Look at the two thin yellow lines crossing the colored band. They are sodium's, not hydrogen's, from salt in a candle flame. Spin-orbit coupling puts them 0.6 nm apart, far wider than the splitting of hydrogen's red line."
+  title="Quantum Mechanical Spin Orbit Coupling in a candle flame"
+  credit="Dinesh.dhankhar / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Quantum_Mechanical_Spin_Orbit_Coupling_in_a_candle_flame.jpg"
+  license="CC BY 4.0"
+  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
+  changes="cropped and resized"
+/>
 
 ## Where the non-relativistic model holds
 

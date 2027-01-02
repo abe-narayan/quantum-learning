@@ -337,7 +337,8 @@ export function SignIn({
         : "Sign in";
   return (
     <>
-      <h2 ref={headingRef} tabIndex={-1} className="!m-0 !text-t4">
+      {/* The margin keeps it out from under the sticky bar when it takes the focus. */}
+      <h2 ref={headingRef} tabIndex={-1} className="!m-0 scroll-mt-20 !text-t4">
         {title}
       </h2>
       {notice && step !== "code" ? (

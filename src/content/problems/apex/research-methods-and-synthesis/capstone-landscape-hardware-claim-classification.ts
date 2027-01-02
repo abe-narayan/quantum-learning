@@ -26,7 +26,7 @@ export const capstoneLandscapeHardwareClaimClassification: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["physical qubit", "logical qubit", "physical vs logical", "distinguish physical and logical"],
+        phrases: ["logical qubit", "logical ones", "logical error", "not logical", "physical vs logical", "distinguish physical and logical", "same as logical", "than logical"],
         missingFeedback:
           "Your answer treats the device's qubits as one thing. The headline's two sentences are about two different kinds of qubit; name both and keep them apart.",
       },
@@ -38,12 +38,15 @@ export const capstoneLandscapeHardwareClaimClassification: ConceptualProblem = {
           "error rate below threshold",
           "code distance",
           "physical error rate",
+          "error rate",
+          "under threshold",
+          "errors below",
         ],
         missingFeedback:
           "The two kinds of count are separated. What is still missing is the condition attached to the guarantee. The theorem does not promise suppression unconditionally; it promises it only once the measured error rate is under a particular bar and a large enough encoding is actually being run. Name that condition, and note that an inventory reports neither number.",
       },
       {
-        phrases: ["qubit count alone", "not sufficient", "not yet demonstrated", "no full fault-tolerant", "aspirational", "not yet achieved", "sustained computation"],
+        phrases: ["qubit count alone", "not sufficient", "not yet demonstrated", "no full fault-tolerant", "aspirational", "not yet achieved", "sustained computation", "not shown", "not yet shown", "just a count", "only a count", "qubit count says nothing", "alone doesnt", "isnt enough", "is not enough", "long computation", "real computation", "full computation", "whole algorithm", "entire algorithm", "universal set", "logical gates"],
         missingFeedback:
           "You have named the conditions the guarantee needs. Now say plainly what a raw device number does and does not settle, and what would have to be shown for the headline to be earned.",
       },
@@ -65,7 +68,7 @@ export const capstoneLandscapeHardwareClaimClassification: ConceptualProblem = {
   solution: {
     steps: [
       { description: "Separate the claim into two distinct pieces: (1) a specific, physical-qubit count, and (2) the much stronger inference 'therefore fault-tolerant quantum computing has arrived.' These are not logically the same statement." },
-      { description: "The threshold theorem itself is a proven theorem: if the physical per-gate error rate is below a threshold value, encoding into a code of sufficient distance can suppress the logical error rate arbitrarily far below the physical rate, at a qubit-overhead cost that grows only polylogarithmically in the target error rate." },
+      { description: "The threshold theorem itself is a proven theorem: if the noise is local and only weakly correlated, and the physical per-gate error rate is below a threshold value, encoding into a code of sufficient distance can suppress the logical error rate arbitrarily far below the physical rate, at a qubit-overhead cost that grows only polylogarithmically in the target error rate." },
       { description: "But that theorem is conditional on things a bare qubit count does not report: the actual achieved physical error rate (is it below threshold at all, and by how much?), the code distance actually implemented, and whether logical qubits built this way have been wired together (via lattice surgery, magic-state distillation) into a sustained, universal computation rather than an isolated demonstration." },
       { description: "'Fault-tolerant quantum computing has arrived' would require evidence at that fuller level: a demonstrated, below-physical-error logical qubit (or several), operated through a real, sustained, universal computation at the code distance and qubit counts the target algorithm's own resource estimate requires, not merely a large raw qubit count on a single chip." },
     ],

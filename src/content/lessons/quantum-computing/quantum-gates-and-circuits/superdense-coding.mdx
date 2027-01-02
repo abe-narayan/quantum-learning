@@ -154,7 +154,7 @@ send, and nothing at all to Bob's:
 | $10$ | $Z$ | $\vert\Phi^-\rangle$ |
 | $11$ | $Z$ then $X$ | $-\vert\Psi^-\rangle$ |
 
-Quantum Teleportation used this four-row table for *Bob's* correction (there
+In Quantum Teleportation this four-row table gave *Bob's* correction (there
 the $11$ row applies $X$ before $Z$, which differs only by an overall sign).
 Here *Alice* applies it, on purpose, with no random measurement outcome to
 correct. The four joint states are:
@@ -190,9 +190,11 @@ messages she's sending.
 
 ### Bob decodes with a Bell-basis measurement
 
-Bob now holds both qubits. Quantum Teleportation's mid-protocol step
-applied $\text{CNOT}(0,1)$ then $H$ on qubit 0 to *disentangle* a message
-qubit from a Bell pair before measuring. Bob runs that same circuit here,
+Bob now holds both qubits. In the lesson
+Quantum Teleportation, Alice applied $\text{CNOT}(0,1)$ and then $H$ on
+qubit 0 to her two qubits just before measuring them, which turns the
+ordinary measurement that follows into a measurement in the Bell basis. Bob
+runs that same circuit here,
 and because $H$ and $\text{CNOT}$ are each their own inverse, this is
 the adjoint of the $H$-then-$\text{CNOT}$ circuit that built the
 Bell pair in the first place.

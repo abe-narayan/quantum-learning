@@ -22,12 +22,12 @@ export const commutingObservablesNoTradeoff: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["commutator is zero", "[a,b]=0", "commute", "right-hand side is zero", "bound is zero", "commutator vanishes", "right-hand side vanishes", "bound vanishes", "lower bound is zero", "bound becomes zero"],
+        phrases: ["commutator is zero", "[a,b]=0", "commute", "right-hand side is zero", "bound is zero", "commutator vanishes", "right-hand side vanishes", "bound vanishes", "lower bound is zero", "bound becomes zero", "bound is 0", "rhs is zero", "rhs is 0", "rhs becomes zero", "zero on the right", "right side is zero", "commutator which is zero", "vanish"],
         missingFeedback:
           "The relation has a right-hand side built out of a specific object. Say what that object is for two observables like these, and what its value comes out to.",
       },
       {
-        phrases: ["no restriction", "can both be sharp", "simultaneously definite", "no trade-off", "no constraint", "simultaneously sharp", "both arbitrarily small", "no lower bound", "nothing forbids", "does not forbid"],
+        phrases: ["no restriction", "simultaneously definite", "no trade-off", "no constraint", "simultaneously sharp", "both arbitrarily small", "no lower bound", "nothing forbids", "does not forbid", "both be sharp", "both be zero", "nothing stops", "no limit", "know both", "both exactly", "as small as", "doesnt constrain", "not constrain", "no bound"],
         missingFeedback:
           "You have the value of the bound. Now say what a bound of that size actually forbids, and what that means for measuring both sharply.",
       },

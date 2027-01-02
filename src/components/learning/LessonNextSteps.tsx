@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { useInApp } from "@/lib/inApp";
 import { reminderStart, reviewReminderIcs } from "@/lib/learning/ics";
 import { downloadFile } from "@/lib/learning/download";
 import { asksAboutGoal, changeGoal } from "@/lib/learning/prefs";
@@ -10,7 +11,7 @@ import { savePrefs, useLearningSnapshot, type LearningSnapshot } from "@/lib/lea
 
 /**
  * A short review in the reader's own calendar, offered once the lesson is marked
- * done, and after the first finished lesson one question about a weekly goal.
+ * done, and after the second finished lesson one question about a weekly goal.
  * Nothing renders for a reader who has hidden progress readouts.
  *
  * `reviewUrl` is the absolute /review link the calendar entry carries. The
@@ -20,6 +21,8 @@ import { savePrefs, useLearningSnapshot, type LearningSnapshot } from "@/lib/lea
 export function LessonNextSteps({ slug, title, reviewUrl }: { slug: string; title: string; reviewUrl: string }) {
   const snapshot = useLearningSnapshot();
   const [saved, setSaved] = useState(false);
+  // An app's own browser often ignores a download, so no calendar file is offered there.
+  const inApp = useInApp();
   // Wait for the snapshot: rendering before it loads would flash the link for
   // a reader who has hidden progress.
   if (!snapshot || snapshot.prefs.hideProgress) return null;
@@ -40,10 +43,9 @@ export function LessonNextSteps({ slug, title, reviewUrl }: { slug: string; titl
 
   return (
     <>
-      {done ? (
+      {done && !inApp ? (
         <div>
-          {/* As tall as the done button beside it (.btn is 2.7em), so the two centre on one line. */}
-          <button type="button" onClick={addReminder} className="btn-text min-h-[max(2.75rem,2.7em)]">
+          <button type="button" onClick={addReminder} className="btn-text min-h-11">
             Add a review reminder to your calendar
           </button>
           <p role="status" className="text-t1 text-ink-2">
@@ -51,7 +53,8 @@ export function LessonNextSteps({ slug, title, reviewUrl }: { slug: string; titl
           </p>
         </div>
       ) : null}
-      <GoalQuestion snapshot={snapshot} />
+      {/* Under a finished lesson only: the next one opens without a question at its end. */}
+      <GoalQuestion snapshot={snapshot} done={done === true} />
     </>
   );
 }
@@ -59,7 +62,7 @@ export function LessonNextSteps({ slug, title, reviewUrl }: { slug: string; titl
 const CHOICES = [2, 3, 5];
 
 /** Asked once. It stays on screen to say what was saved. */
-function GoalQuestion({ snapshot }: { snapshot: LearningSnapshot }) {
+function GoalQuestion({ snapshot, done }: { snapshot: LearningSnapshot; done: boolean }) {
   const id = useId();
   const [answered, setAnswered] = useState<number | "skipped" | null>(null);
   const reply = useRef<HTMLParagraphElement>(null);
@@ -68,7 +71,8 @@ function GoalQuestion({ snapshot }: { snapshot: LearningSnapshot }) {
     if (answered !== null) reply.current?.focus();
   }, [answered]);
   const { prefs, today, lessons } = snapshot;
-  if (answered === null && !asksAboutGoal(prefs, [...lessons.values()].filter((l) => l.completed).length)) return null;
+  const finished = [...lessons.values()].filter((l) => l.completed).length;
+  if (answered === null && !(done && asksAboutGoal(prefs, finished))) return null;
 
   return (
     <div className="basis-full">

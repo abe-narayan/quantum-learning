@@ -10,6 +10,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Syndrome Measurement and the Recovery Map",
+  searchTitle: "Syndrome Measurement and Code Distance",
   description:
     "Measure the stabilizers, look up the syndrome, apply the correction, and read a code's [[n,k,d]] label.",
   course: "error-correction-and-fault-tolerance",
@@ -143,9 +144,8 @@ A distance-$d$ code corrects any error affecting **fewer than $d/2$**
 physical qubits, the same relationship classical coding theory uses. The
 distance must be quoted for the error model in question: the bit-flip
 code's $d=3$ holds only against $X$ errors, so "corrects any single-qubit
-error ($1<3/2$)" means any single-qubit *bit-flip* error. The bit-flip
-lesson verified that directly, and the phase-flip lesson did the same for
-$Z$ errors. A two-qubit error is not guaranteed
+error ($1<3/2$)" means any single-qubit *bit-flip* error. That was checked
+directly in the bit-flip lesson, and for $Z$ errors in the phase-flip lesson. A two-qubit error is not guaranteed
 correctable by a distance-3 code (consistent with the bit-flip lesson's fourth practice question, about
 simultaneous errors on two data qubits).
 
@@ -367,8 +367,8 @@ Steane's $[[7,1,3]]$ and the five-qubit $[[5,1,3]]$.
 
    </details>
 
-4. Why does the Shor code's distance stay at $3$ (not increase) despite
-   using $9$ qubits instead of $3$? What did the extra 6 qubits actually
+4. Against $X$ errors the 3-qubit code already has distance $3$. Why does the
+   Shor code, with $9$ qubits instead of $3$, still have distance $3$? What did the extra 6 qubits actually
    buy, if not a larger distance?
 
    <details className="answer-reveal">

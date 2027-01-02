@@ -28,7 +28,7 @@ export const classifyCoherentErrors: MultipleChoiceProblem = {
     optionFeedback: {
       b: "Information lost to an environment is not returned by retuning a classical control parameter. Recalibration working is what rules decoherence out here.",
       c: "Timescale does not decide the classification. A coherent error can drift slowly as a bias field wanders; what marks it coherent is that a control parameter can absorb it.",
-      d: "Recalibration is the test, not a caveat on it. Retuning readout thresholds is still a classical control adjustment, so it would point at a coherent error too.",
+      d: "That recalibration restores fidelity is the test for a coherent error. Retuning the readout as well would not change what kind of error the gate had.",
     },
     defaultIncorrectFeedback: "The diagnostic is whether recalibration alone, with no hardware change, restores full fidelity. That is the signature of a coherent, systematic error.",
   },
@@ -47,7 +47,7 @@ export const classifyCoherentErrors: MultipleChoiceProblem = {
     whyWrong: [
       { optionId: "b", text: "Reads slow fidelity loss as decoherence by default. Drift produces the same symptom and responds to recalibration, which decoherence does not." },
       { optionId: "c", text: "Uses timescale as the test. A coherent error is free to drift slowly; the deciding question is whether retuning fixes it." },
-      { optionId: "d", text: "Makes the classification depend on which parameter was retuned. Any classical control adjustment points the same way." },
+      { optionId: "d", text: "Makes the kind of gate error depend on what else was retuned. A readout setting does not act on the gate." },
     ],
   },
 };

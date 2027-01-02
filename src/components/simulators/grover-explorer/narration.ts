@@ -39,7 +39,9 @@ export function narrate({ step, lastStep, chances, ket, items }: {
       : `${now > before ? "rose" : "fell"} from ${percent(before)} to ${percent(now)}`;
   const fallen = chances.some((chance, k) => k > 0 && chance < chances[k - 1] - 1e-9);
   return {
-    sentence: `Diffusion has reflected every amplitude about the average. In round ${round} the chance of ${ket} ${change}.`,
+    sentence: `Diffusion has reflected every amplitude about the average. In round ${round} the chance of ${ket} ${change}.${
+      now < before - 1e-9 ? ` Each round turns the state by the same angle, so it can turn past ${ket} and away again.` : ""
+    }`,
     tryThis:
       step === lastStep
         ? "Press Reset, or change the number of items."

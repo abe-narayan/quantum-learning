@@ -7,7 +7,8 @@ const NAMES: Record<string, string> = {
   progress: "the weekly progress email",
   reviews: "review reminders",
   lessons: "emails about new lessons",
-  all: "all email from StudyQuantum",
+  /** The optional lists. Sign-in codes and account notices are not one of them. */
+  all: "study and lesson emails",
 };
 
 const never = () => () => {};
@@ -68,19 +69,23 @@ export function Unsubscribe() {
   return (
     <>
       <p role="status" className={done ? "mt-9 max-w-measure" : undefined}>
-        {done ? `Done. You won’t get ${done} any more.` : ""}
+        {done === NAMES.all
+          ? "Done. Study and lesson emails are off. Sign-in codes and notices about your account still come."
+          : done
+            ? `Done. You won’t get ${done} any more.`
+            : ""}
       </p>
       {done ? (
         <p className="mt-3">{settings("Change your email choices")}</p>
       ) : (
         <div className="panel mt-9 max-w-120 p-(--panel-pad)">
-          <p>Stop {NAMES[list]}? Your account and progress stay as they are.</p>
+          <p>Stop {list === "all" ? "all study and lesson emails" : NAMES[list]}? Your account and progress stay as they are.</p>
           <button type="button" className="btn mt-5 w-full" disabled={busy} onClick={() => turnOff(false)}>
-            {list === "all" ? "Turn off all email" : "Unsubscribe"}
+            {list === "all" ? "Turn off study and lesson emails" : "Unsubscribe"}
           </button>
           {list === "all" ? null : (
             <button type="button" className="btn-text mt-2" disabled={busy} onClick={() => turnOff(true)}>
-              Turn off all email
+              Turn off all study and lesson emails
             </button>
           )}
           <p role="alert" className="mt-3 empty:mt-0">

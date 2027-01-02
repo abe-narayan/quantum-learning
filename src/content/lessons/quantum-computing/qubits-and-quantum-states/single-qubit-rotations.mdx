@@ -25,8 +25,9 @@ export const halfAngleSweep = Array.from({ length: 121 }, (_, i) => {
 
 export const lessonMeta = {
   title: "Single-Qubit Rotations",
+  searchTitle: "Single-Qubit Rotations: Rx, Ry and Rz Gates",
   description:
-    "The general rotation formula that every single-qubit gate is an instance of, and what $R_x$, $R_y$, $R_z$ compute.",
+    "$R_x$, $R_y$ and $R_z$ turn a qubit's Bloch vector about the x, y or z axis by any angle. The general formula, and where H and T fit.",
   course: "qubits-and-quantum-states",
   module: "single-qubit-rotations",
   order: 1,
@@ -47,7 +48,7 @@ export const lessonMeta = {
 };
 
 <LessonHook eyebrow="One family, not six gates">
-A microwave pulse of any duration you like is no harder to generate than a pulse of one particular duration. A rotation by π/4 is no more physical than a rotation by 17°.
+On many quantum computers a one-qubit gate is a pulse of microwaves, and at a fixed strength, how long it lasts sets how far it turns the qubit. A pulse of any duration is no harder to generate than a pulse of one particular duration. A rotation by π/4 is no more physical than a rotation by 17°.
 </LessonHook>
 
 ## Why more than six gates?
@@ -59,7 +60,7 @@ operations. Six is just how many we had names for.
 ## Looking for a general rotation formula
 
 If every gate is a rotation of the Bloch vector, as
-[Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) says, then what is the *general* rotation, by any
+the lesson [Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) says, then what is the *general* rotation, by any
 angle $\theta$, about any axis $\hat n$? Ordinary 3D rotations have such a
 formula (Rodrigues' rotation formula, if you've seen it); single-qubit
 gates have a close cousin of it, built from the same three matrices $X$,
@@ -160,11 +161,12 @@ R_z(\theta) = \begin{pmatrix}e^{-i\theta/2} & 0\\0&e^{i\theta/2}\end{pmatrix}
 $$
 
 $R_z$ is the easiest to read directly: it multiplies $\alpha$ by
-$e^{-i\theta/2}$ and $\beta$ by $e^{i\theta/2}$, an overall phase
-difference of $\theta$ between them. Since only the <Term id="global-relative-phase">relative phase</Term>
-$\varphi$ is physical ([Global and Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) makes this precise), $R_z(\theta)$'s
-effect is $\varphi \to \varphi+\theta$, leaving the latitude $\theta$
-fixed. $R_x$ and $R_y$ mix $\alpha$ and $\beta$ together, so in general they
+$e^{-i\theta/2}$ and $\beta$ by $e^{i\theta/2}$, a <Term id="global-relative-phase">relative phase</Term>
+of $\theta$ between them. Of the two phases, only their difference is physical (the lesson
+[Global Phase vs. Relative Phase](/lessons/quantum-computing/qubits-and-quantum-states/global-and-relative-phase) makes this precise), so the effect of $R_z(\theta)$ is
+$\varphi \to \varphi+\theta$, and the latitude stays where it is. The $\theta$
+inside $R_z(\theta)$ is how far to turn. It is not the latitude $\theta$ of the
+Bloch sphere, although the two share a letter. $R_x$ and $R_y$ mix $\alpha$ and $\beta$ together, so in general they
 change both the Bloch $\theta$ and $\varphi$ at once. There are exceptions.
 A state already sitting on the rotation's own axis does not move at all, as
 with any rotation. A state on the great circle at right angles to that axis
@@ -404,8 +406,8 @@ check the convention before assuming an arithmetic error.
    Be careful how far you take this, though. Order would not matter here even if you swapped the two rotations, because
    everything in sight is diagonal, so $R_z$ gates commute with each other.
    That is special to a common axis. $R_x(\pi/2)$ followed by $R_z(\pi/2)$ is a
-   different operation from the same two in the other order, which is
-   the fact that [Building Qubit Circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits) builds on.
+   different operation from the same two in the other order. The lesson on
+   [building qubit circuits](/lessons/quantum-computing/qubits-and-quantum-states/building-qubit-circuits) builds on that fact.
 
    And "add the angles" fails across different axes. $R_x(\alpha)$ then
    $R_y(\beta)$ is still *some* rotation, because composing two rotations of a

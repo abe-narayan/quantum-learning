@@ -55,6 +55,22 @@ export function compareProblemDifficulty(a: ProblemDifficulty, b: ProblemDifficu
   return PROBLEM_DIFFICULTY_RANK[a] - PROBLEM_DIFFICULTY_RANK[b];
 }
 
+/** Asked before the others of their rung, whatever the file order. The first
+ *  problem a newcomer meets should not have an imaginary amplitude in it. */
+const ASKED_FIRST: ReadonlySet<string> = new Set(["plus-state-measurement-probability"]);
+
+/** The order of one lesson's problems: easiest first, then `ASKED_FIRST`, then
+ *  authored order. */
+export function compareInLesson(
+  a: Pick<ProblemMeta, "slug" | "difficulty">,
+  b: Pick<ProblemMeta, "slug" | "difficulty">
+): number {
+  return (
+    compareProblemDifficulty(a.difficulty, b.difficulty) ||
+    Number(ASKED_FIRST.has(b.slug)) - Number(ASKED_FIRST.has(a.slug))
+  );
+}
+
 /**
  * The set of problem types implemented so far. This is intentionally a
  * flat string union (not yet implemented types are simply absent) rather
@@ -290,9 +306,13 @@ export type Explanation = {
 
 // --- Problem (ties the above together, keyed by problemType) ---
 
+/** A drawing the problem page prints under the question. */
+export type ProblemFigureName = "toffoli-circuit" | "surface-patch-13";
+
 type ProblemVariant<T extends ProblemType> = {
   meta: ProblemMeta & { problemType: T };
   question: Extract<Question, { type: T }>;
+  figure?: ProblemFigureName;
   answer: Extract<Answer, { type: T }>;
   hints: Hint[];
   solution: Solution;

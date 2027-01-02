@@ -22,12 +22,12 @@ export const whyOutcomeIndependentDisturbance: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["both x eigenstates", "both eigenstates", "both outcomes", "both branches", "both post-measurement states", "both cases", "either eigenstate", "either outcome", "whichever outcome", "plus and minus", "either x eigenstate"],
+        phrases: ["both x eigenstates", "both eigenstates", "both outcomes", "both branches", "both post-measurement states", "both cases", "either eigenstate", "either outcome", "whichever outcome", "plus and minus", "either x eigenstate", "either way", "both x states", "both x", "both states", "plus or minus", "no matter which", "regardless of which", "minus sign"],
         missingFeedback:
           "The X measurement leaves the qubit in one of two states. Say which two, because the answer turns on both of them sharing a feature.",
       },
       {
-        phrases: ["equal superposition", "50/50 in the Z basis", "same magnitude", "same magnitudes", "equal magnitude", "only a sign", "only the sign", "sign differs", "squaring", "equal probability", "equal weight", "same probabilities", "relative phase", "relative sign"],
+        phrases: ["equal superposition", "50/50 in the Z basis", "same magnitude", "same magnitudes", "equal magnitude", "only a sign", "only the sign", "sign differs", "squaring", "equal probability", "equal weight", "same probabilities", "relative phase", "relative sign", "half 0", "half and half", "50 percent", "50 50", "evenly split", "same amplitude", "differ by a sign", "differ only by a sign", "sign goes away", "sign doesnt matter", "sign does not matter", "amplitude 1", "1/sqrt2"],
         missingFeedback:
           "Each X result has to be checked. Compare the two coefficient lists you get: what is identical between them, what is different, and which of those two features survives the Born rule's modulus?",
       },

@@ -9,7 +9,7 @@ export const FRONTIERS = [
     question:
       "Can the quantum singular value transformation give new exponential speedups, outside the algorithm families already known?",
     status:
-      "Open. It reproduces Grover’s $\\Theta(\\sqrt N)$ and improves on product formulas for Hamiltonian simulation, but an efficient block encoding still has to be found problem by problem.",
+      "Open. It reproduces Grover’s $\\Theta(\\sqrt N)$, and for Hamiltonian simulation its cost bound grows more slowly with time and precision than a product formula’s, but an efficient block encoding still has to be found problem by problem.",
     grounding: "capstone-the-toolbox-that-ate-quantum-algorithms",
   },
   {

@@ -22,12 +22,12 @@ export const globalPhaseInvariance: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["modulus squared", "magnitude squared", "absolute value squared", "squared magnitude", "squared modulus", "square of the modulus", "square of the magnitude", "amplitude squared", "squared amplitude", "squared absolute value", "square of the absolute value", "norm squared", "squared norm", "born rule"],
+        phrases: ["modulus squared", "magnitude squared", "absolute value squared", "squared magnitude", "squared modulus", "square of the modulus", "square of the magnitude", "amplitude squared", "squared amplitude", "squared absolute value", "square of the absolute value", "norm squared", "squared norm", "born rule", "modulous squared", "mod squared", "length squared", "size squared", "square the magnitude", "squaring the magnitude"],
         missingFeedback:
           "Say what a measurement probability is actually computed from. The answer turns entirely on what operation stands between an amplitude and a probability.",
       },
       {
-        phrases: ["modulus 1", "magnitude 1", "modulus of 1", "phase cancels", "cancels out", "doesn't affect the magnitude", "unit modulus", "unit magnitude", "absolute value 1", "absolute value one", "magnitude one", "modulus one", "norm 1", "multiplied by its conjugate", "times its conjugate", "drops out", "disappears", "|e^{i\\alpha}|=1"],
+        phrases: ["modulus 1", "magnitude 1", "modulus of 1", "cancel", "goes away", "unit circle", "only rotates", "does not change its length", "doesnt change its length", "doesn't affect the magnitude", "unit modulus", "unit magnitude", "absolute value 1", "absolute value one", "magnitude one", "modulus one", "norm 1", "multiplied by its conjugate", "times its conjugate", "drops out", "disappears", "has size 1", "has size one", "of size 1", "of size one", "size of 1", "size of one", "phase has length 1", "phase has length one", "factor has length 1", "factor has length one", "|e^{i\\alpha}|=1"],
         missingFeedback:
           "You have the operation. Now say what size the added factor has, and what that operation does to it.",
       },

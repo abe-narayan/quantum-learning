@@ -21,12 +21,12 @@ export const whyOpticalTweezersWorkForNeutralAtoms: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["no net charge", "neutral", "no charge for", "field to grip"],
+        phrases: ["no net charge", "neutral", "no charge for", "field to grip", "uncharged", "no charge", "not charged", "zero total charge", "charged particles only", "need a charge"],
         missingFeedback:
           "Say what an ion trap's fields actually pull on, and what the particle in question is missing.",
       },
       {
-        phrases: ["induced dipole", "focused light", "intensity", "polarizability", "dipole force", "brightest point"],
+        phrases: ["induced dipole", "focused light", "intensity", "polarizability", "dipole force", "brightest point", "brightest", "light polarizes", "laser polarizes", "beam polarizes", "light polarises", "laser polarises", "beam polarises", "polarizes", "polarises", "focused laser", "focused beam", "beam focused", "light shift", "most intense", "a dipole"],
         missingFeedback:
           "You have said why the electric trap has nothing to hold. Now name the mechanism tweezers use instead, and say what property of the light does the holding.",
       },

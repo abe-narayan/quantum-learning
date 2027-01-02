@@ -22,7 +22,7 @@ export const whyTestingBasisStatesIsntEnough: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["unknown", "arbitrary", "any state", "superposition"],
+        phrases: ["unknown", "arbitrary", "any state", "superposition", "could be anything", "you dont know", "fixes the rest"],
         missingFeedback:
           "Say what a cloning device is actually being asked to do. The friend's two test cases are not the job description.",
       },
@@ -32,7 +32,7 @@ export const whyTestingBasisStatesIsntEnough: ConceptualProblem = {
           "You have said the device must handle inputs nobody named in advance. Now name the property of quantum operations that removes any freedom to behave differently there.",
       },
       {
-        phrases: ["forced", "determined", "contradiction", "fails", "breaks down", "failure"],
+        phrases: ["forced", "determined", "contradiction", "fails", "breaks down", "failure", "entangled", "not two copies", "not a copy", "not a clone", "instead of copied", "no freedom", "gets them wrong", "there is wrong", "wrong for a copy"],
         missingFeedback:
           "You have named the property. Now finish it: say what that property does to the device's behavior on a superposition, once its behavior on the two basis states is pinned.",
       },

@@ -16,14 +16,6 @@ const PAUSE = { lesson: 2000, problem: 6000 };
 /** What the card says, and what to remember once it has been seen. */
 type Showing = { work: Work; record: string };
 
-/** Clear of the way on. From 1100px the card lies over the side rail and ends
- *  before the text. On a phone it floats at the end of a lesson, but stands in
- *  the page after a problem, where it would cover why the answer is right. */
-const PLACE = {
-  lesson: "max-[700px]:inset-x-3 max-[700px]:bottom-3 max-[700px]:w-auto max-[700px]:p-4",
-  problem: "max-[700px]:static max-[700px]:mt-8 max-[700px]:w-auto max-[700px]:p-4",
-};
-
 /**
  * One small card in the corner, a moment after the reader finishes a lesson or
  * solves a problem, inviting them to make an account. It holds nothing back and
@@ -31,7 +23,7 @@ const PLACE = {
  * next thing, and is not stopped. Render it only on a build with accounts, keyed
  * by page.
  */
-export function AccountPopup({ page, emails }: { page: keyof typeof PLACE; emails: boolean }) {
+export function AccountPopup({ page, emails }: { page: keyof typeof PAUSE; emails: boolean }) {
   const snapshot = useLearningSnapshot();
   const may = useMayInvite();
   const path = usePathname();
@@ -49,14 +41,19 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PLACE; email
   for (const problem of snapshot?.problems.values() ?? []) if (problem.solved) problems += 1;
   // A reader who hides their progress has said what they think of counting it.
   const ready = snapshot !== null && !snapshot.prefs.hideProgress;
-  // One question at a time: the end of a lesson may be asking about a weekly goal.
+  // One question on a page view: where the end of a lesson has asked about a
+  // weekly goal, no account is offered, answered or not.
   const otherQuestion = page === "lesson" && snapshot !== null && asksAboutGoal(snapshot.prefs, lessons);
+  const askedGoal = useRef(false);
 
   useEffect(() => {
     if (!ready) return;
     const before = seen.current;
     seen.current = { lessons, problems };
-    if (before === null || lessons + problems <= before.lessons + before.problems || otherQuestion) return;
+    // A problem answered inside a lesson is the middle of one, so the card waits for the end.
+    if (before === null || (page === "lesson" ? lessons <= before.lessons : problems <= before.problems)) return;
+    if (otherQuestion) askedGoal.current = true;
+    if (askedGoal.current) return;
 
     const work = { lessons, problems };
     const timer = setTimeout(
@@ -69,7 +66,7 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PLACE; email
         setDeclined(false);
         setShown({ work, record: asked(stored, work, now) });
       },
-      PAUSE[problems > before.problems ? "problem" : "lesson"],
+      PAUSE[page],
     );
     // On the way down, so the press that finished the work is not counted.
     const stop = () => {
@@ -80,7 +77,7 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PLACE; email
     document.addEventListener("click", stop, true);
     document.addEventListener("keydown", stop, true);
     return stop;
-  }, [ready, otherQuestion, lessons, problems]);
+  }, [page, ready, otherQuestion, lessons, problems]);
 
   const open = shown !== null && may;
   const record = shown?.record;
@@ -155,12 +152,14 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PLACE; email
           onKeyDown={(event) => {
             if (event.key === "Escape") notNow();
           }}
-          // Over the "Back to top" button, under the bar. On a window too short
-          // for a card, such as one zoomed far in, it is part of the page.
+          // From 1100px it lies over the side rail and ends before the text, over
+          // the "Back to top" button and under the bar. On a phone, and on a
+          // window too short for a card, it is part of the page, where it covers
+          // neither the way on nor why an answer is right.
           className={cn(
             "fixed bottom-6 left-6 z-41 w-92 border border-ink bg-panel p-5 font-sans text-t1 leading-normal min-[1100px]:w-[min(23rem,calc(var(--margin)+var(--rail)+var(--rail-gap)-2.25rem))] print:hidden",
             "opacity-100 transition-opacity starting:opacity-0",
-            PLACE[page],
+            "max-[700px]:static max-[700px]:mt-8 max-[700px]:w-auto max-[700px]:p-4",
             "[@media(max-height:36rem)]:static [@media(max-height:36rem)]:mt-6",
           )}
         >
@@ -171,7 +170,8 @@ export function AccountPopup({ page, emails }: { page: keyof typeof PLACE; email
             {popupWords(shown.work, emails)} {POPUP_FREE}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href={`/account?next=${encodeURIComponent(path)}`} prefetch={false} className="btn">
+            {/* Both answers look the same. */}
+            <Link href={`/account?next=${encodeURIComponent(path)}`} prefetch={false} className="btn-text">
               Make a free account
             </Link>
             <button type="button" className="btn-text" onClick={notNow}>

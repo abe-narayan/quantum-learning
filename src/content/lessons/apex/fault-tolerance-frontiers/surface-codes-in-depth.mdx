@@ -36,8 +36,9 @@ export const conventionRatios = conventionDistances.map((d) => ({
 
 export const lessonMeta = {
   title: "Surface Codes in Depth",
+  searchTitle: "Distance-3 Surface Code and Its Stabilizers",
   description:
-    "One distance-3 patch built by hand: its qubits, its stabilizers and both logical operators.",
+    "A surface code stores a logical qubit in a grid of physical qubits. An unrotated distance-3 patch, with its checks and logical operators.",
   course: "fault-tolerance-frontiers",
   module: "surface-codes-in-depth",
   order: 1,
@@ -45,9 +46,9 @@ export const lessonMeta = {
   estimatedMinutes: 70,
   prerequisites: ["quantum-mastery/quantum-information-theory/css-codes-and-the-general-stabilizer-formalism", "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction"],
   objectives: [
-    "Construct the surface code's 2D qubit lattice explicitly: data qubits on edges (or vertices, pick one standard convention and be consistent), X-type stabilizers on vertices/plaquettes and Z-type stabilizers on the dual lattice, and verify a small patch's stabilizers all commute",
+    "Construct the surface code's 2D qubit lattice explicitly: data qubits on edges, $Z$-type stabilizers on vertices and $X$-type stabilizers on faces, and verify that a small patch's stabilizers all commute",
     "Identify the code's logical X and Z operators as strings of Pauli operators running between opposite boundaries, and explain why the code distance equals the minimum such string length",
-    "Compute the exact number of physical qubits, stabilizer generators, and logical qubits for a small dxd surface-code patch, and state the general d-dependence",
+    "Compute the exact number of data qubits, stabilizer generators and logical qubits for a small surface-code patch, and state how each depends on the distance $d$",
   ],
   related: [
     {
@@ -68,6 +69,7 @@ export const lessonMeta = {
 
 ## What a distance-3 patch contains
 
+The lesson
 [Surface Codes: A Conceptual Introduction](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction)
 drew a $3\times3$-vertex patch with its two stabilizer types and called a
 full construction "out of scope." In the full construction, vertex
@@ -111,8 +113,9 @@ unrotated one. Their ratio is $2 - 2/d + 1/d^2$, so the penalty is
 {conventionRatios[2].ratio.toFixed(2)}× at $d=11$, approaching $2$ from
 below without ever reaching it. The shortfall from $2$ matters at small
 distances and stops mattering at the distances a real machine would run.
-By $d=11$ the unrotated convention costs an extra hundred physical
-qubits per logical qubit, which is why large superconducting
+By $d=11$ the unrotated convention costs an extra hundred data qubits
+per logical qubit, two hundred physical qubits once the ancillas are
+counted, which is why large superconducting
 demonstrations such as Willow use the rotated layout. The unrotated one
 still appears, in teaching (as here) and in hardware with qubits to
 spare: a 19-qubit surface-code state has been prepared in a neutral-atom

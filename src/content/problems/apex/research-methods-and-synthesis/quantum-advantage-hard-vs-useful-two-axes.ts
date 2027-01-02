@@ -23,22 +23,17 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["two separate axes", "two independent axes", "independent questions", "orthogonal", "not the same axis", "two different questions", "separate from"],
-        missingFeedback:
-          "Your examples are right but you have not said what they are examples of. State the relationship between the two properties before you illustrate it.",
-      },
-      {
-        phrases: ["random circuit sampling", "boson sampling", "sample from the output distribution"],
+        phrases: ["random circuit", "random circuits", "rcs", "boson sampling", "sample from the output distribution"],
         missingFeedback:
           "The question asks for two named contrasting demonstrations. Name the one that was designed to be difficult rather than to answer anything.",
       },
       {
-        phrases: ["no direct use", "no practical use", "not useful on its own", "no economic", "no use", "no application", "no real use", "useless", "not useful", "nobody wants", "no one wants", "no one needs", "engineered to be hard", "chosen for hardness", "chosen because it is hard", "not for its usefulness"],
+        phrases: ["no direct use", "no practical use", "no established use", "no established practical use", "not useful on its own", "no economic", "no use", "no application", "no real use", "useless", "not useful", "nobody wants", "no one wants", "no one needs", "engineered to be hard", "chosen for hardness", "chosen because it is hard", "not for its usefulness", "pointless", "nobody needs", "doesnt solve", "does not solve", "hard not useful", "built to be hard"],
         missingFeedback:
           "You have named the hardness-designed demonstration but not said where it lands on the other axis. Say what its output is actually good for.",
       },
       {
-        phrases: ["molecular", "ground state", "ground-state energy", "molecule", "chemistry"],
+        phrases: ["molecular", "ground state", "ground-state energy", "molecule", "molecules", "chemistry"],
         missingFeedback:
           "You have one example. Give the contrasting one: a computation people want the answer to.",
       },
@@ -58,6 +53,19 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
           "even if it is classically easy",
           "even if classically easy",
           "still worth",
+          "still useful",
+          "useful whether",
+          "matters whether",
+          "useful when easy",
+          "even if easy",
+          "even when easy",
+          "even when classically",
+          "even if a normal computer",
+          "even if a classical computer",
+          "might be easy",
+          "may be easy",
+          "can be easy",
+          "sometimes easy",
         ],
         missingFeedback:
           "Both tasks and both axes are on the page. The contrast is unfinished until you say why the second example lands differently: its worth is settled by what the number is for, and a faster way to compute it would leave that worth exactly where it was. Say why.",
@@ -85,7 +93,7 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
       },
       {
         description:
-          "That same task, sampling from one specific random circuit's output distribution, has no independent economic or scientific application; nobody wants that particular sample for its own sake. So it is low on the separate 'practically useful' axis.",
+          "That same task, sampling from one specific random circuit's output distribution, has no established economic or scientific application; nobody wants that particular sample for its own sake (one use, certified random bits, is being tried). So it is low on the separate 'practically useful' axis.",
       },
       {
         description:
@@ -97,7 +105,7 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
       },
     ],
     finalAnswer:
-      "Hardness-to-simulate and practical usefulness are two independent axes: random circuit sampling is deliberately hard to simulate (it avoids both the Gottesman-Knill and bounded-bond-dimension loopholes) but has no direct practical use on its own, while a molecule's ground-state energy is independently useful to chemistry regardless of whether that specific molecule is classically easy or hard to simulate. Conflating the two axes, by assuming 'hard to simulate' means 'important' or that 'useful' implies 'hard', is a real source of confusion in how these results are reported.",
+      "Hardness-to-simulate and practical usefulness are two independent axes: random circuit sampling is deliberately hard to simulate (it avoids both the Gottesman-Knill and bounded-bond-dimension loopholes) but has no established practical use, while a molecule's ground-state energy is independently useful to chemistry regardless of whether that specific molecule is classically easy or hard to simulate. Conflating the two axes, by assuming 'hard to simulate' means 'important' or that 'useful' implies 'hard', is a real source of confusion in how these results are reported.",
   },
   explanation: {
     correctIdea:
@@ -105,7 +113,7 @@ export const quantumAdvantageHardVsUsefulTwoAxes: ConceptualProblem = {
     whyCorrect:
       "Random circuit sampling and molecular ground-state simulation sit at opposite points on the usefulness axis while both potentially sitting high on the hardness axis, which is direct evidence the two axes vary independently rather than tracking each other.",
     whyWrong: [
-      "Treating hardness as a proxy for importance ignores that random circuit sampling was chosen specifically because it is hard, with no separate claim to usefulness ever being made about the sampling task itself.",
+      "Treating hardness as a proxy for importance ignores that random circuit sampling was chosen specifically because it is hard, not because anyone needed the samples it produces.",
       "Treating usefulness as requiring classical hardness ignores that plenty of practically important computations, many real molecules included, are classically tractable and still worth doing. Usefulness does not wait for hardness to be established.",
     ],
   },

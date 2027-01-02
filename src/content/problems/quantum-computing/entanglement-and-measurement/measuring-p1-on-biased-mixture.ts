@@ -31,18 +31,18 @@ export const measuringP1OnBiasedMixture: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.005,
-    incorrectFeedback: "For a diagonal $\\rho$, $\\operatorname{Tr}(\\rho P_1)$ just picks out $\\rho$'s (1,1) diagonal entry.",
+    incorrectFeedback: "For a diagonal $\\rho$, $\\operatorname{Tr}(\\rho P_1)$ just picks out $\\rho$'s bottom-right entry.",
     nearMisses: [
       { value: 0.75, feedback: "0.75 is $p_0$, the weight on $|0\\rangle$. $P_1$ projects onto $|1\\rangle$, so it reads the other diagonal entry." },
     ],
   },
   hints: [
     { text: "$P_1$ projects onto $|1\\rangle$, so it is diag(0,1)." },
-    { text: "$\\rho P_1$ zeroes out $\\rho$'s first row/column contribution, leaving only the (1,1) entry." },
-    { text: "$\\operatorname{Tr}(\\rho P_1) = \\rho$'s own (1,1) entry, directly." },
+    { text: "$\\rho P_1$ zeroes out $\\rho$'s first row/column contribution, leaving only the bottom-right entry." },
+    { text: "$\\operatorname{Tr}(\\rho P_1) = \\rho$'s own bottom-right entry, directly." },
   ],
   solution: {
-    steps: [{ description: "For diagonal $\\rho$ and $P_1 = \\operatorname{diag}(0,1)$, $\\operatorname{Tr}(\\rho P_1)$ is exactly $\\rho$'s (1,1) entry, 0.25." }],
+    steps: [{ description: "For diagonal $\\rho$ and $P_1 = \\operatorname{diag}(0,1)$, $\\operatorname{Tr}(\\rho P_1)$ is exactly $\\rho$'s bottom-right entry, 0.25." }],
     finalAnswer: "$p_1 = 0.25$",
   },
   explanation: {

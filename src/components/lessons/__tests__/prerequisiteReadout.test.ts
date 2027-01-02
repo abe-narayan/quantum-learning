@@ -242,22 +242,17 @@ describe("the sentence a reader actually gets", () => {
       .trim();
   }
 
-  it("says only what the graph says before hydration", () => {
-    expect(prose({ hydrated: false })).toBe(
-      "110 lessons across 13 courses come before this one, starting with Qubits & Quantum States."
-    );
+  it("says where to start, with no count of lessons, before hydration", () => {
+    expect(prose({ hydrated: false })).toBe("New to the subject? Start with Qubits & Quantum States.");
   });
 
   it("tells a new reader nothing about what they have not read", () => {
     expect(prose()).toBe(prose({ hydrated: false }));
   });
 
-  it("counts down, and re-points, for a reader partway in", () => {
+  it("re-points a reader partway in", () => {
     const completed = new Set(chain[0].lessonSlugs);
-    expect(prose({ completed })).toBe(
-      "100 of the 110 lessons before this one are still unread, " +
-        "the earliest of them in Quantum Gates & Circuits."
-    );
+    expect(prose({ completed })).toBe("On the way to this lesson, continue with Quantum Gates & Circuits.");
   });
 
   it("counts nothing as unread for a reader whose progress is all elsewhere", () => {

@@ -22,13 +22,13 @@ export const cssCommutationCondition: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["dot product", "g dot h", "even", "mod 2", "overlap"],
+        phrases: ["dot product", "g dot h", "g.h = 0", "g·h = 0", "orthogonal", "even", "mod 2", "overlap"],
         missingFeedback:
           "Commutation of two Pauli strings is a counting statement about the positions where both act non-trivially. Say what that count has to be, and write it as a binary condition on g and h.",
       },
       {
         // Each name twice: "C₁" and "C_1" are read as "c 1", a typed "C1" as "c1".
-        phrases: ["c1 perp", "c_1 perp", "c2 subset", "c_2 subset", "nested", "sits inside c1", "sits inside c_1", "also a c1 codeword", "also a c_1 codeword", "every c2 word is a c1 word", "every c_2 word is a c_1 word", "membership in c1", "membership in c_1"],
+        phrases: ["c1 perp", "c_1 perp", "c2 subset", "c_2 subset", "nested", "sits inside c1", "sits inside c_1", "also a c1 codeword", "also a c_1 codeword", "every g is in c1", "every g is in c_1", "g is also in c1", "g is also in c_1", "g belongs to c1", "g belongs to c_1", "g is a c1 codeword", "g is a c_1 codeword", "every c2 word is a c1 word", "every c_2 word is a c_1 word", "membership in c1", "membership in c_1", "inside c1", "inside c_1", "also a codeword of c1", "also a codeword of c_1", "words are in c1", "words are in c_1", "c2 is in c1", "c_2 is in c_1", "every word of c2", "every word of c_2", "passes all", "all of c1", "all of c_1", "everything in c1", "everything in c_1"],
         missingFeedback:
           "The criterion is right. Now use what the construction gives you. Ask what relation $h$ has to $C_1$ by virtue of being one of its parity-check rows, and what relation every $g$ has to $C_1$ by virtue of coming from $C_2$. Those two relations are what make the criterion hold with no work at all.",
       },

@@ -19,7 +19,8 @@ export function LessonPreview() {
       <p className="small">The first lesson opens with this experiment</p>
       <div className={styles.sheet}>
         <p className={styles.sheetTitle}>
-          <Link href={START_LEARNING_HREF} prefetch={false} className={`underline ${styles.sheetLink}`}>
+          {/* Stretched over the whole sheet by the stylesheet. */}
+          <Link href={START_LEARNING_HREF} prefetch={false} className={`underline ${styles.sheetLink} ${styles.sheetOpen}`}>
             {lesson.title}
           </Link>
         </p>
@@ -31,6 +32,11 @@ export function LessonPreview() {
         </div>
         <SternGerlachScreen />
       </div>
+      <p className={styles.guess}>
+        <Link href="/try" prefetch={false} className={`underline ${styles.sheetLink}`}>
+          Guess what happens with three magnets in a row
+        </Link>
+      </p>
     </div>
   );
 }

@@ -39,7 +39,7 @@ export const wallheightDtProduct: NumericProblem = {
   },
   explanation: {
     correctIdea: "Keeping $V\\,dt$ small (here, 0.04) is what avoids the energy-blowup numerical artifact documented in the lesson.",
-    whyCorrect: "The lesson explains why a product this small keeps the computed energy accurate.",
+    whyCorrect: "$V_0\\,dt$ is the angle, in radians, by which one step turns the phase inside the wall. 0.04 is a gentle turn. A wall of height $10^6$ at the same step turns it by 200 radians, about 32 full turns, and the computed energy goes badly wrong.",
     whyWrong: ["A product that is too large is the case the lesson describes: the energy comes out badly wrong even though the state's shape and norm still look fine."],
   },
 };

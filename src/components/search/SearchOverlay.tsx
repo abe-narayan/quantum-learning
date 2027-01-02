@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Wordmark } from "@/components/layout/Wordmark";
@@ -33,7 +32,6 @@ export function SearchOverlay({ onClose, triggerRef, destinationRef }: SearchOve
   const dialogRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
   const search = useSearch(true);
   const results = useResults(search, query, exact);
 
@@ -105,11 +103,11 @@ export function SearchOverlay({ onClose, triggerRef, destinationRef }: SearchOve
       event.preventDefault();
       focusFirstStop(bodyRef.current);
     } else if (event.key === "Enter") {
-      const first = results.ranked?.groups[0]?.matches[0]?.entry;
+      // A press on the first result, so that layout/PageWait sees it too.
+      const first = bodyRef.current?.querySelector<HTMLAnchorElement>("section[data-kind] a[data-search-stop]");
       if (first) {
         event.preventDefault();
-        router.push(first.href);
-        follow(first.href);
+        first.click();
       }
     }
   }

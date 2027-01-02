@@ -14,7 +14,7 @@ export const exactVsSampledDistinction: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "One of runCircuit and sampleMeasurements returns exact probabilities, up to floating-point precision; the other returns a statistical estimate. Which is which?",
+    prompt: "runCircuit and sampleMeasurements can both tell you how likely each outcome is. Are their answers exact (up to floating-point precision) or statistical estimates?",
     options: [
       { id: "a", text: "runCircuit is exact; sampleMeasurements estimates, because a finite number of draws lands near the truth" },
       { id: "b", text: "Both are exact: sampleMeasurements reads its outcome frequencies off the same amplitudes runCircuit computes" },

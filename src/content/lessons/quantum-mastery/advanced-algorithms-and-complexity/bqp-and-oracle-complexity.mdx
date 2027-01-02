@@ -194,7 +194,18 @@ input not yet queried. So the algorithm needs at least one more query.
 One more is always enough: after $2^{n-1}+1$ equal answers $f$ cannot be
 balanced, and two different answers show it is not constant.
 
-But it depends entirely on requiring **zero error**. Allow a classical
+<PredictBeforeReveal
+  question="Deutsch-Jozsa needs $2^{n-1}+1$ classical queries for zero-error certainty (129, at $n = 8$). If the classical algorithm is allowed just 1% failure probability instead, how many queries does it need?"
+  options={[
+    { label: "Still close to 129", value: "close" },
+    { label: "Roughly half, around 65", value: "half" },
+    { label: "A small constant, around 8", value: "constant" },
+  ]}
+  correctValue="constant"
+  explanation="Only 8 random queries. If f is balanced, the probability all k random queries happen to agree (falsely looking constant) is 2¹⁻ᵏ, so k=8 already pushes failure below 1%. The exponential Deutsch-Jozsa gap comes entirely from demanding certainty, and it goes away once classical algorithms are allowed the same kind of bounded error BQP already permits quantum ones."
+/>
+
+But the gap depends entirely on requiring **zero error**. Allow a classical
 algorithm bounded error ($\geq2/3$ success, matching $\mathsf{BQP}$'s own
 standard): query $f$ at $O(1)$ random points. If $f$ is constant, every
 query agrees. If $f$ is balanced, the probability all $k$ random queries
@@ -337,9 +348,12 @@ smart algorithm (quantum or classical) to exploit directly, the kind of
 structure the oracle model deliberately hides. BBBV rules out a
 *generic*, structure-blind quantum speedup better than quadratic; it
 says nothing about whether some structure-exploiting quantum algorithm
-could solve $\mathsf{NP}$-complete problems in polynomial time (whether
-$\mathsf{NP}\subseteq\mathsf{BQP}$ is exactly as open, and exactly as
-widely disbelieved without proof, as $\mathsf{P}=\mathsf{NP}$ itself).
+could solve $\mathsf{NP}$-complete problems in polynomial time. Whether
+$\mathsf{NP}\subseteq\mathsf{BQP}$ is open. Most researchers expect not, and
+proving that is at least as hard as proving $\mathsf{P}\neq\mathsf{NP}$:
+since $\mathsf{P}\subseteq\mathsf{BQP}$, a proof that
+$\mathsf{NP}\not\subseteq\mathsf{BQP}$ would also prove
+$\mathsf{P}\neq\mathsf{NP}$.
 
 <ParametricCurve
   frames={groverCurveFrames}
@@ -383,17 +397,6 @@ mathematical object than a lower bound against every possible algorithm
 exploiting every possible structure, which is what an unconditional
 $\mathsf{BPP}$-vs-$\mathsf{BQP}$ proof requires, and which nobody
 currently knows how to do for any problem.
-
-<PredictBeforeReveal
-  question="Deutsch-Jozsa needs $2^{n-1}+1$ classical queries for zero-error certainty (129, at $n = 8$). If the classical algorithm is allowed just 1% failure probability instead, how many queries does it need?"
-  options={[
-    { label: "Still close to 129", value: "close" },
-    { label: "Roughly half, around 65", value: "half" },
-    { label: "A small constant, around 8", value: "constant" },
-  ]}
-  correctValue="constant"
-  explanation="Only 8 random queries. If f is balanced, the probability all k random queries happen to agree (falsely looking constant) is 2¹⁻ᵏ, so k=8 already pushes failure below 1%. The exponential Deutsch-Jozsa gap comes entirely from demanding certainty, and it goes away once classical algorithms are allowed the same kind of bounded error BQP already permits quantum ones."
-/>
 
 ## Worked example: Deutsch-Jozsa on 8 bits
 

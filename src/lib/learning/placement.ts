@@ -79,7 +79,7 @@ export function recommend(answers: Answers, checks: Checks): Recommendation {
       return {
         lesson: PHYSICS,
         reason:
-          "You have the algebra and the calculus that the physics courses use. This course builds quantum mechanics up from classical physics.",
+          "You have complex numbers, matrices and calculus. This course builds quantum mechanics up from classical physics. If eigenvalues and Hermitian operators are new to you, take Mathematical Foundations first.",
         other: QUBIT_FIRST,
       };
     }
@@ -115,7 +115,7 @@ export function recommend(answers: Answers, checks: Checks): Recommendation {
   return {
     lesson: `${COMPUTING}/dirac-notation`,
     reason:
-      "You got the Born rule problem right and complex numbers aren’t in your way. The first two lessons cover those, and this is the one after them.",
+      "You got the Born rule problem right and complex numbers aren’t in your way. The first two lessons of Qubits & Quantum States cover those, and this is the one after them.",
     other: QUBIT_FIRST,
   };
 }

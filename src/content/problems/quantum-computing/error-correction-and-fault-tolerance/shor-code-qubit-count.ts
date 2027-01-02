@@ -24,7 +24,7 @@ export const shorCodeQubitCount: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "If you added the two numbers, you treated the codes as sitting side by side. Concatenation nests one code inside the other: every qubit of the outer code is itself a full inner code, so the counts multiply rather than add.",
     nearMisses: [
       { value: 6, feedback: "6 is 3 + 3, two codes side by side. Concatenation nests them: each of the 3 outer qubits becomes a whole 3-qubit inner block." },
@@ -41,7 +41,7 @@ export const shorCodeQubitCount: NumericProblem = {
     finalAnswer: "9",
   },
   explanation: {
-    correctIdea: "The 3×3 structure directly reflects the concatenation of the two 3-qubit codes.",
+    correctIdea: "Concatenation nests one code inside the other, so the qubit counts multiply: $3\\times 3=9$.",
     whyCorrect: "Each of the 3 qubits in the outer phase-flip code is replaced by a block of 3 qubits, which makes 9.",
     whyWrong: ["Answering 6 (3+3) confuses concatenation (multiplication, nesting one code inside another) with simple addition of two separate codes."],
   },

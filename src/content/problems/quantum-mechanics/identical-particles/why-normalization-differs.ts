@@ -14,19 +14,23 @@ export const whyNormalizationDiffers: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "The textbook constant for $|a\\rangle\\otimes|b\\rangle  +|b\\rangle\\otimes|a\\rangle$ is $1/\\sqrt{2}$. Explain why that is the wrong normalization when $a = b$, and what the constant has to be there.",
+    prompt: "The textbook constant for $|a\\rangle\\otimes|b\\rangle  +|b\\rangle\\otimes|a\\rangle$ is $1/\\sqrt{2}$. Say when that constant is right, why it is wrong when $a = b$, and what it has to be there.",
     placeholder: "A fixed 1/√2 factor would be correct only when...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["orthogonal", "distinct", "different states", "not equal", "a and b differ", "two different"],
+        phrases: ["orthogonal", "orthagonal", "distinct", "different states", "states are different", "states are the different", "not equal", "a and b differ", "a and b are different", "two different", "<a|b>=0"],
         missingFeedback:
           "Say when the textbook constant is actually the right one. There is a condition on the two single-particle states.",
       },
       {
-        phrases: ["a equals b", "same state", "same single-particle state", "identical states", "both the same", "different norm", "not 1/√2", "a=b"],
+        // The constant or the length at a = b. Naming the case alone repeats the
+        // question. "½" is matched as written: as words, "1/2" would also be
+        // found in "1/sqrt(2)".
+        phrases: ["½", "one half", "a half", "0.5", "divide by 2", "should be half", "cross terms", "different norm", "norm is not the same", "norm is 2", "norm of 2", "has norm 2", "length 2", "length is 2", "length of 2", "twice as long"],
+        anchors: { "½": "the constant as a student types it, 1/2" },
         missingFeedback:
           "You have the case where the fixed factor works. Now say what happens in the case it does not cover, and what the constant has to be there instead.",
       },
@@ -39,7 +43,7 @@ export const whyNormalizationDiffers: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "Take a and $b$ to name two vectors with zero overlap, and expand $\\lVert\\,|a\\rangle\\otimes|b\\rangle +|b\\rangle\\otimes|a\\rangle\\,\\rVert^2$. Of its four terms, two are cross terms. Do they survive?" },
+    { text: "Take $a$ and $b$ to name two vectors with zero overlap, and expand $\\lVert\\,|a\\rangle\\otimes|b\\rangle +|b\\rangle\\otimes|a\\rangle\\,\\rVert^2$. Of its four terms, two are cross terms. Do they survive?" },
     { text: "Now set $b = a$ and redo the same expansion. Does the sum still consist of two terms with zero overlap, or does it collapse onto one?" },
     { text: "Compare the two norms you just computed. Only one of them is $\\sqrt{2}$, so ask what a hardcoded $1/\\sqrt{2}$ would leave behind in the other case." },
   ],
@@ -49,7 +53,7 @@ export const whyNormalizationDiffers: ConceptualProblem = {
       { description: "For $a = b$, the sum becomes $2|a\\rangle\\otimes|a\\rangle$, which has norm exactly 2, not $\\sqrt{2}$, so a fixed $1/\\sqrt{2}$ factor would leave this case unnormalized, at norm $\\sqrt{2}$ rather than 1." },
       { description: "Normalizing by the actual norm of the constructed vector handles both cases with one rule, rather than needing a special-cased formula for $a = b$." },
     ],
-    finalAnswer: "$1/\\sqrt{2}$ is correct only when a,$b$ are orthogonal and distinct; at $a = b$ the correct normalization constant is 1/2. Normalizing by the vector's actual norm handles both.",
+    finalAnswer: "$1/\\sqrt{2}$ is correct only when $a$ and $b$ are orthogonal; at $a = b$ the correct normalization constant is 1/2. Normalizing by the vector's actual norm handles both.",
   },
   explanation: {
     correctIdea: "The constant $1/\\sqrt{2}$ was derived assuming the two single-particle states are orthogonal.",

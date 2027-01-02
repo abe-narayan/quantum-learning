@@ -17,7 +17,7 @@ import { buildPageMetadata } from "@/lib/pageMetadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Apex",
   description:
-    "The last track: research-depth algorithms, fault tolerance, complexity theory, large-scale simulation and compilation, and a final course in reading and evaluating quantum-computing research.",
+    "The last track: research-depth algorithms, fault tolerance, complexity theory, simulation and compilation, and how to read quantum-computing research.",
   path: "/apex",
 });
 
@@ -43,7 +43,7 @@ export default async function ApexPage() {
   const lessons = await getAllLessonsMeta();
   const courses = getCoursesByPillar("apex");
   const url = pillarUrl("apex");
-  const courseListSchema = buildCourseListSchema(courses.map((course) => ({ course, url })));
+  const courseListSchema = buildCourseListSchema(courses);
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", url: BASE_URL },
     { name: "Apex", url },

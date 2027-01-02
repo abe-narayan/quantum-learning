@@ -120,9 +120,10 @@ describe("the new-lessons email", () => {
   });
   const lists = { lessons: OLD };
 
-  it("needs something published since the reader asked, and not a correction", () => {
+  it("needs a new lesson or simulator since the reader asked", () => {
     expect(plan({ lists }, [])).toBeNull();
     expect(plan({ lists }, [change("2026-12-27", "correction")])).toBeNull();
+    expect(plan({ lists }, [change("2026-12-27", "addition")])).toBeNull();
     expect(plan({ lists: { lessons: MONDAY - 20 * DAY } }, [change("2026-11-20")])).toBeNull();
     const due = plan({ lists }, [change("2026-12-27"), change("2026-12-20", "new simulator")]);
     expect(due).toMatchObject({ kind: "lessons", period: "2026-12" });

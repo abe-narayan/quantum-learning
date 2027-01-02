@@ -18,7 +18,7 @@ export const spinSquaredEigenvalue: NumericProblem = {
   question: {
     type: "numeric",
     prompt: "What is the eigenvalue of $S^{2}$ for a spin-1/2 particle, in units of $\\hbar^{2}$?",
-    inputHint: "as a decimal, not a fraction",
+    inputHint: "as a decimal or a fraction",
   },
   answer: {
     type: "numeric",
@@ -41,8 +41,8 @@ export const spinSquaredEigenvalue: NumericProblem = {
     finalAnswer: "0.75",
   },
   explanation: {
-    correctIdea: "This matches the direct Pauli-matrix computation $X^{2}+Y^{2}+Z^{2} = 3I$ exactly, divided by 4.",
-    whyCorrect: "Confirmed both by the general $j(j+1)$ formula and by direct Pauli matrix algebra.",
+    correctIdea: "Every spin-1/2 state has $S^{2} = \\tfrac34\\hbar^{2}$: each component is $\\hbar/2$ times a Pauli matrix, and $X^{2}+Y^{2}+Z^{2} = 3I$.",
+    whyCorrect: "The general formula $j(j+1)$ at $j = 1/2$ gives the same $3/4$.",
     whyWrong: ["Answering 0.25 uses $j^{2}$ instead of $j(j+1)$. The two quantities coincide only at $j = 0$."],
   },
 };

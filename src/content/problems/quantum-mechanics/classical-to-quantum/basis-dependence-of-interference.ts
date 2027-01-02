@@ -22,12 +22,12 @@ export const basisDependenceOfInterference: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["natural basis", "|c_a|^2", "doesn't depend on phase", "does not depend on phase", "phase cancels", "phase drops out", "modulus kills the phase", "squared modulus removes", "only the magnitudes", "magnitudes alone", "phase disappears", "single term", "one term", "squared magnitude of one coefficient"],
+        phrases: ["natural basis", "|c_a|^2", "doesn't depend on phase", "does not depend on phase", "phase cancels", "phase drops out", "modulus kills the phase", "squared modulus removes", "only the magnitudes", "magnitudes alone", "phase disappears", "single term", "one term", "squared magnitude of one coefficient", "only the size", "only sees magnitudes", "sees only magnitudes", "one amplitude", "loses its phase", "phase disapear", "phase disappear", "|cb|^2", "|c_b|^2"],
         missingFeedback:
           "Take the state's own basis first. Write down what one outcome's probability is there, and say why the phase leaves no trace in it.",
       },
       {
-        phrases: ["mixes the terms", "rotated basis", "cross term", "cross-term", "overlap with both", "overlaps both", "interference term", "the two terms add", "both terms contribute at once", "overlaps with both terms", "projects onto both", "combines both terms", "terms add before", "amplitudes add before"],
+        phrases: ["mixes the terms", "rotated basis", "cross term", "cross-term", "overlap with both", "overlaps both", "interference term", "the two terms add", "both terms contribute at once", "overlaps with both terms", "projects onto both", "combines both terms", "terms add before", "amplitudes add before", "interfere", "add together", "add two", "amplitudes add", "involves both", "involve both", "both amplitudes", "cos phi", "mix a and b"],
         missingFeedback:
           "You have the own-basis case. Now say what is structurally different when you project onto a vector that is not one of the state's own, and what extra piece appears in the probability as a result.",
       },

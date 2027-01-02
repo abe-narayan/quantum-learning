@@ -1,0 +1,352 @@
+{
+ "data-processing-locc-entanglement": {
+  "right": [
+   "it can only go down or stay the same, because of data processing",
+   "It cant increase. Bob only touches his own qubit so no new correlation with Alice is made",
+   "goes down or stays same. a channel on B can lose info but never add it",
+   "No, it can't go up. local operations can't create correlations",
+   "I(A:B) can only decrease, since bobs operation is a channel on B and data processing says info is only lost",
+   "it stays the same or drops. doing stuff on one side cannot add correlation",
+   "by data procesing it can not get bigger",
+   "never up. processing one side only destroys shared information or keeps it"
+  ],
+  "wrong": [
+   "it can go up because Bob's operation can add correlation",
+   "it can only increase under a local channel by data processing",
+   "it depends on the operation, it can move either way",
+   "Bob applies a local operation to his own qubit and the mutual information moves under the channel"
+  ]
+ },
+ "negative-conditional-entropy-explanation": {
+  "right": [
+   "entanglement. the whole pair is pure so it has less entropy than Bob's half. negative means you get ebits from state merging",
+   "Because they are entangled the joint state is more certain than its parts. The -1 means they gain one bell pair when Alice sends her half to Bob",
+   "its not a contradiction since entangled states arent classical. joint entropy 0 is smaller than the part which is 1. the 1 bit is a free epr pair for later",
+   "No contradiction: classical rule doesnt hold for entangled states. whole is pure, parts are mixed. meaning: state merging costs negative qubits so you earn 1 ebit",
+   "the pair is perfectly known but each qubit alone is random, thats entanglement. size 1 = one ebit you get to keep after state merging",
+   "Operationally it is the EPR pairs left over after Alice gives Bob her qubit. Possible because of entanglement, S(AB)=0 is less than S(B)=1",
+   "quantum entanglement. total state pure, bob alone mixed. negative value = entanglement gained not spent, one pair"
+  ],
+  "wrong": [
+   "it is possible because of classical correlation, the negative value means you have to send one extra bit",
+   "entanglement means the joint entropy is bigger than Bob's entropy, and it costs one ebit",
+   "quantum mechanics is weird so entropy can be negative",
+   "for the Bell state S(A|B) = -1 while classically H(A|B) is at least 0, so it is not a contradiction"
+  ]
+ },
+ "why-berry-phase-is-rate-independent": {
+  "right": [
+   "by the chain rule dt cancels, so its a line integral in parameter space and time drops out",
+   "you can rewrite it as an integral over the path of the parameters R, no time left in it so speed doesnt matter",
+   "the dt in dn/dt cancels with dt. what is left is a loop integral over the parameters, only the shape of the loop and direction count",
+   "it becomes integral of <n|grad n> dR around the loop. that only cares about the path not how fast you go",
+   "time can be reparametrized away. the integral only depends on the curve traced by R",
+   "No it does not depend on speed, because n depends on t only through the parameters, so integral is over dR not dt",
+   "going twice as fast makes n dot twice as big but the time half as long so they cancel. only the path matters",
+   "its a geometric line integral over parameter space, dt cancels out"
+  ],
+  "wrong": [
+   "it depends on how fast you go because the integral is over time",
+   "the adiabatic condition holds so the phase is the energy times the time of the loop",
+   "it is geometric",
+   "the Berry phase depends only on the path traced in parameter space and not on how quickly the loop is traversed"
+  ]
+ },
+ "wkb-as-quantized-adiabatic-invariant": {
+  "right": [
+   "classically I can be any value. wkb says only some values are allowed, (n+1/2)hbar, so thats where planck and n come in",
+   "it quantizes the invariant. I = (n+1/2) h bar",
+   "Classically the action stays constant but is continuous. WKB makes it discrete in steps of hbar",
+   "adds that I must be a half integer times hbar. before that nothing fixed its value",
+   "the classical thing only says it doesnt change. quantum adds it can only take certain values spaced by planck constant",
+   "wkb turns the continuous adiabatic invarient into a quantized one with units of planck's constant",
+   "Yes classical I is conserved, but any value is ok. wkb picks a ladder of allowed values n+1/2 times hbar"
+  ],
+  "wrong": [
+   "wkb says I changes slowly and can be any value, hbar doesnt matter",
+   "classically I is quantized already, wkb just adds that it is conserved",
+   "it adds quantum effects",
+   "WKB quantization condition adds something on top of the classical statement and that is where hbar and the quantum number n first enter"
+  ]
+ },
+ "decoherence-vs-collapse": {
+  "right": [
+   "its just a mixture of both odds, it doesnt say which one actually happened",
+   "the diagonal matrix only gives probabilities. a measurement says one specific outcome occurred",
+   "50/50 means both are still possible. a measurement means one of them is what you got",
+   "No, decoherence kills the interference but does not pick a result",
+   "it describes chances not a fact. nothing in it says up or down happened",
+   "a mixed state is a list of possibilites with weights, a definite outcome is one of them being real",
+   "decoherence gives an ensemble of both, measurement gives a single result",
+   "because the state still contains both outcomes equally, neither one has been selected"
+  ],
+  "wrong": [
+   "they are the same, decoherence is the measurement and picks one definite outcome",
+   "the diagonal state is a superposition of both so it is not measured",
+   "its different because quantum mechanics is more subtle",
+   "the fully decohered state is diagonal 50/50 and that is not the same physical claim as a measurement occurred and gave a definite outcome"
+  ]
+ },
+ "stating-the-measurement-overclaim": {
+  "right": [
+   "overclaim: decoherence solves the measurement problem. truth: it only explains why interference disappears",
+   "Too far: decoherence explains why we get one result. Supported: it explains why superpositions look like mixtures",
+   "overclaim is that decoherence causes a definite outcome. narrow claim is it kills the off diagonal terms",
+   "Bad: it solves measurement. Good: it picks the basis and removes interference but not which outcome happens",
+   "the overclaim is decoherance solves the measurment problem. accurate: it explains why we dont see superpositions",
+   "too strong: decoherence makes one outcome happen. correct: it just turns the state into a mixture",
+   "it does not explain why one particular result occurs, only why coherence is lost. the overclaim is that it solves the whole measurement problem"
+  ],
+  "wrong": [
+   "overclaim: decoherence destroys interference. accurate: decoherence solves the measurement problem and explains why one outcome happens",
+   "decoherence explains the measurement",
+   "the claim about decoherence and measurement often goes too far and the physics supports a narrower one",
+   "overclaim: decoherence causes loss of coherence. accurate: nothing happens to the state"
+  ]
+ },
+ "strongest-consistency-evidence": {
+  "right": [
+   "chapman kolmogorov, they agree to machine precision",
+   "the composition law. basically exactly, about 1e-15",
+   "It tests the semigroup property of the propagator and the two sides match up to rounding error",
+   "composition property K(t1+t2) = integral of K K. agreement should be near 10^-15",
+   "Chapman-Kolmogrov identity, equal to floating point precision",
+   "it checks that two short propagators compose into one long one. they should match to about 15 digits",
+   "the convolution identity for propagators, essentially exact on a fine grid",
+   "composition rule, difference is just round off"
+  ],
+  "wrong": [
+   "chapman kolmogorov, but only roughly, a few percent error",
+   "it tests unitarity and they agree to machine precision",
+   "it should agree very closely",
+   "a path sum with one intermediate point is compared with the exact propagator and the two sides agree on a fine grid"
+  ]
+ },
+ "unitary-as-special-kraus-case": {
+  "right": [
+   "with one operator K0=U the sum is just U rho U† and the condition becomes U†U=I which is true since U is unitary",
+   "set K_0 = U. then K†K = I is just unitarity",
+   "Only one term in the sum so you get U rho U dagger. completeness holds because U is unitary, U dagger U = 1",
+   "one kraus operator U. sum K dagger K = U dagger U = identity, done",
+   "take a single K equal to U, the channel gives U p U+ and trace is preserved automatically",
+   "kraus sum with just K=U is unitary evolution. the normalisation condition holds by definition of a unitary",
+   "if theres only one K then K†K=1 means K is unitary, so the channel is ordinary unitary evolution",
+   "Yes: one term, K0 = U. check U^dagger U = I. so trace preserving"
+  ],
+  "wrong": [
+   "set K0 = U and also K1 = U dagger, two operators",
+   "unitary evolution is not a kraus channel because U†U is not the identity",
+   "its just a special case with one operator",
+   "ordinary unitary evolution is the special case of the Kraus representation with exactly one Kraus operator K0 = U"
+  ]
+ },
+ "why-wick-rotation-helps": {
+  "right": [
+   "the real time weight just oscillates with size 1, the euclidean one decays so you can cut off far paths",
+   "e^iS is a pure phase that never gets small so nothing can be thrown away. e^-S is damped",
+   "real time: every path counts equally in size and they cancel delicately. euclidean: big action paths are tiny",
+   "Because the oscillating weight has magnitude one everywhere while the other one falls off exponentialy",
+   "in euclidean time the weight is a real positive number that gets very small for big S, in real time it just spins around",
+   "the first has wild oscillations and no decay, the second is like a gaussian so a finite grid works",
+   "phases cancel in real time which a grid cant resolve. the exponential suppression makes the other converge",
+   "iS/hbar only rotates the phase so all paths have equal weight. with -S_E large action paths are negligible"
+  ],
+  "wrong": [
+   "the real time weight decays fast and the euclidean one oscillates",
+   "the euclidean weight is bigger so it is easier to integrate",
+   "real time is harder to compute numerically",
+   "real-time path integration resists naive grid integration while the Euclidean version does not because of the weight e^{iS/hbar} vs e^{-S_E/hbar}"
+  ]
+ },
+ "ground-state-angular-dependence": {
+  "right": [
+   "l=0 means m=0 and Y00 is a constant",
+   "only m=0 is allowed and that spherical harmonic is just a number, so no angle dependence",
+   "No angular momentum so L^2 on it is zero, and L+ and L- kill it, so it is the same in every direction",
+   "the only state with l=0 is m=0 and rotating it does nothing, its spherically symmetric",
+   "m has to be 0 so no phi dependence, and raising it gives zero so no theta dependance either. its constant",
+   "zero total angular momentum means rotations leave it unchanged so it looks the same from all angles",
+   "Y_0^0 = 1/sqrt(4pi), constant",
+   "because l=0 the angular part is just a constant, a sphere"
+  ],
+  "wrong": [
+   "l=0 means the electron is not moving so it sits at one angle",
+   "because m=0 the wavefunction depends on theta but not on phi",
+   "it has no angular dependence because it is the ground state",
+   "hydrogen's ground state l = 0 has no angular dependence at all"
+  ]
+ },
+ "why-half-integer-l-excluded": {
+  "right": [
+   "after a full turn e^(i 2pi/2) = e^(i pi) = -1, not 1, so the wavefunction isnt single valued",
+   "you get -1 instead of +1 so the same point would have two values",
+   "e^{im2pi} with m=1/2 gives minus one. the function flips sign after going around which is not allowed",
+   "No, because psi(phi+2pi) = -psi(phi), it does not come back to itself",
+   "e^ipi = -1 so it changes sign, but same point must give same value",
+   "after going 360 degrees the wave is the negative of what it was. contradiction",
+   "check: exp(i*pi) = -1 ≠ 1. so not single valued",
+   "a half turn of phase, you return with the opposite sign so its double valued"
+  ],
+  "wrong": [
+   "e^(i pi) = 1 so it comes back to itself and it is single valued",
+   "m=1/2 gives -1 which is fine since the probability is the same so it is allowed and single valued",
+   "half integers are excluded because m must be a whole number",
+   "by single-valuedness of the wavefunction under phi to phi + 2pi, m = 1/2 is excluded for orbital angular momentum"
+  ]
+ },
+ "why-spin-has-no-position-wavefunction": {
+  "right": [
+   "spin isnt a function of angles in space so there is nothing that has to be single valued",
+   "the argument was about a wavefunction of phi. spin has no such wavefunction so it doesnt apply",
+   "Spin is an internal property not a wave in space, so the condition does not apply",
+   "because spin states are just two component vectors, not functions of position. no phi to go around",
+   "that rule was for psi(phi). spin doesnt depend on any coordinate so no restriction",
+   "No spatial wavefunction, so nothing needs to come back to itself after 2pi. 1/2 is ok",
+   "it has no position dependance so single valuedness is irrelevant"
+  ],
+  "wrong": [
+   "spin has a position wavefunction that is single valued so half is allowed",
+   "spin is a function of angle but the argument does not apply because it spins faster",
+   "it doesnt apply because spin is quantum",
+   "the single-valuedness argument that restricts orbital l to integers doesn't apply to spin, allowing j = 1/2"
+  ]
+ },
+ "proving-the-variational-theorem": {
+  "right": [
+   "write psi as sum of cn times energy eigenstates. then <H> = sum |cn|^2 En which is >= E0 sum |cn|^2 = E0",
+   "expand in eigenstates. expectation is a weighted average of energies. average cant be below the lowest one",
+   "psi = Σ c_n |n>, H gives Σ |c_n|² E_n. every E_n ≥ E_0 and the weights add to 1",
+   "expand the trial state in the eigenbasis, replace every En by E0 which only makes it smaller, and the coefficients squared add up to one",
+   "the trial state is a mix of true eigenstates so its energy is an average with probabilities. all energies are at least the ground one",
+   "use the eigen basis, E = sum of probability times En. since E0 is smallest and probabilities total 1, E >= E0",
+   "expand psi in eigenstats of H. each En>=E0 and psi is normalised so done"
+  ],
+  "wrong": [
+   "expand in eigenstates. every En is below E0 and the coefficients sum to 1 so <H> is less than E0",
+   "the trial function is not exact so its energy is higher",
+   "use the eigenbasis of H to show the expectation is at least E0",
+   "the expectation value of H in the trial state is greater than or equal to E0 for any normalized trial state using H's true eigenbasis"
+  ]
+ },
+ "unitarity-bounds-transition-probability": {
+  "right": [
+   "unitary evolution keeps the norm so the probabilities always add to 1",
+   "total probability stays 1 and each part is positive so no single one can be bigger than 1",
+   "because unitary operators preserve the length of the state vector",
+   "U preserves normalization, |ci|^2+|cf|^2=1, so |cf|^2 <= 1",
+   "the state stays normalised, so the chance of the final state is at most the whole which is 1",
+   "No matter how strong V is, time evolution just rotates the state vector, its length stays 1",
+   "probabilty is conserved by unitary evolution"
+  ],
+  "wrong": [
+   "unitary means probability can grow with V but it saturates",
+   "because V is weak the probability is small",
+   "unitarity does not preserve the norm so it can go past 1",
+   "the exact two-level transition probability never exceeds 1 because time evolution is unitary"
+  ]
+ },
+ "why-ground-state-second-order-is-negative": {
+  "right": [
+   "E0 is the lowest so every denominator is negative and the top is a square, so each term is negative or zero",
+   "top is positive, bottom is negative since ground state is smallest energy",
+   "all other states have higher energy so E0 - Em < 0. numerator >= 0. so sum <= 0",
+   "because every term is negative or zero. there is nothing below the ground state",
+   "No it cant be positive: |H|^2 is never negative and E0-Em is always negative",
+   "the ground level is below all others so each fraction is <= 0",
+   "the other levels are all above it, so you divide a positive thing by a negative thing every time"
+  ],
+  "wrong": [
+   "every other level is higher so the denominator is positive and the sum is negative",
+   "the numerator is negative because it is squared",
+   "it is negative because perturbations lower the energy",
+   "E0 second order correction, the ground state's second-order correction specifically, can never be positive"
+  ]
+ },
+ "wkb-exactness-is-special-to-sho": {
+  "right": [
+   "wkb is meant for large n. the exact match at small n is just special to the harmonic oscillator",
+   "its a lucky feature of the quadratic potential, other potentials will have errors at low n",
+   "one example isnt general. normally wkb is only good when the potential changes slowly compared to the wavelength",
+   "No, SHO is a special case. in general the approximation is semiclassical and gets worse at small n",
+   "only tested on one potential. the oscillator happens to be exact, for others wkb works best at high energy",
+   "WKB is an approximation for high quantum numbers. here it works at n=0 by coincidence",
+   "the harmonic oscilator is special. you shouldnt expect that for other potentials",
+   "in general you need short wavelength, ie big n. the parabola is a special case where corrections cancel"
+  ],
+  "wrong": [
+   "wkb is most accurate at small n so this result is expected for all potentials",
+   "the quadratic potential shows wkb is always exact at large n and small n",
+   "because it is only an approximation",
+   "the lesson found WKB matches the harmonic oscillator's exact spectrum closely at every n tested, not just for large n, and this is not general evidence"
+  ]
+ },
+ "basis-dependence-of-interference": {
+  "right": [
+   "in its own basis you just get |ca|^2 so the phase drops out. in a mixed basis there is a cross term with the phase",
+   "same basis: only the size of each amplitude matters. other basis: the two amplitudes add together first and then get squared so phase matters",
+   "squaring one number loses its phase. when you mix a and b you add two numbers and they interfere",
+   "the first only sees magnitudes. the second has interference between a and b",
+   "measuring in a,b each probability involves one amplitude so phase cancels. in +/- basis each involves both",
+   "Because |e^{i phi} cb|^2 = |cb|^2, but in a rotated basis you get a cos phi term",
+   "in the a b basis the phase disapears when squared, in another basis they interfere"
+  ],
+  "wrong": [
+   "the phase is a global phase so it is invisible in every basis",
+   "because it depends on which basis you measure in",
+   "a relative phase between two amplitudes is invisible when measuring in the basis in which the state is written but visible when measuring in a basis that mixes a and b"
+  ]
+ },
+ "commuting-observables-no-tradeoff": {
+  "right": [
+   "the right side is half the commutator which is zero, so the product of uncertainties just has to be at least 0. both can be zero",
+   "if [A,B]=0 the bound is 0 so nothing stops both being sharp",
+   "commutator is zero so the inequality says dA dB >= 0 which is no limit at all",
+   "Because the lower bound vanishes, you can know both exactly at once",
+   "they share eigenstates and the uncertainty relation gives zero on the right so no trade off",
+   "the bound is <[A,B]>/2 = 0. so there is no restriction",
+   "rhs becomes zero, both uncertainties can be as small as you like",
+   "comutator vanishes so the relation is trivially true and doesnt constrain anything"
+  ],
+  "wrong": [
+   "if they commute the bound is hbar/2 so there is still a trade off",
+   "the commutator is zero so both uncertainties must be large",
+   "because they are compatible",
+   "two commuting observables [A,B]=0 are never forced into an uncertainty trade-off by the general uncertainty relation"
+  ]
+ },
+ "epistemic-vs-quantum-probability": {
+  "right": [
+   "classical probability is just not knowing something that is already decided. quantum probability is built into nature, there is no definite answer before",
+   "classical = ignorance. quantum = real randomness",
+   "in classical physics the value exists and we dont know it. in quantum the amplitudes interfere so it cant be just that",
+   "Classical is about what we know. Quantum comes from amplitudes that can cancel, which ordinary ignorance cant do",
+   "classical probability means there is a true answer hidden from us, quantum means the answer is not set until you measure",
+   "classically the coin is already heads or tails. quantum mechanically it isnt either one yet",
+   "epistemic is our uncertainty about a fixed fact. quantum ones add as amplitudes and show interference"
+  ],
+  "wrong": [
+   "quantum probability is just ignorance about a definite value that we dont know",
+   "classical probability is random and quantum probability is ignorance",
+   "quantum probability is more complicated than classical",
+   "the difference between classical epistemic probability and the kind of probability quantum mechanics turns out to need"
+  ]
+ },
+ "qubit-as-instance-of-postulates": {
+  "right": [
+   "a qubit is a 2 dimensional hilbert space and the four postulates cover it, no extra rules",
+   "its just a two level system. the same postulates apply",
+   "No new rules needed. a qubit is a state in C^2",
+   "it is the simplest case of the postulates: state vector with two basis states, unitary gates, born rule measurement. nothing extra",
+   "a qubit is a 2d quantum system, it doesnt need anything beyond the 4 postulates",
+   "a unit vector in a two dimentional complex space. no additional postulates",
+   "Its a quantum system with two basis states, described completely by the general postulates",
+   "qubit = smallest hilbert space (dim 2). the general rules are enough"
+  ],
+  "wrong": [
+   "a qubit is two dimensional but it needs its own extra rules for gates",
+   "a qubit is a bit that is 0 and 1 at once so it needs new physics",
+   "it follows the postulates",
+   "a qubit in the vocabulary of the four general postulates and whether describing one qubit needs any rule beyond them"
+  ]
+ }
+}

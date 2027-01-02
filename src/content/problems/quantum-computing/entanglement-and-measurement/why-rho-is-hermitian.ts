@@ -21,12 +21,15 @@ export const whyRhoIsHermitian: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["dagger", "conjugate transpose", "conjugate-transpose", "adjoint", "hermitian conjugate", "conjugate and transpose"],
+        phrases: ["dagger", "conjugate transpose", "conjugate-transpose", "adjoint", "adjont", "hermitian conjugate", "conjugate and transpose", "transposing and conjugating", "conjugating and transposing", "^+"],
+        anchors: {
+          "^+": "A plus sign in the exponent is how a dagger is typed on a phone.",
+        },
         missingFeedback:
           "What reversing an outer product does is described. Name the operation it is reversed under, the one this whole claim is a statement about.",
       },
       {
-        phrases: ["outer product", "reverses", "reversing", "swaps the two", "swaps ket and bra", "swapping the ket", "exchanges the two", "flips the order", "flips", "same ket", "same state", "same vector", "identical matrix", "identical operator", "gives back the same", "unchanged", "symmetric", "same thing", "same operator", "same matrix", "equal to itself", "its own"],
+        phrases: ["outer product", "reverses", "reversing", "swaps the two", "swaps ket and bra", "swapping the ket", "exchanges the two", "flips the order", "flips", "same ket", "same state", "same vector", "identical matrix", "identical operator", "gives back the same", "unchanged", "symmetric", "same thing", "same operator", "same matrix", "equal to itself", "its own", "nothing changes", "psi again", "trade places", "identical", "same entry", "returns psi"],
         missingFeedback:
           "The operation is named. Now apply it to this particular object and say what comes back, given that nothing distinguishes the ket from the bra here.",
       },

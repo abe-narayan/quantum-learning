@@ -55,8 +55,9 @@ export const djOracleFrames = djOraclePresets.map((preset) => ({
 
 export const lessonMeta = {
   title: "The Deutsch-Jozsa Algorithm",
+  searchTitle: "Deutsch-Jozsa Algorithm: Circuit and Proof",
   description:
-    "One oracle query decides whether a function is constant or balanced.",
+    "The Deutsch-Jozsa algorithm tells a constant function from a balanced one with one oracle query. The circuit, and a proof that it works.",
   course: "quantum-algorithms-i",
   module: "the-deutsch-jozsa-algorithm",
   order: 1,
@@ -365,8 +366,8 @@ measurable probability difference.
    dozen random inputs and answers "constant" if they all agree is wrong
    with probability under one in a thousand, and takes constant time
    regardless of $n$. Deutsch-Jozsa's exponential separation is against
-   deterministic classical algorithms only, which is the gap
-   Simon's algorithm later closes.
+   deterministic classical algorithms only. Simon's algorithm, later in this
+   course, removes that limitation.
 
    </details>
 

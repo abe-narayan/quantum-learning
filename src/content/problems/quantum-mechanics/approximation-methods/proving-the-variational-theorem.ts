@@ -21,19 +21,20 @@ export const provingTheVariationalTheorem: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["expand", "expansion", "eigenbasis", "eigenstate basis", "energy eigenstates", "expansion coefficients", "|c_n|^2E_n"],
+        phrases: ["expand", "expansion", "eigenbasis", "eigenstate basis", "energy eigenstates", "expansion coefficients", "|c_n|^2E_n", "eigenstates", "eigenstats", "eigen basis", "sum c_n"],
         missingFeedback:
           "You cannot work with the trial state as it stands. Say which set of states you write it as a combination of, even though you do not know them explicitly.",
       },
       {
-        phrases: ["greater than or equal", "at least e_0", "no smaller than", "lowest eigenvalue", "smallest eigenvalue", "ground energy is the smallest", "every e_n is at least", "none of them is below", "E_n≥E_0"],
+        phrases: ["at least e0", "every en is at least", "each en is at least", "greater than or equal", "at least e_0", "no smaller than", "lowest eigenvalue", "smallest eigenvalue", "ground energy is the smallest", "every e_n is at least", "none of them is below", "E_n≥E_0", "lowest energy", "smallest energy", "cant be below", "cannot be below", "not below", "below the lowest", "at least the ground", "energies are at least", "e0 is smallest", "e0 is the smallest", "only makes it smaller", "replace every en by e0", "non negative eigenvalues", "en-e0) >= 0", ">= E0"],
+        anchors: { ">= E0": "The bound typed in symbols is the comparison being tested." },
         missingFeedback:
           "You have the weighted sum. Now use the one thing you know about the ground energy, and say how each energy in the sum compares with it.",
       },
       // Bare "sum of" matched any sentence containing "sum of the ..."; the
       // group is about Σ|c_n|²=1 specifically, so every phrase names what sums.
       {
-        phrases: ["sum of the squared", "sum of |c", "coefficients sum", "normalization", "normalized", "sums to 1", "sums to one", "sum to 1", "sum to one", "add to 1", "add up to 1", "squared coefficients sum", "total weight is 1", "|c_n|^2=1"],
+        phrases: ["sum of the squared", "sum of |c", "coefficients sum", "normalization", "normalised", "sums to 1", "sums to one", "sum to 1", "sum to one", "add to 1", "add to one", "add up to 1", "add up to one", "squared coefficients sum", "total weight is 1", "probabilities total", "weighted average", "|c_n|^2=1", "psi is normalized", "average with", "average of", "|cn|^2 = E0"],
         missingFeedback:
           "You have the inequality on each level. Now say what the weights add up to, and why that is what turns the bound into exactly $E_0$.",
       },
@@ -47,7 +48,7 @@ export const provingTheVariationalTheorem: ConceptualProblem = {
   },
   hints: [
     { text: "You do not need to know what $H$’s true eigenvectors are, only that a complete set of them exists. Use that to rewrite the trial state." },
-    { text: "Act with $H$ on the rewritten state and take the inner product with itself. Orthogonality kills every cross term; write down what survives." },
+    { text: "Act with $H$ on the rewritten state, then take the inner product of the result with the rewritten state. Orthogonality kills every cross term; write down what survives." },
     { text: "You now have a weighted average of the $E_n$. Ask what the smallest weight-bearing value in that average could be, and what the weights add up to." },
   ],
   solution: {

@@ -11,6 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "From Classical to Quantum Probability",
+  searchTitle: "Double-Slit Experiment: Adding Amplitudes",
   description:
     "The double-slit experiment in numbers, and why adding probabilities gives the wrong pattern.",
   course: "classical-to-quantum",
@@ -44,7 +45,7 @@ say about an experiment you can set up with a laser pointer and two closely
 spaced slits cut in foil.
 
 Can classical probability, which always describes ignorance about one
-underlying definite fact (as [Classical States and Observables](/lessons/quantum-mechanics/classical-to-quantum/classical-states-and-observables) defined it), account for the double-slit pattern?
+underlying definite fact (as the lesson [Classical States and Observables](/lessons/quantum-mechanics/classical-to-quantum/classical-states-and-observables) defined it), account for the double-slit pattern?
 It cannot, and the measured numbers show it directly. The fringes themselves
 are easy to see, because sunlight makes them.
 
@@ -190,7 +191,7 @@ the first. Turn it and watch the three rows of the table go by.
 
 <PathPhasors />
 
-### Why no hidden definite path explains this
+### Why a path that ignores the other slit cannot explain this
 
 Suppose, to save the classical picture, that each particle does travel
 through one definite slit and you merely don't know which. Suppose also that a particle that used slit 1 lands with the same
@@ -236,7 +237,8 @@ slits and find out which one it was.
 />
 
 Finding out the path is a measurement, and what a measurement does to a
-state is something [The Postulates of Quantum Mechanics](/lessons/quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics) returns to.
+state is something the lesson
+[The Postulates of Quantum Mechanics](/lessons/quantum-mechanics/classical-to-quantum/the-postulates-of-quantum-mechanics) returns to.
 
 ## Worked example: two paths with a 60 degree relative phase
 
@@ -410,7 +412,7 @@ the other slit.
 
    </details>
 
-<ChallengePrompt prompt="Every example above uses equal-magnitude amplitudes. For ψ1=0.6 and ψ2=0.3 (different magnitudes this time) at θ=π (opposite phase), does the combined probability still drop all the way to zero?">
+<ChallengePrompt prompt="Every example above uses equal-magnitude amplitudes. For ψ₁=0.6 and ψ₂=0.3 (different magnitudes this time) at θ=π (opposite phase), does the combined probability still drop all the way to zero?">
   Redo the same $|\psi_1+\psi_2|^2$ calculation. Does perfect
   cancellation require the two magnitudes to match, or does any
   opposite-phase pair cancel completely?

@@ -22,14 +22,14 @@ export const whyClassificationMattersForMitigation: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["systematic", "deterministic parameter", "drifted setting", "control parameter", "miscalibrated value", "wrong value of a setting"],
+        phrases: ["systematic", "deterministic parameter", "drifted setting", "control parameter", "miscalibrated value", "wrong value of a setting", "control parameters", "knobs set wrong", "miscalibrated pulse", "wrong setting", "adjusts settings", "repeatable errors", "same way every time", "over rotations"],
         missingFeedback:
-          "The second and third parts are covered, but the first is not. Say what kind of quantity a tuning pass is capable of moving, in the vocabulary the lesson uses for it, before saying what it cannot reach.",
+          "Start with the first part. Say what kind of quantity a tuning pass is capable of moving, in the vocabulary the lesson uses for it, before saying what it cannot reach.",
       },
       {
-        phrases: ["wasted effort", "no improvement", "does not fix", "doesn't fix", "buys nothing", "cannot recover", "already left", "environmental loss"],
+        phrases: ["wasted effort", "no improvement", "does not fix", "doesn't fix", "cannot fix", "cant fix", "recalibrating will not fix", "wont help", "will not help", "doesnt help", "nothing improves", "no knob", "waste of time", "does nothing", "buys nothing", "cannot recover", "already left", "environmental loss"],
         missingFeedback:
-          "You have named what tuning repairs and what would actually help, but not the verdict in between. State plainly what the repeated tuning achieves against this fault.",
+          "You have named what tuning repairs, but not the verdict on this fault. State plainly what the repeated tuning achieves against this fault.",
       },
       {
         phrases: ["shielding", "isolation", "dynamical decoupling", "error correction", "better materials", "colder", "filtering"],
@@ -60,7 +60,7 @@ export const whyClassificationMattersForMitigation: ConceptualProblem = {
   solution: {
     steps: [
       { description: "A tuning pass moves a systematic, deterministic parameter back to the value it was supposed to have. That is the entire scope of what it can repair." },
-      { description: "An incoherent error is not a wrong number anywhere. It is information that has entangled with an uncontrolled environment, and no setting on any dial reverses that entanglement." },
+      { description: "An incoherent error is not one wrong number anywhere. It is either information that has passed into the surroundings or a kick that differs from run to run, so no single setting cancels it." },
       { description: "So the repeated recalibration does not repair the fault, while the interventions that would help, better isolation and shielding, filtering, dynamical decoupling and ultimately error correction, go unstarted." },
     ],
     finalAnswer:

@@ -70,6 +70,20 @@ describe("the order problems are offered in", () => {
     expect(order(next.lesson).course).toBe(order(home).course);
     expect(neighbors(next.slug, LESSONS).previous!.slug).toBe(last.slug);
   });
+
+  it("offers the next lesson, not its first problem, after a lesson's last one", () => {
+    const home = getProblem(SLUG)!.meta.lesson!;
+    const inLesson = getProblemMetaForLesson(home);
+    const last = inLesson[inLesson.length - 1];
+    const { next, nextLesson } = neighbors(last.slug, LESSONS);
+
+    expect(nextLesson?.slug).toBe(next!.lesson);
+    expect(neighbors(inLesson[0].slug, LESSONS).nextLesson).toBeUndefined();
+  });
+
+  it("asks a first lesson's newcomer about the plus state before an imaginary amplitude", () => {
+    expect(getProblemMetaForLesson(getProblem(SLUG)!.meta.lesson!)[0].slug).toBe(SLUG);
+  });
 });
 
 describe("titles and prompts", () => {

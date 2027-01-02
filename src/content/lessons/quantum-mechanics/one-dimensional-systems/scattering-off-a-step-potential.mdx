@@ -31,6 +31,7 @@ export const stepWaveFrames = stepWaveRatios.map((ratio) => ({
 
 export const lessonMeta = {
   title: "Scattering Off a Step Potential",
+  searchTitle: "Step Potential: Reflection and Transmission",
   description:
     "Why a particle with enough energy to clear a step is sometimes reflected anyway.",
   course: "one-dimensional-systems",
@@ -69,7 +70,8 @@ comes from the same mismatch.
 
 ## Why scattering uses plane waves
 
-Free-Particle Wave Packets built <Term id="normalization">normalizable</Term> wave packets out of plane
+In the lesson [Free-Particle Wave Packets](/lessons/quantum-mechanics/wave-mechanics/free-particle-wave-packets)
+we built <Term id="normalization">normalizable</Term> wave packets out of plane
 waves. Scattering problems work with single plane waves instead. One on
 its own can't be normalized, but it is the standard and cleanest way to
 describe a steady beam of particles. A step in $V(x)$ changes the particle's wavenumber
@@ -507,6 +509,23 @@ reflection persists, so no particle is fast enough to escape it.
    sign inside the square. A drop reflects as much as a rise between the same
    two levels at the same total energy, although a ball rolling over a drop
    never turns back.
+
+   </details>
+
+5. What is $R$ when the particle's energy is below the step, $E<V_0$?
+
+   <details className="answer-reveal">
+   <summary>Answer</summary>
+
+   $R=1$. Past the step $k_2=i\kappa$ with $\kappa=\sqrt{2(V_0-E)}$, so
+
+   $$
+   r=\frac{k_1-i\kappa}{k_1+i\kappa}
+   $$
+
+   The top is the complex conjugate of the bottom, so $|r|=1$. The wave
+   reaches into the step as $e^{-\kappa x}$, but a single decaying
+   exponential carries no current, so all of the beam comes back.
 
    </details>
 

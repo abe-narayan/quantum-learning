@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { SearchShortcutHint } from "@/components/search/SearchShortcutHint";
+import { searchHref } from "@/components/search/resultText";
 import {
   matchScore,
   matchesAllTokens,
@@ -197,9 +198,11 @@ export function GlossaryFilter({
           <button type="button" className="btn-text" onClick={() => filter("", "")}>
             Show all terms
           </button>
-          <span>
-            <SearchShortcutHint /> searches lessons and problems.
-          </span>
+          {query.trim() ? (
+            <Link href={searchHref(query)} className="btn-text min-w-0 [overflow-wrap:anywhere]">
+              Search lessons and problems for “{query.trim()}”
+            </Link>
+          ) : null}
         </p>
       ) : null}
     </div>

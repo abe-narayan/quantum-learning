@@ -103,7 +103,10 @@ describe("oracle: the-hydrogen-atom numeric problems", () => {
     const h = 1e-4;
     const t = 0.7;
     const flux = (s: number) => (Math.sin(s) * (y(s + h / 2) - y(s - h / 2))) / h;
-    expectAnswer("centrifugal-term-for-l-equals-2", -(flux(t + h / 2) - flux(t - h / 2)) / h / Math.sin(t) / y(t));
+    const coefficient = -(flux(t + h / 2) - flux(t - h / 2)) / h / Math.sin(t) / y(t);
+    // The answer is a whole number and is graded exactly; the finite differences are not.
+    expect(coefficient).toBeCloseTo(Math.round(coefficient), 6);
+    expectAnswer("centrifugal-term-for-l-equals-2", Math.round(coefficient));
   });
 
   it("[Lz, L^2] for j=1: largest entry of the explicit matrix commutator", () => {

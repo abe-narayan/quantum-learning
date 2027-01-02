@@ -9,8 +9,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Vector Spaces",
+  searchTitle: "Vector Spaces: Span, Basis and Dimension",
   description:
-    "Things you can add and scale: span, linear independence, basis, dimension and change of basis.",
+    "A vector space is a set with addition and scaling that obey eight rules. Span, independence, basis, dimension and change of basis.",
   course: "mathematical-foundations",
   module: "vector-spaces",
   order: 1,
@@ -214,26 +215,8 @@ dimension has to be checked again there.
     { label: "Can't tell without more work", value: "unsure" },
   ]}
   correctValue="yes"
-  explanation="Setting $a(1,1,0)+b(0,1,1)+c(1,0,1) = (0,0,0)$ and solving forces $a = b = c = 0$, so the three vectors are independent. With exactly 3 = dim $\mathbb{C}^3$ of them, independence alone is enough to guarantee they also span, so the set is a basis."
+  explanation="Yes. Setting $a(1,1,0)+b(0,1,1)+c(1,0,1)=(0,0,0)$ gives $a+c=0$, $a+b=0$ and $b+c=0$. The first two give $c=-a$ and $b=-a$, so the third reads $-2a=0$: $a=b=c=0$. The three vectors are independent, and with exactly $3=\dim\mathbb{C}^3$ of them, independence alone guarantees they also span, so the set is a basis."
 />
-
-  <details className="answer-reveal">
-  <summary>Answer</summary>
-
-  Three vectors in a 3-dimensional space form a basis exactly when they're
-  linearly independent (independence plus the right count automatically
-  gives spanning). Set $a(1,1,0)+b(0,1,1)+c(1,0,1)=(0,0,0)$:
-
-  $$
-  a+c=0, \qquad a+b=0, \qquad b+c=0
-  $$
-
-  From the first two, $c=-a$ and $b=-a$. Substituting into the third:
-  $-a+(-a)=0 \Rightarrow -2a=0 \Rightarrow a=0$, forcing $b=c=0$ too. Only
-  the trivial combination gives zero, so the set is independent, and with
-  exactly $3=\dim\mathbb{C}^3$ vectors, it's a basis.
-
-  </details>
 
 ## Common mistakes
 

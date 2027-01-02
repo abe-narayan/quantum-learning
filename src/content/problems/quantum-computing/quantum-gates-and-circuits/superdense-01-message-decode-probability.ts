@@ -49,13 +49,13 @@ export const superdense01MessageDecodeProbability: NumericProblem = {
     steps: [
       { description: "Shared pair: $|\\Phi^+\\rangle=\\frac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)$." },
       { description: "Alice applies $X$ to qubit 0 (encoding message $01$).", latex: "\\begin{aligned} &X\\otimes I\\,|\\Phi^+\\rangle \\\\ &= \\frac{1}{\\sqrt2}(|10\\rangle+|01\\rangle) \\\\ &= |\\Psi^+\\rangle \\end{aligned}" },
-      { description: "Bob applies $\\text{CNOT}(0,1)$ then $H$ on qubit 0.", latex: `P(01) = ${probabilityOf01.toFixed(2)}` },
+      { description: "Bob applies $\\text{CNOT}(0,1)$ then $H$ on qubit 0.", latex: `\\begin{aligned} &\\frac{|10\\rangle+|01\\rangle}{\\sqrt2} \\\\ &\\xrightarrow{\\text{CNOT}(0,1)} \\frac{|11\\rangle+|01\\rangle}{\\sqrt2} \\\\ &\\xrightarrow{H\\text{ on }q_0} |01\\rangle \\\\ &P(01) = ${probabilityOf01.toFixed(2)} \\end{aligned}` },
     ],
     finalAnswer: `$P(01) = ${probabilityOf01.toFixed(2)}$: Bob recovers message $01$ with certainty.`,
   },
   explanation: {
     correctIdea: "Bob's decode circuit exactly inverts the Bell-pair-preparation circuit, so every one of Alice's four possible messages decodes to the matching computational basis state with certainty.",
-    whyCorrect: "This independently confirms, by direct computation rather than the lesson's own displayed numbers, the $01$ row of the message table.",
+    whyCorrect: "$X$ turns $|\\Phi^+\\rangle$ into $|\\Psi^+\\rangle$, and Bob's circuit, the preparation run backwards, sends $|\\Psi^+\\rangle$ to $|01\\rangle$ alone.",
     whyWrong: ["A probability less than 1 would indicate a circuit-order or gate mistake: this protocol recovers every message with exact certainty, not merely high probability."],
   },
 };

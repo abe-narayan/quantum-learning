@@ -70,5 +70,9 @@ export function phaseWords(alpha: Complex, beta: Complex, gamma: number, delta: 
       : apart === 180
         ? `The arrows point in opposite directions, with α at ${degreesText(gamma)}.`
         : `α is at ${degreesText(gamma)}, and β is ${apart}° ${delta > 0 ? "ahead of" : "behind"} it.`;
-  return { sentence, tryThis: "Turn α’s arrow, which takes β with it, then turn β’s alone, and watch α*β." };
+  return {
+    sentence,
+    tryThis:
+      "Turn α’s arrow, which takes β with it, then turn β’s alone, and watch α*β. Neither turn moves a bar. To see δ change a result, choose Two, where the arrows are added.",
+  };
 }

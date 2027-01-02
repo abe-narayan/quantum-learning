@@ -74,8 +74,9 @@ export const purityCurveFrames = [
 
 export const lessonMeta = {
   title: "Open Quantum Systems & Kraus Operators",
+  searchTitle: "Kraus Operators and Open Quantum Systems",
   description:
-    "How to describe a system that exchanges information with its surroundings.",
+    "Kraus operators describe what happens to a system that interacts with its surroundings, which a unitary on the system alone can't do.",
   course: "advanced-quantum-mechanics",
   module: "open-quantum-systems-and-kraus-operators",
   order: 1,
@@ -107,8 +108,9 @@ Stray photons, a measuring apparatus, thermal vibrations in the mounting hardwar
 
 Density matrices come from Entanglement, Mixed States & Bell Tests with a
 <Term id="unitary-operator">unitary evolution</Term> rule, $\rho\to U\rho U^\dagger$. That rule cannot
-change $\mathrm{Tr}(\rho^2)$, so a state that starts pure stays pure
-forever, and that rules it out for real systems.
+change the purity, $\mathrm{Tr}(\rho^2)$, which is 1 for a pure state and
+less for a mixed one, so a state that starts pure stays pure forever, and
+that rules it out for real systems.
 
 Real states don't behave that way. Leave a superposition in any laboratory
 qubit and it decoheres, and the state stops being pure, at least for a
@@ -178,6 +180,13 @@ $$
 <dd>are the **<Term id="kraus-operators-cptp-maps">Kraus operators</Term>**, matrices that act on the system alone and satisfy the **trace-preservation condition** $\sum_kK_k^\dagger K_k=I$. It guarantees $\mathrm{Tr}(\mathcal E(\rho))=\mathrm{Tr}(\rho)$, so that total probability stays $1$.</dd>
 </dl>
 </div>
+
+Completely positive means that if the system is entangled with a bystander
+the map leaves alone, the state of the two together is still a legitimate
+density matrix afterwards.
+
+A completely positive, trace-preserving map is called a **quantum channel**, or a trace-preserving **quantum operation**.
+
 
 A single unitary is the one-operator case, $K_0=U$, where the condition
 reduces to $U^\dagger U=I$ and is satisfied automatically. So unitary
@@ -288,6 +297,10 @@ K_0^\dagger K_0 + K_1^\dagger K_1 = \begin{pmatrix}1&0\\0&1\end{pmatrix} = I
 $$
 
 This holds for every $\gamma\in[0,1]$.
+
+Dephasing, the other channel, is $K_0=\sqrt{1-\lambda/2}\,I$ and
+$K_1=\sqrt{\lambda/2}\,Z$: with probability $\lambda/2$ it applies $Z$, and
+otherwise it does nothing.
 
 The grids below show $K_0$, $K_1$ and $K_0^\dagger K_0+K_1^\dagger K_1$ for
 each channel at strength $0.3$, with the sum's diagonal highlighted. The two

@@ -14,21 +14,23 @@ export const fourThousandOneThousandSplitExplanation: ConceptualProblem = {
   },
   question: {
     type: "conceptual",
-    prompt: "A GHZ-state experiment gives 4000 '000' counts and 1000 '111' counts out of 5000 shots (badly off from the expected ~50/50 split). Using the lesson's expected ±71-count range, explain whether this is plausibly shot noise alone.",
+    prompt: "A GHZ circuit should give '000' and '111' about half the time each. A run of 5000 shots gives 4000 '000' and 1000 '111'. For a perfect 50/50 split, shot noise keeps the '000' count within about 71 of 2500 in 95% of runs. Can shot noise alone explain this run? Say why, with numbers.",
     placeholder: "The expected range from shot noise alone is roughly..., but the observed deviation is...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["71", "expected range", "shot noise alone"],
+        phrases: ["71", "expected range", "1500", "1,500", "standard deviation", "sigma", "2429", "2571"],
         missingFeedback:
           "Start with what random sampling alone can produce on this many shots. Quote the size of that expected wobble before you judge the data.",
       },
       {
         phrases: [
-          "far outside", "well outside", "outside the", "far beyond", "far more than", "far larger", "far too large",
-          "much larger", "much bigger", "not consistent", "inconsistent", "something else", "something other",
+          "too big", "way bigger", "way more than", "way outside", "far outside", "well outside",
+          "outside the", "far beyond", "far more than", "far larger", "far too large", "much larger",
+          "much bigger", "much more than", "times bigger", "times more", "far off", "off by", "too far",
+          "impossible", "a bug", "not consistent", "inconsistent", "something else", "something other",
         ],
         missingFeedback:
           "The expected wobble is half of the comparison. Measure the actual deviation from the even split, compare the two numbers, and give a verdict.",
@@ -55,7 +57,7 @@ export const fourThousandOneThousandSplitExplanation: ConceptualProblem = {
     finalAnswer: "The observed deviation of 1500 is far outside the expected shot-noise range of ±71, so this is not plausibly shot noise alone. It indicates a real error elsewhere, in circuit logic or in the hardware or simulation.",
   },
   explanation: {
-    correctIdea: "This applies the lesson's own statistical reasoning to distinguish expected randomness from a real problem, a practical debugging skill.",
+    correctIdea: "Shot noise at 5000 shots moves a count by a few tens. A miss of 1500 is far outside that, so something else is wrong.",
     whyCorrect: "Shot noise at 5000 draws has a standard deviation near 35 counts, which puts the 95% window (about $2\\sigma$) at roughly ±71. A departure of 1500 is more than twenty windows out, a distance no unlucky sampling produces, so something upstream of the counting is wrong.",
     whyWrong: ["Assuming any deviation from a perfect split could be shot noise, without checking it against the actual expected statistical range, misses the reason for computing that range."],
   },

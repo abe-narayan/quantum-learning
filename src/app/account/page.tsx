@@ -32,8 +32,8 @@ export default function AccountPage() {
         <h1 className="mt-6 min-[701px]:mt-13">Account</h1>
         <p className="lede mt-4.5 max-[700px]:mt-3">
           An account keeps your progress on every device
-          {emails ? ", and it can send you the study emails you choose" : ""}. Optional, and 100% free, always: no paid
-          plan, no ads, no card. Everything works without an account.
+          {emails ? ", and it can send you the study emails you choose" : ""}. It’s free, with no ads, and everything
+          on the site works without one.
         </p>
         <noscript>
           <p className="mt-6">Signing in needs JavaScript. Everything else works without an account.</p>
@@ -44,11 +44,11 @@ export default function AccountPage() {
         <div className="mt-9 grid max-w-measure gap-3">
           {/* Nothing here about age: it sits under the age question, which must not hint at what passes. */}
           <p>
-            We store your email address, your progress, your time zone{emails ? ", your email choices" : ""} and a few
-            details the privacy policy lists.
+            We store your email address, your progress{emails ? ", your time zone and your email choices" : " and your time zone"}.
+            The privacy policy lists the rest.
           </p>
           <p>
-            No other reader, and no teacher, can see your progress. We never sell your data, and there are no ads here.
+            No other reader, and no teacher, can see your progress. We never sell your data.
             The companies that host the site{emails ? ", store its accounts and send its emails" : " and store its accounts"} handle
             it only for that. Read the{" "}
             <Link href="/privacy" prefetch={false} className={LINK}>

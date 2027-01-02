@@ -8,7 +8,7 @@
 export const ISSUES_URL = "https://github.com/abe-narayan/quantum-learning/issues";
 
 /** The date printed on /privacy, /terms, /accessibility, /licenses and /credits. */
-export const UPDATED = { iso: "2026-12-29", text: "December 29, 2026" };
+export const UPDATED = { iso: "2027-01-02", text: "January 2, 2027" };
 
 /** An owner setting. No address is written in the code. */
 export function contactEmail(): string | null {

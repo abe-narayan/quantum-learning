@@ -28,8 +28,9 @@ export function scientific(value) {
 
 export const lessonMeta = {
   title: "Sturm-Liouville Theory",
+  searchTitle: "Sturm-Liouville Theory in Quantum Mechanics",
   description:
-    "One theorem behind the real energies and orthogonal states of the potentials you've solved.",
+    "The Sturm-Liouville equation, with proofs that its eigenvalues are real and its eigenfunctions orthogonal, checked on the infinite well.",
   course: "hilbert-space-and-spectral-theory",
   module: "sturm-liouville-theory",
   order: 5,
@@ -100,10 +101,11 @@ at $a$ and $b$ that make a specific boundary term (derived below)
 vanish, most commonly Dirichlet ($y=0$), Neumann ($y'=0$), a mixed
 Robin condition, or (for a *singular* endpoint, where $p$ or $w$
 vanishes or the interval is unbounded) simply requiring $y$ stay finite
-or square-integrable there, the domain-choice question Hilbert
-Spaces and Self-Adjointness raised in full generality. The problem is
-called **regular** when the interval is finite and $p,w$ stay positive at
-both endpoints too; otherwise it is **singular**.
+or square-integrable there, the domain-choice question raised in full generality in
+[Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness). The problem is
+called **regular** when the interval is finite, $p,w$ stay positive at
+both endpoints too, and $q$ is continuous up to both ends;
+otherwise it is **singular**.
 
 ### Deriving Lagrange's identity
 
@@ -212,7 +214,9 @@ that needs functional-analytic machinery (compact resolvent operators,
 building on Green's Functions and Resolvents' $(E-H)^{-1}$). It is **cited
 here, not proved**, the same way the general spectral theorem was cited in
 [The Spectral Theorem for Unbounded Operators](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/the-spectral-theorem-for-unbounded-operators). Orthogonality and reality
-already match everything Hermitian Operators proved for matrices.
+already match everything the lesson
+[Hermitian Operators](/lessons/quantum-mechanics/mathematical-foundations/hermitian-operators)
+proved for matrices.
 Completeness is the one new ingredient, the infinite-dimensional analogue
 of the existence statement that the finite-dimensional spectral theorem
 also had to assume.
@@ -240,7 +244,9 @@ $-u''+2V_{\text{eff}}(r)u-2Eu=0$, i.e. Sturm-Liouville form with $p=1$,
 $q(r)=2V_{\text{eff}}(r)=2\big(V(r)+l(l+1)/2r^2\big)$, $w=1$, $\lambda=2E$,
 on the singular interval $(0,\infty)$, with boundary condition $u(0)=0$
 at the singular origin (the physically-forced domain choice
-Hilbert Spaces and Self-Adjointness's half-line discussion showed can be
+the half-line discussion in
+[Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness)
+showed can be
 subtle; here $p(0)=1\ne0$, so this isn't the same pathology as the bare
 momentum operator, but it's the same *kind* of question: what condition
 at a boundary makes the boundary term vanish) and $u\to0$ as
@@ -269,7 +275,8 @@ fit the same template ($p=1,w=1$ for both; $q(x)$ a finite-well shape or
 $m^2\omega^2x^2$, the same $q$ Practice Question 1 asks for), with
 matching and decay conditions playing the
 role of the boundary condition on the whole line: a domain choice, again,
-of the kind Hilbert Spaces and Self-Adjointness made precise.
+of the kind made precise in
+[Hilbert Spaces and Self-Adjointness](/lessons/quantum-mastery/hilbert-space-and-spectral-theory/hilbert-spaces-and-self-adjointness).
 
 ### Are the hydrogen bound states a complete basis?
 
@@ -519,8 +526,8 @@ force.
 
 - A Sturm-Liouville problem is $(py')'-qy+\lambda wy=0$ with
   $p,w>0$ and boundary conditions making a specific boundary term
-  vanish. It is regular when the interval is finite and $p,w>0$ at both
-  endpoints too.
+  vanish. It is regular when the interval is finite, $p,w>0$ at both
+  endpoints too, and $q$ is continuous up to both ends.
 - Lagrange's identity, $[p(y_2y_1'-y_1y_2')]_a^b=(\lambda_2-\lambda_1)
   \int w y_1y_2\,dx$, derived directly from the product rule, gives both
   orthogonality (different eigenvalues) and reality (applying the same

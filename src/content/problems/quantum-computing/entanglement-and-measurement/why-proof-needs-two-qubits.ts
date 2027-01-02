@@ -22,12 +22,12 @@ export const whyProofNeedsTwoQubits: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["four amplitudes", "4 amplitudes", "four-amplitude", "a,b,c,d", "only four", "exactly four", "four coefficients", "just four numbers"],
+        phrases: ["four amplitudes", "4 amplitudes", "four-amplitude", "a,b,c,d", "only four", "exactly four", "four coefficients", "just four numbers", "4 terms", "four terms", "built for 4", "built for four", "the four", "not 4", "just ad bc", "only ad bc"],
         missingFeedback:
           "Say how many numbers the two-qubit pure state the proof starts from has. The whole identity is built around that count.",
       },
       {
-        phrases: ["eight amplitude", "8 amplitude", "eight coefficients", "different formula", "different derivation", "more terms", "bigger sum", "larger sum", "more than four", "no longer four", "four is not enough", "8 coefficients", "eight numbers", "eight entries", "no determinant", "no longer a determinant", "no 2x2", "no longer a 2x2", "six minors", "six determinants", "sum of six"],
+        phrases: ["eight amplitude", "8 amplitude", "eight coefficients", "different formula", "different derivation", "more terms", "bigger sum", "larger sum", "more than four", "no longer four", "four is not enough", "8 coefficients", "eight numbers", "eight entries", "no determinant", "no longer a determinant", "no 2x2", "no longer a 2x2", "six minors", "six determinants", "sum of six", "have eight", "has eight", "have 8", "there are 8", "there are eight", "8 instead", "too many amplitudes", "several determinants"],
         missingFeedback:
           "The two-qubit count is covered. Now say what that count becomes with a third qubit, and what that does to the expression the proof is built around.",
       },
@@ -47,9 +47,9 @@ export const whyProofNeedsTwoQubits: ConceptualProblem = {
   solution: {
     steps: [
       { description: "The entire derivation (p, q, z, and the final identity) was built using exactly the four amplitudes a, b, c, d of a 2-qubit state." },
-      { description: "A 3-qubit state has 8 amplitudes. Keeping one qubit, $\\rho_A$ is still $2\\times2$ and $1-\\mathrm{Tr}(\\rho_A^2)=2(pq-|z|^2)$ still holds, but $pq-|z|^2$ becomes a sum of six squared $2\\times2$ determinants rather than one." },
+      { description: "A 3-qubit state has 8 amplitudes. Keeping one qubit, $\\rho_A$ is still $2\\times2$ and $1-\\mathrm{Tr}(\\rho_A^2)=2(pq-|z|^2)$ still holds, but $pq-|z|^2$ becomes a sum of the squared moduli of six $2\\times2$ determinants rather than one." },
     ],
-    finalAnswer: "The right-hand side is built around exactly four amplitudes. A three-qubit pure state carries eight, so there is no single $ad-bc$: with one qubit split off from the other two, it is replaced by a sum of six such determinants, squared.",
+    finalAnswer: "The right-hand side is built around exactly four amplitudes. A three-qubit pure state carries eight, so there is no single $ad-bc$: with one qubit split off from the other two, $|ad-bc|^2$ is replaced by a sum of six terms, each the squared modulus of its own $2\\times2$ determinant.",
   },
   explanation: {
     correctIdea: "The single determinant in the identity rests on there being exactly four amplitudes.",

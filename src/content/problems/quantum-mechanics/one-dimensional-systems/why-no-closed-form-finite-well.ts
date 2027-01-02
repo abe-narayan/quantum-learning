@@ -15,19 +15,19 @@ export const whyNoClosedFormFiniteWell: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "The infinite well's boundary condition solved for $E$ in one line. In one or two sentences, say what stops you doing the same with $k\\tan(ka) = \\kappa$, where $k = \\sqrt{2(E+V_0)}$ and $\\kappa = \\sqrt{-2E}$.",
+      "The infinite well's boundary condition solved for $E$ in one line. In one or two sentences, say what stops you doing the same with $k\\tan(ka) = \\kappa$, where $k = \\sqrt{2(E+V_0)}$ and $\\kappa = \\sqrt{-2E}$, and what was different about the infinite well's condition.",
     placeholder: "Explain why one equation is solvable and the other isn't...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["transcendental", "trig function tangled with", "no algebraic isolation", "tangent and a square root", "trig function and a square root", "trigonometric function and a square root", "same unknown inside"],
+        phrases: ["transcendental", "trig function tangled with", "no algebraic isolation", "tangent and a square root", "trig function and a square root", "trigonometric function and a square root", "same unknown inside", "transendental", "cant isolate", "can not isolate", "can not be isolated", "no algebraic", "algebra cant", "can not be rearranged", "cant be rearranged", "inside tan", "inside a tan", "inside the tangent", "inside a trig", "in the tangent and"],
         missingFeedback:
           "Name the kind of equation you are stuck with. Say what two things it puts on either side, and why E cannot be pulled out of them.",
       },
       {
-        phrases: ["outside region forbidden entirely", "no kappa side", "no kappa", "forbidden", "walls are infinite", "vanishes at the wall", "sin(kl)"],
+        phrases: ["outside region forbidden entirely", "no kappa side", "no kappa", "forbidden", "walls are infinite", "infinite walls","vanishes at the wall", "vanish at the wall", "zero at the walls", "sin(kl)", "sin(ka)", "n pi", "nothing outside", "infinitely high", "only one place"],
         missingFeedback:
           "You have said why this equation resists algebra. The comparison is still open: in the idealized case there was no exterior region to match onto at all, so one whole side of the equation never appeared. Say what the matching condition collapsed to there, and why that one does solve.",
       },

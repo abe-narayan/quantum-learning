@@ -29,7 +29,7 @@ export const concurrencePurityFrames = Array.from({ length: 19 }, (_, i) => {
 export const lessonMeta = {
   title: "Concurrence: A Two-Qubit Entanglement Measure",
   description:
-    "Measuring the entanglement of a pure two-qubit state straight from its four amplitudes.",
+    "Concurrence is a number from 0 to 1 for how entangled two qubits are. For a pure state it comes straight from the four amplitudes.",
   course: "entanglement-and-measurement",
   module: "concurrence-a-two-qubit-measure",
   order: 1,
@@ -77,7 +77,7 @@ $$
 </LabeledEquation>
 
 By matching coefficients,
-[Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed)
+the lesson [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed)
 showed that $|\psi\rangle$ factors into a product state if and only if
 $ad-bc=0$, and used that as a yes/no separability test. Concurrence keeps
 the size of the *same* number as a graded quantity: take the determinant
@@ -89,7 +89,7 @@ the second, and $ad$ and $bc$ are its two diagonals.
 
 ### Exact relationship to purity
 
-[Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) proved $1-\text{Tr}(\rho_A^2)=2|ad-bc|^2$ for any normalized
+The lesson [Why Entangled Subsystems Are Mixed](/lessons/quantum-computing/entanglement-and-measurement/why-entangled-subsystems-are-mixed) proved $1-\text{Tr}(\rho_A^2)=2|ad-bc|^2$ for any normalized
 2-qubit pure state. Substituting $C=2|ad-bc|$, i.e.
 $|ad-bc|=C/2$:
 
@@ -315,8 +315,8 @@ Wootters concurrence is a different, more involved formula.
    from a partial trace and a matrix square.
 
    Dropping the factor of $2$ and writing
-   $\text{Tr}(\rho_A^2) = 1-C^2 = 0.64$ is wrong. That value is below the $0.5$ floor
-   as soon as $C$ passes $\tfrac{1}{\sqrt2}$, which is the fastest way to
+   $\text{Tr}(\rho_A^2) = 1-C^2 = 0.64$ is wrong. The rule $1-C^2$ drops below the $0.5$
+   floor as soon as $C$ passes $\tfrac{1}{\sqrt2}$, which is the fastest way to
    notice the error: any formula that lets a single qubit's purity fall
    under $0.5$ has a coefficient wrong. Checking the endpoint $C=1$ against
    the known Bell answer $0.5$ pins the factor without re-deriving

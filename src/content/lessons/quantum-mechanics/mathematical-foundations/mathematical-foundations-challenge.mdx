@@ -24,8 +24,9 @@ export const involutionPresets = [
 
 export const lessonMeta = {
   title: "Mathematical Foundations Challenge",
+  searchTitle: "Quantum Mechanics Linear Algebra Problems",
   description:
-    "Problems that each combine tools from more than one lesson of this course.",
+    "Practice problems that combine the course's linear algebra lessons, with worked answers, then a list of its ten main results.",
   course: "mathematical-foundations",
   module: "mathematical-foundations-challenge",
   order: 1,
@@ -53,52 +54,6 @@ the tools built so far (complex numbers, vector spaces, inner products,
 Hermiticity, unitarity, tensor products and the measurement postulates), and
 none of them says which lesson it comes from.
 
-<ExternalFigure
-  src="/images/photos/johnvonneumann-losalamos.webp"
-  width={960}
-  height={1245}
-  alt="Black-and-white portrait photograph of the mathematician John von Neumann"
-  caption="John von Neumann, whose 1932 book Mathematische Grundlagen der Quantenmechanik (Mathematical Foundations of Quantum Mechanics) first assembled Hilbert spaces, Hermitian operators, and the Born rule into a single rigorous framework."
-  title="John von Neumann at Los Alamos"
-  credit="Los Alamos National Laboratory / Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:JohnvonNeumann-LosAlamos.jpg"
-  license="LANL notice"
-  licenseUrl="/licenses#lanl-notice"
-  changes="resized"
-  className="max-w-72"
-/>
-
-## Results from the course
-
-Ten results, and where each one is used again. The list is worth coming back to
-during the rest of the Quantum Mechanics track.
-
-- **Complex Numbers for Physics.** $e^{i\theta}=\cos\theta+i\sin\theta$ and
-  $\lvert e^{i\theta}\rvert=1$. Used again in unitary eigenvalues and global
-  phase.
-- **Vector Spaces.** Basis, dimension, $\dim_{\mathbb C}$ vs.
-  $\dim_{\mathbb R}$. Used again in tensor-product dimension counting.
-- **Inner Products and Orthogonality.** Cauchy-Schwarz, and the conjugation
-  that positive-definiteness requires. Used again in bra-ket notation and
-  expectation values.
-- **The Bra-Ket Formalism.** The completeness relation
-  $\sum_i\lvert e_i\rangle\langle e_i\rvert=I$. Used again in matrix
-  multiplication, spectral decomposition and the Born rule.
-- **Linear Operators.** Matrix multiplication *derived* from completeness.
-  Used again in every later operator computation.
-- **Eigenvalues and Eigenvectors.** The characteristic equation and the trace
-  and determinant shortcuts. Used again in the Hermitian and unitary
-  eigenvalue theorems.
-- **Hermitian Operators.** Real eigenvalues, orthogonal eigenvectors and the
-  spectral theorem. Used again in the Born rule.
-- **Unitary Operators.** Norm preservation, and eigenvalues of modulus $1$.
-  Used again in quantum gates and, in later courses, time evolution.
-- **Tensor Products.** $\dim(V\otimes W)=\dim(V)\dim(W)$, and entanglement is
-  generic. Used again in composite-system states.
-- **Probability and Quantum States.** The Born rule, and
-  $\langle A\rangle=\langle\psi\lvert A\rvert\psi\rangle$, derived from it.
-  Used again in all of quantum mechanics from here on.
-
 ## Worked problems
 
 **1. A real, symmetric $2\times2$ matrix $M$ satisfies $M^2=I$. Is $M$
@@ -113,17 +68,8 @@ necessarily unitary?**
     { label: "Can't tell without a specific M", value: "unsure" },
   ]}
   correctValue="yes"
-  explanation="Yes, necessarily. A real symmetric matrix is Hermitian, so $M^2 = I$ is the unitarity condition $M^{\dagger} M = I$."
+  explanation="Yes, necessarily. A real symmetric matrix is Hermitian, so $M^2 = I$ is the unitarity condition $M^{\dagger} M = I$. Pauli-X is the standard example: real, symmetric and $X^2 = I$."
 />
-
-  <details className="answer-reveal">
-  <summary>Answer</summary>
-
-  Yes, necessarily. $M$ is real and symmetric, so $M^\dagger = M$: it is
-  Hermitian. Then $M^\dagger M = M^2 = I$, which is the unitarity condition.
-  Pauli-X is the standard example: real, symmetric and $X^2 = I$.
-
-  </details>
 
 <InteractiveSection title="Check $M = M^{\dagger}$ and $M^2 = I$ across three operators" description="All three of these are Hermitian $(M = M^{\dagger})$ and are their own inverse $(M^2 = I)$, the combination problem 1 is about. Switch between them and confirm both properties hold for each.">
   <MatrixGridExplorer
@@ -147,31 +93,15 @@ any further calculation.
 two-qubit state via the <Term id="tensor-product">tensor product</Term> automatically normalized too?**
 
 <PredictBeforeReveal
-  question="Does $u\otimes v$ need renormalizing?"
+  question="Is $u\otimes v$ automatically normalized?"
   options={[
-    { label: "No, it is already normalized", value: "no" },
-    { label: "Yes, divide by $\\sqrt{2}$", value: "sqrt2" },
-    { label: "Yes, but the factor depends on u and v", value: "depends" },
+    { label: "Yes, it is already normalized", value: "yes" },
+    { label: "No, divide by $\\sqrt{2}$", value: "sqrt2" },
+    { label: "No, the factor depends on u and v", value: "depends" },
   ]}
-  correctValue="no"
-  explanation="Already normalized, with no factor to divide out, because the tensor product multiplies inner products."
+  correctValue="yes"
+  explanation="Already normalized, with no factor to divide out, because the tensor product multiplies inner products: $\langle u\otimes v,\, u\otimes v\rangle = \langle u,u\rangle\langle v,v\rangle = 1\cdot 1 = 1$. The instinct to divide by $\sqrt2$ comes from adding states, where cross terms do change the norm. Combining with $\otimes$ is a different operation, and it leaves the norm alone."
 />
-
-  <details className="answer-reveal">
-  <summary>Answer</summary>
-
-  Yes, with no factor to divide out. The tensor product multiplies inner
-  products:
-
-  $$
-  \langle u\otimes v,\, u\otimes v\rangle = \langle u,u\rangle\langle v,v\rangle = 1\cdot 1 = 1
-  $$
-
-  The instinct to divide by $\sqrt2$ comes from adding states, where cross
-  terms do change the norm. Combining with $\otimes$ is a different operation,
-  and it leaves the norm alone.
-
-  </details>
 
 ## Common mistakes
 
@@ -461,6 +391,52 @@ notation; always check a source's convention before mixing formulas.
    </details>
 
 <PracticeLinks problems={practiceProblems} />
+
+<ExternalFigure
+  src="/images/photos/johnvonneumann-losalamos.webp"
+  width={960}
+  height={1245}
+  alt="Black-and-white portrait photograph of the mathematician John von Neumann"
+  caption="John von Neumann, whose 1932 book Mathematische Grundlagen der Quantenmechanik (Mathematical Foundations of Quantum Mechanics) first assembled Hilbert spaces, Hermitian operators, and the Born rule into a single rigorous framework."
+  title="John von Neumann at Los Alamos"
+  credit="Los Alamos National Laboratory / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:JohnvonNeumann-LosAlamos.jpg"
+  license="LANL notice"
+  licenseUrl="/licenses#lanl-notice"
+  changes="resized"
+  className="max-w-72"
+/>
+
+## Results from the course
+
+Ten results, and where each one is used again. The list is worth coming back to
+during the rest of the Quantum Mechanics track.
+
+- **Complex Numbers for Physics.** $e^{i\theta}=\cos\theta+i\sin\theta$ and
+  $\lvert e^{i\theta}\rvert=1$. Used again in unitary eigenvalues and global
+  phase.
+- **Vector Spaces.** Basis, dimension, $\dim_{\mathbb C}$ vs.
+  $\dim_{\mathbb R}$. Used again in tensor-product dimension counting.
+- **Inner Products and Orthogonality.** Cauchy-Schwarz, and the conjugation
+  that positive-definiteness requires. Used again in bra-ket notation and
+  expectation values.
+- **The Bra-Ket Formalism.** The completeness relation
+  $\sum_i\lvert e_i\rangle\langle e_i\rvert=I$. Used again in matrix
+  multiplication, spectral decomposition and the Born rule.
+- **Linear Operators.** Matrix multiplication *derived* from completeness.
+  Used again in every later operator computation.
+- **Eigenvalues and Eigenvectors.** The characteristic equation and the trace
+  and determinant shortcuts. Used again in the Hermitian and unitary
+  eigenvalue theorems.
+- **Hermitian Operators.** Real eigenvalues, orthogonal eigenvectors and the
+  spectral theorem. Used again in the Born rule.
+- **Unitary Operators.** Norm preservation, and eigenvalues of modulus $1$.
+  Used again in quantum gates and, in later courses, time evolution.
+- **Tensor Products.** $\dim(V\otimes W)=\dim(V)\dim(W)$, and entanglement is
+  generic. Used again in composite-system states.
+- **Probability and Quantum States.** The Born rule, and
+  $\langle A\rangle=\langle\psi\lvert A\rvert\psi\rangle$, derived from it.
+  Used again in all of quantum mechanics from here on.
 
 <Callout type="note">
 **Calculus from here on.** Everything in this course was built from algebra,

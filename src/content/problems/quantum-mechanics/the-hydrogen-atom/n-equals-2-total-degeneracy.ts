@@ -26,7 +26,7 @@ export const nEquals2TotalDegeneracy: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "Sum 2l+1 for $l = 0$ (giving 1 state, the 2s) and $l = 1$ (giving 3 states, the 2p states with $m = -1$,0,1).",
     nearMisses: [
       { value: 3, feedback: "3 counts the 2p states only. The 2s state shares the same energy and has to be included." },
@@ -48,7 +48,7 @@ export const nEquals2TotalDegeneracy: NumericProblem = {
     finalAnswer: "4",
   },
   explanation: {
-    correctIdea: "This sum-over-l calculation is how the general $n^{2}$ degeneracy formula is derived, done concretely for the smallest nontrivial case.",
+    correctIdea: "The $n = 2$ level holds one $2s$ state and three $2p$ states, four in all, which is $n^{2}$.",
     whyCorrect: "1 (2s) + 3 $(2p) = 4 = 2^{2}$, matching the stated $n^{2}$ rule.",
     whyWrong: ["Counting only the $l = 1$ states (3) or only $l = 0$ (1) misses that the level's degeneracy sums over every allowed $l$, not just one."],
   },

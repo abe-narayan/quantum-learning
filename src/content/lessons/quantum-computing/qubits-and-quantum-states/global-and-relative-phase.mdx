@@ -28,7 +28,7 @@ export const phaseSweepPoints = Array.from({ length: 61 }, (_, i) => {
 export const lessonMeta = {
   title: "Global Phase vs. Relative Phase",
   description:
-    "A proof of which phases are physically real and which aren't, and how to tell them apart by calculation.",
+    "A global phase can't be measured. A relative phase between two amplitudes can. Proofs of both, and how to tell the two apart.",
   course: "qubits-and-quantum-states",
   module: "global-and-relative-phase",
   order: 1,
@@ -420,8 +420,8 @@ equally (global) or only *some* of them (relative) determines that.
   unobservable in *any* measurement basis, proven directly from the Born
   rule.
 - Relative phase, changing one amplitude's phase relative to the other,
-  moves the state's Bloch point and is measurable (just not always in the
-  computational basis).
+  moves the state's Bloch point and is measurable, though never by a
+  computational-basis measurement alone.
 - This resolves both $Y|0\rangle$ vs. $X|0\rangle$ and $R_z(2\pi)=-I$: both
   are global-phase effects, hence invisible.
 

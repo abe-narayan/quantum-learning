@@ -9,6 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Control Electronics",
+  searchTitle: "Quantum Gates as Microwave Pulses",
   description:
     "How a gate such as X becomes a microwave pulse with a certain length and amplitude.",
   course: "control-and-readout",
@@ -50,8 +51,9 @@ It doesn't say what shape the pulse should be.
 ### Resonant driving reproduces exact Rabi oscillation
 
 As the superconducting-qubit lesson in Physical Qubit Platforms showed, at
-exact resonance (the drive at the qubit's own frequency, so that $E_i=E_f$
-in the frame rotating with the drive) the exact two-level solution gives
+exact resonance (the drive at the qubit's own frequency, so that, in a frame
+rotating with the drive, the two levels have equal energy, $E_i=E_f$) the
+exact two-level solution gives
 $P_1(t)=\sin^2(\Omega t)$, which ties the two-level Schrödinger equation to
 population transfer you can observe. Driving a real qubit with a microwave
 tone at its resonance frequency, for a controlled duration $t$, produces
@@ -68,7 +70,7 @@ pulse-duration formulas produces gate times off by that factor.
 Convert first.
 </Callout>
 
-<InteractiveSection title="Rabi oscillation with and without detuning" description={`Set the detuning slider to zero and raise the coupling $\\Omega$: the curve follows $P_1(t) = \\sin^2(\\Omega t)$, and the Bloch vector sweeps from the north pole to the south pole at $t = \\pi/(2\\Omega)$ and back by $t = \\pi/\\Omega$. Then move the detuning away from zero and watch the curve stop reaching 1. This is what happens when a control pulse's frequency misses the qubit's resonance frequency.`}>
+<InteractiveSection title="Rabi oscillation with and without detuning" description={`Set the detuning slider to zero and raise Drive strength $\\Omega$: the curve follows $P_1(t) = \\sin^2(\\Omega t)$, and the Bloch vector sweeps from the north pole to the south pole at $t = \\pi/(2\\Omega)$ and back by $t = \\pi/\\Omega$. Then move the detuning away from zero and watch the curve stop reaching 1. This is what happens when a control pulse's frequency misses the qubit's resonance frequency.`}>
   <LazyRabiExplorer />
 </InteractiveSection>
 
@@ -118,8 +120,8 @@ spectrum whose power spreads over a bandwidth of roughly $1/t$ around
 the carrier. Shrink the gate time toward nanoseconds and that spectral
 skirt spreads across tens of megahertz or more.
 
-For a transmon, that width is a problem. Superconducting Qubits built the
-whole platform on the junction's anharmonicity, the fact that the 1→2 gap
+For a transmon, that width is a problem. The lesson [Superconducting Qubits](/lessons/quantum-hardware/physical-qubit-platforms/superconducting-qubits)
+built the whole platform on the junction's anharmonicity, the fact that the 1→2 gap
 sits *near* the 0→1 gap but not on it. The offset is small compared to the
 qubit frequency itself, so a short square pulse's sinc skirt reaches it
 easily. A drive meant for 0→1 then also delivers significant power at the
@@ -168,7 +170,7 @@ applied to all the later pulses.
 
 None of this happens at a single temperature. The pulse is generated at
 room temperature, then travels down through the same staged cooling
-Cryogenic Systems described, passing attenuators
+described in the lesson [Cryogenic Systems](/lessons/quantum-hardware/control-and-readout/cryogenic-systems), passing attenuators
 on the cold stages that suppress the thermal noise arriving from the warmer
 stages above, before ever reaching the qubit. The returning readout signal
 (see Qubit Readout Techniques) makes the trip in reverse, back up through

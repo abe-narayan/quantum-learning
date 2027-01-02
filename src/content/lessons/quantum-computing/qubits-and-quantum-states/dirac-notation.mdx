@@ -29,8 +29,9 @@ export const mixingVectorFrames = mixingStates.map((psi, i) => ({
 
 export const lessonMeta = {
   title: "Dirac Notation",
+  searchTitle: "Dirac Notation: Bras, Kets and Inner Products",
   description:
-    "Kets, bras, and the inner product, the compact algebra behind every quantum expression you'll write.",
+    "Dirac notation writes a quantum state as a ket, such as $|0\\rangle$. Bras, inner products and matrices acting on kets, for qubits.",
   course: "qubits-and-quantum-states",
   module: "dirac-notation",
   order: 1,
@@ -132,7 +133,7 @@ $$
 
 This is **orthonormality**: each basis state has unit overlap with itself
 and zero overlap with the other. A state that blends both, such as
-$|+\rangle$, gives something in between: $\langle+|0\rangle$, worked out
+$|+\rangle = (|0\rangle+|1\rangle)/\sqrt{2}$, gives something in between: $\langle+|0\rangle$, worked out
 below, is neither 0 nor 1, because $|+\rangle$ is neither aligned with nor
 orthogonal to either basis state. Orthonormality of
 $|0\rangle$ and $|1\rangle$ is what makes them a sensible basis, and

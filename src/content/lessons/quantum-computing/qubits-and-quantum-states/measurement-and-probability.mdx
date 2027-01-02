@@ -11,8 +11,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Measurement and Probability",
+  searchTitle: "Qubit Measurement: The Born Rule in Any Basis",
   description:
-    "The measurement postulate stated precisely, and what it means to measure a qubit in a basis other than {|0⟩, |1⟩}.",
+    "Measuring a qubit gives one of two outcomes, with probabilities set by its state. The Born rule for any basis, not only 0 and 1.",
   course: "qubits-and-quantum-states",
   module: "measurement-and-probability",
   order: 1,
@@ -121,7 +122,13 @@ This behaves differently from the computational-basis case. Expand
 $|\alpha+\beta|^2 = |\alpha|^2+|\beta|^2+2\operatorname{Re}(\alpha^*\beta) = 1 + 2\operatorname{Re}(\alpha^*\beta)$,
 and $P(+)$ turns out to depend on the *relative phase* between $\alpha$ and
 $\beta$ (through $\operatorname{Re}(\alpha^*\beta)$), not only on their
-individual sizes. So two states with identical $P(0)$ and $P(1)$ can have
+individual sizes. Put together,
+
+$$
+P(+) = \frac{1+2\operatorname{Re}(\alpha^*\beta)}{2}
+$$
+
+So two states with identical $P(0)$ and $P(1)$ can have
 entirely different $P(+)$ and $P(-)$: $|+\rangle$ and $|-\rangle$ are both
 50/50 in the Z basis, but one gives $P(+)=1$ and the other $P(+)=0$. That is
 interference, showing up as a number a detector can report.
@@ -157,7 +164,7 @@ of them is 1, not which outcome a given run will give.
 
 With the **Hadamard gate** $H$ you can get X-basis probabilities from an
 apparatus that only measures 0 or 1.
-[Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) introduces it properly, starting from the two facts you need
+The lesson [Quantum Gates](/lessons/quantum-computing/qubits-and-quantum-states/quantum-gates) introduces it properly, starting from the two facts you need
 here: $H$ is linear, so it acts on a superposition term by term, and on the
 two basis states it does
 

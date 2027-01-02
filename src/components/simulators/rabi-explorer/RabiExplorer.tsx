@@ -89,7 +89,7 @@ export function RabiExplorer() {
           <Slider
             label={
               <>
-                Coupling <span className="font-serif text-t2">Ω</span>
+                Drive strength <span className="font-serif text-t2">Ω</span>
               </>
             }
             value={omega}

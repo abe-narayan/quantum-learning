@@ -12,6 +12,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Capstone: What We Know and Don't",
+  searchTitle: "Quantum Complexity: Proven, Conjectured, Open",
   description:
     "What quantum complexity theory has proven, what it conjectures and what is still open.",
   course: "quantum-complexity-theory",
@@ -310,6 +311,15 @@ random-circuit-sampling instances faster than initially estimated, and some
 early supremacy claims have had their margins reduced or contested as
 classical methods improved.
 
+A result of a different kind came in 2022. Aharonov, Gao, Landau, Liu and
+Vazirani gave a polynomial-time classical sampler for noisy random circuits
+with a constant error rate per gate and an anticoncentrating output
+([arXiv:2211.03999](https://arxiv.org/abs/2211.03999)), strong evidence that
+random circuit sampling without error correction cannot give a scalable
+advantage. It is not practical in its current form, does not address the
+finite-size experiments, and leaves the hardness conjecture for ideal circuits
+untouched.
+
 A claim resting on "no known classical algorithm is fast enough yet" is one
 the field should keep trying to break, and narrowing or contesting a specific
 instance is how it checks its own extraordinary claims.
@@ -375,44 +385,6 @@ computers."**
     to be checked."
   </DerivationStep>
 </DerivationSteps>
-
-## The map in three columns
-
-Every result from the four lessons, and the status of random circuit
-sampling, sits in one of these columns.
-
-<div className="not-prose my-8 grid gap-x-7 gap-y-8 sm:grid-cols-3">
-  <div className="border-t-2 border-ink pt-3">
-    <p className="font-semibold text-ink">Tier 1: proven</p>
-    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
-      <li className="py-2">P ⊆ BQP ⊆ PSPACE</li>
-      <li className="py-2">NP ⊆ QMA ⊆ PSPACE</li>
-      <li className="py-2">Local Hamiltonian is QMA-complete (Kitaev)</li>
-      <li className="py-2">Grover's Θ(√N) is optimal in the black-box model (adversary + polynomial methods)</li>
-    </ul>
-  </div>
-  <div className="border-t-2 border-ink pt-3">
-    <p className="font-semibold text-ink">Tier 2: strongly-evidenced conjectures</p>
-    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
-      <li className="py-2">P ≠ NP</li>
-      <li className="py-2">P ≠ BQP (Shor's algorithm, conditionally)</li>
-      <li className="py-2">NP ⊄ BQP (black-box evidence only)</li>
-      <li className="py-2">Factoring has no efficient classical algorithm</li>
-      <li className="py-2">Random circuit sampling is classically hard (polynomial-hierarchy argument)</li>
-    </ul>
-  </div>
-  <div className="border-t-2 border-ink pt-3">
-    <p className="font-semibold text-ink">Tier 3: open</p>
-    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
-      <li className="py-2">Is BQP ⊆ NP?</li>
-      <li className="py-2">Can query lower-bound techniques prove unconditional circuit separations?</li>
-      <li className="py-2">How large a quantum advantage is achievable for practically useful problems?</li>
-    </ul>
-  </div>
-</div>
-
-A new claim should sort into one of these columns too. If it won't, it has
-usually been stated imprecisely.
 
 ## Two recent results: NLTS and classical verification
 
@@ -490,6 +462,48 @@ protocol and its analysis. The hypothesis is Tier 2. LWE's quantum hardness is
 a cryptographic assumption of the same shape as "factoring has no efficient
 classical algorithm" in Tier 2: unbroken after years of attack,
 widely believed, unproven.
+
+## The map in three columns
+
+Every result from the four lessons, the status of random circuit sampling and
+the two recent results have a place in these columns.
+
+<div className="not-prose my-8 grid gap-x-7 gap-y-8 sm:grid-cols-3">
+  <div className="border-t-2 border-ink pt-3">
+    <p className="font-semibold text-ink">Tier 1: proven</p>
+    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
+      <li className="py-2">P ⊆ BQP ⊆ PSPACE</li>
+      <li className="py-2">NP ⊆ QMA ⊆ PSPACE</li>
+      <li className="py-2">Local Hamiltonian is QMA-complete (Kitaev)</li>
+      <li className="py-2">Grover's Θ(√N) is optimal in the black-box model (adversary + polynomial methods)</li>
+      <li className="py-2">NLTS theorem (2022)</li>
+      <li className="py-2">If LWE is quantum-hard, a classical verifier can check a quantum computation by interacting with the device (Mahadev)</li>
+    </ul>
+  </div>
+  <div className="border-t-2 border-ink pt-3">
+    <p className="font-semibold text-ink">Tier 2: strongly-evidenced conjectures</p>
+    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
+      <li className="py-2">P ≠ NP</li>
+      <li className="py-2">P ≠ BQP (Shor's algorithm, conditionally)</li>
+      <li className="py-2">NP ⊄ BQP (black-box evidence only)</li>
+      <li className="py-2">Factoring has no efficient classical algorithm</li>
+      <li className="py-2">Random circuit sampling is classically hard (polynomial-hierarchy argument)</li>
+      <li className="py-2">LWE is hard for quantum computers</li>
+    </ul>
+  </div>
+  <div className="border-t-2 border-ink pt-3">
+    <p className="font-semibold text-ink">Tier 3: open</p>
+    <ul className="mt-2 divide-y divide-rule text-base leading-snug text-ink">
+      <li className="py-2">Is BQP ⊆ NP?</li>
+      <li className="py-2">Can query lower-bound techniques prove unconditional circuit separations?</li>
+      <li className="py-2">How large a quantum advantage is achievable for practically useful problems?</li>
+      <li className="py-2">Quantum PCP conjecture</li>
+    </ul>
+  </div>
+</div>
+
+A new claim should sort into one of these columns too. If it won't, it has
+usually been stated imprecisely.
 
 ## Two ways to misread a supremacy experiment
 

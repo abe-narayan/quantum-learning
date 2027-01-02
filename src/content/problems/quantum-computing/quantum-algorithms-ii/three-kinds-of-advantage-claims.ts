@@ -14,7 +14,7 @@ export const threeKindsOfAdvantageClaims: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "Which pairing correctly matches each algorithm to its kind of speedup guarantee?",
+    prompt: "Which of these correctly says what is proved about the speedup of Grover's search, the Deutsch-Jozsa algorithm and QAOA?",
     options: [
       { id: "a", text: "Grover's = provably optimal; Deutsch-Jozsa = promise-dependent exponential, against deterministic classical algorithms; QAOA = heuristic, with only narrow per-depth, per-graph-family ratio results" },
       { id: "b", text: "All three algorithms carry the same kind of guarantee: provably optimal" },
@@ -42,8 +42,8 @@ export const threeKindsOfAdvantageClaims: MultipleChoiceProblem = {
     finalAnswer: "Grover's = provably optimal; Deutsch-Jozsa = promise-dependent exponential, against deterministic classical algorithms; QAOA = heuristic, with only narrow ratio results.",
   },
   explanation: {
-    correctIdea: "Recognizing these as three distinct categories, rather than interchangeable synonyms for 'quantum is faster', is the synthesis point across both algorithms courses.",
-    whyCorrect: "This matches exactly the distinctions drawn in Quantum Algorithms I's capstone and reinforced in this course's own capstone.",
+    correctIdea: "A proof of optimality, a speedup that holds under a promise, and a heuristic are three different claims, and the phrase 'quantum is faster' hides the difference.",
+    whyCorrect: "Grover's query count is matched by a lower bound over all quantum algorithms, Deutsch-Jozsa's exponential gap needs its promise and a deterministic opponent, and QAOA has no general guarantee.",
     whyWrong: [
       { optionId: "b", text: "Collapses three different kinds of claim into one, erasing the distinction this course built across two lessons." },
       { optionId: "c", text: "Reverses Grover's and Deutsch-Jozsa's guarantees, and calls QAOA promise-dependent when it is a heuristic whose proven results are narrow." },

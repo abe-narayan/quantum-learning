@@ -31,7 +31,7 @@ export const infiniteWellOrthogonalityCheck: NumericProblem = {
     value: 0,
     tolerance: 1e-6,
     incorrectFeedback:
-      "Read off the theorem's orthogonality prediction. $\\psi_2$ and $\\psi_4$ belong to different eigenvalues of the same Sturm-Liouville problem $(w = 1)$, so ∫$w\\psi_2\\psi_4dx$ must be zero.",
+      "Read off the theorem's orthogonality prediction. $\\psi_2$ and $\\psi_4$ belong to different eigenvalues of the same Sturm-Liouville problem $(w = 1)$, so $\\int w\\,\\psi_2\\psi_4\\,dx$ must be zero.",
     // 1 is the answer to the adjacent question, and answering the adjacent
     // question is the failure mode here rather than an arithmetic slip.
     nearMisses: [
@@ -45,7 +45,6 @@ export const infiniteWellOrthogonalityCheck: NumericProblem = {
   hints: [
     { text: "$\\psi_2$ and $\\psi_4$ are eigenfunctions of the same operator with different eigenvalues $(E_2 \\ne E_4)$." },
     { text: "The Sturm-Liouville orthogonality theorem applies to any two eigenfunctions with different eigenvalues, not just adjacent n values." },
-    { text: "The predicted overlap is exactly zero (up to floating-point roundoff)." },
   ],
   solution: {
     steps: [

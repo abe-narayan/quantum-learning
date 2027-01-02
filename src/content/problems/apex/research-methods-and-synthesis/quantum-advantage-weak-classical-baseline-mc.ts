@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const quantumAdvantageWeakClassicalBaselineMc: MultipleChoiceProblem = {
   meta: {
     slug: "quantum-advantage-weak-classical-baseline-mc",
-    title: "A Quantum Advantage Claim Against the Wrong Baseline",
+    title: "Checking a 'Quantum Advantage' Announcement",
     course: "research-methods-and-synthesis",
     lesson: "apex/research-methods-and-synthesis/evaluating-quantum-advantage-claims",
     difficulty: "master",

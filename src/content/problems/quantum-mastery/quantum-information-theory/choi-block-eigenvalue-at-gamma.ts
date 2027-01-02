@@ -15,7 +15,7 @@ export const choiBlockEigenvalueAtGamma: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "Amplitude damping's Choi matrix has a 2×2 block with entries $\\begin{pmatrix} 1 & \\sqrt{1-\\gamma} \\\\ \\sqrt{1-\\gamma} & 1-\\gamma \\end{pmatrix}$. Its determinant is exactly 0 for every $\\gamma$ (since $(\\sqrt{1-\\gamma})^2 = 1-\\gamma$ exactly), so its two eigenvalues are $\\{\\text{trace}, 0\\} = \\{2-\\gamma, 0\\}$. What is the nonzero eigenvalue at $\\gamma=0.6$?",
+      "Amplitude damping's Choi matrix has the 2×2 block $\\begin{pmatrix} 1 & \\sqrt{1-\\gamma} \\\\ \\sqrt{1-\\gamma} & 1-\\gamma \\end{pmatrix}$. What is its nonzero eigenvalue at $\\gamma = 0.6$?",
     inputHint: "exact value",
   },
   answer: {

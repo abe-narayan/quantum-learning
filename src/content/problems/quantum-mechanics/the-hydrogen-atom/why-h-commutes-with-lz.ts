@@ -21,17 +21,20 @@ export const whyHCommutesWithLz: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["kinetic", "p squared", "momentum", "rotationally symmetric", "rotationally invariant"],
+        phrases: ["kinetic", "p squared", "momentum", "p^2", "length of p" ],
         missingFeedback:
           "The Hamiltonian has two pieces and the argument has to cover both separately. Start with the first one and say why turning the coordinate frame leaves it alone.",
       },
       {
-        phrases: ["potential", "V(r)", "depends only on r", "distance"],
+        phrases: ["potential", "V(r)", "depends only on r", "distance", "depends on r", "radius"],
         missingFeedback:
           "You have one piece. Now do the other: say what it depends on, and why that dependence is blind to a rotation.",
       },
       {
-        phrases: ["generates rotation", "rotation about z", "preserves", "generator of rotation", "generator of the rotation"],
+        phrases: ["generates rotation", "rotation about z", "preserves", "generator of rotation", "generator of the rotation", "d/dphi", "∂/∂φ", "lz rotates", "is what rotates", "rotations leave", "about z"],
+        anchors: {
+          "∂/∂φ": "The derivative written in symbols strips to nothing, so it is matched raw. It is the form of L_z a student types with unicode.",
+        },
         missingFeedback:
           "You have said both pieces are unmoved by turning the frame. Now connect that to the operator in question: say what Lz has to do with turning things, which is what converts invariance into a vanishing commutator.",
       },
@@ -58,7 +61,7 @@ export const whyHCommutesWithLz: ConceptualProblem = {
     finalAnswer: "Both $p^2/2m$ and $V(r)$ are individually rotationally invariant, so each commutes with Lz (which generates rotation), and hence so does their sum H.",
   },
   explanation: {
-    correctIdea: "The full argument requires two separate rotational-invariance claims, not one. That is the content of the Central Potentials lesson's derivation, not a shortcut.",
+    correctIdea: "The kinetic term is rotationally invariant and the potential depends only on distance, so each commutes with $L_z$, which generates rotation about $z$.",
     whyCorrect: "$L_z$ generates rotations about the $z$ axis, and both terms of H are unchanged by such a rotation. The potential $V(r)$ depends only on distance. The kinetic term $p^{2}/2m$ splits in spherical coordinates into a radial part plus $L^{2}/2mr^{2}$, and $L^{2}$ commutes with each of its own components, $L_z$ included.",
     whyWrong: ["Asserting '$[H,L_z]=0$ because $H$ is the energy and energy is conserved' skips the mechanism and does not generalize to explaining why $L^2$ also commutes."],
   },

@@ -54,7 +54,7 @@
   {"q": "bell test activity for class", "best": ["/simulators/chsh-bell-test", "/lessons/quantum-computing/entanglement-and-measurement/the-chsh-inequality"], "why": "teacher wants an interactive"},
   {"q": "complex numbers refresher", "best": ["/lessons/quantum-mechanics/mathematical-foundations/complex-numbers-for-physics", "/lessons/quantum-computing/qubits-and-quantum-states/complex-numbers-for-quantum-mechanics", "/simulators/complex-amplitude-explorer"], "why": "catching up on maths"},
   {"q": "many worlds interpretation", "best": ["/lessons/quantum-mechanics/advanced-quantum-mechanics/capstone-operators-and-paths"], "why": "only discussed inside this lesson"},
-  {"q": "photoelectric effect", "best": [], "none": true, "why": "standard school topic not covered"},
+  {"q": "photoelectric effect", "best": ["/glossary#photoelectric-effect"], "why": "school topic with a glossary entry only"},
   {"q": "string theory", "best": [], "none": true, "why": "not covered at all"},
   {"q": "quantum annealing d-wave", "best": [], "none": true, "why": "annealers not covered; the D-Wave news entry is about gate-model hardware"},
   {"q": "majorana fermion qubits", "best": [], "none": true, "why": "Majorana platform not covered"},

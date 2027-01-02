@@ -152,8 +152,8 @@ $$
 and $|\psi\rangle^{\otimes n}$ is *already* in Schmidt form over the
 $2^n$-dimensional computational basis on each side (every term is a
 distinct, orthogonal product basis state on each side, paired index for
-index, the Schmidt structure Schmidt Decomposition and
-Purification proved holds for any bipartite pure state). There are
+index, the Schmidt structure that the lesson
+Schmidt Decomposition and Purification proved for any bipartite pure state). There are
 $\binom{n}{k}$ terms of type $k$ (choosing which $k$ of the $n$ copies
 are the $|00\rangle$ ones), each carrying the same coefficient $\lambda_k$,
 so the *total* Schmidt weight at type $k$ is
@@ -189,8 +189,9 @@ above concentrates its probability mass on types whose fraction of
 $|00\rangle$-branch copies, $k/n$, lies within any fixed $\epsilon>0$ of
 $p$ (equivalently, whose exponential rate $-\tfrac1n\log_2\lambda_k$ lies
 within $\epsilon$ of $H(p)$). Call this the **typical set** $T_\epsilon$. Its probability
-mass $\to 1$ as $n\to\infty$, while its *size* is only
-$|T_\epsilon|\approx 2^{nH(p)}$, exponentially smaller than the full
+mass $\to 1$ as $n\to\infty$, while the number of basis strings those
+types contain is only about $2^{nH(p)}$ (to exponential order),
+exponentially smaller than the full
 space of dimension $2^n$ whenever $H(p)<1$, i.e. whenever $|\psi\rangle$
 is not already maximally entangled.
 
@@ -298,7 +299,7 @@ guarantees degrade along with the fidelity of the shared state; with it,
 a noisy channel can still support secure key generation, provided the
 noise is below distillation's threshold.
 
-Distillation also answers a question that
+Distillation also answers a question that the lesson
 [Entanglement Entropy for Pure Bipartite States](/lessons/quantum-computing/entanglement-and-measurement/entanglement-entropy-for-pure-states)
 could only *assert* an answer to: why should entanglement entropy, a
 number computed from a density matrix's eigenvalues, be *the* measure of
@@ -325,6 +326,17 @@ H(0.9) &= -0.9\log_2(0.9) - 0.1\log_2(0.1) \\
 &\approx 0.468996 \text{ bits}
 \end{aligned}
 $$
+
+<PredictBeforeReveal
+  question="Take $n = 6$. The types $k = 5$ and $k = 6$ (at most one copy in $|11\rangle$) are only 7 of the 64 basis strings, about 11% of the full dimension. How much of the total probability do you expect those two types to carry?"
+  options={[
+    { label: "About 10%, in line with their share of the strings", value: "none" },
+    { label: "About half", value: "modest" },
+    { label: "Close to 90%", value: "vast" },
+  ]}
+  correctValue="vast"
+  explanation="Together $k = 5$ and $k = 6$ carry about 88.6% of the total probability, computed just below, from only 11% of the dimension. That lopsidedness, a tiny subspace holding almost all the weight, is what sets the amount of entanglement: for many copies the state behaves as if it lived in about 2 to the power nH dimensions rather than 2 to the power $n$."
+/>
 
 For $n=6$, recall $k$ counts how many of the six copies land in the
 $|00\rangle$ branch (weight $\sqrt{0.9}$ each), so the joint Schmidt
@@ -356,19 +368,8 @@ a one-sigma window is $O(\sqrt n)$ types wide, while $T_\epsilon$ is
 $O(\epsilon n)$ types wide, which is what lets its probability mass tend
 to $1$. Practice Question 1 turns on this difference.
 
-<PredictBeforeReveal
-  question="The one-sigma window at $n = 6$ is just two of the seven possible types ($k = 5$ and $k = 6$), together only 7 of the 64 total basis strings, about 11% of the full dimension. How much of the total probability do you expect those two types to carry?"
-  options={[
-    { label: "About 10%, in line with their share of the strings", value: "none" },
-    { label: "About half", value: "modest" },
-    { label: "Close to 90%", value: "vast" },
-  ]}
-  correctValue="vast"
-  explanation="Together $k = 5$ and $k = 6$ carry about 88.6% of the total probability, computed just below, from only 11% of the dimension. That lopsidedness, a tiny subspace holding almost all the weight, is what sets the amount of entanglement: for many copies the state behaves as if it lived in about 2 to the power nH dimensions rather than 2 to the power $n$."
-/>
-
-Their
-combined probability mass is
+The
+combined probability mass of $k=5$ and $k=6$ is
 
 $$
 \begin{aligned}
@@ -398,7 +399,7 @@ as $n\to\infty$.
 <Callout type="note">
 This is an illustration of the $n\to\infty$ theorem, not the theorem
 itself, and the two halves of it behave differently. The dimension
-statement "$|T_\epsilon|\approx 2^{nH(p)}$" does point the right way here:
+statement, about $2^{nH(p)}$ basis strings, does point the right way here:
 $7$ against a predicted $7.03$, and a fraction of the full space that
 keeps shrinking with $n$. The probability statement does not, because the
 set being measured is the one-sigma window rather than $T_\epsilon$: its
@@ -520,7 +521,7 @@ exactly.
 
    The typical set of the asymptotic equipartition property is a different
    and wider set: all $k$ with
-   $\big|-\tfrac1n\log_2P-H(p)\big|\leq\epsilon$, which is a window of
+   $\big|-\tfrac1n\log_2\lambda_k-H(p)\big|\leq\epsilon$, which is a window of
    width of order $\epsilon n$ rather than $\sqrt n$. That set has
    probability tending to $1$ *and* dimension $2^{n(H(p)\pm\epsilon)}$,
    because a window growing like $n$ swallows the $\sqrt n$ fluctuations

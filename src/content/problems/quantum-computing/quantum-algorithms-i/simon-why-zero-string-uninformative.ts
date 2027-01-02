@@ -22,15 +22,12 @@ export const simonWhyZeroStringUninformative: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["true for every s", "holds for any s", "satisfied regardless of s", "true no matter what s is", "for any s", "for every s", "for all s", "any possible s", "every possible s", "no matter what s", "regardless of s", "whatever s is", "every candidate", "any candidate", "dot product is zero", "dot product is 0", "orthogonal to every", "orthogonal to all", "orthogonal to everything", "all s"],
+        phrases: ["true for every s", "holds for any s", "satisfied regardless of s", "true no matter what s is", "for any s", "for every s", "for all s", "any possible s", "every possible s", "no matter what s", "regardless of s", "whatever s is", "every candidate", "any candidate", "dot product is zero", "dot product is 0", "orthogonal to every", "orthogonal to all", "orthogonal to everything", "all s", "any s works", "all candidates satisfy", "always true", "times zero is zero", "0 dot s is 0"],
         missingFeedback:
           "Work out the dot product for this particular measured string. Then say for how many of the candidate strings that equation comes out true.",
       },
-      {
-        phrases: ["no constraint", "trivial equation", "0 equals 0", "tells you nothing new", "trivially", "automatically satisfied", "rules nothing out", "rules none", "no information", "zero information", "carries no", "tautolog", "vacuous", "narrows nothing", "no new information", "nothing new", "uninformative", "doesn't help", "does not help", "excludes nothing", "eliminates nothing", "doesn't rule out", "does not rule out"],
-        missingFeedback:
-          "The equation holds for every s. Now say what that makes it worth as a statement about s.",
-      },
+      // No group asks for "it says nothing about s": the prompt states that and
+      // asks why.
       {
         phrases: [
           "discard it",
@@ -47,7 +44,13 @@ export const simonWhyZeroStringUninformative: ConceptualProblem = {
           "throw it away",
           "doesn't count",
           "does not count",
+          "doesnt count",
+          "dont count",
           "wasted",
+          "and repeat",
+          "ignore it",
+          "sample again",
+          "another time",
         ],
         missingFeedback:
           "Finish with what the algorithm does about such an outcome: say whether such a run advances the tally of useful equations, and what has to happen next.",

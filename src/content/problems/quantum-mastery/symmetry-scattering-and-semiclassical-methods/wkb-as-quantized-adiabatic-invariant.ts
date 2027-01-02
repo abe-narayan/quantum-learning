@@ -24,19 +24,14 @@ export const wkbAsQuantizedAdiabaticInvariant: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["quantized", "quantization", "discrete values", "discrete set", "discrete ladder", "integer", "quantum number"],
+        phrases: ["quantiz", "discrete", "integer", "only certain", "only some", "certain values", "allowed values", "not every value", "half integer", "ladder"],
         missingFeedback:
           "The older theorem already says the action is preserved. Say what WKB says about which values it may take at all.",
       },
       {
-        phrases: ["hbar", "planck", "action-dimensioned constant", "quantum of action"],
+        phrases: ["planck", "h bar", "action-dimensioned constant", "quantum of action", "any value", "whatever value", "be anything", "continuous", "nothing fixed", "not fixed", "spacing", "spaced", "units of", "steps of", "sets the scale"],
         missingFeedback:
-          "You have said the values are restricted. Now say what sets the spacing of those values, and note that this constant is absent from the older statement entirely.",
-      },
-      {
-        phrases: ["classical", "adiabatic invariant", "stays constant", "conserved"],
-        missingFeedback:
-          "Start by saying what the pre-quantum theorem on its own actually guarantees about the action variable under slow change.",
+          "You have said the values are restricted. Now say what the older statement permitted on its own, or which constant fixes the gap between neighbouring ones.",
       },
     ],
     incorrectFeedback:
@@ -55,7 +50,7 @@ export const wkbAsQuantizedAdiabaticInvariant: ConceptualProblem = {
   solution: {
     steps: [
       { description: "Classically, $I = (1/2\\pi)$∮$p$ dx can take any real value, and adiabatic invariance says whatever value it starts with, it keeps as the Hamiltonian is slowly varied." },
-      { description: "WKB's condition, ∫$p$ $dx = (n+\\tfrac12)\\pi\\hbar$, i.e. $I = (n+\\tfrac12)\\hbar$, additionally restricts which values of I are physically realizable at all: only a discrete, $\\hbar$-spaced ladder, not the full classical continuum." },
+      { description: "WKB's condition, $\\int p\\,dx = (n+\\tfrac12)\\pi\\hbar$, i.e. $I = (n+\\tfrac12)\\hbar$, additionally restricts which values of I are physically realizable at all: only a discrete, $\\hbar$-spaced ladder, not the full classical continuum." },
       { description: "So $\\hbar$ enters specifically as the quantization scale of an otherwise purely classical conserved quantity: new physics (quantization) added on top of a classical fact (conservation)." },
     ],
     finalAnswer:

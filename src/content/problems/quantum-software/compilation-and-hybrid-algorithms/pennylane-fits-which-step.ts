@@ -21,12 +21,17 @@ export const pennylaneFitsWhichStep: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["step 3", "step three", "deciding the next", "choosing the next parameters", "computing the cost", "the optimizer step"],
+        phrases: [
+          "step 3", "step three", "third step", "deciding the next", "decide the next",
+          "choosing the next parameters", "computing the cost", "the optimizer step", "optimizer step",
+          "optimization step", "optimisation step", "update the parameters", "updating the parameters",
+          "parameter update", "update theta", "move the parameters", "which way to move",
+        ],
         missingFeedback:
           "The hybrid loop has four steps. Name the one this library's design is aimed at, and say what happens in it.",
       },
       {
-        phrases: ["gradient", "derivative"],
+        phrases: ["gradient", "gradiant", "derivative", "differentiat"],
         missingFeedback:
           "Say what the library provides that makes that step easier, and why that particular capability is what the step needs.",
       },
@@ -52,7 +57,7 @@ export const pennylaneFitsWhichStep: ConceptualProblem = {
     finalAnswer: "PennyLane targets step 3 (deciding the next parameters) specifically by making gradient computation of the cost function ergonomic.",
   },
   explanation: {
-    correctIdea: "This connects two lessons, Quantum SDKs Overview's PennyLane discussion and this lesson's four-step loop, into one specific claim rather than a vague 'PennyLane is good for VQE'.",
+    correctIdea: "Step 3 chooses the next parameters. A gradient says which way each parameter should move, and PennyLane is built to compute gradients of circuits.",
     whyCorrect: "The loop's third step chooses the next parameters, and choosing them well means differentiating the cost with respect to each one. Treating a circuit as a differentiable function makes that derivative fall out of the same machinery that evaluates it, rather than out of hand-written finite differences.",
     whyWrong: ["A vague answer such as 'PennyLane helps with VQE', without identifying the specific step and the mechanism of gradients for parameter updates, misses the precision this question asks for."],
   },

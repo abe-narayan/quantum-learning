@@ -55,8 +55,9 @@ export const ellipseCenter = { x: Math.sqrt(2) * alphaExample, y: 0 };
 
 export const lessonMeta = {
   title: "Coherent and Squeezed States",
+  searchTitle: "Coherent and Squeezed States Explained",
   description:
-    "Oscillator states that move like a classical particle, and states with less spread in one direction and more in the other.",
+    "A coherent state is an eigenstate of the lowering operator and moves like a classical oscillator. A squeezed state narrows x or p.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "coherent-and-squeezed-states",
   order: 1,
@@ -88,13 +89,19 @@ export const lessonMeta = {
 
 ## What is a coherent state?
 
-The Quantum Harmonic Oscillator built the energy eigenstates $|n\rangle$
+The lesson [The Quantum Harmonic Oscillator](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator) built the energy eigenstates $|n\rangle$
 algebraically. They have definite energy, but $\langle x\rangle=\langle
 p\rangle=0$ for every $|n\rangle$, nothing like a classical
 oscillator sweeping back and forth in time. **Coherent states** are not
 energy eigenstates. They are the states that follow a classical trajectory
 most closely, and the ones real laser light approximates. They come straight
 out of $a$ and $a^\dagger$, with no new postulate.
+
+For light, the oscillator is one mode of the electromagnetic field, and
+$|n\rangle$ is the state with $n$ photons in it. Here $x$ and $p$ are not
+the position and momentum of a photon. They are the field's two
+quadratures, the strengths of its parts that vary as $\cos\omega t$ and as
+$\sin\omega t$.
 
 ## Eigenstates of a non-Hermitian operator
 
@@ -254,20 +261,6 @@ Squeezed light is a laboratory tool: LIGO's gravitational-wave detectors
 use it to push measurement noise on the compressed quadrature below what any
 classical light, a coherent state included, could achieve, at the cost of
 extra noise on the other one.
-
-<ExternalFigure
-  src="/images/photos/baffled-ligo-scientists.webp"
-  width={1280}
-  height={853}
-  alt="Two people in white clean-room suits on either side of an optical bench crowded with mounts, fibres and a black support frame"
-  caption="Inside the pre-stabilized laser enclosure at LIGO Hanford in October 2019. The two are puzzling over how little light was getting into a fiber coupler they had just installed, during a break in the third observing run when the detector’s squeezed light was also being commissioned and upgraded."
-  title="Baffled LIGO Scientists"
-  credit="Nutsinee Kijbunchoo, via Wikimedia Commons"
-  creditUrl="https://commons.wikimedia.org/wiki/File:Baffled_LIGO_Scientists.jpg"
-  license="CC BY 4.0"
-  licenseUrl="https://creativecommons.org/licenses/by/4.0/"
-  changes="resized"
-/>
 
 <InteractiveSection
   title="The uncertainty ellipse in (x, p) phase space"

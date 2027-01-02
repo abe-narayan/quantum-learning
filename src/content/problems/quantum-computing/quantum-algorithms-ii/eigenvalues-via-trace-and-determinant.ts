@@ -25,7 +25,7 @@ export const eigenvaluesViaTraceAndDeterminant: ConceptualProblem = {
       // contain those digits. "λ²" and "±" survive only as literal substrings
       // (they strip to nothing), which is exactly the tight match wanted here.
       {
-        phrases: ["lambda^2", "lambda²", "lambda squared", "λ²", "characteristic equation", "characteristic polynomial", "quadratic"],
+        phrases: ["lambda^2", "lambda²", "lambda squared", "λ²", "characteristic equation", "characteristic polynomial", "quadratic", "x^2", "x squared", "l^2", "lambda2", "lambda*lambda", "lambda times lambda", "middle term"],
         missingFeedback:
           "Substitute the two given numbers into the equation the question hands you, and write the resulting polynomial down before you solve anything.",
         anchors: {
@@ -33,10 +33,12 @@ export const eigenvaluesViaTraceAndDeterminant: ConceptualProblem = {
         },
       },
       {
-        phrases: ["plus or minus", "plus and minus 1", "minus one", "±", "+1 and -1", "+1 and −1", "-1 and +1", "−1 and +1", "1 and -1", "1 and −1", "1 or -1", "1 or −1"],
+        phrases: ["plus or minus", "plus and minus 1", "minus one", "±", "+1 and -1", "+1 and −1", "-1 and +1", "−1 and +1", "1 and -1", "1 and −1", "1 or -1", "1 or −1", "+-", "+/-", "-1 and 1", "roots 1, -1"],
         missingFeedback:
           "You have set the equation up. Now solve it and state both roots explicitly, then say which one is the ground energy.",
         anchors: {
+          "+-": "The plus-minus sign as typed on a phone. It strips to nothing and is matched raw.",
+          "+/-": "The other typed form of the plus-minus sign, matched raw.",
           "±": "The plus-minus sign strips to nothing and is matched raw. It is the shortest way a student writes a pair of opposite eigenvalues.",
         },
       },
@@ -49,8 +51,8 @@ export const eigenvaluesViaTraceAndDeterminant: ConceptualProblem = {
     ],
   },
   hints: [
-    { text: "For a 2×2 matrix there is a standard degree-two equation whose roots are the eigenvalues, written using only the trace and the determinant. Write it down." },
-    { text: "Substitute the two given numbers. How simple does the equation become?" },
+    { text: "Put trace $=0$ and $\\det=-1$ into the equation in the question." },
+    { text: "Which term drops out? Write down what is left." },
     { text: "Solve it, remembering that a square has two roots." },
   ],
   solution: {

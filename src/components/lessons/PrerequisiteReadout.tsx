@@ -12,8 +12,8 @@ import type { ReadinessCourse } from "@/components/apex/readiness";
 /**
  * Which lessons to read first, as a plain line under a title, with the ones
  * already marked done. On lessons far up the prerequisite graph a second line
- * says how far, because "Needs one lesson" reads as one lesson away when 110
- * come before it.
+ * says where to start, because "Needs one lesson" reads as one lesson away when
+ * many more come before it. It names a course, never a number of lessons.
  *
  * `LessonLayout` and the problem pages resolve the lessons on the server and
  * pass flat lists down (docs/DESIGN_SYSTEM.md §10).
@@ -22,10 +22,6 @@ import type { ReadinessCourse } from "@/components/apex/readiness";
 /** Stable no-op subscription: the snapshot pair is the whole point. */
 function subscribeToNothing() {
   return () => {};
-}
-
-function plural(count: number, singular: string, pluralForm: string) {
-  return count === 1 ? singular : pluralForm;
 }
 
 /**
@@ -185,16 +181,9 @@ export function UpstreamDistanceLine({
   return (
     <p className="mt-2">
       {readout.voice === "behind" && readout.unread < readout.lessons ? (
-        <>
-          {readout.unread} of the {readout.lessons} lessons before this one are still unread, the
-          earliest of them in {start}.
-        </>
+        <>On the way to this lesson, continue with {start}.</>
       ) : (
-        <>
-          {readout.lessons} {plural(readout.lessons, "lesson", "lessons")}{" "}
-          {readout.courses === 1 ? "in" : "across"} {readout.courses}{" "}
-          {plural(readout.courses, "course", "courses")} come before this one, starting with {start}.
-        </>
+        <>New to the subject? Start with {start}.</>
       )}
     </p>
   );

@@ -16,8 +16,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Capstone: Comparing Qubit Platforms",
+  searchTitle: "Superconducting vs Ion Trap and Other Qubits",
   description:
-    "Five kinds of qubit side by side: coherence, speed, fidelity, connectivity and scale.",
+    "Superconducting, trapped-ion, neutral-atom, photonic and spin qubits compared: coherence, speed, fidelity, connectivity and scale.",
   course: "physical-qubit-platforms",
   module: "capstone-comparing-qubit-platforms",
   order: 1,
@@ -32,7 +33,7 @@ export const lessonMeta = {
 };
 
 <LessonHook>
-A trapped-ion qubit stays coherent for about 1 s, a superconducting qubit for about 10 μs. But the superconducting qubit runs a gate in about 10 ns, while the ion's two-qubit gate takes about 100 μs. Which would you build a computer from?
+A trapped-ion qubit stays coherent for about 1 s, a superconducting qubit for 10 to 100 μs. But the superconducting qubit runs a single-qubit gate in about 10 ns, while the ion's two-qubit gate takes about 100 μs. Which would you build a computer from?
 </LessonHook>
 
 ## Comparing the five platforms
@@ -42,6 +43,17 @@ qubits</Term> side by side on the same five axes (coherence time, gate
 speed, two-qubit gate fidelity, connectivity, and scaling path) and none
 of them beats the others on every one. Choosing between them is an
 engineering decision about which tradeoff you can live with.
+
+<PredictBeforeReveal
+  question="Suppose one platform shields its qubit from its surroundings far better than another, so the qubit stays coherent longer. What would you expect of its gate speed?"
+  options={[
+    { label: "It improves too: cleaner qubits take control better", value: "improve" },
+    { label: "It stays put: isolation and coupling are separate knobs", value: "unrelated" },
+    { label: "It gets worse: control has a harder time getting in", value: "worse" },
+  ]}
+  correctValue="worse"
+  explanation="One pattern runs under every row of the table below. Trapped ions and neutral atoms isolate their qubits extremely well (seconds-long coherence) and pay for it when two qubits have to interact: ions go through a weak mechanical coupling that typically takes tens of microseconds or more, and neutral atoms get a strong one only by lifting the qubit out of its protected states into a fragile Rydberg state. Superconducting and spin qubits accept noisier, shorter-lived qubits in exchange for the strong, fast coupling a solid-state circuit or gate voltage can provide directly. What keeps the environment out also makes a controlled coupling harder to get."
+/>
 
 Coherence time and gate speed move in opposite directions. That pattern
 has a physical cause, and once you know it you can predict where a
@@ -251,19 +263,6 @@ The first two graphs are each one fixed structure. The last two show the same
 five qubits in two layouts, because an optical-tweezer array's geometry
 isn't set at fabrication.
 
-### Isolation and gate speed
-
-<PredictBeforeReveal
-  question="The atomic platforms in this course isolated their qubits from the environment very strongly to protect coherence. Based on the chart of coherence and gate times above, what would you predict about a platform's gate speed if you pushed its environmental isolation even further?"
-  options={[
-    { label: "It improves too: cleaner qubits take control better", value: "improve" },
-    { label: "It stays put: isolation and coupling are separate knobs", value: "unrelated" },
-    { label: "It gets worse: control has a harder time getting in", value: "worse" },
-  ]}
-  correctValue="worse"
-  explanation="The same pattern runs under every row of the table above. Trapped ions and neutral atoms isolate their qubits extremely well (seconds-long coherence) and pay for it when two qubits have to interact: ions go through a weak mechanical coupling that typically takes tens of microseconds or more, and neutral atoms get a strong one only by lifting the qubit out of its protected states into a fragile Rydberg state. Superconducting and spin qubits accept noisier, shorter-lived qubits in exchange for the strong, fast coupling a solid-state circuit or gate voltage can provide directly. What keeps the environment out also makes a controlled coupling harder to get."
-/>
-
 Beyond coherence and speed, neutral atoms get a flexible geometry.
 Photons swap decoherence for a different error, loss, and face a much
 harder gate mechanism. Spin qubits get small, standard fabrication and are
@@ -289,6 +288,11 @@ Coherence is only one ceiling. At the table's two-qubit fidelity of about
 neutral-atom gate fails about once in two hundred. Without error correction,
 gate error therefore limits the circuit first, at roughly a thousand
 two-qubit gates on the ions and a couple of hundred on the atoms.
+
+Spin qubits sit on the same $10^4$ line as the ions, but at the table's
+two-qubit fidelity of about 99% a gate fails about once in a hundred, so
+without error correction gate error limits them to roughly a hundred
+two-qubit gates.
 
 ## Practice questions
 
@@ -486,7 +490,7 @@ two-qubit gates on the ions and a couple of hundred on the atoms.
 
    A compiler sees the difference directly. Within a single ion chain there is no routing problem: every logical
    pair maps to a physical pair (larger ion machines split the ions
-   across several trap zones and transport them between). Against atoms
+   across several trap zones and transport them between). With atoms
    there is a routing problem, but the compiler can physically move a
    qubit instead of SWAPping its state along a chain, something ion
    processors with several trap zones can also do and a superconducting

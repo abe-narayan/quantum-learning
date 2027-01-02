@@ -15,8 +15,9 @@ export const generatorEntries = Object.entries(generatorPatterns).map((entry) =>
 
 export const lessonMeta = {
   title: "Stabilizer Formalism Basics",
+  searchTitle: "Stabilizer Codes: Generators and Syndromes",
   description:
-    "The bit-flip code's checks as operators, and errors as the operators that anticommute with them.",
+    "A stabilizer code finds errors by measuring commuting Pauli products. A Pauli error flips exactly the checks it anticommutes with.",
   course: "error-correction-and-fault-tolerance",
   module: "stabilizer-formalism-basics",
   order: 1,
@@ -205,9 +206,9 @@ which.
    sends the decoder to the table entry for qubit 1, and it applies
    $X_1$. What remains on the register is $X_1Y_1 \propto Z_1$, an
    uncorrected phase flip, which is a logical $Z$ on the encoded qubit.
-   The code reports a repair and delivers a logical error. The phase-flip
-   lesson's third practice question traced this failure by hand, and here it
-   takes two lines.
+   The code reports a repair and delivers a logical error. We traced this
+   failure by hand in the third practice question of the phase-flip lesson,
+   and here it takes two lines.
 
    The stabilizer language also tells you when two errors *can* be
    told apart: $E$ and $E'$ produce different syndromes precisely when

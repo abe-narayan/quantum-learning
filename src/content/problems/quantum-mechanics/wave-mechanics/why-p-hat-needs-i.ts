@@ -25,12 +25,12 @@ export const whyPHatNeedsI: ConceptualProblem = {
       // so "d/dx alone is anti-Hermitian" satisfied both groups without ever
       // stating the requirement that observables be Hermitian.
       {
-        phrases: ["real eigenvalues", "must be hermitian", "has to be hermitian", "have to be hermitian", "needs to be hermitian", "observable must be hermitian", "observables are hermitian", "hermitian operator", "self-adjoint"],
+        phrases: ["real eigenvalues", "eigenvalues are real", "eigenvalues come out real", "must be hermitian", "has to be hermitian", "have to be hermitian", "needs to be hermitian", "observable must be hermitian", "observables are hermitian", "hermitian operator", "self-adjoint", "real values", "be a real number", "turns it hermitian", "makes it hermitian", "so it is hermitian", "so that p is hermitian"],
         missingFeedback:
           "Say what a valid observable has to be, and what property of its measured values that requirement exists to guarantee.",
       },
       {
-        phrases: ["plain derivative", "d/dx alone", "anti-hermitian", "not hermitian without i", "antihermitian", "bare derivative", "derivative alone", "derivative on its own", "derivative by itself", "derivative is not hermitian", "sign flip", "flips the sign", "integration by parts"],
+        phrases: ["plain derivative", "d/dx alone", "anti-hermitian", "not hermitian without i", "antihermitian", "bare derivative", "derivative alone", "derivative on its own", "derivative by itself", "derivative is not hermitian", "sign flip", "flips the sign", "integration by parts", "minus sign", "plain d/dx"],
         missingFeedback:
           "You have the requirement. Now test the bare derivative against it: say what it is on its own, and what the extra factor does about that.",
       },
@@ -56,7 +56,7 @@ export const whyPHatNeedsI: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "Momentum must be a valid observable, which means Hermitian, and only $-i\\hbar\\,d/dx$ (not a bare derivative) satisfies that.",
-    whyCorrect: "This is the lesson's integration-by-parts calculation: the boundary term vanishes and the sign flip from $d/dx$ becomes the correct Hermitian match once multiplied by -i.",
+    whyCorrect: "Integrate by parts: the boundary term vanishes and the sign flip from $d/dx$ becomes the correct Hermitian match once multiplied by -i.",
     whyWrong: ["Saying 'it's needed to match units' is incomplete: units alone do not force a complex factor. The reason is the Hermiticity requirement for real, measurable eigenvalues."],
   },
 };

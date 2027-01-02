@@ -11,7 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Time-Dependent Perturbation Theory",
   description:
-    "The chance of a transition when a weak coupling is switched on, and how it fails when the coupling is strong.",
+    "The first-order transition probability when a perturbation is switched on, and how that formula fails when the coupling is strong.",
   course: "approximation-methods",
   module: "time-dependent-perturbation-theory",
   order: 1,
@@ -64,9 +64,17 @@ $$
 
 </LabeledEquation>
 
-It comes from integrating $i\hbar\dot c_f=V_{fi}e^{i\omega_{fi}t}$ to
-first order in $V$, starting from $c_f(0)=0,c_i(0)=1$, a standard if
-lengthy integration. There are two cases. As $\omega_{fi}\to0$ (degenerate
+It comes from $i\hbar\dot c_f=V_{fi}e^{i\omega_{fi}t}c_i$, where $c_i$ and
+$c_f$ are the two amplitudes with their unperturbed phases $e^{-iEt/\hbar}$
+taken out. To first order in $V$ set $c_i=1$, start from $c_f(0)=0$ and
+integrate once:
+
+$$
+c_f(t)=-\frac{V_{fi}}{\hbar\omega_{fi}}\left(e^{i\omega_{fi}t}-1\right)
+$$
+
+Since $|e^{i\omega_{fi}t}-1|=2|\sin(\omega_{fi}t/2)|$, squaring gives the
+formula. There are two cases. As $\omega_{fi}\to0$ (degenerate
 levels), the limit of the $\sin^2$ ratio gives
 $P_{i\to f}(t)\to|V_{fi}|^2t^2/\hbar^2$, which grows quadratically. For
 $\omega_{fi}\neq0$, $P_{i\to f}(t)$ oscillates, bounded by
@@ -179,9 +187,10 @@ Bloch-sphere trajectory drawn live.
 <Callout type="mistake">
 **Trusting the perturbative formula for strong coupling or long times.**
 The worked example's $V=0.5$ case shows a factor-of-2.7 disagreement.
-First-order perturbation theory is a leading-order approximation, valid
-specifically when $|V_{fi}|\ll\hbar|\omega_{fi}|$ (weak coupling relative
-to the energy splitting).
+First-order perturbation theory is a leading-order approximation, reliable
+while $|V_{fi}|t/\hbar\ll1$. With weak coupling,
+$|V_{fi}|\ll\hbar|\omega_{fi}|$, it lasts much longer, until the phase drift
+from the exact curve builds up.
 </Callout>
 
 <Callout type="mistake">

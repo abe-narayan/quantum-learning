@@ -63,6 +63,7 @@ export const tGateCuts = [[0], [0, 1], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4]]
 
 export const lessonMeta = {
   title: "When Classical Simulation Works",
+  searchTitle: "Gottesman-Knill Theorem: Classical Simulation",
   description:
     "Two reasons an ordinary computer can follow a quantum circuit: Clifford gates and little entanglement.",
   course: "simulation-and-compilation-frontiers",
@@ -131,7 +132,8 @@ qubits is the special case where there are exactly $n$ independent
 generators, enough to pin down a single, unique pure state (not a
 code with room for logical qubits). A **stabilizer circuit** is any
 circuit that starts from a computational basis state (itself a
-stabilizer state, stabilized by $Z_0,Z_1,\dots,Z_{n-1}$), applies only
+stabilizer state, stabilized by $\pm Z_0,\pm Z_1,\dots,\pm Z_{n-1}$, with a
+minus sign for each qubit that starts in $|1\rangle$), applies only
 gates from the **Clifford group** ($H$, $S$, $\mathrm{CNOT}$, and
 whatever those generate), and measures only in Pauli bases.
 
@@ -166,6 +168,12 @@ Stacking all $n$ generators gives an $n\times 2n$ binary matrix plus an
 $n$-bit phase vector. That pair is **the tableau**, a complete description
 of the stabilizer state using $O(n^2)$ bits, not the $2^n$ complex
 amplitudes a brute-force simulator would need.
+
+For example, the Bell state $(|00\rangle+|11\rangle)/\sqrt2$ has generators
+$X_0X_1$ and $Z_0Z_1$, so its tableau is the two rows $(11\,|\,00)$ and
+$(00\,|\,11)$, both with $r=0$. A Hadamard on qubit 0 swaps $x_0$ and $z_0$
+in each row, giving $(01\,|\,10)$ and $(10\,|\,01)$, that is $Z_0X_1$ and
+$X_0Z_1$.
 
 Each Clifford gate updates every row of the tableau by a fixed, local rule,
 using only bit operations on the $O(1)$ columns the gate touches:

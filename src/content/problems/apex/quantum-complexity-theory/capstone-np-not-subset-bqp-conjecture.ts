@@ -26,12 +26,12 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["black-box", "black box", "oracle", "query model"],
+        phrases: ["black-box", "black box", "blackbox", "oracle", "query model", "query complexity result", "brute force"],
         missingFeedback:
           "Name the setting the two lower-bound techniques actually operate in. The proof is airtight there, and the conjecture is about somewhere else.",
       },
       {
-        phrases: ["structured", "explicitly given", "explicit instance", "real 3-sat", "structure", "reads the clauses"],
+        phrases: ["structured", "explicitly given", "explicit instance", "real 3-sat", "structure", "reads the clauses", "read the clauses", "see the clauses", "look at", "see inside", "inside of the function", "actual formula", "real formula", "np problems are", "clever algorithm", "shortcuts"],
         missingFeedback:
           "You have named the model the proof lives in, but not what is different about an NP-complete formula a solver is handed. Say what such an input gives the algorithm that the model deliberately withholds.",
       },
@@ -48,6 +48,13 @@ export const capstoneNpNotSubsetBqpConjecture: ConceptualProblem = {
           "extend the technique",
           "no known way to extend",
           "non-relativizing",
+          "lower bound for all",
+          "lower bound on circuits",
+          "circuit bound",
+          "circuit separation",
+          "no quantum algorithm",
+          "no polynomial time quantum algorithm",
+          "no fast quantum algorithm",
         ],
         missingFeedback:
           "You have said why the bound does not transfer. What is missing is the second half of the question: what kind of result would settle it, and why no stretching of the query-model techniques can produce that result. A named barrier from earlier in this course explains exactly this.",

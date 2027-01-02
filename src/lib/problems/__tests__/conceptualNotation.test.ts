@@ -15,6 +15,10 @@ const SAME: Record<string, string[]> = {
   "u dagger u=i": ["U†U = I", "U^daggerU=I", "U^\\dagger U = I"],
   "1/sqrt(2)": ["1/√2", "1/sqrt(2)", "1/sqrt 2", "$1/\\sqrt{2}$"],
   "e_0>=x": ["E₀ ≥ x", "E_0 >= x", "$E_0 \\geq x$"],
+  "e_n > e_0": ["En > E0", "E_n > E_0", "$E_n > E_0$"],
+  "x_1x_2=-1": ["x1x2 = -1", "x_1x_2 = -1", "x₁x₂ = −1"],
+  "k_1!=k_2": ["k1 ≠ k2", "k₁ != k₂", "k_1 != k_2", "$k_1 \\neq k_2$"],
+  "|psi_0>": ["|ψ0⟩", "|ψ₀>", "|psi_0>", "$|\\psi_0\\rangle$"],
   "epsilon=x": ["ε = x", "ϵ = x", "epsilon = x", "$\\epsilon = x$", "$\\varepsilon = x$"],
   "phi=2 pi": ["φ = 2π", "ϕ = 2π", "phi = 2 pi", "$\\phi = 2\\pi$", "$\\varphi = 2\\pi$"],
   "|e^(i alpha)|=1": ["|e^{iα}|=1", "|e^(i alpha)|=1", "$|e^{i\\alpha}| = 1$"],
@@ -26,6 +30,11 @@ describe("canonicalizeNotation", () => {
       expect(spellings.map(canonicalizeNotation)).toEqual(spellings.map(() => canonical));
     });
   }
+
+  it("adds no subscript to a word, a unit, a size or a number", () => {
+    const plain = ["in", "an", "on", "ln 2", "5 mn", "2e5", "2x2", "h2o", "e10"];
+    expect(plain.map(canonicalizeNotation)).toEqual(plain);
+  });
 
   it("leaves sentence punctuation where it was, so clauses still break", () => {
     expect(canonicalizeNotation("a != b. ≠1 follows, and x = y.")).toBe("a!=b. !=1 follows, and x=y.");

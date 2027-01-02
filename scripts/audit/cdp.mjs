@@ -299,7 +299,7 @@ export class Page {
     await new Promise((r) => setTimeout(r, settleMs));
     const skeleton = await this.waitForContent({ timeoutMs: skeletonTimeoutMs });
     // Reported, not swallowed. A route that never fired `load`, or that is
-    // still showing its `loading.tsx` skeleton, is measured anyway from a
+    // still showing a loading state, is measured anyway from a
     // half-rendered page, and its findings then read as clean — the same shape
     // of failure as an audit route that 404s and reports the not-found page as
     // having no defects. The caller has to be able to say so out loud.
@@ -307,7 +307,7 @@ export class Page {
   }
 
   /**
-   * Waits until the route's `loading.tsx` skeleton is gone, and reports
+   * Waits until the page's loading states are gone, and reports
    * whether it ever left.
    *
    * `Page.loadEventFired` plus a fixed settle is not enough. In dev, a
@@ -322,9 +322,9 @@ export class Page {
    * a *clean* result there was equally meaningless. A check that can silently
    * pass is worse than one that noisily fails.
    *
-   * Every `loading.tsx` in this app renders a `role="status"` line beginning
-   * "Loading", added so screen-reader users are not left in silence during a
-   * navigation. That accessibility affordance is also the most reliable
+   * A loading state in this app (`ui/LoadingMark`) is a `role="status"` line
+   * beginning "Loading", so that screen-reader users are not left in silence
+   * while they wait. That accessibility affordance is also the most reliable
    * readiness signal available, and it is one the skeletons cannot lose
    * without failing their own audit.
    */

@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const synthesisWhatCompleteMeans: ConceptualProblem = {
   meta: {
     slug: "synthesis-what-complete-means",
-    title: "Synthesis: What 'Complete' Means in CSCO",
+    title: "What 'Complete' Means in CSCO",
     course: "operators-observables-measurement",
     lesson: "quantum-mechanics/operators-observables-measurement/operators-observables-measurement-challenge",
     difficulty: "advanced",
@@ -22,12 +22,12 @@ export const synthesisWhatCompleteMeans: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["uniquely label", "uniquely identify", "distinguishes every basis state"],
+        phrases: ["uniquely label", "uniquely identify", "distinguishes every basis state", "different set of eigenvalues", "tells you which state", "tells you exactly which state", "pinned down", "unique label", "uniquely specify", "uniquely determine", "pick out each", "no two states have the same", "no two basis states", "no degeneracy", "state apart", "eigenstate apart", "fix the state uniquely"],
         missingFeedback:
           "Complete is complete with respect to something. Say what job the set is supposed to finish, in terms of the basis states.",
       },
       {
-        phrases: ["joint eigenvalues", "the whole set together", "no two states share the same tuple"],
+        phrases: ["joint eigenvalues", "the whole set together", "no two states share the same tuple", "together", "all of them", "every one of them", "all the observables", "all of the observables", "all their values", "all the values", "combined", "same set", "set of operators is enough", "set is enough"],
         missingFeedback:
           "Be precise about who does the labeling: say whether it is one observable or the set acting in concert, and what quantity carries the labeling.",
       },

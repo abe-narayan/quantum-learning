@@ -23,29 +23,43 @@ export const explainingTheOracleModelGap: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["oracle", "black box", "black-box", "query access", "query model"],
+        phrases: ["oracle", "black box", "black-box", "query access", "query model", "query lower bound", "only query", "not allowed to look", "cannot look inside", "can not look inside"],
         missingFeedback:
           "Name the access model Theorem 4.2 assumes. Everything narrow about its scope follows from that one word.",
       },
       {
-        phrases: ["explicit", "unconditional", "not proven", "does not extend", "doesn't extend", "different setting"],
+        phrases: ["explicit", "not unconditional", "not proven", "does not extend", "doesn't extend", "different setting", "written out", "see inside", "look at", "says nothing", "real instances", "abstract drops", "only holds", "only covers", "only for", "only against", "only proven", "proven only", "can only"],
         missingFeedback:
           "You have named the model. Now say what the abstract's unqualified phrase would have to cover instead, and whether the theorem reaches that far.",
       },
       {
         phrases: [
-          "20 qubit",
           "small scale",
           "small-scale",
+          "small sizes",
+          "small cases",
+          "small experiments",
+          "small instances",
+          "tiny",
+          "too small",
           "fixed size",
-          "asymptotic",
           "doesn't prove",
           "does not prove",
+          "doesnt prove",
+          "cant prove",
+          "cannot prove",
+          "doesnt show",
+          "does not show",
+          "shows nothing",
           "not proof",
           "corroborat",
           "consistent with",
           "only tests",
           "cannot establish",
+          "same model",
+          "same thing",
+          "same setup",
+          "same construction",
         ],
         missingFeedback:
           "The restriction on the theorem is covered. The numerics are a separate problem. Runs at $n \\le 20$ sit inside the very construction the theorem already covers, and they sample one narrow band of sizes. Say what that means about what they can and cannot carry.",
@@ -68,11 +82,11 @@ export const explainingTheOracleModelGap: ConceptualProblem = {
   solution: {
     steps: [
       { description: "Theorem 4.2's classical lower bound ($2^{\\Omega(n)}$ queries) holds only for classical algorithms restricted to black-box query access to an oracle $O_H$ for a sparse Hamiltonian. It says nothing about classical algorithms that are given an explicit description of $H$." },
-      { description: "The abstract's unqualified 'exponential speedup' does not mention this restriction, so a reader who stops at the abstract could easily (and incorrectly) read the claim as applying to the explicitly-given-Hamiltonian setting, where the problem is QMA-complete and no such unconditional statement is proven." },
+      { description: "The abstract's unqualified 'exponential speedup' does not mention this restriction, so a reader who stops at the abstract could easily (and incorrectly) read the claim as applying to the explicitly-given-Hamiltonian setting, where no such unconditional statement is proven." },
       { description: "The numerical experiments at $n \\leq 20$ test the same oracle-access construction the theorem already covers, at one specific, small range of sizes; they corroborate the proven theorem there but cannot, by themselves, establish anything about scaling to large $n$ or about the different (explicit) setting the theorem never addresses." },
     ],
     finalAnswer:
-      "Theorem 4.2 is a black-box/oracle-model separation, narrower than the abstract's unqualified 'exponential speedup' since it says nothing about the explicit-Hamiltonian (QMA-complete) setting; the $n \\leq 20$ numerics are small-scale corroborating evidence for that same oracle-model claim, not independent proof that the speedup holds asymptotically or in the explicit setting.",
+      "Theorem 4.2 is a black-box/oracle-model separation, narrower than the abstract's unqualified 'exponential speedup' since it says nothing about the explicit-Hamiltonian setting; the $n \\leq 20$ numerics are small-scale corroborating evidence for that same oracle-model claim, not independent proof that the speedup holds asymptotically or in the explicit setting.",
   },
   explanation: {
     correctIdea:

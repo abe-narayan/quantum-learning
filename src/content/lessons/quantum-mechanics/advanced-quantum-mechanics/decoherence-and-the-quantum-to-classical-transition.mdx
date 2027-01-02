@@ -52,8 +52,9 @@ export const decoherenceFrames = [
 
 export const lessonMeta = {
   title: "Decoherence & the Quantum-to-Classical Transition",
+  searchTitle: "Quantum Decoherence Explained",
   description:
-    "How contact with an environment removes a superposition's coherence, followed step by step.",
+    "Decoherence is how the surroundings destroy a superposition's coherence. A qubit example step by step, and what it leaves unexplained.",
   course: "advanced-quantum-mechanics",
   module: "decoherence-and-the-quantum-to-classical-transition",
   order: 1,
@@ -83,12 +84,12 @@ Why don't we see cats in superpositions of alive and dead, or coins spinning in 
 
 ## The decoherence argument
 
-The <Term id="kraus-operators-cptp-maps">Kraus channels</Term> from [Open Quantum Systems and Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) are enough to answer it
+The <Term id="kraus-operators-cptp-maps">Kraus channels</Term> from [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) are enough to answer it
 with numbers, and no measurement or observer appears anywhere in the answer.
 
 The argument runs in two parts. First, repeated contact with an
-environment drives a superposition's off-diagonal density-matrix entries
-to zero, step by step. Second, the rate at which that happens grows steeply
+environment drives a superposition's off-diagonal density-matrix entries,
+called its coherences, to zero, step by step. Second, the rate at which that happens grows steeply
 with size: the more degrees of freedom a system has and the more strongly
 they couple outward, the faster the coherence goes. For anything macroscopic
 the timescale is short enough that the superposition was never available to
@@ -158,7 +159,7 @@ Carried out to thirty applications, the same decay looks like this:
 $P(0)$ and $P(1)$ stay at $0.5$ throughout. Dephasing destroys phase and
 leaves populations alone.
 
-At the end the density matrix is identical, entry for entry, to the one for
+In the limit of many applications the density matrix becomes, entry for entry, the one for
 "the system was in $|0\rangle$ or $|1\rangle$ all along and nobody knew
 which." No measurement on the system alone can distinguish the two, because
 its density matrix fixes every prediction about it.
@@ -394,7 +395,7 @@ it cannot make it infinite, so error correction is still needed.
    coherence at all. Maximal decoherence is maximal *randomness* about
    whether the phase flip happened, not a maximally strong disturbance.
    The amplitude-damping curve in
-   [Open Quantum Systems and Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators)
+   [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators)
    shows the same thing: a state gets mixed because nobody tracked which
    branch happened, never because of the size of the kick.
 

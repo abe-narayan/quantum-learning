@@ -48,7 +48,7 @@ export const anharmonicFirstOrderShift: NumericProblem = {
     finalAnswer: "0.015",
   },
   explanation: {
-    correctIdea: "This scales linearly with $\\lambda$ from the worked example's $\\lambda = 0.01$ case (0.0075), confirming the formula's linearity in the perturbation strength at first order.",
+    correctIdea: "The first-order shift is linear in $\\lambda$: doubling the coupling from 0.01 to 0.02 doubles it from 0.0075 to 0.015.",
     whyCorrect: "To first order the shift is the average of the perturbation in the unperturbed state, $\\lambda\\langle 0|x^4|0\\rangle$. The Gaussian ground state has $\\langle x^4\\rangle = 3/4$, and $0.02\\times 3/4 = 0.015$.",
     whyWrong: ["Using $\\langle 0|x^{2}|0\\rangle = 1/2$ instead of $\\langle 0|x^{4}|0\\rangle = 3/4$ is a common mix-up between the two different moments of the Gaussian ground state."],
   },

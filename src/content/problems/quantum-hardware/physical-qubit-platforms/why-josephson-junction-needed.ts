@@ -21,12 +21,12 @@ export const whyJosephsonJunctionNeeded: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["evenly spaced", "harmonic", "equal gaps"],
+        phrases: ["evenly spaced", "harmonic", "equal gaps", "equally spaced", "equal spacing", "equaly spaced", "same spacing", "same gap", "gaps are the same", "gaps are all the same", "same energy", "same frequency", "climbs up the ladder", "because the gaps match"],
         missingFeedback:
           "Say what an LC circuit's ladder of energy levels looks like, and why that shape is a problem for a pulse aimed at the bottom transition.",
       },
       {
-        phrases: ["anharmonic", "unevenly spaced", "nonlinear", "isolate"],
+        phrases: ["anharmonic", "nonlinear", "non-linear", "junction uneven", "jj uneven", "josephson uneven", "spacing uneven", "junction step different", "junction isolate", "only the bottom two", "gap smaller"],
         missingFeedback:
           "You have the problem. Now say what the junction changes about the ladder, and what that buys you when you drive the circuit.",
       },

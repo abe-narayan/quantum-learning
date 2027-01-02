@@ -28,8 +28,9 @@ export const productFrames = productSweepPhases.map((theta2) => {
 
 export const lessonMeta = {
   title: "Complex Numbers for Quantum Mechanics",
+  searchTitle: "Complex Numbers for Quantum Computing",
   description:
-    "The arithmetic and geometry of complex numbers, the language every quantum amplitude is written in.",
+    "A complex number $a+bi$ is a point in a plane. How to add and multiply such numbers, use Euler's formula, and why phases add.",
   course: "qubits-and-quantum-states",
   module: "complex-numbers-for-quantum-mechanics",
   order: 1,
@@ -252,7 +253,7 @@ $\theta$. Every complex number has both a rectangular form and a polar
 form, and they hold the same information. You can see that by moving a
 number between them yourself:
 
-<InteractiveSection title="Trace a circle at fixed modulus" description="Set a complex number to 0.6+0.8i using the a and $b$ sliders. Read its modulus in the magnitude readout and its phase on the $\theta$ slider. Then sweep that slider through a full turn (−180° to 180°), watching the point's path and the magnitude readout together. What that path turns out to be is what 'multiplying by $\exp(i\theta)$ rotates the point' means.">
+<InteractiveSection title="Trace a circle at fixed modulus" description="Set a complex number to 0.6+0.8i using the $a$ and $b$ sliders. Read its modulus in the magnitude readout and its phase on the $\theta$ slider. Then sweep that slider through a full turn (−180° to 180°), watching the point's path and the magnitude readout together. What that path turns out to be is what 'multiplying by $\exp(i\theta)$ rotates the point' means.">
   <LazyComplexAmplitudeExplorer />
 </InteractiveSection>
 
@@ -264,7 +265,7 @@ number between them yourself:
     { label: "It depends on the phases involved", value: "depends" },
   ]}
   correctValue="stays"
-  explanation="Moduli multiply: |$z_{1}$ $z_{2}$| = $|z_{1}||z_{2}| = 1\times  1 = 1$, regardless of the phases. Only the phase moves, to $\theta_{1}+\theta_{2}$; the point stays on the unit circle no matter how far you rotate it there. This is why a phase gate, which only ever multiplies an amplitude by some $\exp(i\theta)$, never by itself changes the probability of reading 0 or 1. (It can change what a measurement in a different basis reports, which the Measurement and Probability lesson takes up.)"
+  explanation="Moduli multiply: $|z_1 z_2| = |z_1|\,|z_2| = 1 \times 1 = 1$, regardless of the phases. Only the phase moves, to $\theta_{1}+\theta_{2}$; the point stays on the unit circle no matter how far you rotate it there. This is why a phase gate, which only ever multiplies an amplitude by some $\exp(i\theta)$, never by itself changes the probability of reading 0 or 1. (It can change what a measurement in a different basis reports, which the lesson Measurement and Probability takes up.)"
 />
 
 ### Multiplication adds phases

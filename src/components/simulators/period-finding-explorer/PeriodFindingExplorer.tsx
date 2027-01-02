@@ -13,6 +13,7 @@ import {
   coprimeBases,
   gcd,
   percent,
+  powMod,
   readPeriod,
   sampleOutcome,
   spacing,
@@ -101,20 +102,39 @@ export function PeriodFindingExplorer() {
       <V>k</V> = {k}
     </span>
   );
-  const power = (q: number) => (
+  const power = (q: number, value = 1) => (
     <span className="whitespace-nowrap">
       {a}
       {/* The sentence is read out as plain text, where 2 and a raised 6 run into 26. */}
       <span className="sr-only"> to the power </span>
-      <sup>{q}</sup> mod {N} = 1
+      <sup>{q}</sup> mod {N} = {value}
     </span>
   );
 
   let verdict: ReactNode;
   if (found === r) {
+    // Shor's last step: an even period gives factors unless a^(r/2) is −1 mod N.
+    const half = r % 2 ? null : powMod(a, r / 2, N);
     verdict = (
       <>
-        The fraction leads to <V>q</V> = {found}, and {power(found)}. That is the period in the upper plot.
+        The fraction leads to <V>q</V> = {found}, and {power(found)}. That is the period in the upper plot.{" "}
+        {half !== null && half !== N - 1 ? (
+          <>
+            It gives the factors of {N}: {power(r / 2, half)}, and{" "}
+            <span className="whitespace-nowrap">
+              gcd({half} − 1, {N}) = {gcd(half - 1, N)}
+            </span>
+            ,{" "}
+            <span className="whitespace-nowrap">
+              gcd({half} + 1, {N}) = {gcd(half + 1, N)}
+            </span>
+            .
+          </>
+        ) : (
+          <>
+            This base gives no factors, so Shor’s algorithm would try another <V>a</V>.
+          </>
+        )}
       </>
     );
   } else if (found !== null) {
@@ -161,6 +181,8 @@ export function PeriodFindingExplorer() {
         ? "Add counting qubits and watch the chance that one run finds the period."
         : "Measure a few more times and find an outcome that fails.";
 
+  const fraction = <ContinuedFraction k={k} t={t} a={a} N={N} reading={reading} />;
+
   return (
     <SimulatorFrame
       label="Period finding"
@@ -169,9 +191,10 @@ export function PeriodFindingExplorer() {
           <div className="px-5 pt-4 pb-2 @min-[560px]:px-7">
             <PeriodPicture a={a} N={N} r={r} t={t} probabilities={probabilities} k={k} onOutcome={choose} />
           </div>
-          <ContinuedFraction k={k} t={t} a={a} N={N} reading={reading} />
+          <div className="hidden @min-[560px]/sim:block">{fraction}</div>
         </>
       }
+      phoneBelow={fraction}
       setups={
         <Segmented
           label="Base and number"

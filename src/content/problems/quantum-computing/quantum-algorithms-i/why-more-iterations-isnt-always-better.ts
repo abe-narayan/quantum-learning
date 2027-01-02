@@ -24,12 +24,12 @@ export const whyMoreIterationsIsntAlwaysBetter: ConceptualProblem = {
       // "using", so "Using more iterations drops the probability" used to grade
       // as fully correct. "sin^2" keeps a second token and does not.
       {
-        phrases: ["periodic", "oscillat", "sine function", "sine curve", "a sine", "sinusoid", "sin^2", "sin squared", "past π/2", "past pi/2", "beyond π/2", "beyond pi/2", "past 90", "comes back around", "wraps around", "cycles", "repeats", "up and down", "sinusoidal", "trigonometric", "wave"],
+        phrases: ["periodic", "oscillat", "sine function", "sine curve", "a sine", "sinusoid", "sin^2", "sin squared", "past π/2", "past pi/2", "beyond π/2", "beyond pi/2", "past 90", "comes back around", "wraps around", "cycles", "repeats", "up and down", "sinusoidal", "trigonometric", "wave", "rotat", "sine"],
         missingFeedback:
           "Say what it is about the closed form that makes the probability fall off: what kind of function is being evaluated at an argument that keeps growing?",
       },
       {
-        phrases: ["decreas", "goes back down", "go back down", "comes back down", "back toward", "overshoot", "gets worse", "drops", "falls", "shrinks", "rotates past", "rotate past", "moves away", "away from the marked"],
+        phrases: ["decreas", "goes back down", "go back down", "comes back down", "back toward", "overshoot", "gets worse", "drops", "falls", "shrinks", "moves away", "away from the marked", "past the answer", "past the target", "past the marked", "past the optim", "turns it away", "away from", "smaller", "lower", "goes down", "comes down", "back down"],
         missingFeedback:
           "Now say what the shape of that function means for the state itself once you run well past the optimal count.",
       },

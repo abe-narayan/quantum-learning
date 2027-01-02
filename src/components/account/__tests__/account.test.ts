@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountInvite, INVITE_SCRIPT, INVITE_WORDS, mayInvite } from "../AccountOffer";
 import { doneMessage } from "../AccountView";
-import { afterNotNow, asked, mayAsk, POPUP_FREE, POPUP_TITLE, popupWords } from "../popupRule";
+import { afterNotNow, asked, mayAsk, offered, POPUP_FREE, POPUP_TITLE, popupWords } from "../popupRule";
+import { asksAboutGoal, DEFAULT_PREFS } from "@/lib/learning/prefs";
 import { SignIn } from "../SignIn";
 import { blockedByAge } from "@/lib/accounts/age";
 import { safeNext } from "@/lib/accounts/next";
@@ -141,8 +142,21 @@ describe("the popup", () => {
   const work = (lessons: number, problems = 0) => ({ lessons, problems });
 
   it("waits until there is something to keep", () => {
-    for (const early of [work(0), work(1), work(0, 2), work(1, 2)]) expect(mayAsk(null, early, start)).toBe(false);
-    for (const enough of [work(2), work(0, 3), work(1, 3)]) expect(mayAsk(null, enough, start)).toBe(true);
+    for (const early of [work(0), work(1), work(2), work(0, 2), work(1, 1)]) expect(mayAsk(null, early, start)).toBe(false);
+    for (const enough of [work(3), work(0, 3), work(1, 2)]) expect(mayAsk(null, enough, start)).toBe(true);
+  });
+
+  it("waits for two more finished things after the offer in the page", () => {
+    // A first lesson with two of its problems answered on the way.
+    const inPage = offered(work(1, 2), start);
+    for (const early of [work(1, 2), work(2, 2), work(1, 3)]) expect(mayAsk(inPage, early, start)).toBe(false);
+    for (const enough of [work(3, 2), work(2, 3)]) expect(mayAsk(inPage, enough, start)).toBe(true);
+    expect(afterNotNow(asked(inPage, work(3, 2), start))).toBe(asked(null, work(3, 2), start));
+  });
+
+  it("asks about a weekly goal after the second lesson only, and where the page offers no account", () => {
+    expect([0, 1, 2, 3, 4].map((lessons) => asksAboutGoal(DEFAULT_PREFS, lessons))).toEqual([false, false, true, false, false]);
+    expect(asksAboutGoal({ ...DEFAULT_PREFS, goalAsked: true }, 2)).toBe(false);
   });
 
   it("comes back once, two weeks and three finished things later, and never again", () => {
@@ -168,7 +182,7 @@ describe("the popup", () => {
     expect(popupWords(work(1, 4), false)).toContain("Your 1 finished lesson and 4 solved problems are saved");
     expect(popupWords(work(2), true)).toContain("email you");
     expect(popupWords(work(2), false)).not.toContain("email");
-    expect(POPUP_FREE).toContain("100% free");
+    expect(POPUP_FREE).toContain("free");
     expect(POPUP_FREE).toContain("optional");
     for (const words of [POPUP_TITLE, POPUP_FREE, popupWords(work(2, 3), true)]) {
       expect(words).not.toMatch(/\bage\b|\b1\d\b|new lessons|streak|lose|hurry|last chance/i);
@@ -184,6 +198,7 @@ describe("who may be invited to make an account", () => {
   const READERS: [name: string, reader: Reader, invited: boolean][] = [
     ["a fresh browser", {}, true],
     ["other cookies and progress", { cookie: "a=1; xsq_in=1; sq_in=12", held: { [LESSON]: "{}" } }, true],
+    ["one offered an account in the page", { held: { [OFFER]: "asked 0 1800000000000 1" } }, true],
     ["one shown the popup", { held: { [OFFER]: "asked 1 1800000000000 2" } }, true],
     ["signed in", { cookie: "sq_in=1" }, false],
     ["signed in, among other cookies", { cookie: "a=1; sq_in=1; b=2" }, false],
@@ -237,18 +252,35 @@ describe("who may be invited to make an account", () => {
 });
 
 describe("what an invitation says", () => {
-  const all = [
-    ...Object.values(INVITE_WORDS).flatMap((words) => [words(true), words(false)]),
+  const first = [
+    INVITE_WORDS.first(true),
+    INVITE_WORDS.first(false),
+    INVITE_WORDS.first(true, "lesson"),
     INVITE_WORDS.first(true, "lesson", true),
   ];
+  const later = [INVITE_WORDS.progress, INVITE_WORDS.review].flatMap((words) => [words(true), words(false)]);
 
-  it.each(all)("%s", (words) => {
+  it.each([...first, ...later])("%s", (words) => {
     expect(words).toContain("free account");
-    expect(words).toContain("keep going without one");
     expect(words).toMatch(/other devices|every device/);
     // Nothing here may hint at the age question, or promise the list that
     // readers under 16 are never offered. No pressure either.
     expect(words).not.toMatch(/\bage\b|\b1\d\b|new lessons|streak|lose/i);
+  });
+
+  it.each(later)("says one can go on without: %s", (words) => {
+    expect(words).toContain("keep going without one");
+  });
+
+  it.each(first)("says what is kept and that it can be deleted: %s", (words) => {
+    expect(words).toContain("keeps your finished lessons, answers and reviews on every device");
+    expect(words).toContain("You can delete it at any time.");
+  });
+
+  it("offers the review email under a problem only, at most once a week", () => {
+    expect(INVITE_WORDS.first(true)).toContain("review reminder, at most once a week");
+    expect(INVITE_WORDS.first(false)).not.toContain("email");
+    expect(INVITE_WORDS.first(true, "lesson")).not.toContain("email");
   });
 
   it("promises email only where the site can send it", () => {
@@ -260,6 +292,9 @@ describe("what an invitation says", () => {
     const source = readFileSync(path.resolve(import.meta.dirname, "../AccountOffer.tsx"), "utf8");
     const choices = source.slice(source.indexOf("<Link href={`/account?next="));
     expect(choices.match(/className="[^"]*"/g)?.slice(0, 2)).toEqual(['className="btn-text"', 'className="btn-text"']);
+    const card = readFileSync(path.resolve(import.meta.dirname, "../AccountPopup.tsx"), "utf8");
+    const answers = card.slice(card.indexOf("<Link href={`/account?next="));
+    expect(answers.match(/className="[^"]*"/g)?.slice(0, 2)).toEqual(['className="btn-text"', 'className="btn-text"']);
   });
 });
 

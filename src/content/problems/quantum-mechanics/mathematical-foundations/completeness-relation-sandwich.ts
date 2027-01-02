@@ -40,7 +40,7 @@ export const completenessRelationSandwich: NumericProblem = {
     finalAnswer: "$0$",
   },
   explanation: {
-    correctIdea: "Recognizing the completeness relation lets you replace a sum of outer products with I, simplifying the whole expression instantly.",
+    correctIdea: "Over an orthonormal basis the outer products $|e_i\\rangle\\langle e_i|$ add up to the identity, so the whole sum between the two states can be replaced by I.",
     whyCorrect: "$\\langle 0|I|1\\rangle$ is just $\\langle 0|1\\rangle$, which is 0 by orthonormality of the computational basis.",
     whyWrong: ["Expanding term by term without recognizing the completeness relation is also valid, just longer: the expansion has two terms, $\\langle 0|0\\rangle\\langle 0|1\\rangle$ and $\\langle 0|1\\rangle\\langle 1|1\\rangle$, and each contains $\\langle 0|1\\rangle = 0$, so the result is 0 either way."],
   },

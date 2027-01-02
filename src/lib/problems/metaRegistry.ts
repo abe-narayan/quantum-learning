@@ -1,4 +1,4 @@
-import { compareProblemDifficulty, type ProblemMeta } from "./types";
+import { compareInLesson, type ProblemMeta } from "./types";
 import { PROBLEM_METAS } from "./problemMeta.generated";
 
 /**
@@ -42,13 +42,11 @@ export function getProblemMeta(slug: string): ProblemMeta | undefined {
  * rung). Mirrors `getProblemsForLesson` in `registry.ts` exactly — lesson
  * pages render this list while the full-problem twin backs the problem
  * pages, so the two must never disagree on order; `metaRegistry.test.ts`
- * pins them together. `compareProblemDifficulty` lives in `types.ts`, which
+ * pins them together. `compareInLesson` lives in `types.ts`, which
  * imports none of the problem/quantum graph, so this module stays light.
  */
 export function getProblemMetaForLesson(lessonSlug: string): ProblemMeta[] {
-  return PROBLEM_METAS.filter((meta) => meta.lesson === lessonSlug).sort((a, b) =>
-    compareProblemDifficulty(a.difficulty, b.difficulty)
-  );
+  return PROBLEM_METAS.filter((meta) => meta.lesson === lessonSlug).sort(compareInLesson);
 }
 
 export function getProblemMetaForCourse(courseSlug: string): ProblemMeta[] {

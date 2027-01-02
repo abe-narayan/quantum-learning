@@ -25,7 +25,7 @@ export const fourSGatesSandwiched: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["the friend is right", "friend is right", "the friend is correct", "friend is correct", "the claim holds", "claim holds", "the circuit is the identity", "circuit is the identity", "equals the identity", "acts as the identity", "reduces to the identity", "net effect is the identity", "no net effect", "yes the friend", "yes the claim", "it does nothing", "does nothing overall", "whole circuit is the identity", "circuit does nothing", "overall identity", "cancels out completely"],
+        phrases: ["the friend is right", "friend is right", "the friend is correct", "friend is correct", "the claim holds", "claim holds", "the circuit is the identity", "circuit is the identity", "equals the identity", "acts as the identity", "reduces to the identity", "net effect is the identity", "no net effect", "yes the friend", "yes the claim", "it does nothing", "does nothing overall", "whole circuit is the identity", "circuit does nothing", "overall identity", "cancels out completely", "yes it is", "yes because", "yes since", "yes s", "yes the", "yes its correct", "correct s", "true each", "nothing happens"],
         missingFeedback:
           "Give a verdict first: say whether it survives, and what the whole circuit does when taken as a single operation.",
       },
@@ -35,7 +35,7 @@ export const fourSGatesSandwiched: ConceptualProblem = {
       // strip to "s" and "h i", which match almost any English sentence and
       // made these groups free.
       {
-        phrases: ["s to the fourth", "s to the 4", "s^4", "s4", "s⁴", "ssss", "four s", "fourth power", "s applied four times", "four applications of s", "four quarter turns", "four quarter-turns", "s squared is z", "s squared equals z", "s squared gives z", "z squared"],
+        phrases: ["s to the fourth", "s to the 4", "s^4", "s4", "s⁴", "ssss", "four s", "fourth power", "s applied four times", "four applications of s", "four quarter turns", "four quarter-turns", "s squared is z", "s squared equals z", "s squared gives z", "z squared", "s four times", "quarter turn so 4", "quarter turn so four", "4 quarter turns"],
         missingFeedback:
           "You have a verdict. Now justify the middle of the circuit: say what that run of identical gates multiplies out to.",
         anchors: {
@@ -44,11 +44,14 @@ export const fourSGatesSandwiched: ConceptualProblem = {
         },
       },
       {
-        phrases: ["h squared", "h is its own inverse", "h is self-inverse", "self-inverse", "self inverse", "own inverse", "hh=i", "hh = i", "h twice", "h^2", "h² is the identity", "h² = the identity", "two h gates", "outer h", "h cancel", "h times h", "h then h", "hadamard twice", "two hadamards", "hadamard is its own inverse", "hadamards cancel", "h undoes itself", "h undoes"],
+        phrases: ["h squared", "self-inverse", "self inverse", "own inverse", "hh=i", "hh = i", "h twice", "h^2", "h² is the identity", "h² = the identity", "two h gates", "outer h", "h cancel", "h times h", "h then h", "hadamard twice", "two hadamards", "hadamards cancel", "h undoes itself", "h undoes", "h h is also", "hh is"],
         missingFeedback:
           "You have dealt with the middle. Now deal with the two gates on either end: name the earlier fact about that gate which finishes the argument.",
       },
     ],
+    // "The friend is right because S^4 is I and H^2 is I" is all verdict,
+    // formulae and grammar, which reads as a list of key words to the checker.
+    symbolicProofs: [["friend is right", "s^4 is I", "h^2 is I"]],
     incorrectFeedback: "Six gates can add up to nothing, and the algebra decides whether these do. Earlier lessons supply both pieces: the number of S applications that return the identity exactly, and what a pair of H gates in a row amounts to. Quote both, then multiply.",
     partialFeedback: "State exactly what the middle block of gates comes to, and what the two outer ones come to, then combine.",
     modelAnswers: [
@@ -71,7 +74,7 @@ export const fourSGatesSandwiched: ConceptualProblem = {
   },
   explanation: {
     correctIdea: "$S^4 = I$ is an exact matrix identity (not just 'up to global phase'), so four $S$ gates in a row cancel outright, and $H^2 = I$ finishes the job.",
-    whyCorrect: "Both facts $(S^4 = I, H^2 = I)$ come from earlier lessons, and putting them together is the same skill as deriving $HZH = X$.",
+    whyCorrect: "Written as one product, the circuit is $H\\,S^4\\,H = H\\,I\\,H = H^2 = I$.",
     whyWrong: [
       "Assuming the claim must be false because six gates look as though they should do something. A circuit's net effect is the operator product, which can be the identity however many gates it contains.",
       "Confusing $S^4 = I$ with a case that holds only up to global phase. No phase subtlety arises here: $S^4$ is I itself.",

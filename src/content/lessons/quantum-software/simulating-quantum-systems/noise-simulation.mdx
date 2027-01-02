@@ -9,6 +9,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Noise Simulation",
+  searchTitle: "Noisy Quantum Circuit Simulation",
   description:
     "How a simulator adds noise after each gate, and what that does to a circuit that should do nothing.",
   course: "simulating-quantum-systems",
@@ -63,6 +64,12 @@ the purity stays 1 and $P(0)=1$.
 Now interleave a real dephasing channel ($\lambda=0.2$) after each of
 those two $H$ gates. Both gates are identical, and both are followed by
 the identical noise channel.
+
+Dephasing is a random loss of phase. On the Bloch sphere it leaves the
+arrow's $z$ component alone and shrinks its $x$ and $y$ components; with
+$\lambda=0.2$, each use keeps 0.8 of them. The purity, $\mathrm{Tr}(\rho^2)$,
+is $(1+r^2)/2$ for an arrow of length $r$: 1 for a pure state and 0.5 for a
+fully mixed one.
 
 <PredictBeforeReveal
   question="H, then dephasing, then H, then the same dephasing again. Does the second noisy H gate cost the same purity the first one did?"

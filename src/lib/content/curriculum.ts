@@ -261,7 +261,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "Angular Momentum & Spin",
     description:
-      "Builds the whole quantized angular-momentum spectrum from one commutation relation, $[L_x,L_y]=i\\hbar L_z$, then spherical harmonics and spin. You finish able to add two angular momenta and to check that the spin-0 singlet of two spin-1/2 particles is the Bell state $|\\Psi^-\\rangle$, which Quantum Gates & Circuits builds from the computing side.",
+      "Builds the whole quantized angular-momentum spectrum from the commutation relations, $[J_x,J_y]=i\\hbar J_z$ and its two cyclic partners, then spherical harmonics and spin. You finish able to add two angular momenta and to check that the spin-0 singlet of two spin-1/2 particles is the Bell state $|\\Psi^-\\rangle$, which Quantum Gates & Circuits builds from the computing side.",
     difficulty: "advanced",
     estimatedHours: 3,
     prerequisites: ["one-dimensional-systems"],
@@ -329,7 +329,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mechanics",
     title: "Advanced Topics in Quantum Mechanics",
     description:
-      "Systems that are not closed and unitary: open systems and Kraus-operator decoherence channels, why macroscopic superpositions do not survive contact with an environment, and Feynman's path integral, a formulation with different foundations from the operator methods used so far. It uses the density matrices from Entanglement, Mixed States & Bell Tests.",
+      "Two further subjects. The first is open systems, which do not evolve unitarily: Kraus-operator decoherence channels, and why macroscopic superpositions do not survive contact with an environment. The second is Feynman's path integral, another formulation of quantum mechanics, built on a sum over paths instead of operators. The course uses the density matrices from Entanglement, Mixed States & Bell Tests.",
     difficulty: "advanced",
     estimatedHours: 2,
     // Two corrections in one line, both of which the course's own description
@@ -443,7 +443,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-computing",
     title: "Entanglement, Mixed States & Bell Tests",
     description:
-      "The density matrix: why a state vector cannot describe one part of an entangled system, how mixedness, purity and entropy make that precise, and how the CHSH experiment rules out local hidden-variable explanations. Each result is checked numerically in a density-matrix simulator you can run.",
+      "The density matrix: why a state vector cannot describe one part of an entangled system, how mixedness, purity and entropy make that precise, and how the CHSH experiment rules out local hidden-variable explanations. Several of the lessons have a simulator you can run.",
     difficulty: "advanced",
     estimatedHours: 6,
     prerequisites: ["quantum-gates-and-circuits"],
@@ -467,7 +467,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-computing",
     title: "Quantum Algorithms I: Foundations",
     description:
-      "How interference lets a quantum computer solve some problems by a different route: phase kickback, Deutsch-Jozsa, Simon's algorithm, the quantum Fourier transform, phase estimation and Grover's algorithm. Each is derived and then checked in a simulator.",
+      "How interference lets a quantum computer solve some problems by a different route: phase kickback, Deutsch-Jozsa, Simon's algorithm, the quantum Fourier transform, phase estimation and Grover's algorithm. Each is derived, and some of the lessons have a simulator to try.",
     difficulty: "advanced",
     estimatedHours: 4.5,
     prerequisites: ["entanglement-and-measurement"],
@@ -550,7 +550,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-hardware",
     title: "Control & Readout",
     description:
-      "The engineering that drives qubits and reads them out: why millikelvin cooling follows from a calculation, how a gate becomes a microwave pulse through the Rabi model, how dispersive readout measures a qubit indirectly, and how calibration recovers a device's drifting control parameters.",
+      "The engineering that drives superconducting qubits and reads them out: why millikelvin cooling follows from a calculation, how a gate becomes a microwave pulse through the Rabi model, how dispersive readout measures a qubit indirectly, and how calibration recovers a device's drifting control parameters.",
     difficulty: "intermediate",
     estimatedHours: 2,
     prerequisites: ["physical-qubit-platforms"],
@@ -755,7 +755,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mastery",
     title: "Quantum Algorithms, Complexity & Simulation at Scale",
     description:
-      "Picks up what the Quantum Algorithms II capstone leaves open: the formal definition of BQP and what oracle separations do and do not prove, the Trotter-Suzuki product formula with an error bound, discrete-time quantum walks and their ballistic spreading, the precision and depth tradeoff of phase estimation, and why variational circuits' gradients vanish exponentially as they grow.",
+      "Picks up what the Quantum Algorithms II capstone leaves open: the formal definition of BQP and what oracle separations do and do not prove, the Trotter-Suzuki product formula with an error bound, discrete-time quantum walks and their ballistic spreading, the precision and depth tradeoff of phase estimation, and why the gradients of a deep random variational circuit shrink exponentially with the number of qubits.",
     difficulty: "master",
     estimatedHours: 4.5,
     // `classical-to-quantum` added: Hamiltonian Simulation and Trotterization
@@ -780,7 +780,7 @@ export const COURSES: Course[] = [
     pillar: "quantum-mastery",
     title: "Quantum Shannon Theory",
     description:
-      "The measurement postulate and Kraus channels, made complete and quantitative. POVMs and Naimark's theorem (every generalized measurement is a projective one on a larger space), Stinespring dilation (every channel is a unitary on a larger space), von Neumann entropy and quantum mutual and conditional information (which can go negative), the data-processing inequality, entanglement distillation, and the channel capacities that say how much a noisy channel can carry.",
+      "The measurement postulate and Kraus channels, made complete and quantitative. POVMs and Naimark's theorem (every generalized measurement is a projective one on a larger space), Stinespring dilation (every channel is a unitary on a larger space, with part of that space then discarded), von Neumann entropy and quantum mutual and conditional information (which can go negative), the data-processing inequality, entanglement distillation, and the channel capacities that say how much a noisy channel can carry.",
     difficulty: "master",
     estimatedHours: 4,
     prerequisites: ["quantum-information-theory"],
@@ -807,7 +807,7 @@ export const COURSES: Course[] = [
     pillar: "apex",
     title: "Algorithmic Frontiers",
     description:
-      "The framework behind most quantum algorithms research since 2016: block encodings and linear combinations of unitaries (turning a matrix into a circuit), quantum signal processing (applying a polynomial to a single qubit), the quantum singular value transformation (one construction covering Grover's algorithm, Hamiltonian simulation and linear-systems solving), and amplitude estimation without phase estimation.",
+      "A recent framework that puts many quantum algorithms into one form: block encodings and linear combinations of unitaries (turning a matrix into a circuit), quantum signal processing (applying a polynomial to a single qubit), the quantum singular value transformation (one construction covering Grover's algorithm, Hamiltonian simulation and linear-systems solving), and amplitude estimation without phase estimation.",
     difficulty: "master",
     estimatedHours: 6,
     prerequisites: ["advanced-algorithms-and-complexity"],
@@ -893,7 +893,7 @@ export const COURSES: Course[] = [
     pillar: "apex",
     title: "Research Methods and Synthesis",
     description:
-      "The last course on the site, with no new physics. You learn to read a quantum computing paper's claims against its assumptions, tell a theorem from a heuristic from a numerical result, catch a 'quantum advantage' claim that rests on a weak classical baseline, and judge what a reproducible benchmark needs. A capstone surveys the field from 'what is a qubit' to the research frontier.",
+      "The final course in Apex, with no new physics. You learn to read a quantum computing paper's claims against its assumptions, tell a theorem from a heuristic from a numerical result, catch a 'quantum advantage' claim that rests on a weak classical baseline, and judge what a reproducible benchmark needs. A capstone surveys the field from 'what is a qubit' to the research frontier.",
     difficulty: "master",
     estimatedHours: 6,
     prerequisites: ["algorithmic-frontiers", "fault-tolerance-frontiers", "quantum-complexity-theory", "simulation-and-compilation-frontiers"],

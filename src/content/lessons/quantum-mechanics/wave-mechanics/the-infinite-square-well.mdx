@@ -10,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "The Infinite Square Well",
+  searchTitle: "Infinite Square Well: Particle in a Box",
   description:
-    "How two walls give a particle discrete energies, derived from the boundary conditions.",
+    "A particle in a box (infinite square well) can have only certain energies. Two boundary conditions fix those energies and the wavefunctions.",
   course: "wave-mechanics",
   module: "the-infinite-square-well",
   order: 1,
@@ -41,7 +42,7 @@ and its energy comes in steps for the same reason.
 ## Standing waves in a box
 
 The system is a particle strictly confined to $0 < x < L$ by walls of
-infinite potential energy. Classically, a ball bouncing between two rigid
+infinite potential energy. This system is the **infinite square well**, also called a **particle in a box**. Classically, a ball bouncing between two rigid
 walls can have *any* energy, because if you throw it harder it just goes
 faster. Quantum mechanically, the wavefunction must fit the box the way the
 string's vibration fits its fixed length, and only certain wavelengths, and
@@ -221,6 +222,80 @@ $$
 
 confirming the $E_n\propto n^2$ scaling, and matching the simulator's
 Energy readout at Level $n=1$ and $n=3$.
+
+## Worked example: ⟨x²⟩ and Δx for a particle in a box
+
+**For the state $\psi_n$ in a box that runs from $0$ to $L$, find the expectation value $\langle x^2\rangle$ and the position uncertainty $\Delta x$.**
+
+The density $|\psi_n(x)|^2$ is symmetric about the middle of the box, so
+$\langle x\rangle=L/2$ for every $n$. For $\langle x^2\rangle$, weight $x^2$
+with the density, as in
+[Expectation Values in Position Space](/lessons/quantum-mechanics/wave-mechanics/expectation-values-in-position-space),
+and use $\sin^2\theta=\tfrac12(1-\cos2\theta)$:
+
+$$
+\begin{aligned}
+\langle x^2\rangle &= \frac2L\int_0^L x^2\sin^2\!\left(\frac{n\pi x}{L}\right)dx \\
+&= \frac1L\int_0^L x^2\,dx \\
+&\quad-\frac1L\int_0^L x^2\cos(qx)\,dx
+\end{aligned}
+$$
+
+where $q=2n\pi/L$. The first integral is $L^3/3$. The second takes two
+integrations by parts, with $\sin(qL)=0$ and $\cos(qL)=1$ because $qL=2n\pi$.
+The first integration by parts gives
+
+$$
+\begin{aligned}
+&\int_0^L x^2\cos(qx)\,dx \\
+&\quad= \left[\frac{x^2\sin(qx)}{q}\right]_0^L \\
+&\qquad-\frac2q\int_0^L x\sin(qx)\,dx \\
+&\quad= -\frac2q\int_0^L x\sin(qx)\,dx
+\end{aligned}
+$$
+
+and the second gives
+
+$$
+\begin{aligned}
+&\int_0^L x\sin(qx)\,dx \\
+&\quad= \left[-\frac{x\cos(qx)}{q}\right]_0^L \\
+&\qquad+\frac1q\int_0^L\cos(qx)\,dx \\
+&\quad= -\frac{L}{q}
+\end{aligned}
+$$
+
+So $\int_0^L x^2\cos(qx)\,dx=2L/q^2=L^3/(2n^2\pi^2)$, and therefore
+
+$$
+\boxed{\langle x^2\rangle = L^2\left(\frac13-\frac{1}{2n^2\pi^2}\right)}
+$$
+
+Subtracting $\langle x\rangle^2=L^2/4$ and taking the square root gives
+
+$$
+\Delta x=L\sqrt{\frac{1}{12}-\frac{1}{2n^2\pi^2}}
+$$
+
+| $n$ | $\langle x^2\rangle/L^2$ | $\Delta x/L$ |
+|---|---|---|
+| $1$ | $0.283$ | $0.181$ |
+| $2$ | $0.321$ | $0.266$ |
+| $3$ | $0.328$ | $0.279$ |
+
+For $L=10$, the well of the example above, $\Delta x$ is $1.81$ in the ground
+state and $2.79$ at $n=3$.
+
+As $n$ grows, $\langle x^2\rangle$ approaches $L^2/3$ and $\Delta x$ approaches
+$L/\sqrt{12}\approx0.289\,L$, the values for a flat density on the box. The
+density $|\psi_n|^2$ still swings between $0$ and $2/L$, but over shorter and
+shorter distances, so its average over any fixed stretch of the box approaches
+$1/L$.
+
+The value of $\langle x^2\rangle$ depends on where $x=0$ is, and $\Delta x$ does
+not. With the well centered on $x=0$, as in the simulator, $\langle x\rangle=0$
+and $\langle x^2\rangle=(\Delta x)^2=L^2\left(\tfrac1{12}-\tfrac1{2n^2\pi^2}\right)$.
+
 
 ## Common mistakes
 

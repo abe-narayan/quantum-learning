@@ -12,8 +12,8 @@ import { buildPageMetadata, BASE_URL } from "@/lib/pageMetadata";
 import { buildBreadcrumbSchema } from "@/lib/structuredData";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Problems",
-  description: `${getAllProblemMeta().length} practice problems across quantum mechanics and quantum computing, from complex numbers to research-level algorithms. Free, no account needed, with hints and worked solutions.`,
+  title: "Quantum Practice Problems with Solutions",
+  description: `${getAllProblemMeta().length} practice problems in quantum mechanics and quantum computing, with checked answers, hints and worked solutions. Free, no account needed.`,
   path: "/problems",
 });
 
@@ -47,7 +47,7 @@ export default async function ProblemsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
       <div>
-        <h1 className="mt-6 min-[701px]:mt-13">Problems</h1>
+        <h1 className="mt-6 min-[701px]:mt-13">Practice problems</h1>
         <p className="lede mt-4.5 max-[700px]:mt-3">
           Each answer is checked on the spot, and there are hints and a worked solution if you get stuck.
         </p>

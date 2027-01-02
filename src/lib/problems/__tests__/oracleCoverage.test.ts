@@ -53,15 +53,15 @@ function recomputedSlugs(): string[] {
 /** The only forms the claim may take, each with the coverage it needs. */
 const CLAIMS = [
   {
-    form: /^Some of the numeric answers are also recomputed by automated tests\.$/,
+    form: /^Some of the numeric answers are (also )?recomputed by automated tests\.$/,
     supported: (covered: number) => covered > 0,
   },
   {
-    form: /^Most numeric answers are also recomputed by automated tests\.$/,
+    form: /^Most numeric answers are (also )?recomputed by automated tests\.$/,
     supported: (covered: number, total: number) => covered * 2 > total,
   },
   {
-    form: /^Every numeric answer is also recomputed by automated tests\.$/,
+    form: /^Every numeric answer is (also )?recomputed by automated tests\.$/,
     supported: (covered: number, total: number) => covered === total,
   },
 ];
@@ -118,7 +118,7 @@ describe("claims about recomputed numbers", () => {
     ).toBe(true);
   });
 
-  it("makes no such claim on the homepage", () => {
+  it("lets the homepage make only a claim the tests cover", () => {
     const home = path.resolve(import.meta.dirname, "../../../components/home");
     const files = [
       path.resolve(import.meta.dirname, "../../../app/page.tsx"),
@@ -127,6 +127,12 @@ describe("claims about recomputed numbers", () => {
         .map((file) => path.join(home, file)),
     ];
     expect(files.length).toBeGreaterThan(1);
-    expect(files.flatMap((file) => testingSentences(readFileSync(file, "utf8"), HOME_CLAIM))).toEqual([]);
+    const covered = recomputedSlugs().length;
+    for (const sentence of files.flatMap((file) => testingSentences(readFileSync(file, "utf8"), HOME_CLAIM))) {
+      // The code before the paragraph ends in no full stop, so it comes along.
+      const said = sentence.replace(/^.*[)}] /, "");
+      const claim = CLAIMS.find((candidate) => candidate.form.test(said));
+      expect(claim?.supported(covered, NUMERIC.length), `the homepage says: "${sentence}"`).toBe(true);
+    }
   });
 });

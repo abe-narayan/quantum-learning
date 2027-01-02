@@ -21,12 +21,12 @@ export const isolationVsCouplingTradeoff: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["isolated", "isolation", "well-shielded", "atomic levels", "not easily perturbed"],
+        phrases: ["isolated", "isolation", "well-shielded", "atomic levels", "not easily perturbed", "shield", "insulated", "cut off", "hidden inside", "held in vacuum", "away from everything", "noise is small", "coupling to anything outside"],
         missingFeedback:
           "Start with the coherence side. Say what it is about a trapped ion that keeps the environment from disturbing it.",
       },
       {
-        phrases: ["slow", "weak coupling", "laser-driven", "microseconds"],
+        phrases: ["slow", "weak coupling", "laser-driven", "microseconds", "barely feel each other", "barely feel another", "take a long time", "takes a long time", "coupling is weak", "weakly", "hardly talk", "barely talk", "barely interact", "takes ages", "weak handle", "weak interaction"],
         missingFeedback:
           "Say what the isolation that protects one ion costs when two ions have to interact, and how it shows up in the gate time.",
       },

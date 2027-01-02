@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const qubitAsInstanceOfPostulates: ConceptualProblem = {
   meta: {
     slug: "qubit-as-instance-of-postulates",
-    title: "Synthesis: Does a Qubit Need Its Own Physics?",
+    title: "Does a Qubit Need Its Own Physics?",
     course: "classical-to-quantum",
     lesson: "quantum-mechanics/classical-to-quantum/from-postulates-to-quantum-computing",
     difficulty: "intermediate",
@@ -22,12 +22,12 @@ export const qubitAsInstanceOfPostulates: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["two-dimensional", "2-dimensional", "two-level", "c^2", "c2", "dimension 2", "two dimensions", "2d hilbert space", "dimension two"],
+        phrases: ["two-dimensional", "2-dimensional", "two-level", "c^2", "c2", "dimension 2", "two dimensions", "2d hilbert space", "dimension two", "two dimen", "2 dimen", "2d", "dim 2", "two basis", "two state"],
         missingFeedback:
           "Say what a qubit is, as a mathematical object, in the vocabulary the postulates themselves use.",
       },
       {
-        phrases: ["same postulates", "general framework", "not new physics", "specific instance", "special case", "no new postulates", "same four postulates", "no new rules", "nothing new", "no extra rules", "specialization", "no separate rules"],
+        phrases: ["same postulates", "general framework", "not new physics", "specific instance", "special case", "no new postulates", "same four postulates", "no new rules", "nothing new", "no extra rules", "specialization", "no separate rules", "nothing extra", "nothing beyond", "nothing more", "no extra", "no new", "no additional", "does not need", "doesnt need", "are enough", "is enough", "described completely", "completely described", "postulates cover"],
         missingFeedback:
           "You have said what the object is. Now say what the postulates have to be given for it, and answer the question directly: is anything added?",
       },

@@ -14,7 +14,7 @@ export const commutatorAntisymmetry: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Given $[\\hat x,\\hat p]=i\\hbar$, express $[\\hat p,\\hat x]$ as a multiple of $i\\hbar$ (e.g. enter 1 for $i\\hbar$, or -1 for $-i\\hbar$).",
+    prompt: "Given $[\\hat x,\\hat p]=i\\hbar$, express $[\\hat p,\\hat x]$ as a multiple of $i\\hbar$ (for example, enter 3 for $3i\\hbar$).",
     inputHint: "a number",
   },
   answer: {

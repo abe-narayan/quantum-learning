@@ -24,12 +24,12 @@ export const singleAmplitudePhaseArgument: ConceptualProblem = {
       // "α=0" stripped to the bare token "0", which matched any answer that
       // mentioned |0⟩ at all. The spelled-out forms below carry the claim.
       {
-        phrases: ["one nonzero amplitude", "only one amplitude", "single amplitude", "only one nonzero", "no second amplitude", "only the |1⟩ term", "just one term", "one term", "nothing in the |0⟩ slot", "one nonzero", "one non-zero", "single term", "one component", "single component", "one coefficient", "single coefficient", "only one coefficient", "alpha is zero", "alpha is 0", "amplitude on the zero state is zero", "only a one", "just a one"],
+        phrases: ["one nonzero amplitude", "only one amplitude", "single amplitude", "only one nonzero", "no second amplitude", "only the |1⟩ term", "just one term", "one term", "nothing in the |0⟩ slot", "one nonzero", "one non-zero", "single term", "one component", "single component", "one coefficient", "single coefficient", "only one coefficient", "alpha is zero", "alpha is 0", "amplitude on the zero state is zero", "only a one", "just a one", "no its", "no it is", "no because", "there is only one", "just 1 times", "same state", "no 0 part"],
         missingFeedback:
           "Count first. Say how many nonzero components a state proportional to $|1\\rangle$ has.",
       },
       {
-        phrases: ["always global", "nothing to be relative to", "cannot be relative", "can not be relative", "no relative phase exists", "nothing to compare against", "nothing to compare it against", "only an overall factor", "overall factor", "unobservable", "invisible to every measurement", "drops out of every probability", "a global phase", "only a global", "just a global", "is a global phase", "must be global", "has to be global", "is global"],
+        phrases: ["always global", "nothing to be relative to", "cannot be relative", "can not be relative", "no relative phase exists", "nothing to compare against", "nothing to compare it against", "only an overall factor", "overall factor", "unobservable", "invisible to every measurement", "drops out of every probability", "a global phase", "only a global", "just a global", "is a global phase", "must be global", "has to be global", "is global", "needs two terms", "because the phase multiplies", "nothing to compare"],
         missingFeedback:
           "You have the count. Now say what kind of phase is the only kind such a state can carry, and why no experiment can see it.",
       },

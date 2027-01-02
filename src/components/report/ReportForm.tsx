@@ -205,6 +205,16 @@ export function ReportForm({
         </label>
         <p id={`${id}-hint`} className="small mb-1.5">
           Please leave out your name and other personal details.
+          {online !== false && CONTACT_EMAIL ? (
+            <>
+              {" "}
+              The form can’t be answered. If you want a reply, write to{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+                {CONTACT_EMAIL}
+              </a>
+              .
+            </>
+          ) : null}
         </p>
         <textarea
           ref={messageBox}

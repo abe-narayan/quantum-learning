@@ -29,8 +29,9 @@ export const pathIntegrandFrames = [
 
 export const lessonMeta = {
   title: "The Path Integral Formulation (Introduction)",
+  searchTitle: "Feynman Path Integral: An Introduction",
   description:
-    "Quantum mechanics as a sum over every path a particle could take.",
+    "Feynman's path integral gives a quantum amplitude as a sum over every path a particle could take. Checked for a free particle.",
   course: "advanced-quantum-mechanics",
   module: "the-path-integral-formulation",
   order: 1,
@@ -73,8 +74,9 @@ mechanics that had sat largely unused for a decade.
 ## Why paths near the classical one dominate
 
 Picture every route between two points laid out at once, and give each
-one a spinning clock hand: the hand's angle is set by that specific
-path's classical action $S$, and its length is fixed. To find the total
+one a spinning clock hand. The hand's angle is $S/\hbar$, where $S$ is that
+path's classical action (its kinetic minus potential energy, added up over
+the time of the trip), and its length is fixed. To find the total
 amplitude, add up all the clock hands, tip to tail, treating each as a
 tiny arrow in the complex plane. Paths whose actions are wildly
 different from their neighbors' point their hands in nearly random
@@ -193,13 +195,6 @@ integrating over $N-1$ intermediate positions. The $N=2$ case is worked
 below, where the sum over every intermediate position becomes the area under
 a curve.
 
-## Path integrals in field theory and statistical mechanics
-
-Path integrals are the standard language of quantum field theory, where
-Feynman diagrams are a bookkeeping scheme for the terms in such a sum. In
-statistical mechanics, sum the Euclidean version over paths that end where
-they began and the result is the partition function itself.
-
 ## Splitting one time step into two
 
 **Verify the composition law numerically for $x_f=3,x_i=-1,\tau=2$
@@ -250,6 +245,13 @@ classical path dominates because it carries the most weight.
   the two-Gaussian convolution used above depends on splitting
   evenly, and then ask where a classical particle would be at time τ/3.
 </ChallengePrompt>
+
+## Path integrals in field theory and statistical mechanics
+
+Path integrals are the standard language of quantum field theory, where
+Feynman diagrams are a bookkeeping scheme for the terms in such a sum. In
+statistical mechanics, sum the Euclidean version over paths that end where
+they began and the result is the partition function itself.
 
 ## What the free-particle Euclidean example leaves out
 

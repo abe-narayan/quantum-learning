@@ -38,6 +38,8 @@ export type CurrentQuantumEntryBody = {
   source: CurrentQuantumSource;
   /** Papers behind a `source` that is an announcement. */
   preprints?: CurrentQuantumSource[];
+  /** The day it was changed from a source, if after `CURRENT_QUANTUM_CHECKED`. */
+  updated?: string;
   /** What the result has to do with the linked lesson. */
   whyThisMatters: string;
 };

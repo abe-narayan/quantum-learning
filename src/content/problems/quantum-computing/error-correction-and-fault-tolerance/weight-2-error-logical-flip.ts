@@ -24,7 +24,7 @@ export const weight2ErrorLogicalFlip: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Encode $\\alpha = 0.6$, $\\beta = 0.8$. Apply X errors to both qubit 0 and qubit 1 (a weight-2 error). Run the full recovery cycle. What is the resulting $|000\\rangle$ amplitude?",
+    prompt: "In the three-qubit bit-flip code, encode $\\alpha = 0.6$, $\\beta = 0.8$ as $\\alpha|000\\rangle +\\beta|111\\rangle$. Apply X errors to both qubit 0 and qubit 1 (a weight-2 error). Run the full recovery cycle. What is the resulting $|000\\rangle$ amplitude?",
     inputHint: "as a decimal",
   },
   answer: {
@@ -51,8 +51,8 @@ export const weight2ErrorLogicalFlip: NumericProblem = {
     finalAnswer: "0.8",
   },
   explanation: {
-    correctIdea: "This confirms directly that running recovery on an over-threshold error doesn't fail gently: it produces a specific, predictable logical error.",
+    correctIdea: "For an error heavier than this code can correct, recovery does not fail gently: it completes a logical $X$.",
     whyCorrect: "The syndrome (0,1) points the decoder at qubit 2, and it applies $X_2$. Together with the error this is $X_0X_1X_2$, which swaps $|000\\rangle$ with $|111\\rangle$ and puts $\\beta = 0.8$ on $|000\\rangle$.",
-    whyWrong: ["Expecting the original $\\alpha = 0.6$ here would assume the recovery either did nothing or worked correctly. Neither is what actually happens for this over-threshold error."],
+    whyWrong: ["Expecting the original $\\alpha = 0.6$ here would assume the recovery either did nothing or worked correctly. Neither is what actually happens for an error on two qubits."],
   },
 };

@@ -13,8 +13,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "From State Vectors to Density Matrices",
+  searchTitle: "What Is a Density Matrix?",
   description:
-    "Writing a state as the operator ρ = |ψ⟩⟨ψ|, and reading expectation values from a trace.",
+    "A density matrix describes a quantum state as a matrix. For a ket it is $\\rho=|\\psi\\rangle\\langle\\psi|$. How to build it and take averages.",
   course: "entanglement-and-measurement",
   module: "from-state-vectors-to-density-matrices",
   order: 1,
@@ -39,7 +40,7 @@ that their qubit doesn't obey.
 
 ## A qubit that no ket describes
 
-Multi-Qubit State Vectors left this question open, and a cleverer choice of
+The lesson [Multi-Qubit State Vectors](/lessons/quantum-computing/quantum-gates-and-circuits/multi-qubit-state-vectors) left this question open, and a cleverer choice of
 $\alpha$ and $\beta$ won't close it. It needs a different object, the
 density matrix, which holds everything a state vector says as an operator
 instead of a list of amplitudes. Every prediction survives the change, so at
@@ -108,7 +109,7 @@ However you turn the ket, the point stays on the surface of the sphere. The
 Bloch-sphere lesson showed that any normalized $(\alpha,\beta)$ gives
 $x^2+y^2+z^2 = 4|\alpha^*\beta|^2 + (|\alpha|^2-|\beta|^2)^2 = (|\alpha|^2+|\beta|^2)^2 = 1$,
 so a pure state's Bloch vector has length 1. The point only moves inside once
-two states are mixed, which Pure States and Mixed States does.
+two states are mixed, which happens in the lesson Pure States and Mixed States.
 
 ### Hermiticity and unit trace
 
@@ -133,7 +134,7 @@ assumption about $\rho$; it's the same normalization fact, restated.
 These two properties, <Term id="hermitian-operator">Hermitian</Term> and trace 1,
 together with one more condition called positivity, characterize every valid
 density matrix, whether or not it comes from a single $|\psi\rangle$.
-[Pure States and Mixed States](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states)
+The lesson [Pure States and Mixed States](/lessons/quantum-computing/entanglement-and-measurement/pure-states-and-mixed-states)
 shows that mixing states keeps all three.
 
 ### Expectation values: ⟨A⟩ = Tr(ρA)

@@ -22,20 +22,20 @@ export const stationaryStateInfiniteTimescale: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["delta E = 0", "zero energy uncertainty", "energy eigenstate", "zero energy spread", "definite energy", "sharp energy", "exact energy"],
+        phrases: ["delta E = 0", "zero energy uncertainty", "energy eigenstate", "zero energy spread", "definite energy", "sharp energy", "exact energy", "delta e", "zero times infinity", "0 times infinity", "energy spread", "energy uncertainty", "eigenstate"],
         missingFeedback:
           "The energy side is missing. Say what kind of state this is and what its energy spread comes to.",
       },
       {
-        phrases: ["d<A>/dt = 0", "doesn't change", "expectation values constant", "never changes", "never change", "does not evolve", "nothing evolves", "no evolution", "stays the same", "stay the same", "frozen", "time independent", "constant in time", "does not change"],
+        phrases: ["d<A>/dt = 0", "doesn't change", "expectation values constant", "never changes", "never change", "does not evolve", "nothing evolves", "no evolution", "stays the same", "stay the same", "frozen", "time independent", "constant in time", "does not change", "zero denominator", "denominator is zero", "denominator vanishes", "rate of change is zero", "rate of change zero", "stationary", "nothing changes", "no change", "never see a change", "forever to see a change", "no expectation value", "never move", "nothing measurable changes", "doesnt evolve", "is constant"],
         missingFeedback:
           "The time-evolution side is missing. Say what such a state does over time, in terms of what happens to the expectation value of an arbitrary observable.",
       },
     ],
-    incorrectFeedback: "The two halves have to be joined: the left side of the energy-time bound contains $\\Delta E$, which is zero for such a state, and the denominator of $\\Delta t_A$ is $d\\langle A\\rangle/dt$, which has to be computed directly rather than inferred from the bound.",
+    incorrectFeedback: "Join the two halves. Write the bound as it stands before any division, with the spread of A and the rate of change of its mean in it, then put in the energy spread of this state.",
     partialFeedback: "Both routes are needed: compute the energy spread, and differentiate an expectation value directly to see what the denominator of $\\Delta t_A$ becomes.",
     modelAnswers: [
-      "A stationary state is an energy eigenstate, so its energy uncertainty is zero exactly. It also does not change: d<A>/dt = 0 for every observable, so expectation values are constant and the characteristic time for anything with a nonzero spread to shift is infinite. The bound is then satisfied trivially rather than violated.",
+      "A stationary state is an energy eigenstate, so its energy uncertainty is zero exactly. It also does not change: d<A>/dt = 0 for every observable, so expectation values are constant and the characteristic time for anything with a nonzero spread to shift is infinite. The bound requires this: with zero energy spread it forces every d<A>/dt to vanish.",
       "With zero energy uncertainty nothing evolves, so no observable's expectation value ever changes and the characteristic time is infinite for every one of them that has a nonzero spread. That is exactly what the energy-time bound predicts, so the two facts agree.",
     ],
   },
@@ -47,13 +47,13 @@ export const stationaryStateInfiniteTimescale: ConceptualProblem = {
   solution: {
     steps: [
       { description: "A stationary state has $\\Delta E=0$ exactly, and every $\\langle A\\rangle$ is time-independent, so $d\\langle A\\rangle/dt=0$ for every observable with no explicit time dependence." },
-      { description: "When $\\Delta A\\neq0$, $\\Delta t_A=\\Delta A/|d\\langle A\\rangle/dt|$ then has a zero denominator, giving $\\Delta t_A=\\infty$, consistent with the bound $\\Delta E\\,\\Delta t_A\\ge\\hbar/2$ holding as $0\\times\\infty$, an indeterminate form resolved by the direct physical fact that nothing changes. When $\\Delta A=0$, as for $H$ itself, the ratio is $0/0$ and undefined, although $\\langle A\\rangle$ is still constant." },
+      { description: "Before the division the bound reads $\\Delta E\\,\\Delta A\\ge\\tfrac{\\hbar}{2}|d\\langle A\\rangle/dt|$. With $\\Delta E=0$ the left side is zero, so $d\\langle A\\rangle/dt=0$. For $\\Delta A\\neq0$ the time $\\Delta t_A=\\Delta A/|d\\langle A\\rangle/dt|$ is then infinite: the bound does not merely allow this, it requires it. When $\\Delta A=0$, as for $H$ itself, the ratio is $0/0$ and undefined, although $\\langle A\\rangle$ is still constant." },
     ],
     finalAnswer: "$\\Delta E=0$ and $d\\langle A\\rangle/dt=0$ both hold exactly for a stationary state, giving $\\Delta t_A=\\infty$ for every observable with $\\Delta A\\neq0$, consistent with (rather than violating) the energy-time bound.",
   },
   explanation: {
-    correctIdea: "The energy-time relation's extreme limit reproduces an already-known, independently derived fact about stationary states.",
+    correctIdea: "With $\\Delta E=0$ the bound forces every $d\\langle A\\rangle/dt$ to vanish. A perfectly sharp energy means no average ever changes, so the time needed to change one is infinite.",
     whyCorrect: "This cross-check between two different derivations (Ehrenfest-based uncertainty and direct stationary-state analysis) is real evidence the theory is self-consistent.",
-    whyWrong: ["Treating $\\Delta E\\,\\Delta t_A = 0 \\cdot \\infty$ as a real contradiction misses that this is a standard indeterminate form, correctly resolved by the direct, independent stationary-state calculation rather than by the limit alone."],
+    whyWrong: ["Reading $\\Delta E\\,\\Delta t_A = 0\\cdot\\infty$ either as a contradiction or as satisfying the bound does not work, because that product is not defined. Use the line before the division, where $\\Delta E=0$ forces $d\\langle A\\rangle/dt=0$."],
   },
 };

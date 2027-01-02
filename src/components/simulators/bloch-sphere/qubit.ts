@@ -231,7 +231,7 @@ export function narrate(q: Qubit): Narration {
     const played = q.steps.slice(0, cur + 1).map((s) => s.gate?.id).join(" ");
     const fromZero = sameVector(vectorOf(q.start), [0, 0, 1]);
     if (fromZero && played === "H Z H") {
-      return { sentence: "H, then Z, then H takes |0⟩ to |1⟩, so the three together act as X.", tryThis };
+      return { sentence: "Together, H then Z then H act as X on every state.", tryThis };
     }
     const turn = `${name} turned the arrow ${Math.abs(degrees(gate.angle))}° about ${gate.about}`;
     const sentence =

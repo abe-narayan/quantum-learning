@@ -80,6 +80,7 @@ with `scripts/`. Never pass `--reporter=basic`.
 | Test | Rule |
 | --- | --- |
 | `lib/design/__tests__/cascadeLayers.test.ts` | no unlayered CSS rule |
+| `lib/design/__tests__/readingOrder.test.ts` | no `loading.tsx`, so the HTML holds each page in reading order |
 | `lib/design/__tests__/utilitySyntax.test.ts` | no class or variable that compiles to nothing |
 | `lib/design/__tests__/contrast.test.ts`, `compositedContrast.test.ts` | contrast of every token pair, and the two dark blocks match |
 | `components/ui/__tests__/ownedNoHardcodedColors.test.ts`, `auditedNoHardcodedColors.test.ts` | colors come from tokens |

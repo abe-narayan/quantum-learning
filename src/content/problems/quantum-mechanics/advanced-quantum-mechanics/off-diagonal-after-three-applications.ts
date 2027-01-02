@@ -23,7 +23,7 @@ export const offDiagonalAfterThreeApplications: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Starting from $|+\\rangle$ (off-diagonal magnitude 0.5), what is the off-diagonal magnitude after 3 applications of the dephasing channel with $\\lambda = 0.3$?",
+    prompt: "Starting from $|+\\rangle$ (off-diagonal magnitude 0.5), what is the off-diagonal magnitude after 3 applications of the dephasing channel with $\\lambda = 0.3$? Each application maps $\\rho \\to (1-\\lambda/2)\\rho + (\\lambda/2)Z\\rho Z$.",
     inputHint: "as a decimal, to 3 decimal places",
   },
   answer: {
@@ -38,16 +38,15 @@ export const offDiagonalAfterThreeApplications: NumericProblem = {
     ],
   },
   hints: [
-    { text: "Dephasing is $\\rho \\to (1-\\lambda/2)\\rho  +(\\lambda/2)Z\\rho Z$, and $Z\\rho Z$ flips the sign of the off-diagonal. So each application multiplies it by $1-\\lambda = 0.7$, and three applications compound geometrically." },
-    { text: "0.5 × 0.7 × 0.7 × 0.7 = 0.5 × 0.343." },
-    { text: "Multiply 0.343 by the starting magnitude 0.5." },
+    { text: "$Z\\rho Z$ flips the sign of the off-diagonal entries. Use that to find the factor one application puts on them." },
+    { text: "Apply that factor three times to the starting 0.5. The factors multiply; nothing is subtracted." },
   ],
   solution: {
     steps: [{ description: "$0.5\\times  0.7^{3} = 0.5\\times  0.343 = 0.1715$, which rounds to 0.172." }],
     finalAnswer: "≈0.172 (0.1715 before rounding)",
   },
   explanation: {
-    correctIdea: "This extends the lesson's own table (which lists $n = 1$,2,5,10,20) to a value not directly shown, using the geometric-decay pattern.",
+    correctIdea: "Each application multiplies the coherence by the same factor, $1-\\lambda$, so after $n$ applications it is $0.5\\,(1-\\lambda)^{n}$.",
     whyCorrect: "The channel scales the off-diagonal by $1-\\lambda = 0.7$ per application, so after 3 applications it is $0.5\\times  0.7^{3} = 0.1715$.",
     whyWrong: ["Using an additive decay (0.5-3×something) instead of the correct multiplicative/geometric decay would give a substantially different, incorrect answer."],
   },

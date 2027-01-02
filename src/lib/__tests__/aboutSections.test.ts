@@ -17,7 +17,7 @@ import { LESSON_METAS } from "@/lib/content/lessonMeta.generated";
 const PAGE = readFileSync(path.resolve(import.meta.dirname, "../../app/about/page.tsx"), "utf8");
 
 /** The anchors other pages and readers already link to. */
-const ANCHORS = ["who-made-this", "how-it-is-taught", "who-it-is-for", "verification", "using-the-lessons"];
+const ANCHORS = ["how-it-is-taught", "who-it-is-for", "verification", "using-the-lessons", "who-made-this"];
 
 const sections = ANCHORS.map((id) => ({ id }));
 

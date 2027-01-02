@@ -20,14 +20,15 @@ export const qaoaApproximationRatio: NumericProblem = {
   question: {
     type: "numeric",
     prompt: "For the triangle graph with one QAOA layer at $\\gamma = 0.6$, $\\beta = 0.3$ (cost unitary $e^{-i\\gamma C}$ with $C=\\sum(1-Z_iZ_j)/2$ over the edges, mixer $e^{-i\\beta\\sum X_i}$, starting from the uniform superposition), compute the approximation ratio: the expected cut size divided by the true maximum cut (2).",
-    inputHint: "as a decimal close to 1",
+    inputHint: "as a decimal to four places",
   },
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.01,
-    incorrectFeedback: "QAOA reaches an expected cut of about 1.999 here, against a true maximum of 2. Divide the first by the second.",
+    tolerance: 0.0002,
+    incorrectFeedback: "Two numbers are needed: the expected cut at these angles, which the lesson on this graph works out, and the largest cut a triangle allows. Divide the first by the second.",
     nearMisses: [
+      { value: 1, tolerance: 0.0002, feedback: "The ratio is just below 1, not equal to it. Give four decimal places." },
       {
         value: achieved,
         tolerance: 0.05,
@@ -47,7 +48,7 @@ export const qaoaApproximationRatio: NumericProblem = {
   },
   explanation: {
     correctIdea: "The approximation ratio is the standard way to measure how close a heuristic optimization algorithm gets to the true optimum.",
-    whyCorrect: "This matches an independent state-vector calculation: expected cut 1.99905, true maximum 2.",
+    whyCorrect: "The state vector at these angles gives an expected cut of 1.99905, and the largest cut on a triangle is 2.",
     whyWrong: ["A ratio noticeably below 1 would mean the chosen angles are far from optimal, and these came from a grid search."],
   },
 };

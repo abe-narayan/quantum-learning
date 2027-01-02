@@ -6,7 +6,7 @@ const value = estimatedGateFlops(30, 1000);
 export const flopsFor1000Gates30Qubits: NumericProblem = {
   meta: {
     slug: "flops-for-1000-gates-30-qubits",
-    title: "Estimated Operations for 1000 Gates on 30 Qubits",
+    title: "Estimated Amplitude Updates for 1000 Gates on 30 Qubits",
     course: "simulating-quantum-systems",
     lesson: "quantum-software/simulating-quantum-systems/computational-cost-and-scaling",
     difficulty: "intermediate",
@@ -17,7 +17,7 @@ export const flopsFor1000Gates30Qubits: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "Using numGates × $2^{n}$, estimate the total number of amplitude updates (the lesson's rough floating-point operation count, ignoring the constant work per update) for a 1000-gate circuit on 30 qubits.",
+    prompt: "Using numGates × $2^{n}$, estimate the total number of amplitude updates for a 1000-gate circuit on 30 qubits.",
     inputHint: "as a number (scientific notation is fine)",
   },
   answer: {
@@ -37,12 +37,12 @@ export const flopsFor1000Gates30Qubits: NumericProblem = {
     { text: "Multiply that by the gate count. Sanity check against the lesson's 35-qubit, 500-gate case: this circuit should come out substantially cheaper." },
   ],
   solution: {
-    steps: [{ description: "$1000 \\times 2^{30} \\approx 1000 \\times 1.074\\times10^9 \\approx 1.074\\times10^{12}$ operations." }],
+    steps: [{ description: "$1000 \\times 2^{30} \\approx 1000 \\times 1.074\\times10^9 \\approx 1.074\\times10^{12}$ amplitude updates." }],
     finalAnswer: "≈$1.07\\times 10^{12}$",
   },
   explanation: {
-    correctIdea: "At about $10^{12}$ operations per second, the worked example's assumed hardware speed, this circuit would take roughly 1 second. That is a useful comparison point against the worked example's 35-qubit, 500-gate case, at about 17 seconds.",
-    whyCorrect: "Each gate touches every amplitude, and there are $2^{30} \\approx 1.07\\times  10^{9}$ of them, so the work scales as gates × $2^{n}$. A thousand gates therefore costs about $10^{12}$ operations, and one more qubit doubles the bill. estimatedGateFlops(30,1000) returns the same figure.",
+    correctIdea: "With 32 bytes moved per update at 1 TB per second, this circuit takes roughly 34 seconds. The worked example's 35-qubit, 500-gate case takes about 9 minutes.",
+    whyCorrect: "Each gate touches every amplitude, and there are $2^{30} \\approx 1.07\\times  10^{9}$ of them, so the work scales as gates × $2^{n}$. A thousand gates therefore costs about $10^{12}$ amplitude updates, and one more qubit doubles the bill.",
     whyWrong: ["Forgetting the multiplication by numGates (using just $2^{30}$ alone) would understate the total cost by a factor of 1000."],
   },
 };

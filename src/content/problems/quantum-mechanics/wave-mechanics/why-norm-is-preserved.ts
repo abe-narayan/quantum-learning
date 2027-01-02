@@ -27,7 +27,7 @@ export const whyNormIsPreserved: ConceptualProblem = {
           "Name the property of the evolution operator the question hands you, and say what equation expresses it.",
       },
       {
-        phrases: ["inner product preserv", "preserves the inner product", "preserves inner products", "norm preserv", "preserves the norm", "norm is unchanged", "norm does not change", "same inner product", "equals the initial", "unchanged for all t", "daggers cancel", "daggered factors meet", "norm is conserved", "norm stays", "norm remains", "norm is constant", "stays normalized", "remains normalized", "preserves length", "preserves lengths"],
+        phrases: ["inner product preserv", "preserves the inner product", "preserves inner products", "norm preserv", "preserves the norm", "norm is unchanged", "norm does not change", "same inner product", "equals the initial", "unchanged for all t", "daggers cancel", "daggered factors meet", "norm is conserved", "norm stays", "norm remains", "norm is constant", "stays normalized", "remains normalized", "preserves length", "preserves lengths", "inner product stays", "length never changes", "length does not change", "probability stays", "without stretching", "normalisation is kept", "normalization is kept", "psi is constant", "<psi|psi> = 1"],
         missingFeedback:
           "You have the property. Now follow it into the pairing of the state with itself, and say what that quantity does as time passes.",
       },

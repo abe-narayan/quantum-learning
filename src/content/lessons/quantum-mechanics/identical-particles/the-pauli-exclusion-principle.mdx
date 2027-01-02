@@ -40,8 +40,9 @@ export const exclusionPresets = [
 
 export const lessonMeta = {
   title: "The Pauli Exclusion Principle",
+  searchTitle: "Pauli Exclusion Principle Explained",
   description:
-    "Why two identical fermions can't share a state, derived from antisymmetry.",
+    "No two identical fermions, such as electrons, can be in the same quantum state. Why that follows from antisymmetry, and what it explains.",
   course: "identical-particles",
   module: "the-pauli-exclusion-principle",
   order: 1,
@@ -76,7 +77,8 @@ The kinetic energy of those states is the price of compression, and it is
 what your hand feels.
 
 The rule behind it is the <Term id="pauli-exclusion-principle">Pauli exclusion principle</Term>, which
-[Bosons & Fermions](/lessons/quantum-mechanics/identical-particles/bosons-and-fermions) derived and named in passing:
+we derived and named in passing in
+[Bosons & Fermions](/lessons/quantum-mechanics/identical-particles/bosons-and-fermions):
 $|\psi_A\rangle\propto|a\rangle\otimes|a\rangle-|a\rangle\otimes|a\rangle=0$
 whenever both fermions are assigned the same single-particle state.
 
@@ -133,7 +135,7 @@ state: the required $\mathcal N$ would be $1/0$.
 **No two identical fermions can occupy the same single-particle quantum
 state.** For electrons specifically, "state" means a full specification
 including spin. Two electrons *can* share the same spatial orbital
-(like hydrogen's 1s) provided their spins differ (one spin-up
+(like helium's 1s) provided their spins differ (one spin-up
 <Sym name="up" />, one spin-down <Sym name="down" />), since a spin-up electron and a spin-down electron are, in
 the full state description, distinct single-particle states even with
 identical spatial wavefunctions.
@@ -221,8 +223,8 @@ narrower condition than "two similar systems."
 <Callout type="mistake">
 **Thinking exclusion means two fermions can never have the same energy,
 or the same spatial wavefunction.** It specifically forbids the *same
-complete single-particle state*: two electrons in hydrogen's 1s orbital
-with opposite spins are in different states (different spin part) and
+complete single-particle state*: helium's two 1s electrons with opposite
+spins are in different states (different spin part) and
 are completely allowed.
 </Callout>
 
@@ -231,6 +233,56 @@ are completely allowed.
 vanishes at $a=b$: it doubles, to $2|a\rangle\otimes|a\rangle$, and
 normalizes without complaint. There is no boson exclusion principle.
 </Callout>
+
+## Pauli blocking
+
+A process that would put a fermion into a state already held by an identical
+fermion cannot happen. This is called **Pauli blocking**. It is why the 2p
+electrons of a copper atom do not drop into its 1s orbital, which already holds
+two electrons.
+
+A very cold gas of fermionic atoms shows it too. An atom that scatters light
+recoils, so it has to move into a new state of motion, and in a cold, dense gas
+many of the nearby states of motion are already taken. In 2021 a group at MIT
+measured this with lithium-6 atoms: at low temperature the gas scattered about
+40% less light at right angles to the beam than it would have without blocking
+([Margalit and others](https://arxiv.org/abs/2103.06921)).
+
+## Has the Pauli exclusion principle ever been violated?
+
+No violation has been found. One example would be a third electron in a 1s
+orbital that already holds two. An electron that dropped there from a 2p
+orbital would give out an X-ray. In the ordinary version of this jump, the 1s
+orbital holds one electron and has one free place. With two electrons already
+there, the nucleus is screened more, so the X-ray would have less energy: in
+copper, about 300 eV less than the usual 8.0 keV.
+
+The Hamiltonian treats identical particles alike, so it commutes with the
+exchange operator $P_{12}$, and a state that is antisymmetric now stays
+antisymmetric. Electrons that obey the rule in a piece of copper therefore
+cannot start to break it later. For this reason Ramberg and Snow sent a large
+current through the metal, which brings in electrons from outside. The test
+assumes that the symmetry between these new electrons and the ones in the
+copper atoms is not settled beforehand.
+
+The VIP-2 experiment uses this method in the Gran Sasso laboratory in Italy,
+under about 1400 m of rock that keeps out most cosmic rays, and compares the
+X-rays with the current on and off. In data from May 2019 to May 2021 it found
+no forbidden X-rays. The authors conclude that the probability for a new
+electron to be in a symmetric state with an electron of an atom is below about
+$2.5\times10^{-43}$, at 90% confidence
+([Porcelli and others, 2025](https://www.nature.com/articles/s41598-025-25444-z)).
+
+This number depends on how many atoms each new electron is taken to meet on its
+way through the copper. The limit above counts every atom it passes. Counting
+only the atoms that scatter it, as earlier experiments did, six months of the
+same run (December 2019 to May 2020) gave $8.6\times10^{-31}$, a limit more
+than a trillion times weaker
+([Napolitano and others, 2022](https://doi.org/10.3390/sym14050893)). The
+longer data taking explains only a small part of that difference. No experiment
+can show that a violation is impossible. It can only show how rare one would
+have to be.
+
 
 ## Practice questions
 
@@ -260,7 +312,7 @@ normalizes without complaint. There is no boson exclusion principle.
 
    </details>
 
-2. Two electrons in hydrogen's 1s orbital, one spin-up and one
+2. Two electrons in a helium atom's 1s orbital, one spin-up and one
    spin-down: does this violate exclusion? Why or why not, using the
    "complete single-particle state" definition?
 
@@ -391,7 +443,7 @@ normalizes without complaint. There is no boson exclusion principle.
 
 ## Challenge: two spin-up electrons in 1s
 
-<ChallengePrompt prompt="Same setup as practice question 2, but with matching spins this time: two electrons in hydrogen's 1s orbital, both spin-up. Does this violate exclusion? Justify using the same 'complete single-particle state' definition.">
+<ChallengePrompt prompt="Same setup as practice question 2, but with matching spins this time: two electrons in a helium atom's 1s orbital, both spin-up. Does this violate exclusion? Justify using the same 'complete single-particle state' definition.">
   Check whether the two electrons' complete single-particle states,
   spatial wavefunction and spin together, are now identical or still
   distinct. Then say what antisymmetrizing that pair would give.

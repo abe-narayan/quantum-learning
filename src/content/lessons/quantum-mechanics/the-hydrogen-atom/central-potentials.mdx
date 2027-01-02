@@ -10,6 +10,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Central Potentials",
+  searchTitle: "Central Potentials in Quantum Mechanics",
   description:
     "Why a potential that depends only on r conserves angular momentum, and what that says about hydrogen.",
   course: "the-hydrogen-atom",
@@ -27,18 +28,19 @@ export const lessonMeta = {
 
 <LessonHook eyebrow="One commutator, three unrelated potentials">
   The hydrogen atom, the finite spherical well and the 3D <Term id="quantum-harmonic-oscillator">harmonic oscillator</Term> have
-  potentials that look nothing alike. Solve all three and each wavefunction
-  factors into a radial piece times an angular piece, and the angular piece is
-  always one of the same functions $Y_l^m$, whichever $V(r)$ you picked.
+  potentials that look nothing alike. Solve all three and each energy eigenstate can be chosen as a radial piece
+  times an angular piece, and the angular piece is always one of the same
+  functions, the <Term id="spherical-harmonics">spherical harmonics</Term> $Y_l^m$,
+  whichever $V(r)$ you picked.
 </LessonHook>
 
 ## Angular wavefunctions in central potentials
 
 Potentials this different share their angular functions because of rotations,
-and the reason has nothing to do with hydrogen in particular. Angular Momentum
-& Spin's capstone showed that hydrogen's wavefunction separates as
-$R(r)Y_l^m(\theta,\varphi)$, with the angular part already solved. It left
-open why the separation is allowed, and the answer is a commutator.
+and the reason has nothing to do with hydrogen in particular. In the [capstone of Angular Momentum & Spin](/lessons/quantum-mechanics/angular-momentum-and-spin/capstone-from-abstract-algebra-to-the-hydrogen-atom),
+hydrogen's wavefunction separated as $R(r)Y_l^m(\theta,\varphi)$, with the
+angular part already solved. That left open why the separation is allowed, and
+the answer is a commutator.
 
 ## Kepler's second law as a rotation symmetry
 
@@ -78,8 +80,8 @@ The Hamiltonian is $H=\dfrac{p^2}{2m}+V(r)$. $L_z=xp_y-yp_x$ ([Angular Momentum 
 components. The key fact is that $V(r)$ depends only on the radial distance
 $r=\sqrt{x^2+y^2+z^2}$, so it commutes with $L_z$: rotating about the
 $z$-axis leaves $r$ untouched, since a rotation preserves distance from the
-origin by definition, and $L_z$ is the generator of that rotation (Angular
-Momentum & Spin showed this).
+origin by definition, and $L_z$ is the generator of that rotation (shown in
+Angular Momentum & Spin).
 
 You can also check it by direct calculation, using only
 $[p_x,x]=[p_y,y]=-i\hbar$ and the fact that a momentum commutes with every
@@ -104,8 +106,8 @@ pieces of $H$ commute with $L_z$, so $[H,L_z]=0$. The identical argument
 
 ### Simultaneous eigenstates of $H$, $\vec L^{\,2}$ and $L_z$
 
-Operators, Observables & Measurement proved that commuting <Term id="hermitian-operator">Hermitian</Term>
-operators share a common eigenbasis. Since $H$, $\vec L^{\,2}$, and $L_z$
+In Operators, Observables & Measurement we proved that commuting
+<Term id="hermitian-operator">Hermitian</Term> operators share a common eigenbasis. Since $H$, $\vec L^{\,2}$, and $L_z$
 all mutually commute, energy <Term id="eigenvalue-eigenvector">eigenstates</Term> can be *chosen* to simultaneously
 satisfy $\vec L^{\,2}\psi=l(l+1)\hbar^2\psi$ and $L_z\psi=m\hbar\psi$,
 which means the angular part of any such $\psi$ has to be one of Angular

@@ -35,6 +35,7 @@ const LESSONS = [
   "quantum-computing/qubits-and-quantum-states/global-and-relative-phase",
   "quantum-computing/qubits-and-quantum-states/dirac-notation",
   "quantum-computing/qubits-and-quantum-states/building-qubit-circuits",
+  "quantum-computing/qubits-and-quantum-states/quantum-gates",
 ];
 const [L1, L2, L3] = LESSONS.map((slug) => `studyquantum:lesson-progress:${slug}`);
 const PROBLEM = "one-state-density-matrix-choice";
@@ -347,8 +348,11 @@ async function typeCode(tab, code, button = "Sign in") {
   await tab.click(button);
 }
 
+/** What the end of the second finished lesson asks. */
+const GOAL = "How many days a week would you like to study?";
+
 /** The popup, as a reader sees it. */
-const POPUP = `[...document.querySelectorAll("section")].some((s) => s.getClientRects().length && s.textContent.includes("100% free, always"))`;
+const POPUP = `[...document.querySelectorAll("section")].some((s) => s.getClientRects().length && s.textContent.includes("Take your progress with you?"))`;
 
 // ---- The checks ----
 
@@ -432,10 +436,12 @@ async function checks() {
     const a = await laptop.tab();
     await a.goto("/");
     await markDone(a, LESSONS[0]);
-    // The first lesson asks about a weekly goal, and nothing else.
-    await a.click("Not now");
+    await a.wait(INVITED, "the offer under the first lesson");
+    await a.sees("You can delete it at any time.");
+    ok(!(await a.text()).includes(GOAL), "and no second question");
     await solveProblem(a);
     await sleep(7000);
+    ok(!(await a.eval(INVITED)), "no offer under the next finished work");
     ok(!(await a.eval(POPUP)), "no popup after one lesson and one problem");
     for (const route of Object.keys(INVITING)) {
       await a.goto(route);
@@ -455,9 +461,11 @@ async function checks() {
   await step("one \"No thanks\" ends every invitation in that browser", async () => {
     const reader = await device("reader who says no");
     const tab = await reader.tab();
-    await markDone(tab, LESSONS[0]);
-    await tab.click("Not now");
     await solveProblem(tab);
+    await tab.wait(INVITED, "the offer under the first solved problem");
+    await markDone(tab, LESSONS[0]);
+    await sleep(1000);
+    ok(!(await tab.eval(INVITED)), "the offer in the page comes once");
     await tab.goto("/progress");
     await tab.click("No thanks");
     await tab.sees("OK. You can make one later from Account.");
@@ -468,29 +476,34 @@ async function checks() {
     ok(!(await tab.eval(INVITED)), "no invitation on / by a link");
     await seesNoInvitation(tab, "after No thanks");
     await markDone(tab, LESSONS[1]);
+    await tab.sees(GOAL);
+    await markDone(tab, LESSONS[2]);
     await sleep(3000);
-    ok(!(await tab.eval(POPUP)), "no popup after a second lesson either");
+    ok(!(await tab.eval(POPUP)), "no popup after a third lesson either");
     ok(apiRequests(reader).length === 0, `no /api request, saw ${apiRequests(reader).map((r) => r.url)}`);
   });
 
-  await step("the popup comes after a second lesson, does not take the focus, and stays away after Not now", async () => {
+  await step("the popup comes after a third lesson, does not take the focus, and stays away after Not now", async () => {
     const reader = await device("reader with a popup");
     const tab = await reader.tab();
     await markDone(tab, LESSONS[0]);
-    await tab.sees("How many days a week would you like to study?");
     await sleep(3000);
     ok(!(await tab.eval(POPUP)), "none after the first lesson");
-    await tab.click("Not now");
     await markDone(tab, LESSONS[1]);
+    await tab.sees(GOAL);
+    await tab.click("Not now");
+    await sleep(3000);
+    ok(!(await tab.eval(POPUP)) && !(await tab.eval(INVITED)), "no offer on the page that asked about a goal, answered or not");
+    await markDone(tab, LESSONS[2]);
     ok(!(await tab.eval(POPUP)), "none at the very moment of finishing");
     await tab.wait(POPUP, "the popup", 15_000);
-    await tab.sees("Your 2 finished lessons are saved in this browser only.");
-    ok(!(await tab.eval(`document.activeElement?.closest("section")?.textContent.includes("100% free") ?? false`)), "the focus stays where it was");
+    await tab.sees("Your 3 finished lessons are saved in this browser only.");
+    ok(!(await tab.eval(`document.activeElement?.closest("section")?.textContent.includes("Take your progress with you?") ?? false`)), "the focus stays where it was");
     await tab.picture("popup");
     await tab.click("Not now");
     ok(!(await tab.eval(POPUP)), "gone after Not now");
     ok(await tab.eval(`document.activeElement?.textContent.startsWith("OK. You can make one later")`), "the answer has the focus");
-    await markDone(tab, LESSONS[2]);
+    await markDone(tab, LESSONS[3]);
     await sleep(3000);
     ok(!(await tab.eval(POPUP)), "not again on the next lesson");
     // Fifteen days and three finished things later.
@@ -506,22 +519,25 @@ async function checks() {
     ok(apiRequests(reader).length === 0, `no /api request, saw ${apiRequests(reader).map((r) => r.url)}`);
   });
 
-  await step("the popup waits while the goal question is open, and gives way to the focus", async () => {
+  await step("the popup and the goal question are never on one page, and the popup gives way to the focus", async () => {
     const tab = await (await device("reader who ignores questions")).tab();
     await markDone(tab, LESSONS[0]);
     await markDone(tab, LESSONS[1]);
-    await tab.sees("How many days a week would you like to study?");
+    await tab.sees(GOAL);
     await sleep(3000);
     ok(!(await tab.eval(POPUP)), "not both at once");
+    await tab.goto(`/lessons/${LESSONS[2]}`);
+    await tab.sees("Mark as done");
+    ok(!(await tab.text()).includes(GOAL), "an unfinished lesson asks nothing");
     await markDone(tab, LESSONS[2]);
     await tab.wait(POPUP, "the popup after a third lesson", 15_000);
-    ok(!(await tab.text()).includes("How many days a week would you like to study?"), "and then no goal question");
+    ok(!(await tab.text()).includes(GOAL), "and then no goal question");
     await tab.eval(`document.getElementById("main-content").focus()`);
     await sleep(300);
     ok(await tab.eval(POPUP), "a click on plain text, which focuses the page around it, leaves it");
     // A control right under the card, reached by keyboard.
     await tab.eval(`(() => {
-      const card = [...document.querySelectorAll("section")].find((s) => s.textContent.includes("100% free, always")).getBoundingClientRect();
+      const card = [...document.querySelectorAll("section")].find((s) => s.textContent.includes("Take your progress with you?")).getBoundingClientRect();
       const b = document.createElement("button");
       b.style.cssText = \`position:fixed;left:\${card.left + 20}px;top:\${card.top + 20}px;width:40px;height:40px\`;
       document.body.append(b);
@@ -534,8 +550,8 @@ async function checks() {
   await step("a reader who has moved on is not stopped by the popup", async () => {
     const tab = await (await device("busy reader")).tab();
     await markDone(tab, LESSONS[0]);
-    await tab.click("Not now");
     await markDone(tab, LESSONS[1]);
+    await markDone(tab, LESSONS[2]);
     await tab.eval("document.body.click()");
     await sleep(3000);
     ok(!(await tab.eval(POPUP)), "no popup after a click");
@@ -856,8 +872,8 @@ async function checks() {
     ok(answer.status === 200, `one click answered ${answer.status}`);
     // The welcome's link is for every list.
     await until(() => !on(), "the choices off");
-    await reading.click("Turn off all email");
-    await reading.sees("Done. You won’t get");
+    await reading.click("Turn off study and lesson emails");
+    await reading.sees("Done. Study and lesson emails are off.");
   });
 
   await step("a cross-site POST is refused", async () => {

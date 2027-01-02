@@ -18,12 +18,12 @@ export const djClassicalQueriesN12: NumericProblem = {
   question: {
     type: "numeric",
     prompt: "For $n = 12$, what is the exact (zero-error) worst-case classical deterministic query count needed to decide the Deutsch-Jozsa promise?",
-    inputHint: "an integer, using 2ⁿ⁻¹ + 1",
+    inputHint: "an integer",
   },
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "Use the exact worst-case formula $2^{n-1}+1$ derived in the lesson, with $n = 12$. The +1 matters: this is an exact count, not an estimate.",
     nearMisses: [
       { value: 2048, feedback: "2048 is $2^{n-1}$, the number of queries that can still leave both promises live. One more is needed to settle it." },

@@ -197,7 +197,7 @@ export function welcomeEmail(
 ): Email {
   const chosen = [
     input.lists.progress && { label: "Weekly progress", value: "Mondays" },
-    input.lists.reviews && { label: "Review reminder", value: "Thursdays, when problems are due" },
+    input.lists.reviews && { label: "Review reminder", value: "Thursdays, if problems are due and your weekly goal isn't met" },
     input.lists.lessons && { label: "New lessons", value: "At most once a month" },
   ].filter((row): row is Row => Boolean(row));
   return layout({
@@ -227,6 +227,14 @@ export type WeeklyInput = FooterLinks & {
   reviewsDue: number;
 };
 
+/** /review lists what this browser holds, and a mail app often opens another one. */
+const emptyList = (siteUrl: string): Block =>
+  linkLine(
+    "Is the list empty when you open it?",
+    "Sign in to bring it to this device",
+    `${siteUrl}/account?signin=1&next=%2Freview`,
+  );
+
 export function weeklyEmail(input: WeeklyInput): Email {
   const { studied, course, next, reviewsDue } = input;
   const table: Row[] = [];
@@ -252,6 +260,7 @@ export function weeklyEmail(input: WeeklyInput): Email {
               "Review now",
               `${input.siteUrl}/review`,
             ),
+            emptyList(input.siteUrl),
           ]
         : []),
     ],
@@ -273,6 +282,7 @@ export function reviewsEmail(input: FooterLinks & { reviewsDue: number }): Email
           : "You've answered these problems before, and they're due again.",
       ),
       button(one ? "Review the problem" : "Review the problems", `${input.siteUrl}/review`),
+      emptyList(input.siteUrl),
     ],
     reason: "You get this because you turned on review reminders.",
     footer: listFooter(input),

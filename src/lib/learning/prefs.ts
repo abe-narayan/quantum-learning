@@ -97,10 +97,10 @@ export function goalForWeek(prefs: LearningPrefs, monday: number, firstDay: numb
   return goal;
 }
 
-/** The end of a lesson asks about a weekly goal until it is answered, or has
- *  been left alone at two finished lessons. /progress always has it. */
+/** The end of the second finished lesson asks about a weekly goal. The first
+ *  offers an account instead. /progress always has the goal. */
 export function asksAboutGoal(prefs: LearningPrefs, lessonsDone: number): boolean {
-  return !prefs.goalAsked && !prefs.hideProgress && lessonsDone > 0 && lessonsDone < 3;
+  return !prefs.goalAsked && !prefs.hideProgress && lessonsDone === 2;
 }
 
 export function changeGoal(prefs: LearningPrefs, days: number, today: number, now = Date.now()): LearningPrefs {

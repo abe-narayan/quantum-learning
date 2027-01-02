@@ -20,7 +20,7 @@ export const syndromeForQubit0Error: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "For an X error on qubit 0 of the encoded state $\\alpha|000\\rangle +\\beta|111\\rangle$, what syndrome $(s_1,s_2)$ results?",
+    prompt: "For an X error on qubit 0 of the encoded state $\\alpha|000\\rangle +\\beta|111\\rangle$, what syndrome $(s_1,s_2)$ results? $s_1$ compares qubits 0 and 1, $s_2$ compares qubits 1 and 2, and a bit is 1 if the two differ. Qubits are numbered from the left, starting at 0.",
     options: [
       { id: "a", text: "(1,0)" },
       { id: "b", text: "(0,0)" },
@@ -40,15 +40,15 @@ export const syndromeForQubit0Error: MultipleChoiceProblem = {
   },
   hints: [
     { text: "After X on qubit 0: $|000\\rangle\\to|100\\rangle$, $|111\\rangle\\to|011\\rangle$." },
-    { text: "$s_1$ checks qubits 0,1 agreement: they now disagree in both terms." },
-    { text: "$s_2$ checks qubits 1,2 agreement: they still agree in both terms." },
+    { text: "$s_1$ looks at qubits 0 and 1. In $|100\\rangle$ and in $|011\\rangle$, do they agree?" },
+    { text: "Now do the same for $s_2$, on qubits 1 and 2." },
   ],
   solution: {
     steps: [{ description: "Qubits 0,1 now disagree $(s_1 = 1)$; qubits 1,2 still agree $(s_2 = 0)$, giving syndrome (1,0)." }],
     finalAnswer: `(${result.syndrome[0]},${result.syndrome[1]})`,
   },
   explanation: {
-    correctIdea: "The syndrome directly encodes which parities the error disturbed.",
+    correctIdea: "Each syndrome bit says whether one pair of neighboring qubits still agrees.",
     whyCorrect: "After the error the two terms are $|100\\rangle$ and $|011\\rangle$. In both of them qubits 0 and 1 differ while qubits 1 and 2 agree, and only the first check fires.",
     whyWrong: [
       { optionId: "b", text: "Reports no error at all, but qubits 0 and 1 no longer agree." },

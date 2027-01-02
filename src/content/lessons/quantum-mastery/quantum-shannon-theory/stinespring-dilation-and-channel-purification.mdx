@@ -98,12 +98,12 @@ export const minJointPurity = Math.min(...puritySweep.map((s) => s.joint));
 
 ## What is a Stinespring dilation?
 
-[Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi) proved every completely positive,
+The lesson [Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi) proved that every completely positive,
 trace-preserving map $\mathcal E$ has a Kraus representation
 $\mathcal E(\rho)=\sum_iK_i\rho K_i^\dagger$, by diagonalizing its Choi
 matrix. That theorem is entirely about *matrices*: nowhere does it say
 what a Kraus operator physically *is*.
-[Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) introduced the amplitude-damping $K_0,K_1$ as "the"
+The lesson [Open Quantum Systems & Kraus Operators](/lessons/quantum-mechanics/advanced-quantum-mechanics/open-quantum-systems-and-kraus-operators) introduced the amplitude-damping $K_0,K_1$ as "the"
 description of spontaneous decay, without showing the unitary,
 closed-system process that the decay is built from. There always is one.
 Every Kraus channel, with no exception, comes from ordinary Schrödinger
@@ -144,7 +144,7 @@ lets us extend it to a full unitary.
 \end{aligned}
     $$
   </DerivationStep>
-  <DerivationStep annotation="$V$'s image is a $d$-dimensional subspace of the $d\cdot r$-dimensional joint space, isometric to $\mathcal H_S$ itself. Complete an orthonormal basis of that image's orthogonal complement, and map any fixed orthonormal basis of the 'extra' domain onto it. This is the same completion-to-an-orthonormal-basis move Schmidt Decomposition and Purification used to extend a basis beyond a degenerate eigenspace. This produces a unitary $U$ on $\mathcal H_S\otimes\mathcal H_E$, for the fixed reference state $|0\rangle_E$.">
+  <DerivationStep annotation="$V$'s image is a $d$-dimensional subspace of the $d\cdot r$-dimensional joint space, isometric to $\mathcal H_S$ itself. Complete an orthonormal basis of that image's orthogonal complement, and map any fixed orthonormal basis of the 'extra' domain onto it. This is the same completion-to-an-orthonormal-basis move used in the lesson Schmidt Decomposition and Purification to extend a basis beyond a degenerate eigenspace. This produces a unitary $U$ on $\mathcal H_S\otimes\mathcal H_E$, for the fixed reference state $|0\rangle_E$.">
     $$
     \begin{aligned}
 U\big(|\psi\rangle_S\otimes|0\rangle_E\big) &= V|\psi\rangle_S \\
@@ -244,10 +244,9 @@ unused inputs, and for a given $\mathcal H_E$ the two need not have equal
 dimension. Enlarging the environment fixes that, so a unitary dilation
 still exists.
 
-The two proofs are closely tied: the Kraus operators $K_i$ are *literally*
-the blocks of $U$ that connect $|0\rangle_E$ to each $|i\rangle_E$, and
-the derivation above extracts them instead of only asserting that they
-exist.
+The two theorems are closely tied: each Kraus operator is the block of $U$
+that takes the environment from $|0\rangle_E$ to $|i\rangle_E$,
+$K_i=\langle i|_E\,U\,|0\rangle_E$.
 
 ### The explicit qubit construction: amplitude damping
 
@@ -308,7 +307,7 @@ Hadamard rotation of the environment basis.
 
 ### Dilation and purification of the Choi state
 
-Quantum Channels: Kraus and Choi built the Choi matrix as
+The lesson [Quantum Channels: Kraus and Choi](/lessons/quantum-mastery/quantum-information-theory/quantum-channels-kraus-and-choi) built the Choi matrix as
 $J(\mathcal E)=d\,(\mathbb 1\otimes\mathcal E)(|\Omega^+\rangle\langle\Omega^+|)$:
 send half of a maximally entangled pair through $\mathcal E$. Now send
 that half through the unitary $U$ instead, and keep the environment
@@ -330,10 +329,10 @@ and once to a channel's Choi state.
 ## Purity of the system and the environment
 
 <InsightBlock>
-  The system's purity is not conserved. The purity of the joint system is,
-  and the environment's purity falls by exactly as much as the system's.
-  What the system loses has gone into its entanglement with the
-  environment.
+  The system's purity is not conserved. The purity of the joint system is.
+  If the system starts pure, the system and environment purities stay equal,
+  so what one loses the other loses too. What the system loses has gone into
+  its entanglement with the environment.
 </InsightBlock>
 
 "Decoherence is entanglement with an unmonitored environment" is usually
@@ -343,7 +342,18 @@ by discarding $E$. The environment keeps whatever the channel discards.
 
 With the dilation built above we can watch it happen. Start the system in
 $|+\rangle$, sweep $\gamma$ from $0$ to $1$ and compute three purities from
-the same joint state:
+the same joint state.
+
+<PredictBeforeReveal
+  question="The qubit starts in $|+\rangle$. At $\gamma=1$ it has decayed completely. What is its purity $\mathrm{Tr}(\rho^2)$ then?"
+  options={[
+    { label: "1/2, as mixed as a qubit can be", value: "half" },
+    { label: "1, a pure state", value: "one" },
+    { label: "0, nothing is left", value: "zero" },
+  ]}
+  correctValue="one"
+  explanation="It is 1. Every input ends in $|0\rangle$, a pure state. The curves below show the dip on the way there."
+/>
 
 <ParametricCurve
   frames={purityFrames}
@@ -417,10 +427,10 @@ $$
 U = \begin{pmatrix}1&0&0&0\\0&0.836660&0.547723&0\\0&-0.547723&0.836660&0\\0&0&0&1\end{pmatrix}
 $$
 
-Reading off $U$'s blocks connecting environment-input-$0$ to
-environment-output-$0$ and environment-output-$1$ (rows/columns
-$(0,2)$ for output-$0$, $(1,3)$ for output-$1$, restricted to input
-columns $0,2$) recovers
+Count rows and columns of $U$ from 0 and keep columns 0 and 2 (the
+environment starts in $|0\rangle_E$). Rows 0 and 2 (it ends in
+$|0\rangle_E$) give $K_0$; rows 1 and 3 (it ends in $|1\rangle_E$) give
+$K_1$:
 
 $$
 \begin{aligned}
@@ -443,8 +453,8 @@ $$
 \end{aligned}
 $$
 
-This is the general theorem at work, and it is the output Quantum
-Channels: Kraus and Choi got for this channel and state.
+This is the general theorem at work, and it is the output found for
+this channel and state in the lesson Quantum Channels: Kraus and Choi.
 
 For non-uniqueness, mix the Kraus operators with the Hadamard-like
 environment rotation $W=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$:
@@ -457,20 +467,7 @@ K_1' &= \frac1{\sqrt2}\begin{pmatrix}1&-0.547723\\0&0.836660\end{pmatrix}
 \end{aligned}
 $$
 
-These are visibly *different* matrices from $K_0,K_1$.
-
-<PredictBeforeReveal
-  question="$K_0'$ and $K_1'$ above are built from a Hadamard-style mix of the original $K_0$ and $K_1$, and they are visibly different matrices. Does swapping this rotated pair into the Kraus sum change the physical channel, i.e. the output state $\Sigma  K_i'$ $\rho$ $K_i'^{\dagger}$?"
-  options={[
-    { label: "No, it is the same channel", value: "no" },
-    { label: "Yes, it is a different channel", value: "yes" },
-    { label: "Only when the input $\\rho$ is mixed", value: "depends" },
-  ]}
-  correctValue="no"
-  explanation="The two Kraus sets produce identical output, as the numbers just below show. Trₑ is basis-independent: rotating the orthonormal basis used to label the environment's outcomes can't change what's left after tracing it out. It is the same physical unitary U and the same physical environment, just relabeled."
-/>
-
-Yet
+These are visibly *different* matrices from $K_0,K_1$. Yet
 $K_0'\rho K_0'^\dagger+K_1'\rho K_1'^\dagger$ reproduces the identical
 $\begin{pmatrix}0.65&0.418330\\0.418330&0.35\end{pmatrix}$, the same
 physical channel, read out through a rotated environment basis.
@@ -483,7 +480,7 @@ theorem uses a pure, uncorrelated reference state $|0\rangle_E$. Purity is
 a convenient normal form: if the true environment starts mixed but
 uncorrelated, $\text{Tr}_E[U(\rho\otimes\sigma_E)U^\dagger]$ is still a
 CPTP channel, and purifying $\sigma_E$ against a *further*, larger system
-(Schmidt Decomposition and Purification's own construction) puts it back
+(the construction in the lesson Schmidt Decomposition and Purification) puts it back
 in the theorem's form. Initial correlation is what breaks the picture: the
 system's evolution then need not be given by any channel acting on
 $\rho_S$ alone.

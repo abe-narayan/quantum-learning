@@ -11,6 +11,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "The Position and Momentum Operators",
+  searchTitle: "Momentum Operator: Why p = −iħ d/dx",
   description:
     "Why momentum is a derivative in position space, and the commutator that follows.",
   course: "wave-mechanics",
@@ -48,9 +49,11 @@ from the commutator with no further physics.
 
 ## Momentum and the plane wave
 
-A free particle with definite momentum $p$ is described (from ordinary
-wave physics, de Broglie's relation $p=\hbar k$) by a plane wave $e^{ikx}
-= e^{ipx/\hbar}$. Whatever operator represents momentum, it had better
+A free particle with definite momentum $p$ is described by a plane wave
+$e^{ikx} = e^{ipx/\hbar}$. This comes from ordinary wave physics and de
+Broglie's relation $p=\hbar k$, where $k=2\pi/\lambda$ is the wavenumber for
+wavelength $\lambda$, $\hbar=h/2\pi$, and $h$ is Planck's constant.
+Whatever operator represents momentum, it had better
 have this plane wave as an eigenfunction with <Term id="eigenvalue-eigenvector">eigenvalue</Term> $p$. That
 requirement fixes the operator completely.
 

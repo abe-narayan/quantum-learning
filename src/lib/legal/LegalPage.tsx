@@ -32,20 +32,22 @@ export function LegalPage({ title, lede, sections }: { title: string; lede: stri
   );
 }
 
-/** How to reach the person behind the site: GitHub issues, and email once the owner sets one. */
+/** How to reach the person behind the site: email once the owner sets one, and GitHub issues. Email
+ *  comes first, so that a private question is not sent to a public page. */
 export function Contact() {
   const email = contactEmail();
   return (
     <>
-      <p>
-        <a href={ISSUES_URL}>Open an issue on GitHub</a>. Issues are public and need a free GitHub account, so don’t put
-        anything personal in one.
-      </p>
       {email ? (
         <p>
-          Or write to <a href={`mailto:${email}`}>{email}</a>.
+          Write to <a href={`mailto:${email}`}>{email}</a>.
         </p>
       ) : null}
+      <p>
+        {email ? "You can also " : ""}
+        <a href={ISSUES_URL}>{email ? "open" : "Open"} an issue on GitHub</a>. Issues are public and need a free GitHub
+        account, so don’t put anything personal in one.
+      </p>
     </>
   );
 }

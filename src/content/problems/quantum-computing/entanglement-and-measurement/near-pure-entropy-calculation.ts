@@ -44,6 +44,11 @@ export const nearPureEntropyCalculation: NumericProblem = {
         tolerance: 0.01,
         feedback: "That is the entropy of diag(0.6, 0.4). The off-diagonal entries matter: the matrix must be diagonalized first, and this $\\rho$'s eigenvalues are near 0.99 and 0.01, not 0.6 and 0.4.",
       },
+      {
+        value: value * Math.LN2,
+        tolerance: 0.005,
+        feedback: "That is the same entropy in nats, from using the natural log. Bits need log base 2, so divide by $\\ln 2$.",
+      },
     ],
   },
   hints: [

@@ -16,7 +16,7 @@ import {
   buildLessonSchema,
   pillarUrl,
 } from "@/lib/structuredData";
-import { clampDescription, pageOpenGraph } from "@/lib/pageMetadata";
+import { clampDescription, pageOpenGraph, titleTag } from "@/lib/pageMetadata";
 import { OG_SIZE } from "@/lib/og/card";
 import { lessonCardAlt, lessonCardPath } from "@/lib/og/lessonCard";
 
@@ -38,17 +38,17 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
   const meta = getLessonMeta(slug.join("/"));
   if (!meta) return {};
 
-  const { title } = meta;
+  const title = meta.searchTitle ?? meta.title;
   const description = clampDescription(plainMath(meta.description));
   const url = `${BASE_URL}/lessons/${slug.join("/")}`;
   const fullTitle = `${title} · StudyQuantum`;
   // The lesson's own 1200x630 card, drawn by src/app/og/lessons/[...slug]/route.tsx.
   const images = [
-    { url: lessonCardPath(meta.slug), width: OG_SIZE.width, height: OG_SIZE.height, alt: lessonCardAlt(title) },
+    { url: lessonCardPath(meta.slug), width: OG_SIZE.width, height: OG_SIZE.height, alt: lessonCardAlt(meta.title) },
   ];
 
   return {
-    title,
+    title: titleTag(title),
     description,
     alternates: { canonical: url },
     // `pageOpenGraph`, not an object literal: this route's own `openGraph`
@@ -82,7 +82,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
     description: lesson.lessonMeta.description,
     difficulty: lesson.lessonMeta.difficulty,
     courseTitle: course?.title ?? lesson.lessonMeta.course,
-    courseUrl: pillar ? pillarUrl(pillar.slug) : undefined,
+    courseUrl: course ? `${BASE_URL}/courses/${course.slug}` : undefined,
   });
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Learn", url: `${BASE_URL}/learn` },

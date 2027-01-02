@@ -21,7 +21,7 @@ export const unitaryAsSpecialKrausCase: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["K_0 = U", "K0 = U", "K₀ = U", "single operator", "one kraus", "only one kraus operator", "single kraus"],
+        phrases: ["K_0 = U", "K0 = U", "K₀ = U", "single operator", "one kraus", "only one kraus operator", "single kraus", "K=U", "one term", "just one", "single term", "single k", "only one k", "one operator"],
         missingFeedback:
           "Say how many Kraus operators the special case uses, and what you set that operator to.",
       },
@@ -29,7 +29,7 @@ export const unitaryAsSpecialKrausCase: ConceptualProblem = {
       // group and the problem graded on the first group alone. The phrases below
       // require the trace-preservation reduction the question actually asks for.
       {
-        phrases: ["U†U=I", "U†U = I", "U dagger U = I", "unitarity", "trace preservation", "trace-preservation", "trace preserving", "definition of unitary", "defining property of U", "automatically satisfies", "automatically satisfied"],
+        phrases: ["U†U=I", "U†U = I", "U dagger U = I", "unitarity", "trace preservation", "trace-preservation", "trace preserving", "definition of unitary", "defining property of U", "automatically satisfies", "automatically satisfied", "U†U=1", "U dagger U = 1", "K†K=I", "K†K=1", "U is unitary", "K is unitary", "trace is preserved", "preserves trace", "preserves the trace", "normalization condition", "normalisation condition", "definition of a unitary"],
         missingFeedback:
           "The condition every Kraus channel has to satisfy also needs checking: say what it turns into with one operator and why it costs nothing.",
       },
@@ -55,7 +55,7 @@ export const unitaryAsSpecialKrausCase: ConceptualProblem = {
     finalAnswer: "Setting $K_0 = U$ reduces the Kraus sum to $U\\rho U^{\\dagger}$ and the trace-preservation condition to $U^{\\dagger} U = I$, which is U's own unitarity. Unitary evolution is the one-operator special case.",
   },
   explanation: {
-    correctIdea: "This makes precise the lesson's claim that Kraus channels 'generalize, not replace' unitary evolution: every unitary evolution is a trivial Kraus channel.",
+    correctIdea: "With a single Kraus operator $K_0 = U$ the channel is $U\\rho U^{\\dagger}$, and trace preservation becomes $U^{\\dagger} U = I$, which unitarity already gives.",
     whyCorrect: "With one Kraus operator the sum has a single term and the completeness condition has a single factor, so both reduce to statements about U alone. Nothing is added or lost: the general formalism collapses exactly onto the special case.",
     whyWrong: ["Claiming unitary evolution and Kraus evolution are unrelated frameworks misses that the former is a special case of the latter, not a separate rule."],
   },

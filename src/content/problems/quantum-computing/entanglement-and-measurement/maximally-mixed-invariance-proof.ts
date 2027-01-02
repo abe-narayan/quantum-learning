@@ -26,7 +26,7 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
       // the prompt cannot supply (it writes I/2, never 1/2), so writing the
       // scalar in front of the matrices is what matches.
       {
-        phrases: ["1/2 out", "half out", "pull out", "pulls out", "pulled out", "pull it out", "pull the scalar", "just a number", "just a scalar", "only a scalar", "move the 1/2", "factor the 1/2 out", "take the half outside", "comes out front", "out in front", "commutes with the matrices", "scalars commute", "scalar commutes", "1/2 u", "1/2 uu", "1/2 (u", "(1/2)u"],
+        phrases: ["1/2 out", "half out", "pull out", "pulls out", "pulled out", "pull it out", "pull the scalar", "just a number", "just a scalar", "only a scalar", "move the 1/2", "factor the 1/2 out", "take the half outside", "comes out front", "out in front", "commutes with the matrices", "scalars commute", "scalar commutes", "1/2 u", "1/2 uu", "1/2 (u", "(1/2)u", "factor out", "to the front", "1/2 outside", "half outside", "constant comes out", "half is a constant", "scalars can be moved", "scalar comes out"],
         missingFeedback:
           "Not found: what to do with the plain number inside the matrix product. Say what you are allowed to do with such a number, and do that first.",
       },
@@ -39,7 +39,7 @@ export const maximallyMixedInvarianceProof: ConceptualProblem = {
       // all. A student who writes UU^dagger has written the step; the question
       // never did.
       {
-        phrases: ["defining property", "by definition of a unitary", "definition of unitarity", "what U satisfies by definition", "collapses to the identity", "collapses to I", "leaves the identity", "leaves behind the identity", "becomes the identity", "reduces to the identity", "is the identity", "gives the identity", "u u dagger", "uu dagger", "u dagger u", "unitarity", "unitary condition", "conjugate transpose", "adjoint", "inverse of u"],
+        phrases: ["defining property", "by definition of a unitary", "definition of unitarity", "what U satisfies by definition", "collapses to the identity", "collapses to I", "leaves the identity", "leaves behind the identity", "becomes the identity", "reduces to the identity", "is the identity", "gives the identity", "u u dagger", "uu dagger", "u dagger u", "unitarity", "unitary condition", "conjugate transpose", "adjoint", "inverse of u", "u udag", "udag is identity", "u is unitary", "u times u dagger"],
         missingFeedback:
           "The number is dealt with, but the argument stops there. Two matrices now sit next to each other; write down the equation they satisfy for every U, not just for H, and substitute it.",
       },

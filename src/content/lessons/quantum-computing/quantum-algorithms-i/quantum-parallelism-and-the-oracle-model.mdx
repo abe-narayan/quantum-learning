@@ -137,10 +137,10 @@ spreads equally over $2^n$ branches, each with probability exactly $1/2^n$.
 Adding a qubit doubles the number of branches and halves each one's share of
 the probability, so the total stays $1$.
 
-At heart, Deutsch-Jozsa, phase estimation and Grover's algorithm are each a
+At heart, Deutsch-Jozsa, Simon's algorithm and Grover's algorithm are each a
 specific way to make the *<Term id="phase-interference">interference</Term>* between these $2^n$ branches
-pile the measurement probability onto an answer that reveals a **global**
-property of $f$ (constant vs. balanced; a period; a marked item). A single
+pile the measurement probability onto answers that reveal a **global**
+property of $f$ (constant vs. balanced; a hidden string; a marked item). A single
 classical query can't settle a property like that, and measuring the
 superposition straight away wouldn't either. That takes interference,
 constructive and destructive, after the superposition has been built.

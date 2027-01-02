@@ -4,6 +4,7 @@ import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { RydbergBlockadeDiagram, TweezerRearrangement } from "@/components/visualizations/lazy";
 import { LabeledEquation } from "@/lib/math/LabeledEquation";
 import { AnnotatedFigure } from "@/components/narrative/AnnotatedFigure";
+import { TweezerFocus } from "@/components/visualizations/TweezerFocus";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-hardware/physical-qubit-platforms/neutral-atoms"
@@ -11,8 +12,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Neutral Atoms",
+  searchTitle: "Neutral-Atom Qubits and Optical Tweezers",
   description:
-    "Uncharged atoms held in place by focused laser light, in arrays you can rearrange.",
+    "Neutral-atom qubits are uncharged atoms held by focused laser light in arrays you can rearrange. Two-qubit gates use the Rydberg blockade.",
   course: "physical-qubit-platforms",
   module: "neutral-atoms",
   order: 1,
@@ -74,6 +76,8 @@ at the beam's focus. Because each tweezer is just a separately-steerable
 focused laser spot, an experiment can create many independent traps
 arranged in essentially any 2D (or even 3D) pattern, a qualitatively
 different scaling path from a trapped-ion chain's fixed linear geometry.
+
+<TweezerFocus />
 
 ### Reconfigurable arrays
 

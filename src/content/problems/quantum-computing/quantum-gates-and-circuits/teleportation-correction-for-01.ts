@@ -15,7 +15,7 @@ export const teleportationCorrectionFor01: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "The lesson works through the branch where Alice's two measurement outcomes are $(1,1)$, requiring Bob to apply $X$ then $Z$. Suppose instead Alice's outcomes come out $(m_0,m_1)=(0,1)$. According to the correction table, what should Bob apply?",
+      "The lesson works through the branch where Alice's two measurement outcomes are $(1,1)$, requiring Bob to apply $X$ then $Z$. Suppose instead Alice's outcomes come out $(m_0,m_1)=(0,1)$, where $m_0$ is read from the message qubit and $m_1$ from her half of the Bell pair. According to the correction table, what should Bob apply?",
     options: [
       { id: "a", text: "Nothing; his qubit is already $|\\psi\\rangle$." },
       { id: "b", text: "Apply $X$ only." },
@@ -36,7 +36,7 @@ export const teleportationCorrectionFor01: MultipleChoiceProblem = {
   },
   hints: [
     { text: "Bob's correction is built from two independent pieces, one controlled by each of Alice's outcome bits." },
-    { text: "Compare the $(1,1)$ branch the lesson works through against the $(0,0)$ branch, which needs nothing, to see which bit switches on which gate." },
+    { text: "$m_1$ is Alice's reading of her half of the Bell pair. When it is 1, Bob's two amplitudes come out swapped. When $m_0$ is 1, one of them has its sign flipped." },
     { text: "For $(0,1)$ only one of the two bits is set, so only one of the two corrections applies." },
   ],
   solution: {

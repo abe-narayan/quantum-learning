@@ -12,8 +12,9 @@ export const zOne = IDENTITY.tensor(PAULI_Z);
 
 export const lessonMeta = {
   title: "Degeneracy in Practice: A Worked System",
+  searchTitle: "Degenerate Measurement: A Bell State Example",
   description:
-    "This course's ideas applied to a Bell state, with two-qubit observables that resolve a degeneracy.",
+    "What measuring one qubit of a Bell state says about the other, worked out with projectors and a pair of commuting observables.",
   course: "operators-observables-measurement",
   module: "degeneracy-in-practice",
   order: 1,
@@ -144,7 +145,7 @@ belonged to the outcome that did not occur. Dividing through by that norm
 
 <InteractiveSection
   title="Measure qubit 0, then read qubit 1"
-  description="Press Measure qubit 0 and then Measure qubit 1. Repeat a dozen times, choosing Bell pair again before each run, and keep a tally of both readings. Each value of $Z_0$ should turn up with probability one half; watch what $Z_1$ does with each.">
+  description="Press Measure qubit 0 and then Measure qubit 1. Repeat a dozen times, choosing Bell pair again before each run, and keep a tally of both readings. Each value of $Z_0$ should turn up with probability one half; watch what $Z_1$ does with each. The figure writes a $Z$ reading of $+1$ as 0 and of $-1$ as 1.">
   <LazyTwoQubitExplorer start="bell" />
 </InteractiveSection>
 

@@ -35,7 +35,7 @@ export const observableOperatorType: MultipleChoiceProblem = {
   hints: [
     { text: "Postulate 2 says the possible outcomes of a measurement are the operator's eigenvalues." },
     { text: "A measured quantity is a real number, so the constraint has to be one that rules out complex eigenvalues." },
-    { text: "Hermitian operators are guaranteed real eigenvalues, and the postulate picks that class." },
+    { text: "Test each option: which class can never give a complex eigenvalue, and always has a full set of orthogonal eigenstates?" },
   ],
   solution: {
     steps: [

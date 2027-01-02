@@ -16,7 +16,7 @@ export const notEveryGateNeedsThreeRotations: MultipleChoiceProblem = {
     type: "multiple-choice",
     prompt: "How many native rotations does the Z gate need?",
     options: [
-      { id: "a", text: "One: Z is $R_{z}(\\pi)$" },
+      { id: "a", text: "One: Z is $R_{z}(\\pi)$ up to a global phase" },
       { id: "b", text: "Two, as H needs, since Z also has to move the axis before rotating about it" },
       { id: "c", text: "Three, the general Euler upper bound, which every single-qubit gate has to pay" },
       { id: "d", text: "Zero: Z only relabels basis states, so a compiler absorbs it into later gates for free" },
@@ -28,7 +28,7 @@ export const notEveryGateNeedsThreeRotations: MultipleChoiceProblem = {
     optionFeedback: {
       b: "H does need two, because its axis is halfway between Z and X and no single Rz or Ry reaches it. Z's axis is already the rotation axis of Rz, so no repositioning is needed.",
       c: "Three is the upper bound for an arbitrary unitary, not a toll every gate pays. A gate whose axis is already native costs less.",
-      d: "A compiler can often commute a Z through later gates, but that is an optimization, not a decomposition. Asked to emit Z by itself, it emits one $R_{z}(\\pi)$.",
+      d: "Z does not relabel basis states (X does); it flips the sign of the $|1\\rangle$ amplitude. A compiler can often commute a Z through later gates, but that is an optimization, not a decomposition. Asked to emit Z by itself, it emits one $R_{z}(\\pi)$. On many devices that $R_{z}$ costs no pulse, because it is done by shifting the phase of later pulses.",
     },
     defaultIncorrectFeedback: "Count the native rotations needed, and check whether Z's rotation axis is already one of the native axes.",
   },
@@ -39,7 +39,7 @@ export const notEveryGateNeedsThreeRotations: MultipleChoiceProblem = {
   ],
   solution: {
     steps: [{ description: "$Z$ rotates about the $z$-axis by $\\pi$, and Rz is the native $z$-axis rotation, so $Z = R_{z}(\\pi)$ up to global phase. One native rotation, no composition." }],
-    finalAnswer: "One: Z is $R_{z}(\\pi)$ on its own, since its rotation axis is already a native axis.",
+    finalAnswer: "One: Z is $R_{z}(\\pi)$ up to a global phase, since its rotation axis is already a native axis.",
   },
   explanation: {
     correctIdea: "The three-rotation Euler form is a worst case for an arbitrary unitary. A gate whose axis is already native, such as Z, S or T, costs a single rotation.",

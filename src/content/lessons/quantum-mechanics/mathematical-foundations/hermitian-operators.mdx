@@ -4,6 +4,7 @@ import { PAULI_Y, PAULI_Z, S_GATE } from "@/lib/quantum/gates";
 import { matrixToCells } from "@/components/visualizations/MatrixGrid";
 import { MatrixGridExplorer } from "@/components/visualizations/MatrixGridExplorer";
 import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { EigenvectorAngles } from "@/components/visualizations/EigenvectorAngles";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-mechanics/mathematical-foundations/hermitian-operators"
@@ -24,8 +25,9 @@ export const hermitianPresets = [
 
 export const lessonMeta = {
   title: "Hermitian Operators",
+  searchTitle: "Hermitian Operators: Real Eigenvalues Proved",
   description:
-    "Why observables are Hermitian operators: real eigenvalues and orthogonal eigenvectors, both proved.",
+    "A Hermitian matrix equals its conjugate transpose. Proof that eigenvalues are real and eigenvectors of different eigenvalues orthogonal.",
   course: "mathematical-foundations",
   module: "hermitian-operators",
   order: 1,
@@ -149,6 +151,8 @@ $$
 Equating the two: $\lambda_2\langle u|v\rangle = \lambda_1\langle
 u|v\rangle$, so $(\lambda_2-\lambda_1)\langle u|v\rangle=0$. Since
 $\lambda_1\ne\lambda_2$, $\langle u|v\rangle=0$: orthogonal.
+
+<EigenvectorAngles />
 
 (Eigenvectors that *share* an eigenvalue are not automatically orthogonal,
 but the Gram-Schmidt process from the Inner Products lesson, run inside that

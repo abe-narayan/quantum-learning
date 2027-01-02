@@ -14,7 +14,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Bell States and Entanglement",
   description:
-    "Making a Bell state with H and CNOT, and proving that it can't be split into two separate qubits.",
+    "A Bell state is a special entangled state of two qubits. Make one with H and CNOT, and prove it can't be split into a state for each.",
   course: "quantum-gates-and-circuits",
   module: "bell-states-and-entanglement",
   order: 1,
@@ -45,7 +45,7 @@ Two qubits start in $|00\rangle$. One $H$ gate and one CNOT later, each of them 
 
 ## What is different about a Bell state?
 
-[Controlled Gates and CNOT](/lessons/quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot) left one move for later: put CNOT's control qubit into
+The lesson [Controlled Gates and CNOT](/lessons/quantum-computing/quantum-gates-and-circuits/controlled-gates-and-cnot) left one move for later: put CNOT's control qubit into
 <Term id="superposition">superposition</Term> first. The $H$ gate does that, and the state that
 comes out is easy to write down and easy to mistake for something
 ordinary.
@@ -96,7 +96,7 @@ bars change. The gate you have just applied is marked in yellow <Sym name="gate"
 
 This is the <Term id="bell-states">Bell state</Term> $|\Phi^+\rangle$, one of four (the other three,
 $|\Psi^+\rangle,|\Phi^-\rangle,|\Psi^-\rangle$, come from the same
-recipe starting at $|01\rangle,|10\rangle,|11\rangle$ instead; you'll
+recipe started from the other three basis states; you'll
 derive one yourself in the practice questions).
 
 <LabeledEquation labels={[
@@ -184,7 +184,7 @@ only half the time in Z.
     { label: "Only if the coins are allowed to signal each other", value: "signal" },
   ]}
   correctValue="yes-more"
-  explanation="Yes, and this is the limit of what you have computed. Give each coin a shared slip of paper listing an answer for Z and an answer for X, with the two slips identical: that model agrees perfectly in both bases, with the right 50/50 marginals, and no signalling. So two bases can't rule it out. To defeat every such model, you check correlations across several intermediate measurement angles at once and compare them with a bound that any predetermined assignment must obey. That bound is Bell's inequality. That entangled pairs violate it is a theorem, and your calculation here is evidence for it rather than a proof of it."
+  explanation="Yes, and this is the limit of what you have computed. Give each coin a shared slip of paper listing an answer for Z and an answer for X, with the two slips identical: that model agrees perfectly in both bases, with the right 50/50 marginals, and no signalling. So two bases can't rule it out. To defeat every such model, you check correlations across several intermediate measurement angles at once and compare them with a bound that any predetermined assignment must obey. That bound is Bell's inequality. Quantum mechanics predicts that a Bell pair breaks it, and experiments find that it does. Your two-basis calculation is a first step towards that test. It is not evidence that the bound is broken, because the shared slips give the same results in both bases."
 />
 
 So measuring both qubits in the X basis gives the *same* perfectly

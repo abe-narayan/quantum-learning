@@ -18,7 +18,7 @@ export const capstoneLandscapeTimelinePredictionEvaluation: ConceptualProblem = 
   question: {
     type: "conceptual",
     prompt:
-      "An op-ed states: 'Experts broadly agree that quantum computers capable of breaking RSA-2048 encryption will exist within the next five years.' Explain why the Quantum Computing Landscape Today capstone's calibrated-uncertainty stance treats a confident timeline claim like this one with essentially the same skepticism it applies to an unverified quantum-advantage claim, and state specifically what you would need to know about the basis for this prediction before treating it as anything more than one disputed projection among many.",
+      "An op-ed states: 'Experts broadly agree that quantum computers capable of breaking RSA-2048 encryption will exist within the next five years.' Explain why the Quantum Computing Landscape Today capstone's calibrated-uncertainty stance treats a confident timeline claim like this one with essentially the same skepticism it applies to an unverified quantum-advantage claim, and state specifically what you would need to know about the basis for this prediction before treating it as anything more than one disputed projection among many. Say also what the record of earlier predicted dates in this field should do to your trust in a new one.",
     placeholder:
       "Is 'five years' a proven theorem, a conjecture with named evidence, or something else entirely? What kind of claim is a timeline prediction? What would it have to be resting on (a resource estimate? an extrapolated trend? a company roadmap?) to carry real weight?",
   },
@@ -28,10 +28,20 @@ export const capstoneLandscapeTimelinePredictionEvaluation: ConceptualProblem = 
       {
         phrases: [
           "track record",
-          "historically",
-          "history of",
-          "past predictions",
-          "previous predictions",
+          "past predictions wrong",
+          "past predictions missed",
+          "past predictions have slipped",
+          "dates slip",
+          "keep slipping",
+          "dates were missed",
+          "dates came and went",
+          "missed deadlines",
+          "came and went",
+          "didnt come true",
+          "did not come true",
+          "too optimistic",
+          "predictions were optimistic",
+          "often been wrong",
           "repeatedly wrong",
           "been wrong",
           "wrong before",
@@ -43,15 +53,15 @@ export const capstoneLandscapeTimelinePredictionEvaluation: ConceptualProblem = 
           "missed before",
         ],
         missingFeedback:
-          "You have said what kind of claim a timeline is and what you would check. One piece is still missing: confident dates in this field have slipped before, even at short range, which is an empirical reason to discount the confident phrasing on top of the logical one.",
+          "One piece is missing: confident dates in this field have slipped before, even at short range, which is an empirical reason to discount the confident phrasing.",
       },
       {
-        phrases: ["roadmap", "engineering target", "not a theorem", "not proven", "aspirational goal", "internal target", "not evidence"],
+        phrases: ["roadmap", "engineering target", "not a theorem", "not proven", "not a proven", "aspirational goal", "internal target", "not evidence", "no evidence", "isnt proof", "is not proof", "forecast", "a guess", "an opinion", "just opinion", "projection", "unverified"],
         missingFeedback:
           "You have called the field's forecasting record into question. Now classify the claim itself: what kind of statement is a date, and what is it if it began life as one company's internal plan?",
       },
       {
-        phrases: ["resource estimate", "assumptions", "error rate assumptions", "qubit count needed", "what basis", "extrapolation", "magic state", "code distance"],
+        phrases: ["resource estimate", "assumptions", "error rate assumptions", "qubit count needed", "what basis", "extrapolation", "magic state", "code distance", "error rate", "qubit count", "qubit numbers", "how many qubits", "based on", "rests on", "rest on", "what data", "rate of improvement"],
         missingFeedback:
           "You have classified the claim. Now say what you would actually ask for before crediting it, in terms of the numbers such a forecast has to be built on.",
       },

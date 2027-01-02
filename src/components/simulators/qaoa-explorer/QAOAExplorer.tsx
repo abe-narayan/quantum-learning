@@ -103,8 +103,11 @@ export function QAOAExplorer() {
       tryThis="Drag the point on the map toward a higher contour and watch which bars grow."
       units={
         <>
-          {math("γ")} and {math("β")} are in radians. A contour joins angles with the same average number of edges cut.
-          Thick edges are cut. Each bar adds a bit string and its mirror image, and the strings start at vertex 0.
+          The circuit starts with every bit string equally likely, gives each a phase in proportion to the edges it cuts
+          (angle {math("γ")}), then mixes them (angle {math("β")}). Both angles are in radians. A contour joins angles with
+          the same average number of edges cut. Thick edges are cut. Each bar adds a bit string and its mirror image, and
+          the strings start at vertex 0.
+          {preset.id === "square" && " On the square, one layer reaches an average of 3 of the 4 edges at best."}
         </>
       }
     />

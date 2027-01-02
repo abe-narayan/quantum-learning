@@ -35,14 +35,14 @@ export const verifyX2Anticommutation: MultipleChoiceProblem = {
   hints: [
     { text: "X and Z anticommute only when acting on the same qubit." },
     { text: "$Z_0Z_1$ has Z's on qubits 0 and 1, and nothing on qubit 2." },
-    { text: "$Z_1Z_2$ does carry a $Z$ on qubit 2. Count how many qubits the two operators disagree on there." },
+    { text: "Go qubit by qubit and count the places where one operator has $X$ and the other $Z$. An odd count means the two anticommute; an even count means they commute." },
   ],
   solution: {
     steps: [{ description: "Only $Z_1Z_2$ contains a $Z$ on qubit 2, so only it anticommutes with $X_2$." }],
     finalAnswer: "$Z_1Z_2$ only.",
   },
   explanation: {
-    correctIdea: "This reproduces the decode table's qubit-2 entry, syndrome (0,1), from operator structure alone.",
+    correctIdea: "$X_2$ flips the $Z_1Z_2$ check and leaves $Z_0Z_1$ alone, which is the syndrome (0,1) that the decode table gives qubit 2.",
     whyCorrect: "$Z_1Z_2$ has a $Z$ on qubit 2, where the error's $X$ acts, and $X$ and $Z$ anticommute. $Z_0Z_1$ acts only on the other qubits, which means it commutes with $X_2$.",
     whyWrong: [
       { optionId: "b", text: "Names the stabilizer that has no operator on qubit 2 at all, so it commutes with $X_2$ trivially." },

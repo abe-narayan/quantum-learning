@@ -70,8 +70,9 @@ export const thresholdComparisonFrames = [
 
 export const lessonMeta = {
   title: "The Threshold Theorem",
+  searchTitle: "The Quantum Threshold Theorem",
   description:
-    "Below a constant physical error rate, more encoding makes logical errors as rare as you like, at polylogarithmic cost.",
+    "Below a certain error rate per gate, error correction can make a long quantum computation as reliable as you like. Shown by concatenation.",
   course: "fault-tolerance-frontiers",
   module: "the-threshold-theorem",
   order: 5,
@@ -170,10 +171,11 @@ built so that any *single* fault anywhere in the correction gadget
 or, at worst, produces a detectable, correctable error by
 construction, as the decoding lessons required. An
 *uncorrected* logical error therefore requires **at least two
-independent physical faults** landing inside the same correction cycle:
-one to introduce an error the code cannot distinguish from a different
-one, or one to slip past the first layer of protection while a second
-independently corrupts the recovery itself.
+independent physical faults** landing inside the same correction cycle.
+For example, two faults can leave bit flips on two qubits of one block,
+which the Steane code mistakes for a single flip on a third qubit.
+Correcting that third qubit then completes a logical error. Or one fault
+leaves an error and a second corrupts the recovery meant to remove it.
 
 If each physical gate fails independently with probability $p$, the
 probability that two specific faults both occur is $\sim p^2$; summing
@@ -429,15 +431,15 @@ $L \approx \log_2\!\big(\ln(1/(c\varepsilon))/\ln(1/0.5)\big)$, which evaluates 
 {REQUIRED_LEVELS} integer levels. Continuing the recursion confirms it:
 $p_5 \approx 2.33\times10^{-14}$ (not yet below target) and
 $p_6 \approx 5.42\times10^{-24}$ (comfortably below it). Six levels of the 7-qubit Steane code cost $7^6$ data qubits per logical qubit, which comes to
-{TOTAL_PHYSICAL_QUBITS_PER_LOGICAL_QUBIT.toLocaleString("en-US")} before any ancilla is counted. A surface code needs far fewer: by the capstone's scaling law, even at a physical error rate of $10^{-3}$, twenty times higher than here, distance $35$, or $2{,}449$ physical qubits, meets the same target, because its threshold is about a hundred times higher. The Steane figure is large, but it is a
+{TOTAL_PHYSICAL_QUBITS_PER_LOGICAL_QUBIT.toLocaleString("en-US")} before any ancilla is counted. A surface code needs far fewer: by the surface-code scaling law of Decoding Surface Codes, with $A=1$, even at a physical error rate of $10^{-3}$, twenty times higher than here, distance $35$, or $2{,}449$ physical qubits, meets the same target, because its threshold is about a hundred times higher. The Steane figure is large, but it is a
 **polylogarithmic** function of $1/\varepsilon$.
 
 Reaching $\varepsilon = 10^{-36}$ instead, i.e. *squaring* the accuracy
 demand, moves the same formula to
 {DEEPER_REQUIRED_LEVELS_CONTINUOUS.toFixed(2)} continuous levels, so
 {DEEPER_REQUIRED_LEVELS} levels: exactly **one**
-more level, not a couple. But one more level is one more full factor of
-the branching number, from
+more level, not a couple. But one more level is one more whole layer of
+encoding, from
 {TOTAL_PHYSICAL_QUBITS_PER_LOGICAL_QUBIT.toLocaleString("en-US")} to
 {DEEPER_TOTAL_PHYSICAL_QUBITS.toLocaleString("en-US")} data qubits
 per logical qubit, a factor of
@@ -476,7 +478,8 @@ decoder, and tend to land at far more hardware-friendly, roughly
 percent-level physical error rates. Neither number is "the" threshold:
 comparing threshold values across code families, proof techniques, and
 noise-model assumptions is subtle, and a different quoted
-number reflects different assumptions, not different underlying physics.
+number reflects different codes, noise models and methods, not a
+contradiction.
 The Error Correction course's
 [capstone](/lessons/quantum-computing/error-correction-and-fault-tolerance/capstone-fault-tolerant-thresholds-and-resource-overhead)
 quotes the surface code at physical error rates near $10^{-3}$, which is the
@@ -663,9 +666,8 @@ an equality.
    demand, saves exactly one level: $117{,}649$ data qubits become
    $16{,}807$, a factor of $7$. Read the other way, demanding a billion
    times more accuracy costs only one more level, a fixed factor in
-   hardware. A fault-tolerant machine's size is therefore set almost
-   entirely by how many logical qubits and gates the algorithm needs, and
-   almost not at all by how reliable each one has to be. That is the
+   hardware. A fault-tolerant machine's size therefore grows only
+   slowly with how reliable each logical qubit has to be. That is the
    practical content of "polylogarithmic overhead," and it is why resource
    estimates spend their pages on gate counts rather than on target error
    rates.

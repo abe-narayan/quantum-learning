@@ -15,7 +15,7 @@ export const practiceProblems = getProblemMetaForLesson(
 export const lessonMeta = {
   title: "Interference in Quantum Circuits",
   description:
-    "What one phase gate between two layers of Hadamards does to a superposition of four states.",
+    "Quantum interference is amplitudes adding or cancelling. See it on two qubits with Hadamard and Z gates, and how algorithms use it.",
   course: "quantum-gates-and-circuits",
   module: "interference-in-quantum-circuits",
   order: 1,
@@ -149,8 +149,8 @@ and they add to $0$.
 
 <HadamardPathSum />
 
-<InteractiveSection title="Four outcomes become one" description="The explorer opens on a partly entangled pair, so press Reset to start from $|00\rangle$. Then apply H to both qubits, Z to qubit 1 only, and H to both again, the sequence derived above, and read all four probabilities. Nothing in that sequence measures anything or entangles anything, so whatever the four probabilities have done, interference did it alone.">
-  <LazyTwoQubitExplorer />
+<InteractiveSection title="Four outcomes become one" description="The explorer opens on $|00\rangle$. Apply H to both qubits, Z to qubit 1 only, and H to both again, the sequence derived above, and read all four probabilities. Nothing in that sequence measures anything or entangles anything, so whatever the four probabilities have done, interference did it alone.">
+  <LazyTwoQubitExplorer start="zero" />
 </InteractiveSection>
 
 ### Interference on entangled states
@@ -319,7 +319,7 @@ amplitudes to stay *unmeasured* until they've had a chance to combine.
    *ends* the opportunity for interference, not what creates it, which is why
    measuring right after the $Z$ spoils the effect. And any answer that leans
    on "the qubit is secretly 0 and 1 at the same time and the circuit tries
-   both" is the parallel-universe story rejected above. A circuit that merely
+   both" is the "trying all answers at once" picture rejected above. A circuit that merely
    tried all four possibilities would leave them all at $\tfrac14$ forever, as
    they are in $|{+}{+}\rangle$, and this lesson's circuit ends somewhere
    else.

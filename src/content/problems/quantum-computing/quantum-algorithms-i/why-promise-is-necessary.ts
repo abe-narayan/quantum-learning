@@ -21,12 +21,12 @@ export const whyPromiseIsNecessary: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["between", "intermediate", "middle", "neither 0 nor", "neither zero nor", "not exactly", "-0.25", "−0.25", "0.0625", "partial interference", "incomplete cancellation", "neither extreme", "not 0 or 1", "not zero or one", "small but nonzero", "doesn't cancel completely", "does not cancel completely", "partial cancel"],
+        phrases: ["between", "intermediate", "middle", "neither 0 nor", "neither zero nor", "not exactly", "-0.25", "−0.25", "0.0625", "partial interference", "incomplete cancellation", "neither extreme", "not 0 or 1", "not zero or one", "small but nonzero", "doesn't cancel completely", "does not cancel completely", "partial cancel", "partly cancel", "only partly", "sometimes get", "sometimes see", "sometimes all zeros", "only get a probability", "only a probability", "something else", "could get 000", "can get all zeros"],
         missingFeedback:
           "Evaluate the amplitude formula for a function with, say, three zeros and five ones out of eight. Say where the number lands relative to the two values the promise guarantees.",
       },
       {
-        phrases: ["ambiguous", "inconclusive", "can't distinguish", "cannot distinguish", "can't tell", "cannot tell", "not certain", "uncertain", "no longer certain", "no longer deterministic", "not deterministic", "probabilistic", "unreliable", "wrong answer sometimes", "can't be sure", "cannot be sure", "no guarantee", "guarantee fails", "guarantee breaks", "misclassif", "no reliable", "not reliable"],
+        phrases: ["ambiguous", "inconclusive", "can't distinguish", "cannot distinguish", "can't tell", "cannot tell", "not certain", "uncertain", "no longer certain", "no longer deterministic", "not deterministic", "probabilistic", "unreliable", "wrong answer sometimes", "can't be sure", "cannot be sure", "no guarantee", "guarantee fails", "guarantee breaks", "misclassif", "no reliable", "not reliable", "cant tell", "cant distinguish", "cant be sure", "proves nothing", "tells you nothing", "random", "either way", "could be either", "can be wrong", "could be wrong", "fool", "mislead", "no longer determin"],
         missingFeedback:
           "Now say what a single measurement tells you when it lands there, and what happens to the algorithm's guarantee.",
       },

@@ -21,12 +21,13 @@ export const whyHalfIntegerLExcluded: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["e^{i pi} = -1", "e^{ipi}", "e^ipi", "eipi", "minus one", "equals -1", "equals minus 1", "is -1", "negative one", "minus 1 not 1", "not equal to 1", "does not equal 1", "doesn't equal 1", "is not 1", "isn't 1", "not 1 but", "minus 1", "negative sign", "minus sign", "opposite sign", "flips sign", "flips its sign", "flips the sign", "changes sign", "sign flip", "picks up a sign"],
+        phrases: ["e^{i pi} = -1", "e^{ipi}", "e^ipi", "eipi", "minus one", "equals -1", "equals minus 1", "is -1", "negative one", "minus 1 not 1", "not equal to 1", "does not equal 1", "doesn't equal 1", "is not 1", "isn't 1", "not 1 but", "minus 1", "negative sign", "minus sign", "opposite sign", "flips sign", "flips its sign", "flips the sign", "changes sign", "sign flip", "picks up a sign", "get -1", "=-", "negative of", "flips the function", "flips"],
+        anchors: { "=-": "A typed equals sign followed by a minus is the sign flip written in symbols." },
         missingFeedback:
           "Do the substitution and evaluate. Say what number the phase comes out to after a full turn when m is a half, and how that compares with what it has to be.",
       },
       {
-        phrases: ["multi-valued", "multivalued", "multi valued", "double-valued", "double valued", "two values", "two different values", "different value", "not single-valued", "not single valued", "fails single", "disagree", "inconsistent", "ill-defined", "not well-defined", "not well defined", "ambiguous", "not unique", "contradict", "does not return", "does not come back", "not return to", "two values at"],
+        phrases: ["multi-valued", "multivalued", "multi valued", "double-valued", "double valued", "two values", "two different values", "different value", "not single-valued", "not single valued", "fails single", "disagree", "inconsistent", "ill-defined", "not well-defined", "not well defined", "ambiguous", "not unique", "contradict", "does not return", "does not come back", "not return to", "two values at", "same point must", "must give the same", "not allowed"],
         missingFeedback:
           "The number is only half the argument. Now say what having that value after a full turn in $\\varphi$ does to the wavefunction at one and the same physical point.",
       },
@@ -41,7 +42,7 @@ export const whyHalfIntegerLExcluded: ConceptualProblem = {
   hints: [
     { text: "Single-valuedness requires that the azimuthal factor come back to itself after a full turn. Write that requirement as an equation in m." },
     { text: "Substitute $m = 1/2$. What does the exponent reduce to?" },
-    { text: "Evaluate that exponential with Euler's formula and compare the result with what the first rung's equation demands." },
+    { text: "Evaluate that exponential with Euler's formula and compare the result with the 1 that single-valuedness demands." },
   ],
   solution: {
     steps: [
@@ -52,8 +53,8 @@ export const whyHalfIntegerLExcluded: ConceptualProblem = {
     finalAnswer: "$e^{i\\pi}$ equals minus one, not 1, so $m = 1/2$ fails single-valuedness. The wavefunction would disagree with itself at the same physical point.",
   },
   explanation: {
-    correctIdea: "This is a concrete, checkable numerical failure, not just an abstract rule. Computing the specific number $e^{i\\pi}$ makes the exclusion explicit.",
-    whyCorrect: "This directly reproduces the lesson's general argument for this one specific, easily-checked case.",
+    correctIdea: "A full turn multiplies $e^{i\\varphi/2}$ by $e^{i\\pi}=-1$, so the function would have two different values at one point.",
+    whyCorrect: "A whole number $m$ gives $e^{2\\pi i m}=1$, and every half-integer $m$ gives $-1$, so only whole numbers survive for orbital motion.",
     whyWrong: ["Simply stating 'half-integers are excluded' without doing the $e^{i\\pi}=-1$ computation doesn't demonstrate the actual mechanism."],
   },
 };

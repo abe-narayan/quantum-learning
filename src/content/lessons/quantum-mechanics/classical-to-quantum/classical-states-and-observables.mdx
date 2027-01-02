@@ -16,8 +16,9 @@ export const phaseSpaceFrames = Array.from({ length: 21 }, (_, i) => ({ x: oscil
 
 export const lessonMeta = {
   title: "Classical States and Observables",
+  searchTitle: "Phase Space: States in Classical Mechanics",
   description:
-    "What a state and an observable mean in classical physics: phase space, determinism and ignorance.",
+    "In classical mechanics a particle's state is its position and momentum, a point in phase space. An observable is a function of them.",
   course: "classical-to-quantum",
   module: "classical-states-and-observables",
   order: 1,
@@ -61,7 +62,8 @@ reading off a value that was already sitting there.
 ### Phase space
 
 A classical particle moving in one dimension has a **state** completely
-specified by two real numbers: its position $x$ and its momentum $p$. The
+specified by two real numbers: its position $x$ and its momentum $p$ (for a
+particle, mass times velocity). The
 set of all possible $(x,p)$ pairs is called **phase space**. A system with
 more degrees of freedom (three-dimensional motion, multiple particles)
 just needs more coordinates. Phase space gets bigger, and a state is
@@ -144,11 +146,14 @@ probability, from the Greek for knowledge.
 For ordinary objects, the classical picture (definite states, observables
 as functions of them, probability as ignorance) is extraordinarily
 accurate, and it isn't wrong there. Where it does stop being accurate, a
-small correction won't fix it. As [From Classical to Quantum Probability](/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability) shows, some
-experimentally measured probabilities cannot be explained by a
-definite which-path fact, however unknown, that ignores the other slit.
-That rules out the simplest patch, a hidden definite path added to the
-classical picture (Bell-type results, later in the Quantum Computing
+small correction won't fix it. Send particles
+one at a time at a wall with two narrow slits, and record where they land on a
+screen behind it. The next lesson,
+[From Classical to Quantum Probability](/lessons/quantum-mechanics/classical-to-quantum/from-classical-to-quantum-probability),
+shows that the pattern they build up cannot be explained by supposing that each
+particle goes through one slit, unknown to you, and is unaffected by whether
+the other slit is open. That rules out the simplest patch, a hidden path that takes no notice
+of the other slit (Bell-type results, later in the Quantum Computing
 track, close off local hidden variables more generally). Fixing this takes
 a different kind of probability, and better bookkeeping for the classical
 kind won't do it.
@@ -184,8 +189,8 @@ involves no probability.
 <Callout type="mistake">
 **Treating classical probability and quantum probability as the same kind
 of thing, just applied to smaller objects.** Classical probability always
-traces back to not knowing the exact state. From Classical to Quantum Probability shows that quantum
-probability can't be explained as ignorance about a definite fact that is
+traces back to not knowing the exact state. The lesson From Classical to
+Quantum Probability shows that quantum probability can't be explained as ignorance about a definite fact that is
 independent of the experimental setup.
 </Callout>
 

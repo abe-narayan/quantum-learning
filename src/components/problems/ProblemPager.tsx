@@ -6,9 +6,20 @@ import { useListNext } from "@/lib/problems/useListNext";
 import { RenderedMathText } from "./RenderedMathText";
 import type { ProblemLink } from "./ProblemRail";
 
-/** Previous and next problem. A reader who came from the filtered list moves
+/** Previous and next problem. Where the next one is another lesson's, that
+ *  lesson is offered instead. A reader who came from the filtered list moves
  *  along that list. */
-export function ProblemPager({ slug, previous, next }: { slug: string; previous?: ProblemLink; next?: ProblemLink }) {
+export function ProblemPager({
+  slug,
+  previous,
+  next,
+  nextLesson,
+}: {
+  slug: string;
+  previous?: ProblemLink;
+  next?: ProblemLink;
+  nextLesson?: { slug: string; title: string };
+}) {
   const list = useListNext(slug);
   const listed = (item: ListItem): ProblemLink => ({
     slug: item.slug,
@@ -31,7 +42,9 @@ export function ProblemPager({ slug, previous, next }: { slug: string; previous?
     link("Previous", before),
     list && !list.next
       ? { href: list.listHref, label: "End of your list", title: [{ text: "Back to the list" }], name: undefined }
-      : link("Next", after),
+      : !list && nextLesson
+        ? { href: `/lessons/${nextLesson.slug}`, label: "Next lesson", title: [{ text: nextLesson.title }], name: undefined }
+        : link("Next", after),
   ];
 
   return (

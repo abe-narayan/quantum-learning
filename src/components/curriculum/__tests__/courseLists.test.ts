@@ -10,6 +10,7 @@ import { CourseRows } from "@/components/curriculum/CourseRow";
 import { courseRowData } from "@/components/curriculum/courseRowData";
 import { COURSES, getCourse, getCoursesByPillar } from "@/lib/content/curriculum";
 import { LESSON_METAS } from "@/lib/content/lessonMeta.generated";
+import { getProblemMetaForCourse } from "@/lib/problems/metaRegistry";
 
 /**
  * The three course and lesson lists, as served to a new reader: nothing is
@@ -28,11 +29,14 @@ describe("the lists link everything", () => {
     for (const lesson of LESSON_METAS) expect(html, lesson.slug).toContain(`href="/lessons/${lesson.slug}"`);
   });
 
-  it("a course page links its lessons, its prerequisites and every course that requires it", async () => {
+  it("a course page links its lessons, its problems, its prerequisites and every course that requires it", async () => {
     for (const course of COURSES) {
       const html = renderToStaticMarkup(await CoursePage({ params: Promise.resolve({ slug: course.slug }) }));
       for (const lesson of LESSON_METAS.filter((l) => l.course === course.slug)) {
         expect(html, `${course.slug} lesson`).toContain(`href="/lessons/${lesson.slug}"`);
+      }
+      for (const problem of getProblemMetaForCourse(course.slug)) {
+        expect(html, `${course.slug} problem`).toContain(`href="/problems/${problem.slug}"`);
       }
       const connected = [
         ...course.prerequisites,

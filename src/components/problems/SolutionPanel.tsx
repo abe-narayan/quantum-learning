@@ -65,7 +65,7 @@ export function SolutionPanel({
           </button>
         ) : (
           <span className="text-t1 text-ink-2">
-            {answeredEarlier ? "Opens after you answer again." : "Opens after your first answer."}
+            {answeredEarlier ? "Opens after you answer again." : "Opens after your first answer. A guess counts."}
           </span>
         )}
       </div>

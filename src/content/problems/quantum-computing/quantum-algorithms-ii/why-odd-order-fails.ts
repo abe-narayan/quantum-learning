@@ -21,12 +21,12 @@ export const whyOddOrderFails: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["not an integer", "r/2", "no integer", "fraction"],
+        phrases: ["not an integer", "no integer", "not a whole number", "not whole", "half integer", "fraction", "be a half", "is a half", "isnt an integer", "isnt a whole", "without an integer", "needs an even r", "need an even r"],
         missingFeedback:
           "Write down the quantity the reduction needs, a raised to half the order, and say what happens to that exponent when the order is odd.",
       },
       {
-        phrases: ["difference of squares", "identity requires", "can't apply"],
+        phrases: ["difference of squares", "identity requires", "can't apply", "nothing to factor", "two factors", "cant split", "cant factor", "no factors", "(x-1)(x+1)", "cant use the identity", "perfect square"],
         missingFeedback:
           "You have said what goes wrong with the exponent. Now name the specific algebraic identity the reduction is built on, and say what it has left to work with once that quantity is gone.",
       },

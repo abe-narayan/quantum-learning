@@ -4,6 +4,7 @@ import { LazyComplexAmplitudeExplorer } from "@/components/simulators/complex-am
 import { PredictBeforeReveal } from "@/components/mdx/PredictBeforeReveal";
 import { VectorDiagramExplorer } from "@/components/visualizations/lazy";
 import { LabeledEquation } from "@/lib/math/LabeledEquation";
+import { ComplexProduct } from "@/components/visualizations/ComplexProduct";
 
 export const signedNumber = (v) => {
   const r = Math.round(v * 100) / 100;
@@ -43,8 +44,9 @@ export const rootsOfUnityFrame = (n) => ({
 
 export const lessonMeta = {
   title: "Complex Numbers for Physics",
+  searchTitle: "Complex Numbers for Physics: Euler's Formula",
   description:
-    "Conjugates, modulus, polar form and Euler's formula, and why quantum mechanics needs them.",
+    "A complex number is a + bi, where i² = −1. Conjugates, modulus, polar form, and Euler's formula derived from power series.",
   course: "mathematical-foundations",
   module: "complex-numbers-for-physics",
   order: 1,
@@ -64,7 +66,11 @@ export const lessonMeta = {
   ],
 };
 
-<LessonHook />
+<LessonHook>
+  Multiply $2+i$ by $i$ and you get $-1+2i$, the same point turned a quarter
+  of the way round the origin. Quantum mechanics writes its amplitudes with
+  numbers like these, and this lesson builds them from the start.
+</LessonHook>
 
 ## Why real numbers are not enough
 
@@ -303,6 +309,8 @@ $$
 too: $z^* = re^{-i\theta}$, same modulus, negated phase (check:
 $\cos(-\theta)+i\sin(-\theta) = \cos\theta - i\sin\theta$, matching
 $a - bi$ directly).
+
+<ComplexProduct />
 
 ### De Moivre's theorem and roots of unity
 

@@ -10,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Complexity Classes: P, NP, and BQP",
+  searchTitle: "P, NP and BQP: Definitions and Relations",
   description:
-    "Where BQP sits among P, NP and PSPACE, and which of those relations are proven.",
+    "BQP is the class of decision problems a quantum computer solves efficiently with a small error. Where it sits among P, NP and PSPACE.",
   course: "quantum-complexity-theory",
   module: "complexity-classes-p-np-and-bqp",
   order: 1,
@@ -282,7 +283,9 @@ The theorem is unconditional, and it is still *not* a proof that
 $\mathsf{P}\neq\mathsf{BQP}$. Popular accounts often leave out the two
 facts that show why, and what even a proof would leave open.
 
-**Factoring is not known to be $\mathsf{NP}$-complete.** It sits in
+**Factoring is not known to be $\mathsf{NP}$-complete.** The class
+$\mathsf{coNP}$ holds the problems whose NO answers have short, checkable
+certificates. Factoring sits in
 $\mathsf{NP}\cap\mathsf{coNP}$ (both a short factor and a short
 certificate of *no* small factor are known to exist and be efficiently
 checkable), a class widely believed to be strictly easier than the

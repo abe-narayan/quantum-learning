@@ -8,8 +8,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Decoding Surface Codes",
+  searchTitle: "Surface Code Decoding with Matching (MWPM)",
   description:
-    "Matching flagged stabilizers in pairs to guess the error, worked by hand until it succeeds and until it fails.",
+    "A decoder picks a correction from the checks that flagged. Minimum-weight perfect matching by hand, with a case where it can fail.",
   course: "fault-tolerance-frontiers",
   module: "decoding-surface-codes",
   order: 2,
@@ -133,7 +134,7 @@ export const boundaryErrorSyndrome = syndromeFor(boundaryErrorQubits);
 The patch of Surface Codes in Depth has 13 data qubits on the edges of a
 grid and 12 stabilizers, 6 of each type, all weight 3 or 4: a Z-type
 stabilizer at every vertex and an X-type stabilizer on every face. Away
-from a boundary, a lone Pauli error on one qubit flips exactly **two**
+from a boundary, a lone $X$ or $Z$ error on one qubit flips exactly **two**
 stabilizers of the opposite type, the two it touches. That pair of flipped
 stabilizers is a **defect pair**, and it is all we need from that patch;
 the worked examples below use a smaller toy lattice with its own counts.
@@ -498,8 +499,9 @@ error plus the corrections: {boundaryErrorQubits.join(" and ")} inside
 the patch, plus one half-edge at each end. That is an unbroken chain of
 $X$ errors running from the left boundary to the right boundary.
 Check it against the $Z$ string on H00, H10 and H20, which runs from top
-to bottom: it shares an even number of qubits with every one of the eight
-face stabilizers but exactly one, H10, with this chain. A product of
+to bottom. That string shares an even number of qubits (0 or 2) with each
+of the eight face stabilizers, but exactly one qubit, H10, with this
+chain. A product of
 faces would have to share an even number, so the chain is **not** a
 product of them and no stabilizer relabeling can undo it. A boundary-to-boundary chain
 is a logical operator: the decoder has completed the error into a

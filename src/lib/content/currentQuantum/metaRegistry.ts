@@ -97,7 +97,7 @@ export const CURRENT_QUANTUM_META = [
   {
     slug: "northwestern-teleportation-over-internet-fiber-2024",
     date: "2024-12-20",
-    title: "A state teleported over a fiber carrying internet traffic",
+    title: "A state teleported over a fiber that also carried a 400\u00a0Gbps data signal",
     category: "quantum networking",
     relatedLessonSlug: "quantum-hardware/physical-qubit-platforms/photonic-qubits",
   },
@@ -146,7 +146,7 @@ export const CURRENT_QUANTUM_META = [
   {
     slug: "china-integrated-quantum-communication-network-2021",
     date: "2021-01-06",
-    title: "China joins fiber and satellite links into a 4,600 km key network",
+    title: "China joins fiber and satellite links into a 4,600 km quantum key network",
     category: "quantum networking",
     relatedLessonSlug: "quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
   },
@@ -265,7 +265,7 @@ export const CURRENT_QUANTUM_META = [
   {
     slug: "cat-qubit-rsa-2048-estimate-2026",
     date: "2026-10-27",
-    title: "RSA-2048 estimated at about 23,000 cat qubits",
+    title: "RSA-2048 estimated at 23,000 to 45,000 cat qubits",
     category: "cryptography",
     relatedLessonSlug: "quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding",
   },

@@ -47,7 +47,7 @@ export const oneStateDensityMatrixChoice: MultipleChoiceProblem = {
     finalAnswer: "$\\begin{pmatrix}0&0\\\\0&1\\end{pmatrix}$",
   },
   explanation: {
-    correctIdea: "The outer product of $|1\\rangle$ with itself places a 1 in the (1,1) position and 0 elsewhere.",
+    correctIdea: "The outer product of $|1\\rangle$ with itself puts a 1 in the bottom-right corner and 0 everywhere else.",
     whyCorrect: "Direct matrix multiplication of the column and row vectors gives exactly this matrix.",
     whyWrong: [
       { optionId: "b", text: "The density matrix of $|0\\rangle$, with the 1 in the wrong corner." },

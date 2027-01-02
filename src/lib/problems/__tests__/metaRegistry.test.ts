@@ -8,7 +8,7 @@ import {
   getProblemMetaForCourse,
 } from "../metaRegistry";
 import { getProblemsForLesson } from "../registry";
-import { compareProblemDifficulty } from "../types";
+import { compareInLesson } from "../types";
 
 /**
  * THE drift guard for the meta-only registry.
@@ -58,7 +58,7 @@ describe("metaRegistry lookups", () => {
       expect(getProblemMetaForLesson(lesson)).toEqual(
         PROBLEMS.filter((p) => p.meta.lesson === lesson)
           .map((p) => p.meta)
-          .sort((a, b) => compareProblemDifficulty(a.difficulty, b.difficulty))
+          .sort(compareInLesson)
       );
     }
   });

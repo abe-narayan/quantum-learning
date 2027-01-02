@@ -9,8 +9,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "The Harmonic Oscillator in Position Space",
+  searchTitle: "Quantum Harmonic Oscillator Wavefunctions",
   description:
-    "The oscillator's energies again, this time from its wavefunctions.",
+    "Harmonic oscillator wavefunctions are Hermite polynomials times a Gaussian. The first two are shown to solve the Schrödinger equation.",
   course: "wave-mechanics",
   module: "the-harmonic-oscillator-in-position-space",
   order: 1,
@@ -29,13 +30,14 @@ export const lessonMeta = {
 <LessonHook>
 Near the bottom of a typical smooth dip, a potential looks like a parabola. A
 quantum particle sitting there can't have zero energy. The lowest value it can
-have is $\hbar\omega/2$, which The Quantum Harmonic Oscillator found with
-ladder operators and no potential drawn at all.
+have is $\hbar\omega/2$. In the lesson The Quantum Harmonic Oscillator we found
+that value with ladder operators and no potential drawn at all.
 </LessonHook>
 
 ## Solving the oscillator in position space
 
-The Quantum Harmonic Oscillator left one thing open: "the connection between
+The lesson [The Quantum Harmonic Oscillator](/lessons/quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator)
+left one thing open: "the connection between
 this $H$ and the physical potential $\tfrac12m\omega^2x^2$ is made precise once
 continuous position is developed." Now we can derive the *same* energy spectrum
 a second time, by substituting directly into the position-space Schrödinger
@@ -107,17 +109,6 @@ $E_0=\hbar\omega/2$. This matches the ladder-operator result's ground
 state energy, now confirmed by direct calculus, with no reference to
 $a,a^\dagger$ anywhere in this derivation.
 
-<PredictBeforeReveal
-  question="The infinite well's levels spread apart as $n$ grows $(E_n\propto  n^2)$. The oscillator's ground state sits at $E_0 = \hbar\omega/2$. Higher up, what happens to the gaps between adjacent oscillator levels?"
-  options={[
-    { label: "They widen as $n$ grows", value: "widen" },
-    { label: "They all stay the same size", value: "even" },
-    { label: "They shrink as $n$ grows", value: "shrink" },
-  ]}
-  correctValue="even"
-  explanation="The full spectrum is $E_n = \hbar\omega(n +\tfrac12)$, so every gap is $\hbar\omega$ regardless of $n$: a perfectly even ladder, which is what makes the ladder-operator picture work at all ($a^{\dagger}$ adds one fixed quantum $\hbar\omega$ wherever you start). Physically, the parabola widens as energy grows, so higher states get more room to fit their extra oscillations; a hard-walled box never widens, which is why its levels race apart as $n^2$ instead."
-/>
-
 ### The first excited state
 
 The same check works one level higher. The first excited state is the
@@ -161,8 +152,12 @@ Here are the first four, next to the levels of [the infinite square well](/lesso
 
 <OscillatorAndWell />
 
-Every oscillator level sits $\hbar\omega$ above the last, while the well's gaps
-keep widening.
+Every gap is $\hbar\omega$ regardless of $n$, which is what makes the
+ladder-operator picture work: $a^\dagger$ adds one fixed quantum
+$\hbar\omega$ wherever you start. Physically, the parabola widens as energy
+grows, so higher states get more room to fit their extra oscillations. A
+hard-walled box never widens, which is why its levels race apart as $n^2$
+instead.
 
 ## Turning points and the classically forbidden region
 
@@ -172,6 +167,17 @@ potential rises steeply away from $x=0$, so each wavefunction decays
 smoothly into that classically forbidden region, visibly different from
 the infinite well's abrupt, hard cutoff to zero.
 
+<PredictBeforeReveal
+  question="A classical particle with energy $\hbar\omega/2$ never goes past the two points where $V(x)=\hbar\omega/2$. If you measure the position of a quantum particle in the ground state, can you find it beyond them?"
+  options={[
+    { label: "No, never", value: "never" },
+    { label: "Yes, about one time in six", value: "sixth" },
+    { label: "Yes, about half the time", value: "half" },
+  ]}
+  correctValue="sixth"
+  explanation="Yes. The turning points are at $x=\pm\sqrt{\hbar/m\omega}$ and the density is proportional to $e^{-m\omega x^2/\hbar}$, so the probability beyond them is $1-\mathrm{erf}(1)\approx0.16$."
+/>
+
 <InteractiveSection title="Compare with the infinite well" description="Look at the oscillator's ground state, then choose Infinite well and set Share of level m to 0%. The oscillator's Gaussian tails reach past the turning points, where a classical particle never goes, while the well's states stop at the walls. In each, check the Energy readout against its formula, then press Play: neither probability curve should move.">
   <LazyWavefunctionExplorer initialPresetId="harmonic-ground" />
 </InteractiveSection>
@@ -180,6 +186,70 @@ To see the nodes appear one by one, open the
 [Wavefunction simulator](/simulators/wavefunction-explorer), choose
 Oscillator, then Energy level, and raise Level $n$ from 0 to 3. Each new node
 sits between the turning points.
+
+## ⟨x²⟩ and Δx in every level
+
+**What is the expectation value $\langle x^2\rangle$ in the oscillator level $\psi_n$?**
+
+The ladder operators give it without an integral over Hermite polynomials. From
+here on $a$ is the lowering operator again, not the shorthand $m\omega/\hbar$
+used for $\psi_1$ above. In
+[Position and Momentum](/lessons/quantum-mechanics/classical-to-quantum/position-and-momentum)
+the position operator was written as
+
+$$
+\hat x=\sqrt{\frac{\hbar}{2m\omega}}\,(a+a^\dagger)
+$$
+
+and $\psi_n$ is the wavefunction of the state $|n\rangle$, on which
+$a|n\rangle=\sqrt{n}\,|n-1\rangle$ and
+$a^\dagger|n\rangle=\sqrt{n+1}\,|n+1\rangle$. Squaring the sum gives four terms,
+with the order of the operators kept:
+
+$$
+(a+a^\dagger)^2=aa+aa^\dagger+a^\dagger a+a^\dagger a^\dagger
+$$
+
+Acting on $|n\rangle$, $aa$ lowers the level by two, or gives zero for $n=0$ and
+$n=1$, and $a^\dagger a^\dagger$ raises it by two. Both results are orthogonal to $|n\rangle$, so these terms
+contribute nothing to the average. The two middle terms return to level $n$:
+
+$$
+\begin{aligned}
+\langle n|aa^\dagger|n\rangle &= n+1 \\
+\langle n|a^\dagger a|n\rangle &= n
+\end{aligned}
+$$
+
+Their sum is $2n+1$. Multiplied by $\hbar/(2m\omega)$, it gives
+
+$$
+\boxed{\langle x^2\rangle=\left(n+\tfrac12\right)\frac{\hbar}{m\omega}}
+$$
+
+A single $a$ or $a^\dagger$ also changes the level, so $\langle x\rangle=0$ and
+
+$$
+\Delta x=\sqrt{\left(n+\tfrac12\right)\frac{\hbar}{m\omega}}
+$$
+
+At $n=0$ this is $\sqrt{\hbar/(2m\omega)}$, the spread of the Gaussian ground
+state. The turning points of level $n$, where $\tfrac12m\omega^2x^2=E_n$, are at
+$x=\pm\sqrt{(2n+1)\hbar/(m\omega)}$, so in every level $\Delta x$ is the
+distance from the center to a turning point divided by $\sqrt2$.
+
+The result also gives the average potential energy:
+
+$$
+\begin{aligned}
+\langle V\rangle &= \tfrac12m\omega^2\langle x^2\rangle \\
+&= \tfrac12\hbar\omega\left(n+\tfrac12\right)=\frac{E_n}{2}
+\end{aligned}
+$$
+
+In every level, half of the energy is potential on average, and the other half
+is kinetic.
+
 
 ## Worked example: the first three levels for ω = 2
 
@@ -226,7 +296,7 @@ differentiating the exponent.
    The two expressions are the same function, once $\sigma^2$ is
    substituted.
 
-   Probability Density and Normalization normalized
+   In the lesson Probability Density and Normalization we normalized
    $\psi(x) = A\,e^{-x^2/(2\sigma^2)}$ and found $A=(\pi\sigma^2)^{-1/4}$.
    Put $\sigma^2 = \hbar/(m\omega)$ into both halves of that.
 
@@ -258,8 +328,8 @@ differentiating the exponent.
    $\Delta x = \sqrt{\hbar/(2m\omega)}$ and
    $\Delta p = \sqrt{\hbar m\omega/2}$, whose product is $\hbar/2$. The
    oscillator's ground state is a minimum-uncertainty state. It is the same fact
-   Momentum Space and the Fourier Transform found for a Gaussian packet, here
-   as a property of a physical system.
+   we found for a Gaussian packet in Momentum Space and the Fourier Transform,
+   here as a property of a physical system.
 
    </details>
 
@@ -351,4 +421,4 @@ differentiating the exponent.
 - Excited states multiply the same Gaussian envelope by Hermite
   polynomials, reproducing $E_n=\hbar\omega(n+\tfrac12)$.
 - This confirms, by an independent method, the energy spectrum
-  that The Quantum Harmonic Oscillator derived algebraically from $[a,a^\dagger]=1$.
+  that was derived algebraically from $[a,a^\dagger]=1$ in The Quantum Harmonic Oscillator.

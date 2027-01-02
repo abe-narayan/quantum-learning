@@ -107,8 +107,9 @@ export const extraSuccessProbabilities = extraTestStates.map((entry) => {
 
 export const lessonMeta = {
   title: "Block Encodings and Linear Combinations of Unitaries",
+  searchTitle: "Block Encoding and LCU in Quantum Computing",
   description:
-    "How to put a matrix that isn't unitary inside a larger circuit that is.",
+    "A block encoding is a larger unitary with your matrix, scaled if needed, in one corner. How LCU builds one, worked by hand for (X+Z)/2.",
   course: "algorithmic-frontiers",
   module: "block-encodings-and-linear-combinations-of-unitaries",
   order: 1,
@@ -138,7 +139,7 @@ export const lessonMeta = {
 
 ## Why non-unitary matrices need a block encoding
 
-[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization) simulated $e^{-iHt}$ by chopping time into $n$ small steps and applying each local piece of $H$ in sequence, paying a quantified $O(1/n)$ price in accuracy for every noncommuting pair of terms. That construction only ever produces a *unitary*, a time-evolution operator, because $e^{-iHt}$ is always unitary for Hermitian $H$. A great many quantum algorithms want to apply something that *isn't* unitary: a projector, a non-Hermitian matrix, a Green's function, a covariance matrix, the inverse $H^{-1}$. None of these can be applied directly.
+The lesson [Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization) simulated $e^{-iHt}$ by chopping time into $n$ small steps and applying each local piece of $H$ in sequence, paying a quantified $O(1/n)$ price in accuracy for every noncommuting pair of terms. That construction only ever produces a *unitary*, a time-evolution operator, because $e^{-iHt}$ is always unitary for Hermitian $H$. A great many quantum algorithms want to apply something that *isn't* unitary: a projector, a non-Hermitian matrix, a Green's function, a covariance matrix, the inverse $H^{-1}$. None of these can be applied directly.
 
 The general answer is to embed an *arbitrary* matrix $A$ (not necessarily unitary, not necessarily Hermitian, not necessarily square in the fully general version) as a small corner of some bigger unitary $U$ that a quantum computer can run. Everything downstream (Hamiltonian simulation via quantum signal processing, quantum linear-systems solvers, amplitude-based algorithms, Gibbs-state preparation) is then algebra performed *on the block encoding itself*, and $A$ never has to be unitary.
 

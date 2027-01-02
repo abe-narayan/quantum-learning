@@ -222,8 +222,13 @@ const CLIENT_DATA_TOTAL_CEILING_KB = 131;
  * above.
  *
  * To 153 on 2026-12-29, measured at 152.2: the two small files named above.
+ *
+ * To 154 on 2027-01-02, measured at 153.7: answer grading, which reads more ways
+ * of writing a right answer (numeric.ts 0.9 and conceptual.ts 0.4 KB) and runs
+ * in the browser because the site has no grading server. No unused code was
+ * found to take out: what only tests call, a build already drops.
  */
-const CLIENT_CODE_WITH_LAZY_CEILING_KB = 153;
+const CLIENT_CODE_WITH_LAZY_CEILING_KB = 154;
 
 /**
  * The other thing this app ships to a browser, which none of the budgets above

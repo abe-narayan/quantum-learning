@@ -33,8 +33,9 @@ export const zThenX = applyTurn(afterZ.state, turnX, afterZ.turns);
 
 export const lessonMeta = {
   title: "Simultaneous Eigenstates and Compatible Observables",
+  searchTitle: "Commuting Operators and Shared Eigenstates",
   description:
-    "A proof that two Hermitian operators share a complete eigenbasis if and only if they commute.",
+    "In finite dimensions, two observables share a full set of eigenstates exactly when they commute. Why, and a test on Pauli X and Z.",
   course: "operators-observables-measurement",
   module: "simultaneous-eigenstates-and-compatible-observables",
   order: 1,
@@ -63,7 +64,7 @@ export const lessonMeta = {
 
 ## When are two observables compatible?
 
-From Classical to Quantum proved that commuting observables have no
+The course From Classical to Quantum proved that commuting observables have no
 uncertainty tradeoff: $[A,B]=0$ makes the general bound $\Delta A\,\Delta
 B\ge\tfrac12|\langle[A,B]\rangle|$ vacuous ($\ge 0$, always true). That
 ran in one direction only. Underneath it is a statement about shared
@@ -127,8 +128,8 @@ theorem applied one dimension down. That basis is automatically an
 eigenbasis for $A$, and by construction it's one for $B$ too. The
 computation above shows that $B$ maps each eigenspace of $A$ into itself,
 which is what makes the restriction well defined. The full proof isn't
-written out here; Complete Sets of Commuting Observables uses the result
-in a worked example.)
+written out here; the lesson Complete Sets of Commuting Observables uses the
+result in a worked example.)
 
 ## Why the theorem needs discrete spectra
 
@@ -191,8 +192,10 @@ one).
   />
 </InteractiveSection>
 
-The order of non-commuting operations changes what happens physically.
-Start at $|\psi\rangle$ (an equal superposition on the equator, pointing
+Swapping the order of non-commuting operations can change the physical
+state. The gates $X$ and $Z$ themselves do not show it: $XZ=-ZX$, and an
+overall minus sign changes no measurement. Quarter turns about the same two
+axes do. Start at $|\psi\rangle$ (an equal superposition on the equator, pointing
 along $+y$), then apply a quarter-turn $X$-rotation and a quarter-turn
 $Z$-rotation to it, once in each order.
 
@@ -381,9 +384,11 @@ itself.
 ## Summary
 
 - Two operators share an eigenbasis if and only if they commute, in
-  finite dimensions (or whenever the spectra are purely discrete), proven
-  in both directions (the nondegenerate direction fully; the degenerate
-  direction sketched, and used but not proved in full in [Complete Sets of Commuting Observables](/lessons/quantum-mechanics/operators-observables-measurement/complete-sets-of-commuting-observables)).
+  finite dimensions (or whenever the spectra are purely discrete). A shared
+  eigenbasis implies commuting, proved in full. Commuting implies a shared
+  eigenbasis, proved here when one operator's eigenvalues are nondegenerate
+  and only sketched for the degenerate case, which [Complete Sets of Commuting Observables](/lessons/quantum-mechanics/operators-observables-measurement/complete-sets-of-commuting-observables)
+  uses without a full proof.
 - "Compatible observables" is exactly synonymous with "commuting
   observables," not a separate physical assumption.
 - $X$ and $Z$ (and $X,Y$; $Y,Z$) are incompatible: $[X,Z]=-2iY\ne0$,

@@ -265,13 +265,13 @@ export function SyndromeExplorer({ mode: initialMode = "bit-flip" }: { mode?: Mo
       sentence={syndromeNarration({ mode, errors: errored, correctedQubit })}
       tryThis={
         [
-          `Click a qubit to put ${code.error === "X" ? "an X" : "a Z"} error on it.`,
-          "Now click a second qubit.",
+          `Press a qubit to put ${code.error === "X" ? "an X" : "a Z"} error on it.`,
+          "Now press a second qubit.",
           "Compare the first and last rows of kets.",
-          "Click a qubit to take its error off.",
+          "Press a qubit to take its error off.",
         ][errored.length]
       }
-      units="Amplitudes have no units. Errors happen only where you put them, and the checks are read without mistakes."
+      units={`Amplitudes have no units. Errors happen only where you put them, and the checks are read without mistakes. This code catches ${code.error} errors only: ${code.check === "Z" ? "a Z" : "an X"} error would pass both checks unseen.`}
     />
   );
 }

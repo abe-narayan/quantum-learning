@@ -25,17 +25,18 @@ export const superdenseVsTeleportationSharedResource: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["both pre-share", "both share the same", "the same resource", "identical resource", "same shared resource", "same starting resource", "both start from a bell pair", "both start with", "both begin with", "the shared resource is the same", "already holds half the pair", "half the pair", "one half each"],
+        phrases: ["both pre-share", "both share the same", "the same resource", "identical resource", "same shared resource", "same starting resource", "both start from a bell pair", "both start with", "both begin with", "the shared resource is the same", "already holds half the pair", "half the pair", "one half each", "share a bell pair", "share an entangled pair", "one entangled pair", "both use a bell pair", "bell pair in both", "in both you prepare a bell pair", "each needs an entangled pair", "both need an entangled pair", "start with entanglement"],
         missingFeedback:
           "Deal with what is held in advance before you deal with the transmission. Say what each protocol must have in hand before anything is sent, and whether the two answers differ.",
       },
       {
-        phrases: ["unknown quantum state", "unknown state", "state it does not know", "state she does not know", "a qubit's state", "moves a quantum state", "transmits a state", "sends a state", "carries a state", "unknown qubit", "arbitrary qubit", "arbitrary quantum state", "quantum information"],
+        phrases: ["unknown quantum state", "unknown state", "state it does not know", "state she does not know", "a qubit's state", "moves a quantum state", "transmits a state", "sends a state", "carries a state", "unknown qubit", "arbitrary qubit", "arbitrary quantum state", "quantum information", "quantum info", "transfers a state", "moves a state", "arbitrary state", "qubit state", "carry a qubit"],
         missingFeedback:
           "You have the advance resource. Now say what teleportation is built to move afterwards, and be specific about whether the sender knows what it is.",
       },
       {
-        phrases: ["two known classical bits", "known classical bits", "two bits of information", "two bits using one qubit", "two classical bits via one qubit", "one qubit carries two bits", "two bits with a single qubit", "two bits over one qubit", "classical bits using one qubit", "classical bits with one qubit", "encodes two classical bits", "encodes two bits", "carries two classical"],
+        phrases: ["two known classical bits", "known classical bits", "two bits using one qubit", "two classical bits via one qubit", "one qubit carries two bits", "two bits with a single qubit", "two bits over one qubit", "classical bits using one qubit", "classical bits with one qubit", "encodes two classical bits", "encodes two bits", "carries two classical", "bits in one qubit", "bits in 1 qubit", "bits using 1 qubit", "qubit carries 2 bits", "other moves two bits", "other moves 2 bits", "classical info via quantum", "classical information via quantum", "bits she picks",
+          "qubit carries two bits", "superdense transmits a 2", "superdense coding is for sending two"],
         missingFeedback:
           "You have teleportation's job. Now say what superdense coding sends instead, counting both what is transmitted and what it is carried on.",
       },

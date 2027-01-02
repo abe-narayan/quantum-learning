@@ -15,7 +15,7 @@ export const magicStateEastinKnillTransversalGates: MultipleChoiceProblem = {
   question: {
     type: "multiple-choice",
     prompt:
-      "On the surface code, every Clifford operation (H, S, CNOT) has a fault-tolerant implementation, and the code's transversal gates are all Clifford. T is the one gate with no fault-tolerant circuit of its own: it has to be injected from a separately prepared magic state. Which statement best explains why that is not just a current engineering limitation?",
+      "On the surface code, every Clifford operation (H, S, CNOT) has a fault-tolerant implementation, and the code's transversal gates are all Clifford. T is not among them, and the standard way to get it is to consume a separately prepared magic state. Which statement best explains why this is not just a current engineering limitation?",
     options: [
       {
         id: "a",
@@ -41,7 +41,7 @@ export const magicStateEastinKnillTransversalGates: MultipleChoiceProblem = {
     optionFeedback: {
       b: "The theorem is not about the surface code in particular; it constrains every code that corrects arbitrary single-qubit errors. Other families do have a transversal T, but they lose transversality of some other gate in exchange, so universality is never free.",
       c: "Transversality is about how a gate acts across a block, not about distance, and a transversal circuit leaves the code's distance untouched. The obstruction is the no-go theorem, which forbids the combination rather than the individual gate.",
-      d: "T is the one gate here that is not transversal, and that is precisely why magic-state injection and distillation exist as a separate mechanism rather than as an optimization.",
+      d: "T is not transversal on the surface code, and that is why magic-state injection and distillation exist as a separate mechanism rather than as an optimization.",
     },
     defaultIncorrectFeedback:
       "Name the theorem that constrains which gate sets a code can implement transversally, and state the two properties it says no code can hold at once.",
@@ -70,7 +70,7 @@ export const magicStateEastinKnillTransversalGates: MultipleChoiceProblem = {
     whyWrong: [
       { optionId: "b", text: "Reads a general theorem as a fact about one code. Codes with a transversal T exist, and they give up transversality elsewhere; the constraint is on the set, not on the gate." },
       { optionId: "c", text: "Blames distance for a constraint on gate sets. A transversal circuit does not change a code's distance, and the obstruction is a proven no-go rather than a parameter." },
-      { optionId: "d", text: "Gets the facts backwards. T is the one non-transversal gate here, which is why distillation exists at all." },
+      { optionId: "d", text: "Gets the facts backwards. T is not transversal here, which is why distillation exists at all." },
     ],
   },
 };

@@ -20,12 +20,12 @@ export const readoutVsGateErrorTiming: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["gate error", "changes the state", "during computation"],
+        phrases: ["gate error", "changes the state", "during computation", "during the operations", "doing the gates", "damages the qubit", "corrupts the state", "while the circuit runs"],
         missingFeedback:
           "Take the two error types one at a time. Say what the first of them does to the qubit, and when in the circuit it happens.",
       },
       {
-        phrases: ["classification", "reporting", "misreport", "misidentif", "discrimination", "records the wrong bit", "wrong label"],
+        phrases: ["classification", "reporting", "misreport", "misidentif", "discrimination", "records the wrong bit", "wrong label", "writes down the wrong", "reads the wrong", "read the wrong result", "reading it wrong", "read it wrong", "misread", "gets the answer wrong", "record the wrong", "result is wrong", "says 0 when it was 1"],
         missingFeedback:
           "You have said what happens while the circuit runs. Now say what goes wrong in the other case, given that the state itself was correct when the shot ended.",
       },
@@ -51,7 +51,7 @@ export const readoutVsGateErrorTiming: ConceptualProblem = {
     finalAnswer: "Gate error changes the actual quantum state during computation. Readout error leaves the state essentially where the circuit put it and fails at the classification step afterwards, reporting the wrong bit for a state that was right. They are largely independent error sources acting at different stages. The split blurs slightly because the qubit can relax during the readout window, which also gets reported as a readout error.",
   },
   explanation: {
-    correctIdea: "This tests whether the reader can distinguish error sources by when they act, a distinction with real consequences for how each is mitigated: readout error can sometimes be corrected in post-processing, while gate error corrupts the state itself.",
+    correctIdea: "A gate error changes the state while the circuit runs; a readout error misreports a state that is already fixed. So readout error can sometimes be corrected afterwards from the counts.",
     whyCorrect: "The two errors are separated by when they act. One happens while the state is still being built, so it changes what the qubit is; the other happens after the state is fixed, so it changes only what gets written down. That is why a device can be flawless in one respect and wrong in the other.",
     whyWrong: ["Treating both as 'the same kind of error, just in different places' misses that only readout error leaves the underlying quantum state itself untouched."],
   },

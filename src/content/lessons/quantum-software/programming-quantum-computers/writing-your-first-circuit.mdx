@@ -22,6 +22,7 @@ export const ghzRuns = ghzShotCounts.map((shots) => {
 
 export const lessonMeta = {
   title: "Writing Your First Circuit",
+  searchTitle: "Your First Quantum Circuit: The GHZ State",
   description:
     "Build a three-qubit GHZ circuit, run it, and sample it 5,000 times.",
   course: "programming-quantum-computers",
@@ -115,7 +116,10 @@ qc.measure_all()
 Same three gates, same qubit indices, same resulting GHZ state
 $\frac1{\sqrt2}(|000\rangle+|111\rangle)$; only the method names
 (`.cx()` instead of `.cnot()`) and the explicit `measure_all()` call
-differ from the `QuantumCircuit` used above.
+differ from the `QuantumCircuit` used above. Result strings are also written
+differently: Qiskit puts qubit 0 in the rightmost place, and this course puts
+it in the leftmost. `000` and `111` read the same either way, but most strings
+do not.
 
 ### Step 2: Run it exactly
 

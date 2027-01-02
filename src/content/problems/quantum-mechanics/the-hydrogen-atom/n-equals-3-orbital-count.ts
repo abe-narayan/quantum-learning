@@ -26,7 +26,7 @@ export const nEquals3OrbitalCount: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "Sum 2l+1 for $l = 0$ (3s), $l = 1$ (3p), $l = 2$ (3d) and add them up.",
     nearMisses: [
       { value: 3, feedback: "3 counts the subshells s, p and d. Each holds 2l+1 orbitals, so the total runs higher." },
@@ -35,8 +35,7 @@ export const nEquals3OrbitalCount: NumericProblem = {
     ],
   },
   hints: [
-    { text: "3s: $l = 0$ gives 1 orbital. 3p: $l = 1$ gives 3 orbitals. 3d: $l = 2$ gives 5 orbitals." },
-    { text: "Add the three odd contributions: 1, 3, and 5." },
+    { text: "For each of 3s, 3p and 3d, what is $l$, and which values can $m$ take, from $-l$ to $l$?" },
     { text: "The total should match the $n^{2}$ rule at $n = 3$. Verify your sum against it." },
   ],
   solution: {
@@ -49,7 +48,7 @@ export const nEquals3OrbitalCount: NumericProblem = {
     finalAnswer: "9",
   },
   explanation: {
-    correctIdea: "This concretely reproduces the $n^{2}$ degeneracy count for the $n = 3$ shell, matching the sum-over-l pattern from the previous lesson.",
+    correctIdea: "The $n = 3$ shell has $1+3+5 = 9$ orbitals, which is $n^{2}$.",
     whyCorrect: "$1+3+5 = 9 = 3^{2}$, consistent with the general $n^{2}$ formula.",
     whyWrong: ["Counting only distinct l values (3: s,p,d) instead of every individual m-orbital undercounts by a factor related to 2l+1."],
   },

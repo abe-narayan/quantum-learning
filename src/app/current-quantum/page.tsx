@@ -62,11 +62,13 @@ export default async function CurrentQuantumPage() {
         <h1 className="mt-13 max-[700px]:mt-6">Current Quantum</h1>
         <p className="lede mt-4">
           {entries.length} results in quantum physics and computing, newest first, with a source and a lesson for
-          each. Some hardware results come from company announcements or preprints.
+          each. Some hardware results come from company announcements or from preprints, papers posted before peer
+          review.
         </p>
         <p className="small mt-3">
-          Every entry was last checked against its sources on{" "}
-          <time dateTime={CURRENT_QUANTUM_CHECKED}>{formatEntryDate(CURRENT_QUANTUM_CHECKED)}</time>.
+          Every entry was checked against its sources on{" "}
+          <time dateTime={CURRENT_QUANTUM_CHECKED}>{formatEntryDate(CURRENT_QUANTUM_CHECKED)}</time>. An entry updated from a
+          source after that shows the date of the update.
         </p>
         <SubjectFilter subjects={subjects} years={years} />
       </div>

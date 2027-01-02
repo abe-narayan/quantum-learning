@@ -11,8 +11,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Controlled Gates and CNOT",
+  searchTitle: "CNOT Gate: Matrix and Truth Table",
   description:
-    "The general controlled-U operation, worked out in full for CNOT: matrix, truth table, and why SWAP is three CNOTs.",
+    "CNOT flips the target qubit when the control qubit is 1. Its matrix, its truth table, and how three CNOTs swap two qubits.",
   course: "quantum-gates-and-circuits",
   module: "controlled-gates-and-cnot",
   order: 1,
@@ -33,7 +34,7 @@ Start two qubits in $|00\rangle$ and apply any single-qubit gates you like to ea
 
 ## Why single-qubit gates cannot entangle
 
-Tensor products build multi-qubit states, and [Quantum Circuit Notation](/lessons/quantum-computing/quantum-gates-and-circuits/quantum-circuit-notation) showed how to draw operations on them, borrowing one two-qubit
+Tensor products build multi-qubit states, and the lesson [Quantum Circuit Notation](/lessons/quantum-computing/quantum-gates-and-circuits/quantum-circuit-notation) showed how to draw operations on them, borrowing one two-qubit
 gate, CNOT, before deriving it. Every other operation you have is a tensor
 product of single-qubit gates, and a tensor product of single-qubit gates
 applied to a product state gives back a product state. With those gates
@@ -213,7 +214,7 @@ a chain of SWAPs, and every one of them takes three CNOTs.
 above, the output $|11\rangle$ is still a plain product state, no
 entanglement at all. CNOT can only *create* entanglement when its control
 qubit starts in superposition, and even then not always: with both qubits
-in $|+\rangle$ the output is unchanged and still a product. [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) makes this precise.
+in $|+\rangle$ the output is unchanged and still a product. The lesson [Bell States and Entanglement](/lessons/quantum-computing/quantum-gates-and-circuits/bell-states-and-entanglement) makes this precise.
 </Callout>
 
 <Callout type="mistake">

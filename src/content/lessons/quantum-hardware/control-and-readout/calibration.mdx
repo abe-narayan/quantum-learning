@@ -10,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Calibration",
+  searchTitle: "Rabi Oscillations: Qubit Calibration",
   description:
-    "Finding a qubit's Rabi frequency from a scan of the pulse length.",
+    "A qubit driven on resonance swings between 0 and 1: a Rabi oscillation, or Rabi cycle. A scan of the pulse length gives the Rabi frequency.",
   course: "control-and-readout",
   module: "calibration",
   order: 1,
@@ -31,8 +32,8 @@ Suppose an X gate's pulse length was computed from a Rabi frequency Ω that has 
 
 ## Why the Rabi frequency has to be measured
 
-Control Electronics derived $t=\theta/(2\Omega)$ assuming $\Omega$ is
-already known. In a real lab, it isn't: every device's actual <Term id="rabi-oscillation">Rabi
+The lesson [Control Electronics](/lessons/quantum-hardware/control-and-readout/control-electronics)
+derived $t=\theta/(2\Omega)$ assuming $\Omega$ is already known. In a real lab, it isn't: every device's actual <Term id="rabi-oscillation">Rabi
 frequency</Term> depends on the specific hardware (drive line attenuation,
 qubit-drive coupling strength, exact resonance frequency), and <Term id="calibration-drift">drifts
 over time</Term> with temperature and other conditions. **Calibration** is the
@@ -50,6 +51,9 @@ readout
 $P_1(t)=\sin^2(\Omega t)$ (Control Electronics), scanning $t$ traces out
 the full oscillation, and the *duration of the first peak* directly
 gives $t_\pi=\pi/(2\Omega)$, from which $\Omega=\pi/(2t_\pi)$ follows.
+
+As $t$ increases, $P_1$ keeps swinging between 0 and 1, which is called a **Rabi oscillation** or a **Rabi cycle**.
+
 
 On transmons the pulse length is usually held fixed and the drive amplitude
 is swept instead. $\Omega$ is proportional to the amplitude, so $P_1$ traces
@@ -93,7 +97,7 @@ measurements standing in for the exact calculation.
   explanation="Detuning drives the system at the generalized Rabi frequency $\Omega_{r} = \sqrt{\Omega^2+(\Delta/2)^2}$, which is always larger than the true $\Omega$, and reaches its (suppressed, never-reaching-1) first peak sooner than the on-resonance $\pi$-pulse time would. Inverting $t = \pi/(2\Omega)$ from that earlier peak recovers $\Omega_{r}$, a higher-than-true $\Omega$. So a scan run slightly off the qubit's resonance reports an inflated frequency, which is a miscalibration hazard. Set a nonzero detuning in the simulator below and check the recovered value against the slider's true setting."
 />
 
-<InteractiveSection title="Recover $\Omega$ from a scan" description={`Try running a calibration scan yourself: pick a coupling $\\Omega$, drag the pulse length along the time axis, and find where $P(1)$ first peaks. Recompute $\\Omega$ from that peak time with $t = \\pi/(2\\Omega)$ and compare it with the slider. Then set a nonzero detuning and see what Rabi frequency a scan run at the wrong drive frequency recovers.`}>
+<InteractiveSection title="Recover $\Omega$ from a scan" description={`Try running a calibration scan yourself: set the Drive strength slider $\\Omega$, drag the pulse length along the time axis, and find where $P(1)$ first peaks. Recompute $\\Omega$ from that peak time with $t = \\pi/(2\\Omega)$ and compare it with that slider. Then set a nonzero detuning and see what Rabi frequency a scan run at the wrong drive frequency recovers.`}>
   <LazyRabiExplorer />
 </InteractiveSection>
 
@@ -141,9 +145,9 @@ frequency. The repeated scan is the one protected from recovering the
 wrong, inflated generalized Rabi frequency
 $\Omega_R=\sqrt{\Omega^2+(\Delta/2)^2}$ the prediction above warned
 about. (That $\Delta/2$ comes from this track's $P_1=\sin^2(\Omega t)$
-convention. In the literature's $P_1=\sin^2(\Omega t/2)$ convention the
-same quantity is written $\sqrt{\Omega^2+\Delta^2}$, with an $\Omega$
-twice as large.)
+convention. The literature's $P_1=\sin^2(\Omega t/2)$ convention writes the
+generalized Rabi frequency as $\sqrt{\Omega^2+\Delta^2}$, with an $\Omega$
+twice as large, so it comes out twice the $\Omega_R$ here.)
 
 ### Calibration must be repeated
 

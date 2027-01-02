@@ -1112,15 +1112,16 @@
      one, like a wide table, scrolls in its own box, inside the column. An
      arrowhead in the strip under it, never on it, points to the side with more.
      Two covers in the surface color scroll with the content and hide each head
-     at its own end; a head has no shaft, so none shows half covered. */
+     at its own end; a head has no shaft, so none shows half covered. A cover
+     is 4px wider than a head, so 4px or less of overflow shows none. */
   .eqx,
   .table-scroll,
   .math-wide {
     --cover: linear-gradient(var(--ground, var(--page)), var(--ground, var(--page)));
     --head: var(--ink) 50%, transparent 50%;
     --cue:
-      var(--cover) left bottom / 11px 12px no-repeat local,
-      var(--cover) right bottom / 11px 12px no-repeat local,
+      var(--cover) left bottom / 15px 12px no-repeat local,
+      var(--cover) right bottom / 15px 12px no-repeat local,
       linear-gradient(to top left, var(--head)) left 0 bottom 6px / 11px 5px no-repeat,
       linear-gradient(to bottom left, var(--head)) left 0 bottom 1px / 11px 5px no-repeat,
       linear-gradient(to top right, var(--head)) right 0 bottom 6px / 11px 5px no-repeat,

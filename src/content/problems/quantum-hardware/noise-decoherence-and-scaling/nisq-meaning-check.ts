@@ -42,7 +42,7 @@ export const nisqMeaningCheck: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "NISQ is a label for a hardware capability regime, so it names a moment in the technology's development rather than a technique or a theoretical bound.",
-    whyCorrect: "The acronym names a period in hardware history, fixed by two facts about present devices: qubit counts from tens to a few thousand, and no working error correction. It picks out neither an algorithm nor a platform, and it asserts nothing about the future.",
+    whyCorrect: "The acronym names a period in hardware history, fixed by two facts about present devices: qubit counts from tens to a few thousand, and no full error correction. It picks out neither an algorithm nor a platform, and it asserts nothing about the future.",
     whyWrong: [
       { optionId: "b", text: "Names an algorithm. VQE and QAOA were designed for the NISQ era, but the term describes the machines, not the code run on them." },
       { optionId: "c", text: "Reads a snapshot as a ceiling. NISQ is where hardware is today, with fault tolerance as the stated destination." },

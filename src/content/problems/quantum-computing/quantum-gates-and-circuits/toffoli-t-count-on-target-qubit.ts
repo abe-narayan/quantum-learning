@@ -1,28 +1,9 @@
 import type { NumericProblem } from "@/lib/problems/types";
+import { TOFFOLI_CIRCUIT } from "@/lib/quantum/toffoliCircuit";
 
-// Reproduces the exact 15-instruction Toffoli-from-Clifford+T circuit from
-// this lesson's <StaticCircuitDiagram> (qubits 0,1 = controls, qubit 2 =
-// target), so this count can't silently drift from what the lesson draws.
-const toffoliCircuitInstructions: { gate: string; targets: number[] }[] = [
-  { gate: "H", targets: [2] },
-  { gate: "CNOT", targets: [1, 2] },
-  { gate: "P", targets: [2] }, // T-dagger
-  { gate: "CNOT", targets: [0, 2] },
-  { gate: "T", targets: [2] },
-  { gate: "CNOT", targets: [1, 2] },
-  { gate: "P", targets: [2] }, // T-dagger
-  { gate: "CNOT", targets: [0, 2] },
-  { gate: "T", targets: [1] },
-  { gate: "T", targets: [2] },
-  { gate: "CNOT", targets: [0, 1] },
-  { gate: "H", targets: [2] },
-  { gate: "T", targets: [0] },
-  { gate: "P", targets: [1] }, // T-dagger
-  { gate: "CNOT", targets: [0, 1] },
-];
-
+// The circuit of the lesson, as the figure under the question draws it.
 const isTTypeGate = (instruction: { gate: string }) => instruction.gate === "T" || instruction.gate === "P";
-const tTypeGates = toffoliCircuitInstructions.filter(isTTypeGate);
+const tTypeGates = TOFFOLI_CIRCUIT.filter(isTTypeGate);
 const totalTCount = tTypeGates.length;
 const tCountOnQubit2 = tTypeGates.filter((instruction) => instruction.targets.includes(2)).length;
 
@@ -42,16 +23,17 @@ export const toffoliTCountOnTargetQubit: NumericProblem = {
     tags: ["universal-quantum-computation", "toffoli", "t-count"],
     prerequisites: ["quantum-computing/quantum-gates-and-circuits/universal-quantum-computation"],
   },
+  figure: "toffoli-circuit",
   question: {
     type: "numeric",
     prompt:
-      "The worked-example Toffoli-from-Clifford+$T$ circuit uses 7 T-type gates total ($T$ or $T^\\dagger$, the latter drawn as boxes marked $T^\\dagger$), split across qubit 0 (the first control), qubit 1 (the second control), and qubit 2 (the target). How many of those 7 T-type gates act on qubit 2 specifically?",
+      "The worked-example Toffoli-from-Clifford+$T$ circuit uses 7 T-type gates total ($T$ or $T^\\dagger$), split across qubit 0 (the first control), qubit 1 (the second control), and qubit 2 (the target). How many of those 7 T-type gates act on qubit 2 specifically?",
     inputHint: "as an integer",
   },
   answer: {
     type: "numeric",
     value: tCountOnQubit2,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback:
       "Go instruction by instruction through the circuit and mark every $T$-type gate ($T$ or $T^{\\dagger}$) whose target line is the target qubit, then count the marks. A miscount usually comes from missing the $T^{\\dagger}$ gates, which count too.",
     nearMisses: [
@@ -61,22 +43,22 @@ export const toffoliTCountOnTargetQubit: NumericProblem = {
     ],
   },
   hints: [
-    { text: "List the 7 T-type gates in circuit order and note which qubit each one targets: qubit 2 gets hit three times in a row early on (interleaved with CNOTs to qubits 0 and 1), then once more right before the circuit's second Hadamard." },
+    { text: "Follow the bottom wire, qubit 2, through the circuit, which is the worked example in the lesson Universal Quantum Computation. Mark each box labelled $T$ or $T^\\dagger$." },
     { text: "Qubit 0 and qubit 1 each get noticeably fewer T-type gates than qubit 2 in this construction." },
-    { text: "Counting: qubit 0 gets 1, qubit 1 gets 2, and the remainder (out of 7 total) land on qubit 2." },
+    { text: "A box marked $T^\\dagger$ counts just like a $T$ box. A box on another wire does not count, and a CNOT is not a $T$-type gate." },
   ],
   solution: {
     steps: [
       { description: "The 7 T-type gates, in circuit order, target qubits: 2, 2, 2, 1, 2, 0, 1 (reading off the $T^{\\dagger}$ and $T$ boxes in the diagram)." },
       { description: "Grouping by qubit: qubit 0 gets 1 T-type gate, qubit 1 gets 2, and qubit 2 gets the remaining 4." },
-      { description: `Directly counting the lesson's own instruction list confirms qubit 2 receives ${tCountOnQubit2} of the 7 T-type gates.` },
+      { description: `So qubit 2 receives ${tCountOnQubit2} of the 7 T-type gates.` },
     ],
     finalAnswer: String(tCountOnQubit2),
   },
   explanation: {
     correctIdea:
-      "The target qubit of a Toffoli carries the majority of the circuit's T-gate cost in this standard construction, since it's the qubit whose phase gets conditionally kicked by both controls.",
-    whyCorrect: `Directly recounting the lesson's 15-instruction circuit gives 1 T-type gate on qubit 0, 2 on qubit 1, and ${tCountOnQubit2} on qubit 2, summing to the lesson's stated total of 7.`,
+      "Apart from the two $H$ gates this circuit is a CCZ, which treats all three qubits alike. Call the control bits $a$ and $b$, and qubit 2's bit between the two $H$ gates $c$. The seven $T$ and $T^\\dagger$ phases sit on $a$, $b$, $c$, $a\\oplus b$, $a\\oplus c$, $b\\oplus c$ and $a\\oplus b\\oplus c$. This layout computes the four that involve $c$ on qubit 2, so qubit 2 gets four. Another layout could share them out differently.",
+    whyCorrect: `Counting the boxes gives 1 $T$-type gate on qubit 0, 2 on qubit 1 and ${tCountOnQubit2} on qubit 2, which makes the total of 7.`,
     whyWrong: [
       "Assuming the 7 T-type gates split evenly across the 3 qubits (about 2.3 each) ignores that this specific construction concentrates T-gates on the target qubit, not the controls.",
     ],

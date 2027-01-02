@@ -27,15 +27,30 @@ export const phaseFlipCodeStabilizers: ConceptualProblem = {
       // one-generator answer scores partial and only a two-generator answer is
       // correct.
       {
-        phrases: ["x0x1", "x_0x_1", "x_0 x_1", "x0 x1", "x⊗x⊗i", "xxi"],
+        phrases: ["x0x1", "x_0x_1", "x_0 x_1", "x0 x1", "x⊗x⊗i", "xxi", "x on qubits 0 and 1", "x on 0 and 1"],
         missingFeedback:
           "Conjugate the generators one at a time. Write out the first one after the H's have been applied to every qubit.",
       },
+      // A bare "x1 x2" is not listed: it is found across "X0X1 and X0X2", which
+      // borrows the 1 from the first generator.
       {
-        phrases: ["x1x2", "x_1x_2", "x_1 x_2", "x1 x2", "i⊗x⊗x", "ixx"],
+        phrases: ["x1x2", "x_1x_2", "second is x1 x2", "x1 x2 and", "i⊗x⊗x", "ixx", "x on qubits 1 and 2", "x on 1 and 2"],
         missingFeedback:
           "You have the first generator. Do the same to the other one and write it out, on the same three qubits.",
       },
+    ],
+    // The two generators joined as a person writes them are the whole answer,
+    // with no sentence needed.
+    symbolicProofs: [
+      ["x0x1 and x1x2"],
+      ["x0x1, x1x2"],
+      ["x1x2 and x0x1"],
+      ["x0 x1 and x1 x2"],
+      ["x0 x1, x1 x2"],
+      ["x1 x2 and x0 x1"],
+      ["xxi and ixx"],
+      ["xxi, ixx"],
+      ["ixx and xxi"],
     ],
     incorrectFeedback: "Conjugating $Z_0Z_1$ by $H$ on every qubit replaces each $Z$ with $HZH$. What does $HZH$ equal?",
     partialFeedback: "One generator down. Give the second one as well, and write both in the same notation so it is clear which qubits each acts on.",
@@ -57,8 +72,8 @@ export const phaseFlipCodeStabilizers: ConceptualProblem = {
     finalAnswer: "The phase-flip code's stabilizer generators are X0X1 and X1X2, that is, the Pauli strings XXI and IXX.",
   },
   explanation: {
-    correctIdea: "This is exactly the same conjugation argument the phase-flip code's entire construction relies on, applied specifically to the stabilizer generators.",
-    whyCorrect: "Consistent with the phase-flip code correcting Z errors: X-type stabilizers are exactly what detects Z errors, by the same anticommutation logic as the bit-flip code.",
+    correctIdea: "Conjugating by $H$ on every qubit turns each $Z$ into $X$, so $Z_0Z_1$ and $Z_1Z_2$ become $X_0X_1$ and $X_1X_2$.",
+    whyCorrect: "Checks built from $X$ anticommute with $Z$ errors, which is why they detect them, by the same logic as in the bit-flip code.",
     whyWrong: ["Keeping the stabilizers as $Z_0Z_1$, $Z_1Z_2$ unchanged ignores that the entire code, including its stabilizers, is conjugated by H."],
   },
 };

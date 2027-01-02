@@ -15,6 +15,7 @@ export const qftRows = [0, 1, 2, 3].map((j) =>
 
 export const lessonMeta = {
   title: "The Quantum Fourier Transform",
+  searchTitle: "Quantum Fourier Transform and Its Circuit",
   description:
     "The discrete Fourier transform on amplitudes, and the Hadamards and controlled phases that carry it out.",
   course: "quantum-algorithms-i",
@@ -154,6 +155,18 @@ naturally deposits $0.j_1\ldots j_n$ on qubit $1$ and $0.j_n$ on qubit
 $n$, which is the product form's ordering reversed. A layer of swaps at
 the end puts each factor back on the qubit the product form assigns it to.
 
+<PredictBeforeReveal
+  question="The classical FFT computes this transform on a $2^n$-element array in $O(n\cdot 2^n)$ operations. How does the number of gates in a quantum circuit that does it on $n$ qubits compare?"
+  options={[
+    { label: "No real advantage: the same scaling", value: "same" },
+    { label: "A modest constant-factor speedup, the same asymptotic scaling with a better constant", value: "constant" },
+    { label: "Exponentially fewer gates than the FFT's operation count", value: "exponential" },
+    { label: "More gates than the FFT's operation count", value: "slower" },
+  ]}
+  correctValue="exponential"
+  explanation="$O(n^2)$ versus $O(n\cdot 2^n)$: exponentially fewer, for the same $n$. It is not a same-resource comparison, though. The QFT's $O(n^2)$ counts gates acting on $n$ qubits in superposition, while the FFT's count is operations over a classical array of $N = 2^n$ numbers you can read at will. The FFT is already efficient in its own terms, $O(N\log  N)$, far better than the $O(N^2)$ of the direct $N\times N$ DFT matrix. The QFT swaps an array of size $N$ for a register of $n$ qubits, and you cannot print out the result: one measurement gives one sample. Every algorithm built on the QFT has to be designed around that restriction."
+/>
+
 ### The circuit, gate by gate
 
 Implementing the $N\times N$ DFT matrix directly would cost $O(N^2)$
@@ -214,20 +227,8 @@ original state.
 The QFT is a change of <Term id="basis">basis</Term>: from "which computational basis state" to
 "which frequency of phase oscillation across computational basis states."
 
-<PredictBeforeReveal
-  question="The classical FFT computes the identical discrete Fourier transform on a $2^n$-element array in $O(n\cdot 2^n)$ operations. How does the gate count of the QFT circuit above compare, for the same $n$?"
-  options={[
-    { label: "No real advantage: the same scaling", value: "same" },
-    { label: "A modest constant-factor speedup, the same asymptotic scaling with a better constant", value: "constant" },
-    { label: "Exponentially fewer gates than the FFT's operation count", value: "exponential" },
-    { label: "It's slower than the FFT", value: "slower" },
-  ]}
-  correctValue="exponential"
-  explanation="$O(n^2)$ versus $O(n\cdot 2^n)$: exponentially fewer, for the same $n$. It is not a same-resource comparison, though. The QFT's $O(n^2)$ counts gates acting on $n$ qubits in superposition, while the FFT's count is operations over a classical array of $N = 2^n$ numbers you can read at will. The FFT is already efficient in its own terms, $O(N\log  N)$, far better than the $O(N^2)$ of the direct $N\times N$ DFT matrix. The QFT swaps an array of size $N$ for a register of $n$ qubits, and you cannot print out the result: one measurement gives one sample. Every algorithm built on the QFT has to be designed around that restriction."
-/>
-
-Getting the transformed values back out of that quantum state still
-takes a specific measurement strategy. [Quantum Phase Estimation](/lessons/quantum-computing/quantum-algorithms-i/quantum-phase-estimation)
+Getting useful information out of the output state still takes a specific
+measurement strategy. [Quantum Phase Estimation](/lessons/quantum-computing/quantum-algorithms-i/quantum-phase-estimation)
 builds one for the case where a phase already encodes something you want to
 know.
 
@@ -262,6 +263,20 @@ Practice Question 2 below). At $j=1$ the phase steps by $90°$, at $j=2$ by
 $180°$ (real, alternating in sign, zero imaginary part), and at $j=3$ by
 $90°$ in the opposite direction. All four patterns are the formula
 $e^{2\pi ijk/4}$ at a different $j$.
+
+### A pattern that repeats
+
+The state $\frac{1}{\sqrt2}(|01\rangle+|11\rangle)$ repeats every $2$ steps.
+Add the rows for $j=1$ and $j=3$ and divide by $\sqrt2$:
+
+$$
+\text{QFT}\,\tfrac{1}{\sqrt2}(|01\rangle+|11\rangle)=\tfrac{1}{\sqrt2}(|00\rangle-|10\rangle)
+$$
+
+A measurement now gives only $k=0$ or $k=2$, the multiples of $N/2$, because
+the period is $2$. Starting the pattern at $|00\rangle$ would flip one sign and
+leave both probabilities as they are. This is how the transform reports a
+period, the step Shor's algorithm is built on.
 
 ## How is the QFT different from the FFT?
 

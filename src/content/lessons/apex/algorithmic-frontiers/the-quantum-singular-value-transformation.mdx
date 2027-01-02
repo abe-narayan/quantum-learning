@@ -29,8 +29,9 @@ export const qsvtDemoResults = qsvtDemoSigmas.map((sigma) => ({
 
 export const lessonMeta = {
   title: "The Quantum Singular Value Transformation",
+  searchTitle: "Quantum Singular Value Transformation (QSVT)",
   description:
-    "Quantum signal processing applied to all the singular values of a matrix at once.",
+    "QSVT applies a polynomial to every singular value of a matrix stored inside a larger circuit. How it works, and three algorithms it covers.",
   course: "algorithmic-frontiers",
   module: "the-quantum-singular-value-transformation",
   order: 3,
@@ -165,8 +166,8 @@ forces $(1-x^2)|Q(x)|^2=1-x^4=(1-x^2)(1+x^2)$, so $|Q(x)|^2=1+x^2$,
 while $Q$ must have odd parity, and any odd polynomial vanishes at
 $x=0$, where $1+x^2$ equals $1$. No such $Q$ exists at degree 2 or at
 any higher even degree, so no phase sequence realizes $x^2$ at all.
-Quantum Signal Processing's own $d=2$
-closed form, $P(x)=e^{ia}x^2-e^{ib}(1-x^2)$, says the same thing
+The $d=2$
+closed form from Quantum Signal Processing, $P(x)=e^{ia}x^2-e^{ib}(1-x^2)$, says the same thing
 directly: the coefficient of $(1-x^2)$ has modulus 1 and can never be
 canceled, so every achievable degree-2 polynomial carries that second
 term. The standard workaround keeps the condition and reads the answer out
@@ -386,10 +387,12 @@ near-optimal, in both $t$ and $1/\varepsilon$, scaling like
 $\alpha t+\log(1/\varepsilon)/\log\log(1/\varepsilon)$, where
 $\alpha\geq\lVert H\rVert$ is the block encoding's normalization ($U$
 encodes $H/\alpha$). Its growth in $t$ matches the information-theoretic
-no-fast-forwarding lower bound of $\Omega(t)$. Getting $\log(1/\varepsilon)$
-where Trotterization needs $\mathrm{poly}(1/\varepsilon)$ is the headline of
-Low & Chuang's QSP-based Hamiltonian simulation result, whose query complexity
-is provably near-optimal.
+no-fast-forwarding lower bound of $\Omega(t)$. Berry, Childs, Cleve, Kothari
+and Somma had already reached $\log(1/\varepsilon)$ dependence in 2013, where
+Trotterization needs $\mathrm{poly}(1/\varepsilon)$, using linear combinations
+of unitaries, but with the costs in $t$ and $\varepsilon$ multiplied. What Low & Chuang's QSP-based
+result added is that the two costs add, as in the expression above, which is
+optimal in both at once.
 
 <ResearchConnection
   title="The optimality claim behind special case 2"
@@ -439,7 +442,11 @@ that costs in condition number.
 
 One choice that works is $P(x)=\frac{\delta}{2x}\big(1-(1-x^2)^b\big)$, with
 $b$ of order $\delta^{-2}\log(1/\varepsilon)$. It follows $\delta/(2x)$ for
-$|x|\geq\delta$ and turns back to zero inside the window. Narrowing the window,
+$|x|\geq\delta$ and turns back to zero inside the window. With
+$b=\delta^{-2}\ln(1/\varepsilon)$ its largest value is about
+$0.32\sqrt{\ln(1/\varepsilon)}$, so it stays within $1$ for $\varepsilon$ above
+about $5\times10^{-5}$; for a tighter target, divide $P$ by that largest value.
+Narrowing the window,
 which a worse-conditioned matrix needs, drives the degree up as $1/\delta^2$.
 Better polynomials need degree only $O(\kappa\log(\kappa/\varepsilon))$ with
 $\kappa=1/\delta$, as the applications lesson explains.

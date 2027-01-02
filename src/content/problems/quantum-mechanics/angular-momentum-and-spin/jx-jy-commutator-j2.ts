@@ -47,7 +47,7 @@ export const jxJyCommutatorJ2: NumericProblem = {
     finalAnswer: "0",
   },
   explanation: {
-    correctIdea: "This checks the abstract commutation relation against explicit $j = 2$ matrices, beyond the orbital case derived by hand.",
+    correctIdea: "The relation $[J_x,J_y] = iJ_z$ is part of the angular momentum algebra for every $j$, so at $j = 2$ the difference is zero in every entry.",
     whyCorrect: "Matrices built from the ladder-operator matrix elements satisfy the algebra exactly, to floating-point precision.",
     whyWrong: ["Any nonzero answer would indicate either an error in the matrices or a misunderstanding of what an exact commutation relation guarantees."],
   },

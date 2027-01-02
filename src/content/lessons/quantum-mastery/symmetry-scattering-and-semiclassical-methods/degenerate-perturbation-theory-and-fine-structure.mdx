@@ -86,12 +86,12 @@ export const lessonMeta = {
   objectives: [
     "Derive degenerate perturbation theory: show the correct zeroth-order states diagonalize $H'$ within the degenerate subspace, not just any basis of it",
     "Build the hydrogen 2p spin-orbit operator $L\\cdot S$ explicitly and show it is diagonal in the coupled $|j,m_j\\rangle$ basis but not the uncoupled $|m_L,m_S\\rangle$ basis",
-    "Compute hydrogen's $2p_{3/2}$–$2p_{1/2}$ spin-orbit splitting in eV, which Fine Structure (Introduction) left uncalculated",
+    "Compute hydrogen's $2p_{3/2}$–$2p_{1/2}$ spin-orbit splitting in eV, and check it against the formula Fine Structure (Introduction) quoted",
   ],
   related: [
     {
       slug: "quantum-mechanics/the-hydrogen-atom/fine-structure-introduction",
-      note: "It names spin-orbit coupling and gives its rough size. Here the same L·S coupling is diagonalized in the n=2 level and the splitting is computed.",
+      note: "It names spin-orbit coupling and quotes the combined shift. Here the same L·S coupling is diagonalized in the n=2 level and the splitting is computed.",
     },
   ],
 };
@@ -105,11 +105,12 @@ export const lessonMeta = {
 
 ## Why the 2p level needs a new method
 
-Fine Structure (Introduction) named spin-orbit coupling as one of two
-effects splitting hydrogen's $l$-degeneracy, gave its rough size
-($\sim\alpha^2\times13.6\text{ eV}/n^3$), and stopped there, citing
-"<Term id="degenerate-perturbation-theory">degenerate perturbation theory</Term>... beyond
-this course's scope." The trouble is a denominator. Time-Independent
+The lesson [Fine Structure (Introduction)](/lessons/quantum-mechanics/the-hydrogen-atom/fine-structure-introduction) named
+spin-orbit coupling as one of the effects that split hydrogen's
+$l$-degeneracy, and quoted a formula for the combined shift without deriving
+it. Deriving the spin-orbit part takes
+<Term id="degenerate-perturbation-theory">degenerate perturbation theory</Term>.
+The reason is a denominator. Time-Independent
 Perturbation Theory's $E_n^{(2)}=\sum_{m\neq
 n}|H'_{mn}|^2/(E_n^{(0)}-E_m^{(0)})$ breaks down when $E_n^{(0)}$ is
 degenerate, because the denominator vanishes for any other state $m$ in the
@@ -286,11 +287,15 @@ formula for both $2p$ fine-structure levels.
 
 $E_{SO}(2p_{3/2})\approx1.5096\times10^{-5}\text{ eV}$,
 $E_{SO}(2p_{1/2})\approx-3.0192\times10^{-5}\text{ eV}$, so the splitting
-is $\Delta E\approx4.5287\times10^{-5}\text{ eV}$. Fine Structure
-(Introduction) gave only the order of magnitude,
-$\sim\alpha^2\times13.6\text{ eV}/n^3$, about $9.1\times10^{-5}\text{ eV}$
-at $n=2$. The computed splitting is half of that, a factor that comes from
-the radial integral and the angular algebra.
+is $\Delta E\approx4.5287\times10^{-5}\text{ eV}$.
+
+Compare this with the formula for $\Delta E_{nj}$ that Fine Structure
+(Introduction) quoted. At $n=2$ the shifts it gives for $j=\tfrac32$ and
+$j=\tfrac12$ differ by
+$\alpha^2(13.6\text{ eV})/16\approx4.53\times10^{-5}\text{ eV}$, the same
+gap. Both of those shifts are negative because the formula also includes
+the relativistic kinetic term, which lowers both $2p$ levels by
+$2.6\times10^{-5}\text{ eV}$.
 
 ## How the 2p level splits
 
@@ -583,5 +588,5 @@ $H'_{SO}$ turns on.
   non-diagonal in the uncoupled $|m_L,m_S\rangle$ basis but exactly
   diagonal in the coupled $|j,m_j\rangle$ basis.
 - The resulting $2p_{3/2}$/$2p_{1/2}$ spin-orbit splitting is
-  $\approx4.5\times10^{-5}\text{ eV}$, which Fine Structure (Introduction)
-  left uncalculated.
+  $\approx4.5\times10^{-5}\text{ eV}$, the gap that the formula in Fine
+  Structure (Introduction) predicts.

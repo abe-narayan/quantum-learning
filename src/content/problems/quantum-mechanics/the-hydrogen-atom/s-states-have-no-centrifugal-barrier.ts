@@ -21,12 +21,12 @@ export const sStatesHaveNoCentrifugalBarrier: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["l(l+1)=0", "l(l+1) = 0", "0(0+1)", "coefficient vanishes", "coefficient is zero", "term vanishes", "vanishes identically", "vanishes entirely", "centrifugal term vanishes", "centrifugal term disappears", "drops out", "becomes zero", "evaluates to zero", "zero times one", "term is zero", "term equals zero", "multiplied by zero", "zero coefficient"],
+        phrases: ["l(l+1)=0", "l(l+1) = 0", "0(0+1)", "coefficient vanishes", "coefficient is zero", "term vanishes", "vanishes identically", "vanishes entirely", "centrifugal term vanishes", "centrifugal term disappears", "drops out", "becomes zero", "evaluates to zero", "zero times one", "term is zero", "term equals zero", "multiplied by zero", "zero coefficient", "l(l+1) is zero", "l(l+1) vanishes", "barrier disappears", "no centrifugal barrier", "term disappears", "centrifugal term is zero", "0 times 1", "which is 0", "no angular momentum", "no centrifugal part", "barrier term vanishes", "there is no barrier", "term is gone"],
         missingFeedback:
           "Evaluate the centrifugal term's coefficient at $l = 0$ before anything else. Say what number it comes to, and what that does to the term it multiplies.",
       },
       {
-        phrases: ["nonzero density at r=0", "nonzero probability at r=0", "nonzero at r=0", "nonzero at the origin", "nonzero amplitude there", "can be found at the nucleus", "can reach the nucleus", "reaches the origin", "found at the origin", "nothing keeps it away", "no barrier keeping", "only s states", "only s-states", "nonzero density", "present at the nucleus", "nonzero value at the origin"],
+        phrases: ["nonzero density at r=0", "nonzero probability at r=0", "nonzero at r=0", "nonzero at the origin", "nonzero amplitude there", "reaches the origin", "found at the origin", "nothing keeps it away", "no barrier keeping", "only s states", "only s-states", "nonzero density", "present at the nucleus", "nonzero value at the origin", "be at the nucleus", "be at the origin", "be at r=0", "be at the center", "be found at the nucleus", "be found at the center", "be found at r=0", "reach the origin", "nothing pushing", "origin is not zero", "reach the nucleus", "chance of being at", "not zero at r=0", "not zero at the origin" ],
         missingFeedback:
           "You have the effective potential. Now say what its shape near the origin allows, and what that means for whether an s state has any presence at the nucleus.",
       },
@@ -52,7 +52,7 @@ export const sStatesHaveNoCentrifugalBarrier: ConceptualProblem = {
     finalAnswer: "$l(l+1) = 0$ for $l = 0$, so the centrifugal term vanishes identically and $V_{\\text{eff}}=V$. Only $s$ states can have nonzero density at $r = 0$.",
   },
   explanation: {
-    correctIdea: "This directly explains a real, checkable feature of the radial wavefunctions: $R_{10}(0) = 2$ (nonzero), while $R_{21}(0) = 0$.",
+    correctIdea: "At $l = 0$ the centrifugal term vanishes, so $V_{\\text{eff}}=V$ and an $s$ state has nonzero density at $r = 0$: $R_{10}(0) = 2$, while $R_{21}(0) = 0$.",
     whyCorrect: "Matches both the algebra ($l(l+1) = 0$ only at $l = 0$) and the actual radial wavefunctions' behavior at $r = 0$.",
     whyWrong: ["Claiming all states vanish at $r = 0$, or that none do, contradicts the explicit $l$-dependence of the centrifugal term."],
   },

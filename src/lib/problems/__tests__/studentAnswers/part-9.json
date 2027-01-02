@@ -1,0 +1,266 @@
+{
+  "logical-result-unchanged": {
+    "right": [
+      "No it only changes the cost. The answer you get is the same",
+      "only the cost changes, the result is identical",
+      "No, swaps just move qubits around and then move them back so the output is the same",
+      "It doesnt change what the circuit computes, it just needs more gates",
+      "the logical result stays the same but it takes longer and has more error on real hardware",
+      "Same final state. Just more gates",
+      "Just the execution cost. Each swap is exact so nothing about the computation changes"
+    ],
+    "wrong": [
+      "Yes, moving the qubits around changes the result the circuit computes",
+      "The result changes slightly and the cost stays the same",
+      "it depends on the transpiler",
+      "SWAP network transpilation changes the logical result or only the physical execution cost"
+    ]
+  },
+  "mitigation-vs-correction-what-gets-repaired": {
+    "right": [
+      "No, each run is just as noisy. It corrects the expectation value. Error correction corrects the state itself",
+      "no the state is not any cleaner. mitigation is math done afterwards on the results, correction repairs the state during the circuit with ancillas",
+      "Each run is still noisy. ZNE just extrapolates the average to zero noise, but QEC detects and fixes errors on the actual qubits",
+      "Error correction fixes the quantum state with syndrome measurements. Mitigation only cleans up the statistics so no single run gets better",
+      "No, mitigation improves the estimate not the state. Correction protects the state with more qubits",
+      "no, every run is still noisey. only the computed value gets corrected, while error correction fixes the physical qubits",
+      "It is not less noisy. Mitigation is classical post processing of measurement results and correction repairs the state mid circuit"
+    ],
+    "wrong": [
+      "Yes, after extrapolation the state is less noisy, just like error correction",
+      "No. Error mitigation corrects the quantum state itself with extra qubits and error correction corrects the average afterwards",
+      "error mitigation and error correction both fix errors",
+      "Error mitigation corrects something different from what error correction corrects on a single circuit run"
+    ]
+  },
+  "pennylane-fits-which-step": {
+    "right": [
+      "Step 3, because PennyLane can compute gradients of the circuit",
+      "step three. it does the derivatives for you so you can pick the next parameters",
+      "Its built for choosing the next parameters, since it gives gradients automatically",
+      "The third step. Differentiable programming means you get the gradient to update the parameters",
+      "the optimization step, because it can differentiate quantum circuits",
+      "3, it calculates the gradient of the cost which tells you which way to move the parameters",
+      "Step 3 because it makes gradiant calculation easy",
+      "gradients are what you need to decide the next parameters and pennylane computes them for you"
+    ],
+    "wrong": [
+      "Step 2, because PennyLane runs the ansatz circuit faster using gradients",
+      "Step 1, proposing random parameters",
+      "PennyLane makes the whole loop easier",
+      "PennyLane's differentiable programming design is built to make one of the four steps of the hybrid loop ergonomic"
+    ]
+  },
+  "why-exact-vs-approximate-convergence": {
+    "right": [
+      "For H=Z the best angle is pi which is on the grid. For the other one the best angle is between grid points",
+      "pi is one of the grid points but the second optimum is not, so it only gets close",
+      "the first answer lands exactly on the grid, the second misses it because the grid is coarse",
+      "The grid only tries certain angles. It happens to try pi exactly but never hits the right angle for the other hamiltonian",
+      "Its just grid resolution. theta = pi gets sampled exactly and the other optimal theta falls in between",
+      "Because pi is on the grid and arctan of 4/3 isnt, so there is a small leftover error",
+      "H=Z optimum is exactly on a grid point, the other optimum is not on a grid ponit",
+      "second one has its minimum between the points we test, first one has it right on a test point"
+    ],
+    "wrong": [
+      "H=Z is a simpler Hamiltonian so the quantum computer solves it exactly, the other one has noise",
+      "The second optimum lies exactly on the grid but the first one does not",
+      "because one converges and the other does not",
+      "H=Z searched on a uniform grid finds exactly the true ground energy while the other ends above its true ground energy"
+    ]
+  },
+  "why-global-phase-tolerance-correct": {
+    "right": [
+      "Global phase cant be measured, so the two gates are physically the same",
+      "no experiment can tell them apart so they are the same gate",
+      "Because a global phase has no effect on any measurement probability. Matrices that differ by it do the exact same thing",
+      "the phase cancels when you square the amplitude, so its the same operation",
+      "Its unobservable. So a decomposition that is off by a phase is still correct",
+      "They give identical measurement results on every input, so physically they are one gate",
+      "global phase is not observabel so the gates are equivalent",
+      "Two circuits that differ only by an overall phase are physically identical because you can never detect that phase"
+    ],
+    "wrong": [
+      "Global phase changes the probabilities a little but its small enough to ignore",
+      "It is just an approximation that is close enough for hardware",
+      "because global phase is a phase",
+      "Checking a gate decomposition up to a global phase is the physically correct test rather than a looser approximation of true equality"
+    ]
+  },
+  "4000-1000-split-explanation": {
+    "right": [
+      "No, shot noise is only about 71 but this is off by 1500",
+      "No. 4000 is way outside 2429 to 2571",
+      "no, the difference from 2500 is 1500 which is about 20 times bigger than 71",
+      "Nope. You expect 2500 plus or minus 71, so 4000 is impossible from chance. There is a bug somewhere",
+      "1500 is much more than 71 so something else is going on",
+      "no it cant, 1500 is way bigger then 71",
+      "It cannot. The count should be between 2429 and 2571 and 4000 is far off"
+    ],
+    "wrong": [
+      "Yes, shot noise can explain it because 1500 is within the expected range",
+      "Yes, 71 percent of runs can look like this",
+      "no because it is not a 50 50 split",
+      "For a perfect 50/50 split shot noise keeps the 000 count within about 71 of 2500 in 95% of runs so a run of 5000 shots gives 4000"
+    ]
+  },
+  "what-a-backend-abstracts": {
+    "right": [
+      "You dont have to care whether it runs on a simulator or real hardware, your code stays the same",
+      "the same code works on a simulator or a real quantum computer",
+      "It lets you write the circuit once and run it anywhere without changing it",
+      "You dont need to worry about what machine actually executes the circuit",
+      "how the circuit is actually run, like which device or simulator",
+      "The details of the hardware. You can swap a simulator for a real device and not rewrite anything",
+      "dont have to worry if its a simulater or real hardware",
+      "which engine runs it, so the circuit code doesnt change"
+    ],
+    "wrong": [
+      "It lets you avoid writing gates because the backend writes the circuit for you",
+      "You have to rewrite the circuit code for each simulator or hardware backend",
+      "it abstracts over lots of details",
+      "A backend abstraction lets a quantum SDK user avoid worrying about things when writing circuit code"
+    ]
+  },
+  "when-does-state-change": {
+    "right": [
+      "No, it only adds two instructions to a list",
+      "no, nothing quantum happens until you call runCircuit",
+      "Not yet. You just described the gates, the state is made when you run it",
+      "No state has been created. The circuit just stores the gates",
+      "no, it just saved the H and CNOT as data",
+      "No quantum state yet, just a list of gates to do latter",
+      "Nothing happend to any qubit, we only recorded the operations"
+    ],
+    "wrong": [
+      "Yes, it creates a Bell state immediately",
+      "Yes, H puts the first qubit in superposition and CNOT entangles it, running just measures the list",
+      "no idea, it depends on the library",
+      "Calling circuit h cnot before calling runCircuit has created or changed a quantum state"
+    ]
+  },
+  "why-noise-confounds-debugging": {
+    "right": [
+      "Because you cant tell if the wrong result is from your bug or from noise",
+      "on hardware there is noise too, so you dont know if its your code or the machine. a simulator has no noise",
+      "noise can also make the results wrong so it hides the logic bug",
+      "Real devices have errors. A perfect simulator only shows mistakes in your own circuit",
+      "you wouldnt know whether the mistake is yours or the hardwares",
+      "The hardware noise gets mixed up with the bug and you cannot separate them",
+      "cant tell if its noise or a bug, the simulater removes the noise",
+      "There are two possible reasons for the bad output, a logic error or noisy hardware. The simulator rules out the second one"
+    ],
+    "wrong": [
+      "Hardware is slower and costs more so it is harder to debug",
+      "The noiseless simulator adds noise so hardware is easier to debug",
+      "hardware is just less reliable",
+      "Running it on real hardware rather than on a noiseless simulator would make it harder to isolate a logic bug"
+    ]
+  },
+  "why-separation-enables-optimization": {
+    "right": [
+      "Because you can see the whole circuit before running it and remove gates that cancel. If gates run right away its too late",
+      "a list can be edited before it runs, but once a gate has run you cant take it back",
+      "You can look ahead and simplify it first. With immediate execution each gate is already done",
+      "with a list you can rewrite the circuit before running, immediate execution has nothing to rewrite",
+      "Since it is just data, a compiler can reorder and combine gates first. Otherwise the state is changed the moment you call the gate",
+      "you can check all the gates first and cancel the redundent ones, but in immediate mode they already happened",
+      "when gates run one by one you never get to see what comes next, a stored circuit lets you inspect everything"
+    ],
+    "wrong": [
+      "Because lists are faster than running gates one by one",
+      "Immediate execution lets you optimize because you can inspect the whole circuit after each gate",
+      "data structures are more flexible",
+      "Representing a circuit as a list of instructions makes it possible to optimize the circuit before running it in a way that immediate gate by gate execution would not"
+    ]
+  },
+  "grover-poor-fit-for-tensor-networks": {
+    "right": [
+      "Bond dimension only needs to be 2. It gets expensive when there are lots of marked items",
+      "the bond dimension is at most two. with many scattered marked states it blows up",
+      "Its 2, so cheap. Expensive only if you have many marked items with no structure",
+      "You only need bond dimension 2 for one target, but a large random set of targets makes it grow exponentially",
+      "Max bond dimension of 2. Cost goes up when the number of marked items is large",
+      "bond dim 2. expensive with many solutions",
+      "the bond dimention is 2, it becomes expensive when many items are marked",
+      "It would be costly with a lot of unstructured marked items, since with just one the schmidt rank is 2"
+    ],
+    "wrong": [
+      "The bond dimension grows exponentially even with one marked item",
+      "Bond dimension is 2 so it becomes expensive when there is only one marked item",
+      "it depends on the number of qubits",
+      "A superposition of two product states has some Schmidt rank and with many marked items the bond dimension is something"
+    ]
+  },
+  "purity-not-strictly-monotonic": {
+    "right": [
+      "Both are 0.82, so the second gate did not lower the purity",
+      "Its 0.82 after one and 0.82 after two. The second H puts the state on the z axis where dephasing does nothing",
+      "the purity is the same after one and two gates, so it does not always go down",
+      "No change between one and two gates, because after the second H there are no off diagonal terms to shrink",
+      "purity stays at .82. whether noise hurts depends on what state you are in",
+      "Equal, 0.82 both times. Dephasing cant touch a state that is diagonal",
+      "its not safe because purity is 0.82 both times, it didnt decrese"
+    ],
+    "wrong": [
+      "After one gate it is 0.82 and after two it is 0.67, so it always decreases",
+      "Purity increases after the second gate",
+      "because noise is random",
+      "Purity strictly decreases after every noisy gate is not a safe assumption after one gate and after two"
+    ]
+  },
+  "simulating-vs-being-quantum": {
+    "right": [
+      "The math is exact but the computer doing it is a normal classical one",
+      "its exact math, just not real qubits",
+      "It is not an approximation. The numbers are right but nothing is physically in superposition",
+      "The amplitudes are exactly what quantum mechanics predicts, the only difference is the hardware",
+      "The results are exact apart from rounding. It runs on ordinary transistors instead of qubits",
+      "Not an approximation, but not a real quantum computer either. Its calculating the physics not doing it",
+      "the calculation is exact, only the hardwear is classical",
+      "exact linear algebra on a regular computer. no actual quantum system is involved"
+    ],
+    "wrong": [
+      "It is just an approximation because classical computers cannot do quantum mechanics",
+      "It is really quantum because the classical bits go into superposition",
+      "it is sort of quantum and sort of not",
+      "Running a state vector simulation of a noiseless circuit on classical hardware is really doing quantum mechanics or is just an approximation"
+    ]
+  },
+  "tensor-networks-not-strictly-better": {
+    "right": [
+      "Tensor networks only help when entanglement is low. Otherwise state vector is simpler and just as good",
+      "if the state is highly entangled a tensor network doesnt save anything",
+      "Because many circuits create lots of entanglement and then tensor networks have no advantage",
+      "state vector is simple and exact, tensor networks are only better for weakly entangled states",
+      "When you dont know how entangled the state is, the state vector is the safer choice",
+      "For small circuits state vector is easy and fits in memory, no need for the extra complexity",
+      "tensor networks only work well with little entanglment",
+      "With lots of entanglement the bond dimension gets huge so the tensor network costs even more than just storing the vector"
+    ],
+    "wrong": [
+      "State vector is better because it uses less memory than tensor networks on weakly entangled states",
+      "Tensor networks are always better so state vector is not the right choice",
+      "because sometimes it is better",
+      "State vector simulation remains the right choice in many situations even though tensor networks are a more sophisticated technique"
+    ]
+  },
+  "why-2n-is-fundamental": {
+    "right": [
+      "Each qubit doubles the size of the state space because spaces combine by tensor product, so any simulator needs that many numbers",
+      "tensor product multiplies the dimensions, 2 times 2 times 2 and so on. its the physics not the code",
+      "Adding a qubit doubles the number of basis states and each needs its own amplitude",
+      "Because dimensions multiply when you combine systems. No clever program can avoid it for a general state",
+      "n qubits have 2^n basis states and a general state can have any amplitude on each one, that is built into quantum mechanics",
+      "every extra qubit doubles it, and all those amplitudes are independent",
+      "The dimentions multiply so you get 2 to the n, it doesnt depend on how you write the program",
+      "the combined system is the tensor product so its dimension is 2 to the n"
+    ],
+    "wrong": [
+      "Because simulators store the state as an array, a better data structure would only need 2n numbers",
+      "Each qubit adds 2 more amplitudes so dimensions add",
+      "because quantum mechanics is exponential",
+      "Specifying a general n qubit state takes 2^n complex amplitudes, a fact about quantum mechanics itself rather than about any implementation"
+    ]
+  }
+}

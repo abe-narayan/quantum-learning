@@ -21,12 +21,24 @@ export const whySeparationEnablesOptimization: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["inspect", "look at all", "rewrite the whole", "held as data", "whole circuit at once", "examine it first", "examined first", "rewritten", "rewrite it", "as a whole", "before any of it runs"],
+        phrases: [
+          "inspect", "look at all", "look ahead", "see the whole", "read all", "check all",
+          "all the instructions", "rewrite the whole", "held as data", "whole circuit at once",
+          "examine it first", "examined first", "examine", "rewritten", "rewrite", "edited", "simplify",
+          "reorder", "combine gates", "merge", "cancel", "remove gates", "as a whole",
+          "before any of it runs",
+        ],
         missingFeedback:
           "Say what having the circuit sitting there as a structure lets you do to it before it runs. Be concrete about the operation.",
       },
       {
-        phrases: ["immediate execution", "already happened", "cannot undo", "no list to modify"],
+        phrases: [
+          "already happened", "already done", "already run", "already applied", "already executed",
+          "too late", "cannot undo", "can not undo", "can not take it back", "cant take it back",
+          "cant undo", "can not go back", "no list to modify", "has nothing to", "nothing to work on",
+          "never get to see", "one by one", "one at a time", "moment you call",
+          "no equivalent intermediate",
+        ],
         missingFeedback:
           "The advantage is half of it. The contrast: say what running each gate as it arrives leaves you with at the moment you would want to improve things.",
       },
@@ -52,7 +64,7 @@ export const whySeparationEnablesOptimization: ConceptualProblem = {
     finalAnswer: "A data representation can be inspected and rewritten as a whole before running; immediate execution has no equivalent intermediate structure to optimize.",
   },
   explanation: {
-    correctIdea: "This connects the lesson's software-structure point forward to a concrete future use (compilation/optimization), rather than leaving 'why does this matter' unanswered.",
+    correctIdea: "A circuit held as data can be rewritten as a whole before any gate runs. With immediate execution the gates have already happened.",
     whyCorrect: "Optimization needs something to look at. Holding the circuit as data hands a rewriting pass the whole sequence before any of it acts, so canceling gates or re-routing becomes possible; executing each call immediately destroys that opportunity before it exists.",
     whyWrong: ["Saying a data representation is 'more flexible' without identifying the specific mechanism, a rewritable list existing before execution, misses the reason."],
   },

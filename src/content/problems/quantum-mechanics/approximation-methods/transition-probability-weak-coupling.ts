@@ -43,7 +43,7 @@ export const transitionProbabilityWeakCoupling: NumericProblem = {
     finalAnswer: "≈0.000398",
   },
   explanation: {
-    correctIdea: "This reproduces one entry of the lesson's own comparison table directly from the closed-form formula.",
+    correctIdea: "With $V$ much smaller than $\\omega$ the probability stays small, at most $4V^{2}/\\omega^{2}$, and first order agrees closely with the exact two-level result here.",
     whyCorrect: "Evaluating $4(0.01)^{2}\\sin^{2}(1.5)/1^{2}$ gives 0.000398.",
     whyWrong: ["Using $\\sin(\\omega t)$ in place of $\\sin(\\omega t/2)$ gives a very different number. Forgetting to square the sine is easier to miss here: since sin(1.5) is close to 1, it gives 0.000399 instead of 0.000398."],
   },

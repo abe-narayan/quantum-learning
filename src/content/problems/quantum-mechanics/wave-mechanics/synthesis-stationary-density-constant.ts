@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const synthesisStationaryDensityConstant: ConceptualProblem = {
   meta: {
     slug: "synthesis-stationary-density-constant",
-    title: "Synthesis: Two Routes to Stationary Averages",
+    title: "Two Routes to Stationary Averages",
     course: "wave-mechanics",
     lesson: "quantum-mechanics/wave-mechanics/wave-mechanics-challenge",
     difficulty: "advanced",
@@ -22,12 +22,12 @@ export const synthesisStationaryDensityConstant: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["pure phase", "|psi|^2 unchanged", "probability density constant", "stationary", "global phase", "phase factor", "only a phase", "just a phase", "overall phase", "density does not change", "density is constant", "density is time independent"],
+        phrases: ["pure phase", "|psi|^2 unchanged", "probability density constant", "stationary", "global phase", "phase factor", "only a phase", "just a phase", "overall phase", "density does not change", "density is constant", "density is time independent", "phase cancels", "phase factor cancels", "phase drops out", "cancels so nothing changes", "does not depend on time", "doesnt depend on time"],
         missingFeedback:
           "Give the direct argument first. Say what time evolution does to an energy eigenstate, and what survives of that in the probability density.",
       },
       {
-        phrases: ["ehrenfest", "d<x>/dt = <p>/m", "derivative is zero", "constant implies zero derivative", "commutator", "time derivative of the expectation", "expectation value has zero derivative"],
+        phrases: ["ehrenfest", "d<x>/dt = <p>/m", "derivative is zero", "constant implies zero derivative", "commutator", "time derivative of the expectation", "expectation value has zero derivative", "[h,x]", "[h,p]", "d<p>/dt = 0", "zero rate of change"],
         missingFeedback:
           "You have the density argument. The question asks for a second, independent one: bring in the theorem about how expectation values move, and say what it gives here.",
       },
@@ -46,14 +46,14 @@ export const synthesisStationaryDensityConstant: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "Direct argument: an eigenstate evolves by a pure phase, so $|\\psi(x,t)|^2=|\\psi_n(x)|^2$ is exactly constant, making every expectation value computed from it constant too." },
+      { description: "Direct argument: an eigenstate evolves by a pure phase, so $|\\psi(x,t)|^2=|\\psi_n(x)|^2$ is exactly constant, and so is $\\langle x\\rangle$. The same phase cancels between $\\psi^*$ and $\\psi$ in $\\langle p\\rangle$, so it is constant too." },
       { description: "Ehrenfest argument, which never looks at the density at all: for any observable $A$, $d\\langle A\\rangle/dt = (i/\\hbar)\\langle[H,A]\\rangle$. In an energy eigenstate $H$ can be made to act leftward or rightward and returns the same number $E$ either way, so $\\langle[H,A]\\rangle = E\\langle A\\rangle - E\\langle A\\rangle = 0$. Setting $A=x$ and then $A=p$ gives $d\\langle x\\rangle/dt = d\\langle p\\rangle/dt = 0$ directly." },
     ],
     finalAnswer: "An energy eigenstate only picks up a global phase, so its probability density and its averages cannot change. Ehrenfest's theorem reaches $d\\langle x\\rangle/dt=d\\langle p\\rangle/dt=0$ independently, because $\\langle[H,A]\\rangle$ vanishes in an eigenstate of $H$.",
   },
   explanation: {
-    correctIdea: "Multiple independent derivations agreeing is real evidence of a consistent theory, not a coincidence to explain away.",
-    whyCorrect: "This is the kind of cross-check the course emphasized throughout; the harmonic oscillator's two independent derivations of $E_n$ are a prominent earlier example.",
+    correctIdea: "The phase $e^{-iE_nt/\\hbar}$ cancels between $\\psi^*$ and $\\psi$, so neither $\\langle x\\rangle$ nor $\\langle p\\rangle$ can depend on time.",
+    whyCorrect: "Ehrenfest gives the same result because $\\langle[H,A]\\rangle = E\\langle A\\rangle - E\\langle A\\rangle = 0$. With $A=x$ it also shows that $\\langle p\\rangle = m\\,d\\langle x\\rangle/dt = 0$ in a bound state.",
     whyWrong: ["Giving only one of the two arguments misses the synthesis this problem asks for: the point is that two independent routes reach the same conclusion."],
   },
 };

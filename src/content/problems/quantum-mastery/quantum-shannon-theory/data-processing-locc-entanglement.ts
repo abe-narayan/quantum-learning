@@ -3,7 +3,7 @@ import type { ConceptualProblem } from "@/lib/problems/types";
 export const dataProcessingLoccEntanglement: ConceptualProblem = {
   meta: {
     slug: "data-processing-locc-entanglement",
-    title: "Why a Local Operation Cannot Raise Mutual Information",
+    title: "What a Local Operation Can Do to Mutual Information",
     course: "quantum-shannon-theory",
     lesson: "quantum-mastery/quantum-shannon-theory/the-data-processing-inequality",
     difficulty: "master",
@@ -22,23 +22,18 @@ export const dataProcessingLoccEntanglement: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["channel", "cptp", "local operation", "acts on B alone", "acts only on B", "applies to B alone"],
+        phrases: ["channel", "cptp", "local operation", "acts on B alone", "acts only on B", "applies to B alone", "proces", "own qubit", "own side", "one side", "on b", "only touches", "cannot add", "cant add", "cannot create", "cant create", "never add", "never create", "only lose", "only lost", "only destroy", "throw away"],
         missingFeedback:
           "Before you can apply the inequality you have to say what Bob's step is, mathematically. Name the object it is, and be precise about which system it touches.",
       },
       {
-        phrases: ["mutual information", "correlation", "shared information"],
-        missingFeedback:
-          "The inequality bounds one specific quantity: the one measuring how much A and B share.",
-      },
-      {
-        phrases: ["cannot increase", "never increase", "can only decrease", "monotonic", "data-processing", "data processing"],
+        phrases: ["cannot increase", "cant increase", "never increase", "not increase", "no increase", "non-increasing", "cannot go up", "cant go up", "never go up", "not go up", "cannot get bigger", "not get bigger", "cant get bigger", "cannot rise", "cant rise", "never rise", "only decrease", "only lower", "only go down", "only goes down", "only drop", "only get smaller", "down or stay", "down or stays", "decrease or stay", "decreases or stay", "same or decrease", "same or drop", "same or go down", "or keeps it"],
         missingFeedback:
           "The inequality has a direction: it fixes which way the shared quantity can move under Bob's step.",
       },
     ],
     incorrectFeedback:
-      "Three things have to be on the page. Name what Bob's local step is, in the vocabulary the lesson's $B \\to B'$ arrow uses. Name the quantity being bounded. Name the inequality that bounds it, and state which direction it runs.",
+      "Two things have to be on the page. Name what Bob's local step is, in the vocabulary the lesson's $B \\to B'$ arrow uses. Then state which direction the inequality lets the shared quantity move under that step.",
     partialFeedback:
       "A complete answer also gives the Markov-chain shape the inequality needs (A then B then B'), which is what makes the inequality apply to a step touching B alone.",
     modelAnswers: [

@@ -41,7 +41,7 @@ export const commPresets = commJValues.map(commPresetForJ);
 export const lessonMeta = {
   title: "Angular Momentum Commutation Relations",
   description:
-    "Deriving $[L_x,L_y]=i\\hbar L_z$ from $L=r\\times p$, the relation the rest of the course is built on.",
+    "A derivation of $[L_x,L_y]=i\\hbar L_z$ from $L=r\\times p$, then a check that spin obeys the same commutation relations.",
   course: "angular-momentum-and-spin",
   module: "angular-momentum-commutation-relations",
   order: 1,
@@ -56,7 +56,7 @@ export const lessonMeta = {
 };
 
 <LessonHook>
-Turn a book a quarter turn about one axis and then about another, then make the same two turns in the other order, and it ends up lying differently. The components of angular momentum fail to commute too: $[L_x,L_y]=i\hbar L_z$, and almost everything in this course follows from that one identity.
+Turn a book a quarter turn about one axis and then about another, then make the same two turns in the other order, and it ends up lying differently. The components of angular momentum fail to commute too: $[L_x,L_y]=i\hbar L_z$, and almost everything in this course follows from that identity and its two cyclic partners, $[L_y,L_z]=i\hbar L_x$ and $[L_z,L_x]=i\hbar L_y$.
 </LessonHook>
 
 <BookTurns />
@@ -112,7 +112,7 @@ Wave Mechanics.
 
 ### The canonical commutators in three dimensions
 
-Wave Mechanics stayed on a line, with one $\hat x$, one $\hat p$ and one
+The Wave Mechanics course stayed on a line, with one $\hat x$, one $\hat p$ and one
 commutator. In three dimensions there are three position operators and
 three momenta, one pair for each axis, and all their commutators fit in a
 single statement:
@@ -198,6 +198,12 @@ covers orbital angular momentum only. The same algebra is used for spin
 later in this course, and spin has no $\vec r$ and no $\vec p$ at all, so
 check it there directly.
 
+Spin is angular momentum that a particle carries in itself, without moving
+around anything. Physicists write $J$ for angular momentum of either kind,
+orbital or spin, and label its size by a number
+$j=0,\tfrac12,1,\tfrac32,\dots$; the next lesson derives why only these
+occur.
+
 The standard matrices for $J_x$, $J_y$ and $J_z$ exist for any $j$,
 half-integer included. The explorer below computes $[J_x,J_y]$ by
 multiplying them and puts the result next to $iJ_z$, with $\hbar=1$. They
@@ -232,7 +238,7 @@ the $j=0$ state, with all three components zero at once, has every
 component sharp.
 
 What survives generally is that $L_z$ and $\vec L^{\,2}$ can be known
-together, as [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum) shows, while two different components
+together, as the lesson [Ladder Operators and the Angular Momentum Spectrum](/lessons/quantum-mechanics/angular-momentum-and-spin/ladder-operators-and-the-angular-momentum-spectrum) shows, while two different components
 cannot, apart from that zero state. So you can't picture an angular
 momentum vector pointing in a definite direction. Its length and one
 projection can be known, and its direction can't.
@@ -241,8 +247,9 @@ The same algebra with spin operators in place of orbital ones,
 $[S_x,S_y]=i\hbar S_z$, is what makes nuclear magnetic resonance work. A
 proton in a magnetic field has $H \propto S_z$, and because $S_x$ does
 not commute with $S_z$, a spin prepared along $x$ cannot stay there: it
-precesses. NMR spectroscopy and clinical MRI drive that precession with a
-radiofrequency pulse and watch how the signal decays.
+precesses. NMR spectroscopy and clinical MRI use a radiofrequency pulse to
+tip the spins away from the field axis, and then record the signal their
+precession induces in a nearby coil as it dies away.
 
 <ExternalFigure
   src="/images/photos/nmr-spectrometer.webp"

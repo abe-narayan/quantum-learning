@@ -15,8 +15,9 @@ export const wkbTurningPoint = Math.sqrt(2 * wkbEnergy);
 
 export const lessonMeta = {
   title: "The WKB Approximation",
+  searchTitle: "WKB Approximation: Harmonic Oscillator",
   description:
-    "Approximate energies from the classical momentum, tested on the harmonic oscillator.",
+    "The WKB approximation estimates energy levels from the classical momentum. Its quantization rule is tested on the harmonic oscillator.",
   course: "approximation-methods",
   module: "the-wkb-approximation",
   order: 1,
@@ -179,6 +180,11 @@ $n$. For the oscillator it is *exactly* right at every $n$, because the
 potential is quadratic, as in the calculation above, and large $n$ has
 nothing to do with it.
 
+To see the improvement at large $n$, take a well where WKB is not exact. For $V(x)=|x|$
+with $m=\hbar=1$ the WKB condition gives a ground level of $0.885$ against
+an exact $0.809$, about $9\%$ high. At $n=2$ it gives $2.589$ against
+$2.578$, about $0.4\%$ high.
+
 ## WKB and exact levels of the harmonic oscillator
 
 **Compute the WKB-quantized energies for the harmonic oscillator
@@ -247,10 +253,10 @@ correction has to be there.
    A double well at low energy has *four* turning points and a
    disconnected allowed region, so $\int_{x_1}^{x_2}$ is ambiguous and the
    condition has to be restated (each well gets its own action integral,
-   with a tunneling correction coupling them). A potential with one wall
-   and one open side has only one turning point and no bound states at all
-   above it. With a new potential, count the turning points before writing
-   anything down.
+   with a tunneling correction coupling them). If there is only one turning
+   point at energy $E$, with nothing to turn the particle back on the other
+   side, there is no bound state at that energy. With a new potential,
+   count the turning points before writing anything down.
 
    </details>
 

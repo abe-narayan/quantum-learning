@@ -26,12 +26,14 @@ export const quantumVsClassicalIndistinguishability: ConceptualProblem = {
       // groups along the classical/quantum line also stops a quantum-only
       // answer from satisfying both.
       {
-        phrases: ["classically", "classical particle", "could be tracked", "could follow", "watch which one", "paint a dot", "billiard"],
+        phrases: ["classical", "could be tracked", "could follow", "watch which one", "paint a dot", "billiard"],
         missingFeedback:
           "Start with the classical picture. Say what you would be able to do, at least in thought, to tell two identical balls apart.",
       },
       {
-        phrases: ["no trajector", "no continuous path", "no well-defined path", "no path to follow", "do not have trajector", "don't have trajector", "lack trajector", "cannot", "impossible", "no dot to paint"],
+        // No bare "cannot": "classical particles cannot be tracked" is the claim
+        // reversed.
+        phrases: ["no trajector", "no continuous path", "no well-defined path", "no definite path", "no path", "no paths", "no definite trajector", "do not have trajector", "don't have trajector", "do not have a path", "do not have a definite", "dont have a path", "dont have a definite", "dont have paths", "dont have trajector", "lack trajector", "electrons cannot", "electrons cant", "quantum particles cannot be", "impossible", "not even in theory", "not even in principle", "nothing to trace", "nothing to follow", "no dot to paint", "position is not defined", "position isnt defined", "lose track"],
         missingFeedback:
           "You have the classical side. Now say what quantum particles lack that rules the same trick out entirely, rather than merely making it hard.",
       },

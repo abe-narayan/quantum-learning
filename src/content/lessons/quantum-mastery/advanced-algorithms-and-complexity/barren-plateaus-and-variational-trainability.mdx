@@ -158,8 +158,9 @@ export const barrenLevels = Array.from({ length: 21 }, (_, i) => (i - 10) / 10);
 
 export const lessonMeta = {
   title: "Barren Plateaus and Variational Trainability",
+  searchTitle: "Barren Plateaus in Variational Circuits",
   description:
-    "Why the gradients of a random variational circuit shrink exponentially with the number of qubits.",
+    "In a barren plateau, a deep random variational circuit's gradients shrink exponentially as qubits are added. Computed here from 2 to 6 qubits.",
   course: "advanced-algorithms-and-complexity",
   module: "barren-plateaus-and-variational-trainability",
   order: 5,
@@ -310,7 +311,20 @@ parameter at $300$ random parameter settings per size, and compute the
 sample variance at each $n$.**
 
 Each sample draws every parameter at random and records the gradient with
-respect to the first one. At 2 qubits the values spread widely; at 6 they
+respect to the first one.
+
+<PredictBeforeReveal
+  question="The ansatz above ($4n$ layers, entangling ring, global $Z^{\otimes n}$ cost) has gradient variance $6.909\times 10^{-2}$ at $n = 3$. By $n = 6$, 3 extra qubits later, how much has the variance shrunk?"
+  options={[
+    { label: "By only a few percent", value: "percent" },
+    { label: "By about half", value: "half" },
+    { label: "By a factor of about 9", value: "order" },
+  ]}
+  correctValue="order"
+  explanation="$6.909\times 10^{-2}/ 7.557\times 10^{-3} \approx 9.1$×, close to the roughly-halving-per-qubit trend compounded over 3 qubits ($2^3 = 8$, in the right ballpark given the noisy, finite-sample ratios reported below). The exact factor matters less than the shrinkage compounding multiplicatively per qubit, so a trend that looks mild going from $n = 3$ to $n = 4$ becomes crippling by $n = 20$ or $n = 50$, the extrapolation Practice Question 3 below asks you to make explicit."
+/>
+
+At 2 qubits the values spread widely; at 6 they
 crowd around zero:
 
 <GradientHistograms
@@ -414,17 +428,6 @@ handed exact values. What has changed is the height. There is
 {(barrenGridSmallRange / barrenGridLargeRange).toFixed(1)} times less to
 descend on the second grid, and on hardware, where every value is an
 average over shots, a shallower slope takes many more shots to see.
-
-<PredictBeforeReveal
-  question="The ansatz above (4n layers, entangling ring, global Z⊗ⁿ cost) has gradient variance $6.909\times 10^{-2}$ at $n = 3$. By $n = 6$, 3 extra qubits later, how much has the variance shrunk?"
-  options={[
-    { label: "By only a few percent", value: "percent" },
-    { label: "By about half", value: "half" },
-    { label: "By a factor of about 9", value: "order" },
-  ]}
-  correctValue="order"
-  explanation="$6.909\times 10^{-2}/ 7.557\times 10^{-3} \approx 9.1$×, close to the roughly-halving-per-qubit trend compounded over 3 qubits ($2^3 = 8$, in the right ballpark given the noisy, finite-sample ratios reported above). The exact factor matters less than the shrinkage compounding multiplicatively per qubit, so a trend that looks mild going from $n = 3$ to $n = 4$ becomes crippling by $n = 20$ or $n = 50$, the extrapolation Practice Question 3 below asks you to make explicit."
-/>
 
 ## Common mistakes about barren plateaus
 
@@ -649,8 +652,9 @@ a no-go theorem for every possible variational circuit design.
 
 4. Why does using a *global* observable like $Z^{\otimes n}$ (rather
    than, say, just $Z$ on one qubit) make the barren plateau problem
-   worse? (Hint: think about how many of the $2^n$ computational basis
-   states have a given eigenvalue under each observable.)
+   worse? (Hint: each splits the $2^n$ basis
+   states into two equal halves. How many qubits must you look at to know
+   which half a basis state is in?)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -699,9 +703,10 @@ a no-go theorem for every possible variational circuit design.
    $4n$ layers.
 
    One caution against over-reading the fix. Locality buys trainability
-   only while the circuit stays shallow. Push a local-cost ansatz to depth
-   well beyond $O(\log n)$ and the light cone grows to cover everything,
-   the circuit approaches a $2$-design, and the plateau returns. Locality
+   only while the circuit stays shallow. Push the depth
+   well beyond $O(\log n)$ and the polynomial guarantee is lost. Let it grow
+   in proportion to $n$ and the light cone covers every qubit, the circuit
+   approaches a $2$-design, and the plateau returns. Locality
    and shallowness are one mitigation, not two, and neither survives the
    other's absence.
 

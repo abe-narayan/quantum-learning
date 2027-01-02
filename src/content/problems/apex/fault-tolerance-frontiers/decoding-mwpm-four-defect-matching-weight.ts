@@ -23,7 +23,7 @@ export const decodingMwpmFourDefectMatchingWeight: NumericProblem = {
     value: 2,
     tolerance: 0,
     incorrectFeedback:
-      "Enumerate the ways to pair four defects: three ways to split them into two defect-defect pairs, plus the options that send some of them to the boundary. Weight each pairing by the lattice distance between its members, add, and take the smallest total. The point of the exercise is that MWPM does not pick a pairing that looks natural on the page; it picks the one with the smallest sum.",
+      "Enumerate the ways to pair four defects: three ways to split them into two defect-defect pairs, plus the options that send some of them to the boundary. Weight each pairing by the lattice distance between its members, add, and take the smallest total. The point of the exercise is that MWPM does not take the first short link it finds; it takes the matching with the smallest total.",
     nearMisses: [
       {
         value: 4,
@@ -79,7 +79,7 @@ export const decodingMwpmFourDefectMatchingWeight: NumericProblem = {
     whyCorrect:
       "Two errors of length 1 are more probable than two of length 2, because chain probability falls off with chain length, and taking negative logarithms turns that probability ordering into the weight ordering the matching minimizes. The next best matching costs 3, so the pairing at weight 2 wins by a whole qubit of chain, which is why the decoder never has to guess here.",
     whyWrong: [
-      "Reading the four defects as two vertical pairs because they line up on the page. Geometry on the drawing is not the weight; the weight is the number of qubits a chain has to touch.",
+      "Pairing N11 with N12 first because they are neighbors. That leaves N01 and N22 three qubits apart, for a total of 4. A link of length 1 is not always part of the cheapest matching.",
       "Reaching for the boundary because two defects sit near it. A boundary edge is only chosen when it is cheaper than a partner, and here the partner is closer.",
     ],
   },

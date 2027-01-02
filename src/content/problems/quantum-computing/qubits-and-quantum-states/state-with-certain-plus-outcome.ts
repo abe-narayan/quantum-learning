@@ -22,10 +22,10 @@ export const stateWithCertainPlusOutcome: MultipleChoiceProblem = {
     type: "multiple-choice",
     prompt: "For which of these states is $P(+)=1$ exactly, meaning measuring in the X-basis is certain to give the outcome $+$?",
     options: [
-      { id: "a", text: "$|+\\rangle$" },
+      { id: "a", text: "$\\frac{1}{\\sqrt2}|0\\rangle+\\frac{1}{\\sqrt2}|1\\rangle$" },
       { id: "b", text: "$|0\\rangle$" },
       { id: "c", text: "$|1\\rangle$" },
-      { id: "d", text: "$|{-i}\\rangle$" },
+      { id: "d", text: "$\\frac{1}{\\sqrt2}|0\\rangle+\\frac{i}{\\sqrt2}|1\\rangle$" },
     ],
   },
   answer: {
@@ -34,14 +34,14 @@ export const stateWithCertainPlusOutcome: MultipleChoiceProblem = {
     optionFeedback: {
       b: "$|0\\rangle$ gives $P(+)=P(-)=\\frac12$, an even coin flip in the X-basis rather than certainty.",
       c: "$|1\\rangle$ also gives $P(+)=P(-)=\\frac12$, the same as $|0\\rangle$: both poles are equally split between $+$ and $-$.",
-      d: "$|{-i}\\rangle$ sits on the equator too, but 90° of longitude away from $|+\\rangle$, which gives $P(+)=\\frac12$ rather than certainty.",
+      d: "This is $|{+i}\\rangle$. It sits on the equator too, but 90° of longitude away from $|+\\rangle$, which gives $P(+)=\\frac12$ rather than certainty.",
     },
     defaultIncorrectFeedback: "Use $P(+)=\\left|\\frac{\\alpha+\\beta}{\\sqrt2}\\right|^2$ and check which option's amplitudes make this exactly 1.",
   },
   hints: [
     { text: "Certainty in a basis means the state is already one of that basis's own states, so ask which option lives in the X basis." },
     { text: "Try each option's amplitudes in the X-basis formula and see which one gives exactly 1." },
-    { text: "$P(+) = 1$ means the state overlaps completely with $|+\\rangle$, so it is $|+\\rangle$ itself, up to a global phase that changes nothing." },
+    { text: "For a state $\\alpha|0\\rangle+\\beta|1\\rangle$, $P(+)=\\tfrac12|\\alpha+\\beta|^2$, so certainty needs $|\\alpha+\\beta|^2 = 2$. Which option reaches that?" },
   ],
   solution: {
     steps: [

@@ -68,7 +68,7 @@ export const petOrderCurveFrames = [
 export const lessonMeta = {
   title: "Time-Independent Perturbation Theory",
   description:
-    "Correcting energies and states order by order when a small term is added to a Hamiltonian you can solve.",
+    "How energies and states change when a small term is added to a Hamiltonian you can solve, tested on the quartic anharmonic oscillator.",
   course: "approximation-methods",
   module: "time-independent-perturbation-theory",
   order: 1,
@@ -224,6 +224,10 @@ it in closed form without building any matrix. If the two agree, the
 matrix elements are right. Whether $\lambda$ is small enough is a separate
 question, which the curves further down address.
 
+A first check, though no guarantee, is that every mixing coefficient
+$|H'_{mn}|/|E_n^{(0)}-E_m^{(0)}|$ is much smaller than 1. For the quartic
+oscillator's ground state at $\lambda=0.01$ the largest is $0.0106$.
+
 A hydrogen fine-structure calculation builds on the same machinery:
 relativistic kinetic corrections and spin-orbit coupling are both small
 $H'$ on top of the solved Coulomb $H_0$. Hydrogen's levels are
@@ -370,18 +374,14 @@ instead of returning $\pm\infty$ or NaN).
 
    </details>
 
-2. For the quartic oscillator worked example, is $E_0^{(2)}$ (the
-   numerical value is a small negative number) consistent with the
-   general expectation that a repulsive perturbation ($\lambda x^4>0$
-   everywhere) still gives a negative second-order correction? (Hint:
-   second-order corrections to the *ground* state are always
-   $\leq0$. Why?)
+2. In the worked example the perturbation $\lambda x^4$ is positive
+   everywhere, yet $E_0^{(2)}$ is negative. Why must it be negative? (Hint:
+   look at the sign of each term in the sum for the ground state.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Yes, and the negative sign is guaranteed. Look at the formula for
-   $n=0$:
+   The negative sign is guaranteed. Look at the formula for $n=0$:
 
    $$
    E_0^{(2)} = \sum_{m\neq0}\frac{|H'_{m0}|^2}{E_0^{(0)}-E_m^{(0)}}
@@ -402,7 +402,7 @@ instead of returning $\pm\infty$ or NaN).
 
    The reason for the sign goes beyond perturbation theory. Take the unperturbed ground state
    $|0^{(0)}\rangle$ as a trial state for the full $H$. The variational
-   principle, which [The Variational Method](/lessons/quantum-mechanics/approximation-methods/the-variational-method) develops, says the true ground energy
+   principle, which the lesson [The Variational Method](/lessons/quantum-mechanics/approximation-methods/the-variational-method) develops, says the true ground energy
    cannot exceed the expectation value of $H$ in any trial state:
 
    $$

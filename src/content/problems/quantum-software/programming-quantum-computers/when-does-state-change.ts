@@ -21,15 +21,19 @@ export const whenDoesStateChange: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["instructions", "list", "data", "appended"],
+        phrases: [
+          "instructions", "list", "data", "appended", "adds", "stores", "stored", "saved", "described",
+          "recorded", "recipe", "until you run", "until you call",
+        ],
         missingFeedback:
           "Say what the two chained calls actually did, in ordinary programming terms. They produced something; say what.",
       },
       {
         phrases: [
-          "no quantum state", "nothing quantum", "nothing has happened", "no state exists", "no state yet",
-          "no state vector", "not yet created",
-          "not been created", "does not exist",
+          "no quantum state", "nothing quantum", "nothing has happened", "nothing happened",
+          "nothing happend", "no state exists", "no state yet", "no state vector", "not yet",
+          "not been created", "does not exist", "no state has been created", "nothing has been created",
+          "no amplitudes", "when you run", "no it only", "no it just",
         ],
         missingFeedback:
           "Saying what was built is not yet the answer. Say directly whether anything quantum exists at this point, and when it comes into being.",
@@ -44,7 +48,7 @@ export const whenDoesStateChange: ConceptualProblem = {
   },
   hints: [
     { text: "circuit.h(0) and .cnot(0,1) each append a GateInstruction object onto the circuit." },
-    { text: "No StateVector has been created or touched at this point." },
+    { text: "Neither call does any arithmetic on amplitudes. Ask what object each call changes." },
     { text: "The amplitudes come into being only when runCircuit(circuit) is called, starting from $|0\\ldots0\\rangle$ and applying each recorded step in order." },
   ],
   solution: {
@@ -56,7 +60,7 @@ export const whenDoesStateChange: ConceptualProblem = {
     finalAnswer: "Nothing quantum has happened yet. Only two instructions were appended to a list, and the state is created and evolved only when runCircuit is called.",
   },
   explanation: {
-    correctIdea: "This directly tests the lesson's central 'build first, run later' distinction with a concrete, specific scenario.",
+    correctIdea: "Building a circuit only records instructions, so no state exists yet. runCircuit creates the state and changes it.",
     whyCorrect: "Builder calls only record what to do later; nothing allocates amplitudes. The state comes into existence at run time, which is why those two lines cost nothing and why the same recorded circuit can then be handed to several different backends.",
     whyWrong: ["Assuming .h(0) immediately applies a Hadamard to some state confuses the data-then-execute pattern with Quantum Gates & Circuits' immediate-execution approach."],
   },

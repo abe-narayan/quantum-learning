@@ -24,7 +24,7 @@ export const classicalSimulationBellPairBondDimension: NumericProblem = {
   answer: {
     type: "numeric",
     value: bondDimension,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback:
       "Each of the 5 independent Bell pairs contributes exactly 1 ebit of entanglement entropy across the cut (the same argument the lesson ran for 3 pairs, reaching 3 ebits). With 5 independent pairs the total entropy is 5 ebits, and bond dimension is $\\chi = 2^{\\text{entropy in ebits}}$, not the entropy itself and not the qubit count.",
     nearMisses: [

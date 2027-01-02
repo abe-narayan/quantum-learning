@@ -15,7 +15,7 @@ export const maxConcurrenceImpliesMaximallyMixed: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Using the identity $C=\\sqrt{2(1-\\mathrm{Tr}(\\rho_A^2))}$, which holds for a pure two-qubit state, explain why $C = 1$ forces $\\mathrm{Tr}(\\rho_A^2)$ to equal 0.5, not merely 'very mixed' but the exact maximally mixed value.",
+      "Using the identity $C=\\sqrt{2(1-\\mathrm{Tr}(\\rho_A^2))}$, which holds for a pure two-qubit state, explain why $C = 1$ forces $\\mathrm{Tr}(\\rho_A^2)$ to equal 0.5, not merely 'very mixed' but the exact maximally mixed value. Show the step of algebra.",
     placeholder: "Plug C=1 into the identity and solve...",
   },
   answer: {
@@ -25,15 +25,19 @@ export const maxConcurrenceImpliesMaximallyMixed: ConceptualProblem = {
       // matched any answer containing the digit 1 anywhere. Likewise "exactly"
       // on its own was a filler word rather than a claim about the value.
       {
-        phrases: ["square both sides", "squaring both sides", "remove the root", "removing the root", "removing the square root", "eliminate the square root", "get rid of the root", "rearrange for tr", "isolate tr", "solve the equation", "solving the equation", "solve for tr", "substitute c=1", "substituting c=1", "put c=1 into", "plug c=1 into", "set c=1", "setting c=1", "c=1 gives", "with c=1", "when c=1", "squaring", "squared", "square it", "square the"],
+        phrases: ["square both sides", "squaring both sides", "remove the root", "removing the root", "removing the square root", "eliminate the square root", "get rid of the root", "rearrange for tr", "isolate tr", "solve the equation", "solving the equation", "solve for tr", "substitute c=1", "substituting c=1", "put c=1 into", "plug c=1 into", "set c=1", "setting c=1", "c=1 gives", "with c=1", "when c=1", "squaring", "squared", "square it", "square the", "square both", "square it", "put c=1", "plug c=1", "plug in c=1", "c is 1 then", "1 = 2(1-", "2(1-tr", "2(1 - x", "2 - 2tr", "solving", "rearrange", "rearange"],
         missingFeedback:
           "The value is forced, but the answer needs the algebra that forces it: once the maximum value of C is in the identity, what operation removes the square root?",
       },
       {
-        phrases: ["only solution", "only possible value", "unique solution", "uniquely determined", "determined uniquely", "no other value", "no other possibility", "single value", "exactly one value", "one value only", "pins down", "pinned down", "leaves no freedom", "no freedom left", "an equation, not an inequality", "equation rather than an inequality", "cannot be anything else", "can not be anything else", "nothing else is possible"],
+        phrases: ["only solution", "only possible value", "unique solution", "uniquely determined", "determined uniquely", "no other value", "no other possibility", "single value", "exactly one value", "one value only", "pins down", "pinned down", "leaves no freedom", "no freedom left", "an equation, not an inequality", "equation rather than an inequality", "cannot be anything else", "can not be anything else", "nothing else is possible", "only one answer", "only one solution", "only one value", "nothing else works", "no other", "one half exactly", "has to be exactly", "exactly 0.5", "not an inequality", "smallest it can be", "smallest possible", "tr is 0.5"],
         missingFeedback:
           "The algebra is done. Now say what kind of statement the result is, and why that kind of statement admits exactly one answer.",
       },
+    ],
+    symbolicProofs: [
+      ["2(1-Tr", "Tr = 1/2"],
+      ["2(1-Tr", "Tr = 0.5"],
     ],
     incorrectFeedback: "Saying maximal concurrence means 'as entangled as possible' and therefore 'as mixed as possible' only restates the conclusion. Treat the identity as an equation instead: one side is known, so ask how much freedom the other side has left.",
     partialFeedback: "Finish the argument by showing the algebra leaves no other possibility for $\\mathrm{Tr}(\\rho_A^2)$.",

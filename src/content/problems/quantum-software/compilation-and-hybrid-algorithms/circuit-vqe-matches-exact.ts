@@ -54,8 +54,8 @@ export const circuitVqeMatchesExact: NumericProblem = {
   },
   hints: [
     { text: "A variational search can at best match the true minimum. So first ask what the exact ground-state energy of $H = Z$ is, and which basis state achieves it." },
-    { text: "The ground state of Z is $|1\\rangle$, the eigenstate with eigenvalue −1, and a rotation by $\\pi$ about the $y$ axis maps $|0\\rangle$ onto it exactly. The ansatz can therefore reach the true minimum." },
-    { text: "So the grid search attains the exact ground-state energy of Z. Read that eigenvalue off the operator itself." },
+    { text: "Write $\\langle Z\\rangle = P(0) - P(1)$ for $R_y(\\theta)|0\\rangle$, whose amplitudes are $\\cos(\\theta/2)$ and $\\sin(\\theta/2)$." },
+    { text: "The grid includes $\\theta = \\pi$. Find the smallest value your expression takes over the whole range." },
   ],
   solution: {
     steps: [{ description: "The grid search finds $\\theta = \\pi$, giving $\\langle Z\\rangle = -1$ exactly, matching the lowest eigenvalue of $Z$, −1." }],

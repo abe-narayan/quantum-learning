@@ -25,7 +25,7 @@ export const trotterStepsForTargetError: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback: "Solve $n \\ge t^2\\Vert [A,B]\\Vert/(2\\epsilon)$ directly, then round up to the nearest integer. Rounding down leaves the bound unmet, so 282 does not qualify: the bound at $n = 282$ is slightly above 0.01.",
     nearMisses: [
       { value: 566, tolerance: 2, feedback: "566 drops the factor of 2 in the denominator. The bound is $t^2\\Vert [A,B]\\Vert/(2\\epsilon)$, so halving the denominator doubles the step count needlessly." },

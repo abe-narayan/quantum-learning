@@ -21,12 +21,12 @@ export const whyT1NecessarilyDephases: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["populations change", "moves probability", "probability moves", "which state the qubit is in", "information about which state", "leaks information"],
+        phrases: ["populations change", "moves probability", "probability moves", "which state the qubit is in", "information about which state", "leaks information", "environment learns which", "environment finds out which", "environment learns", "environment finds out", "environment knows", "environment now knows", "enviroment which now knows", "you learn", "tells the environment", "leaks a photon", "emitted photon", "emitted energy", "changes the populations", "drops from 1 to 0", "drops to 0", "falls to 0", "excited state", "1 state empties", "no superposition left", "both states", "which state information", "learns which", "knows the qubit state", "learn it was"],
         missingFeedback:
           "Take $T_1$ first. Say what physically changes about the qubit when it relaxes, and what the environment learns as a result.",
       },
       {
-        phrases: ["pure dephasing", "no energy exchange", "populations unchanged"],
+        phrases: ["pure dephasing", "no energy exchange", "populations unchanged", "without any energy", "keeps its energy", "dephasing leaves", "dephasing only", "dephasing changes only", "leaves the populations", "dephasing can happen", "no energy lost", "no energy transfer", "no energy goes"],
         missingFeedback:
           "Do the direction that does not start from $T_1$: say what a purely phase-randomizing process does, and does not do, to the qubit's energy.",
       },

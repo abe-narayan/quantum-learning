@@ -14,12 +14,14 @@ import { countVisit } from "@/lib/visitCounts";
 import { ReviewQueueFollowUp } from "@/components/learning/ReviewQueueFollowUp";
 import { SayWhy } from "@/components/practice/SayWhy";
 import { AnswerInput } from "./AnswerInput";
+import { CompareAnswer } from "./CompareAnswer";
 import { Feedback } from "./Feedback";
 import { HintPanel } from "./HintPanel";
 import { SolutionPanel } from "./SolutionPanel";
 
-/** The problem after this one in the order the site teaches. */
-export type NextProblem = { slug: string };
+/** The problem after this one in the order the site teaches. `lesson` is set
+ *  when it belongs to another lesson, which is then the way on. */
+export type NextProblem = { slug: string; lesson?: { slug: string; title: string } };
 
 type Submission = { result: ValidationResult; answer: string; count: number };
 
@@ -72,6 +74,7 @@ export function ProblemViewClient({
   const slug = problem.meta.slug;
   const [submission, setSubmission] = useState<Submission | null>(null);
   const [hasAnswered, setHasAnswered] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const { progress, recordAttempt, revealHint, revealSolution, overruleVerdict, clearReveals } =
     useProblemProgress(slug);
   const list = useListNext(onOwnPage ? slug : "");
@@ -202,9 +205,11 @@ export function ProblemViewClient({
     ? list.next
       ? { href: `/problems/${list.next.slug}`, label: "Next problem" }
       : { href: list.listHref, label: "Back to the list" }
-    : next
-      ? { href: `/problems/${next.slug}`, label: "Next problem" }
-      : { href: "/problems", label: "All problems" };
+    : next?.lesson
+      ? { href: `/lessons/${next.lesson.slug}`, label: `Next lesson: ${next.lesson.title}` }
+      : next
+        ? { href: `/problems/${next.slug}`, label: "Next problem" }
+        : { href: "/problems", label: "All problems" };
 
   const canOverrule =
     marked !== null && !solved && problem.answer.type === "conceptual" && hasContent(submission?.answer ?? "");
@@ -241,7 +246,8 @@ export function ProblemViewClient({
                   {inRound.label}
                 </button>
               ) : solved ? (
-                <Link href={onward.href} className="btn min-h-12 max-[700px]:w-full">
+                // A lesson's title can take two lines on a phone: same height as `.btn`, looser lines.
+                <Link href={onward.href} className="btn min-h-12 py-[0.725em] leading-[1.25] max-[700px]:w-full">
                   {onward.label}
                 </Link>
               ) : (
@@ -273,22 +279,20 @@ export function ProblemViewClient({
           submissionId={submission?.count}
           errorId={errorId}
         >
+          {canOverrule ? (
+            <CompareAnswer
+              modelAnswer={math.solution.finalAnswer}
+              open={comparing}
+              onOpen={() => setComparing(true)}
+              onSame={handleOverrule}
+            />
+          ) : null}
           {!solved && lessonSlug && lessonTitle ? (
             <p className="mt-3.5">
               <Link href={`/lessons/${lessonSlug}`} className="underline">
-                Re-read the lesson: {lessonTitle}
+                Read the lesson: {lessonTitle}
               </Link>
             </p>
-          ) : null}
-          {canOverrule ? (
-            <div className="mt-3.5">
-              <p className="max-w-[46ch] text-t1 text-pretty text-ink-2">
-                The checker matches key phrases. If your answer says the same thing as the worked solution, count it.
-              </p>
-              <button type="button" className="btn-text" onClick={handleOverrule}>
-                I had this right
-              </button>
-            </div>
           ) : null}
         </Feedback>
         {onOwnPage ? <ReviewQueueFollowUp slug={slug} /> : null}

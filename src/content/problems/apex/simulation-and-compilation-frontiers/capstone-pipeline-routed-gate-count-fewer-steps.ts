@@ -31,7 +31,7 @@ export const capstonePipelineRoutedGateCountFewerSteps: NumericProblem = {
   answer: {
     type: "numeric",
     value,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback:
       "First scale both gate types by 15 steps (not 20): two-qubit gates = $50 \\times 15 = 750$, T gates = $30 \\times 15 = 450$. Then apply the 2.5× routing multiplier to the two-qubit count only: $750 \\times 2.5 = 1875$. Add the untouched T-count: 1875 + 450.",
     nearMisses: [

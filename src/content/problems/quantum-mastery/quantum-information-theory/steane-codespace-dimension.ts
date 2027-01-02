@@ -21,7 +21,7 @@ export const steaneCodespaceDimension: NumericProblem = {
   answer: {
     type: "numeric",
     value: 2,
-    tolerance: 0.001,
+    tolerance: 0,
     incorrectFeedback: "First find k, the count of logical qubits: n minus the number of independent generators. The codespace dimension is then two raised to k, not k itself and not the full ambient dimension.",
     nearMisses: [
       { value: 1, feedback: "1 is $k$, the number of logical qubits. The codespace dimension is $2^k$." },

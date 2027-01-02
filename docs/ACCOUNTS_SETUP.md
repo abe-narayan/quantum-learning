@@ -109,12 +109,29 @@ progress and an email address, and there are three other ways to sign in.
 
 ### The popup
 
-The first solved problem and the first finished lesson carry the same offer in the page itself (`FirstWorkInvite.tsx`). The popup is for later work.
+What a reader without an account is asked, and when:
 
-A small card in the corner invites a reader to make an account after a second
-finished lesson or a third solved problem, once the reader has paused, and at
-most twice ever, two weeks and three finished things apart. Why it is like that
-(pages read on 2026-12-27):
+1. **The first finished piece of work**: the offer in the page itself
+   (`FirstWorkInvite.tsx`), once, under the first finished lesson or under a
+   first problem solved on its own page. It says what an account keeps and that
+   it can be deleted, with two equal answers. A reader who solves two problems
+   inside the first lesson still gets it at the end of that lesson.
+2. **The second finished lesson**: one question about a weekly goal
+   (`asksAboutGoal` in `src/lib/learning/prefs.ts`), and no offer. Until it is
+   answered or a third lesson is finished, it also stands at the end of
+   either finished lesson when that is opened again.
+3. **Two finished things after the offer in the page**: the popup, described
+   below. Not on a page that has asked about the goal.
+
+Nothing is asked on arrival, and never two of these on one page view. "No
+thanks" ends every offer. What was offered and answered is kept under one key,
+`studyquantum:account-offer` (`popupRule.ts`), and the goal with the reader's
+other choices.
+
+The popup is a small card in the corner, once the reader has paused. On a
+lesson page it waits for the lesson to be finished. It comes at most twice ever,
+two weeks and three finished things apart. Why it is like that (pages read on
+2026-12-27):
 
 | Choice | Evidence | Kind |
 |---|---|---|
@@ -124,7 +141,7 @@ most twice ever, two weeks and three finished things apart. Why it is like that
 | A card, not a window that blocks the page | Nielsen Norman Group, and [Google Search](https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials): a small part of the screen | guidance |
 | "Not now", with no guilt in the words | [Nielsen Norman Group](https://www.nngroup.com/articles/shaming-users/) | usability research |
 
-The exact numbers (second lesson, third problem, 2 and 6 seconds, 14 days) are
+The exact numbers (two finished things, 2 and 6 seconds, 14 days) are
 judgment. No published test of them was found.
 
 ## 4. Google sign-in (leave out if you do not want it)

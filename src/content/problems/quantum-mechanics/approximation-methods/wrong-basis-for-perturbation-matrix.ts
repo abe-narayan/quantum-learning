@@ -14,7 +14,7 @@ export const wrongBasisForPerturbationMatrix: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "The formulas $E_n^{(1)}=H'_{nn}$ and $E_n^{(2)}=\\sum|H'_{mn}|^2/(E_n^{(0)}-E_m^{(0)})$ require H' to be written as a matrix in which basis?",
+    prompt: "The formulas $E_n^{(1)}=H'_{nn}$ and $E_n^{(2)}=\\sum_{m\\neq n}|H'_{mn}|^2/(E_n^{(0)}-E_m^{(0)})$ require H' to be written as a matrix in which basis?",
     options: [
       { id: "a", text: "$H_{0}$'s own eigenbasis, {$|n^{(0)}\\rangle$}" },
       { id: "b", text: "The position basis, regardless of what $H_{0}$ is" },

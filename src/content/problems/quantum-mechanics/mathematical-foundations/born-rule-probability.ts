@@ -26,7 +26,7 @@ export const bornRuleProbability: NumericProblem = {
     nearMisses: [
       { value: 0.6, feedback: "0.6 is the size of the overlap itself. The Born rule squares it." },
       { value: -0.36, feedback: "Squaring $0.6i$ as a plain number gives −0.36, and a probability cannot be negative. Square the modulus, $|0.6i|^2$, not the number." },
-      { value: 0.64, feedback: "0.64 is $P(-1)$, from the other overlap. The +1 outcome uses $\\langle e_{+}|\\psi\\rangle = 0.6$." },
+      { value: 0.64, feedback: "0.64 is $P(-1)$, from the other overlap. The +1 outcome uses $\\langle e_{+}|\\psi\\rangle = 0.6i$." },
     ],
   },
   hints: [

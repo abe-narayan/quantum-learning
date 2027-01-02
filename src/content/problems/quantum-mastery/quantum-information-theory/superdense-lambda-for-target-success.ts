@@ -40,6 +40,6 @@ export const superdenseLambdaForTargetSuccess: NumericProblem = {
   },
   explanation: {
     correctIdea: "Superdense coding's success probability under this specific noise model degrades linearly in the dephasing strength $\\lambda$.",
-    whyCorrect: "The closed form gives 1 at $\\lambda=0$ (no noise) and 1/2 at $\\lambda=1$ (a coin flip), so a target of 0.75 must sit at the midpoint, $\\lambda=0.5$, and the lesson's computed values ($\\lambda=0.2$ giving 0.9, $\\lambda=0.4$ giving 0.8) are consistent with it.",
+    whyCorrect: "The closed form gives 1 at $\\lambda=0$ (no noise) and 1/2 at $\\lambda=1$ (the phase bit is then a coin flip, while the other bit still arrives), so a target of 0.75 must sit at the midpoint, $\\lambda=0.5$, and the lesson's computed values ($\\lambda=0.2$ giving 0.9, $\\lambda=0.4$ giving 0.8) are consistent with it.",
   },
 };

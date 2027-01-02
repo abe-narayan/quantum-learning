@@ -55,7 +55,8 @@ export type GlossaryEntry = Omit<GlossaryTerm, "level" | "relatedIds" | "short">
 function fromConceptNode(node: ConceptNode): GlossaryTerm {
   return {
     id: node.id,
-    title: node.title,
+    // The list is sorted and lettered by title, so no leading "The".
+    title: node.title.replace(/^The /, ""),
     // concepts.ts is read-only here and still carries markdown emphasis.
     definition: node.definition.replace(/\*([^*\s][^*]*?)\*/g, "$1"),
     pillar: node.pillar,
@@ -191,7 +192,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "single-qubit-gates",
     title: "Single-Qubit Gates",
     definition:
-      "The operations that act on one qubit at a time: X, Y, Z, Hadamard, and the continuous rotations between them. Every one is a rotation of that qubit's arrow on the Bloch sphere about some axis, which is why they are all reversible and why they can never, on their own, create entanglement between qubits. Written as matrices they are exactly the $2 \\times 2$ unitaries.",
+      "The operations that act on one qubit at a time: X, Y, Z, Hadamard, and the continuous rotations between them. Every one is a rotation of that qubit's arrow on the Bloch sphere about some axis, which is why they are all reversible. And because each acts on one qubit alone, no sequence of them can create entanglement between qubits. Written as matrices they are exactly the $2 \\times 2$ unitaries.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/qubits-and-quantum-states/single-qubit-rotations"],
     simulatorId: "bloch-sphere",
@@ -259,7 +260,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "deutsch-jozsa",
     title: "Deutsch-Jozsa Algorithm",
     definition:
-      "An oracle algorithm that decides whether a function is constant or balanced in a single quantum query, where a classical deterministic algorithm can need exponentially many. The function is promised to be one or the other. David Deutsch posed the one-bit case in 1985, the first problem a quantum algorithm was shown to beat a classical one on, though his original circuit answered only half the time. The 1992 generalization with Richard Jozsa extended it to $n$-bit inputs, where the exponential query gap appears; the deterministic single-query version came later still.",
+      "An oracle algorithm that decides whether a function is constant or balanced in a single quantum query, where a classical deterministic algorithm can need exponentially many. The function is promised to be one or the other. A classical algorithm that may pick inputs at random and accept a small chance of error needs only a few queries, so the exponential gap is over methods that must be certain. David Deutsch posed the one-bit case in 1985, the first problem a quantum algorithm was shown to beat a classical one on, though his original circuit answered only half the time. The 1992 generalization with Richard Jozsa extended it to $n$-bit inputs, where the exponential query gap appears; the deterministic single-query version came later still.",
     pillar: "quantum-computing",
     lessonSlugs: ["quantum-computing/quantum-algorithms-i/the-deutsch-jozsa-algorithm"],
   },
@@ -877,7 +878,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "rough-smooth-boundary",
     title: "Rough & Smooth Boundaries",
     definition:
-      "The two edge types of a finite surface-code patch: 'rough' where the face (X-type) stabilizers are the ones truncated at the edge, 'smooth' where the vertex (Z-type) ones are. The logical $\\bar X$ and $\\bar Z$ operators run between them, respectively, as boundary-to-boundary Pauli strings.",
+      "The two edge types of a finite surface-code patch: 'rough' where the face (X-type) stabilizers are the ones truncated at the edge, 'smooth' where the vertex (Z-type) ones are. The logical $\\bar X$ is a string running from one rough edge to the opposite rough edge, and $\\bar Z$ one running between the two smooth edges.",
     pillar: "apex",
     lessonSlugs: [
       "apex/fault-tolerance-frontiers/surface-codes-in-depth",
@@ -1021,7 +1022,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "qubit-routing-swap-overhead",
     title: "Qubit Routing & SWAP Overhead",
     definition:
-      "Mapping a circuit's logical two-qubit gates onto a device's limited connectivity graph forces inserted SWAP gates whenever the gates cannot all act on neighboring qubits. Walking a qubit next to its partner and back costs $2(d-1)$ SWAPs for chain distance $d$, and leaving it where it lands costs half that. A noise-aware compiler then chooses, among mappings with identical SWAP overhead, the one that routes the heaviest gate load through the device's best-calibrated qubits and couplers.",
+      "Mapping a circuit's logical two-qubit gates onto a device's limited connectivity graph forces inserted SWAP gates whenever the gates cannot all act on neighboring qubits. Walking a qubit next to its partner and back costs $2(d-1)$ SWAPs for chain distance $d$, and leaving it where it lands costs half that. A noise-aware compiler also weighs the measured error rates: among mappings with the same SWAP overhead, it prefers the one that routes the heaviest gate load through the device's best-calibrated qubits and couplers.",
     pillar: "apex",
     lessonSlugs: [
       "quantum-software/compilation-and-hybrid-algorithms/quantum-compilation-and-transpilation",
@@ -1032,7 +1033,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "jordan-wigner-transformation",
     title: "Jordan-Wigner Transformation",
     definition:
-      "Maps fermionic creation/annihilation operators to qubit Pauli operators via $a_j = (Z_1 \\otimes \\ldots \\otimes Z_{j-1}) \\otimes \\sigma^-_j$; the prepended 'Z-string' is what converts qubit operators' natural commutation into the anticommutation the canonical fermionic algebra requires, letting a molecular Hamiltonian run on a qubit-based quantum computer.",
+      "Maps fermionic creation/annihilation operators to qubit Pauli operators via $a_j = (Z_1 \\otimes \\ldots \\otimes Z_{j-1}) \\otimes \\sigma^-_j$, with $\\sigma^- = (X+iY)/2 = |0\\rangle\\langle 1|$; the prepended 'Z-string' is what converts qubit operators' natural commutation into the anticommutation the canonical fermionic algebra requires, letting a molecular Hamiltonian run on a qubit-based quantum computer.",
     pillar: "apex",
     lessonSlugs: ["apex/simulation-and-compilation-frontiers/quantum-simulation-of-molecules"],
   },
@@ -1263,6 +1264,28 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     lessonSlugs: [
       "quantum-computing/quantum-gates-and-circuits/bb84-quantum-key-distribution",
       "quantum-hardware/physical-qubit-platforms/photonic-qubits",
+    ],
+  },
+  {
+    id: "blackbody-radiation",
+    title: "Blackbody Radiation",
+    definition:
+      "The heat radiation of an ideal body that absorbs all light falling on it. Its spectrum depends only on the temperature. Classical physics predicts unlimited energy at high frequencies, which is not what is measured. In 1900 Max Planck found the right formula. He derived it by counting energy in the walls in whole units of $hf$: Planck's constant times the frequency.",
+    pillar: "quantum-mechanics",
+    lessonSlugs: [
+      "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
+      "quantum-hardware/control-and-readout/cryogenic-systems",
+    ],
+  },
+  {
+    id: "photoelectric-effect",
+    title: "Photoelectric Effect",
+    definition:
+      "Light knocking electrons out of a metal. With ordinary light, none come out below a certain frequency, however bright it is. Albert Einstein explained this in 1905: light gives up energy in packets of size $hf$, one to an electron. Robert Millikan's measurements, published in 1916, confirmed the electron energies this predicts.",
+    pillar: "quantum-mechanics",
+    lessonSlugs: [
+      "quantum-mechanics/classical-to-quantum/time-evolution-and-the-schrodinger-equation",
+      "quantum-mechanics/classical-to-quantum/the-quantum-harmonic-oscillator",
     ],
   },
   {
@@ -1548,7 +1571,7 @@ const ADDITIONAL_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "quantum-volume",
     title: "Quantum Volume",
     definition:
-      "A single-number benchmark for a whole device rather than one component: the largest $n$ for which the machine can run random square circuits on $n$ qubits, of depth $n$, and still beat a fixed statistical threshold; IBM's convention reports the result as $\\mathrm{QV} = 2^n$, so passing at $n = 6$ means a quantum volume of 64. Because it folds qubit count, gate fidelity, connectivity and compiler quality into one figure, it resists the failure mode of quoting qubit count alone, but it saturates for large machines and says nothing about performance on any specific algorithm.",
+      "A single-number benchmark for a whole device rather than one component: the largest $n$ for which the machine can run random square circuits on $n$ qubits, of depth $n$, and still beat a fixed statistical threshold; IBM's convention reports the result as $\\mathrm{QV} = 2^n$, so passing at $n = 6$ means a quantum volume of 64. Because it folds qubit count, gate fidelity, connectivity and compiler quality into one figure, it resists the failure mode of quoting qubit count alone, but it can only be measured while the circuit is still small enough to simulate classically, and it says nothing about performance on any specific algorithm.",
     pillar: "quantum-hardware",
     lessonSlugs: [
       "quantum-hardware/noise-decoherence-and-scaling/scaling-challenges",
@@ -2477,6 +2500,7 @@ const TERM_LEVEL: Record<string, Difficulty> = {
   // Foundational: readable cold, no prerequisites beyond arithmetic.
   amplitude: "foundational",
   basis: "foundational",
+  "blackbody-radiation": "foundational",
   "bloch-sphere-term": "foundational",
   "born-rule": "foundational",
   "circuit-depth": "foundational",
@@ -2504,6 +2528,7 @@ const TERM_LEVEL: Record<string, Difficulty> = {
   "pauli-matrices": "foundational",
   "phase-interference": "foundational",
   photon: "foundational",
+  "photoelectric-effect": "foundational",
   "physical-qubit": "foundational",
   "probability-density": "foundational",
   quantization: "foundational",
@@ -2613,6 +2638,8 @@ export const TERM_RELATIONS: Record<string, string[]> = {
   "complex-number": ["modulus", "global-relative-phase"],
   quantization: ["energy-eigenstate", "hydrogen-atom", "quantum-harmonic-oscillator", "photon"],
   photon: ["photonic-qubits", "qkd-bb84"],
+  "blackbody-radiation": ["quantization", "photon", "quantum-harmonic-oscillator"],
+  "photoelectric-effect": ["photon", "quantization"],
   "double-slit-experiment": ["phase-interference", "superposition", "coherence", "stern-gerlach-experiment"],
   coherence: ["noise-decoherence", "t1-t2-coherence-times", "global-relative-phase", "phase-interference"],
   "pure-state": ["mixed-state", "density-matrices", "von-neumann-entropy-purity"],
@@ -2989,6 +3016,7 @@ const SHORT_BY_ID: Record<string, string> = {
   "bells-theorem": "No local hidden-variable theory matches every quantum prediction.",
   "best-known-classical-baseline": "The strongest classical method known when an advantage claim was made.",
   "bit-flip-phase-flip-errors": "Two basic qubit errors, which swap 0 and 1 or flip the sign between them.",
+  "blackbody-radiation": "The heat radiation of an ideal black body, set by temperature alone.",
   "bloch-sphere-term": "A picture of one qubit's state as a point on, or inside, a sphere.",
   "block-encoding": "Putting a rescaled matrix into one block of a larger unitary.",
   "block-encoding-lcu": "Embedding a matrix in a larger unitary via a weighted sum of unitaries.",
@@ -3126,6 +3154,7 @@ const SHORT_BY_ID: Record<string, string> = {
   "phase-interference": "Phases let contributions to an outcome add up or cancel each other.",
   "phase-kickback": "Moving a gate's phase onto a control qubit, where it can be measured.",
   photon: "The smallest unit of light at a given frequency.",
+  "photoelectric-effect": "Light frees electrons from a metal, with energies set by its frequency.",
   "photonic-qubits": "Qubits carried by single photons, in polarization or path.",
   "physical-qubit": "An actual two-level system in hardware, noisy and imperfect.",
   "polynomial-method-query-lower-bounds": "Proving query lower bounds from the degree of an acceptance polynomial.",

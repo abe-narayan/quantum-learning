@@ -20,8 +20,9 @@ export const periodSets = [2, 4, 7, 8, 11, 13, 14].map((a) => ({
 
 export const lessonMeta = {
   title: "The Quantum Period-Finding Circuit",
+  searchTitle: "Shor's Algorithm Circuit: Period Finding",
   description:
-    "How a Fourier transform turns the hidden period of modular exponentiation into peaks you can measure.",
+    "The quantum step of Shor's algorithm. A Fourier transform turns the hidden period of $a^x \\bmod N$ into peaks you can measure.",
   course: "quantum-algorithms-ii",
   module: "the-quantum-period-finding-circuit",
   order: 1,
@@ -41,7 +42,7 @@ Run the period-finding circuit, measure the counting register, and you don't get
 
 ## Why the QFT suits order finding
 
-[Shor's Algorithm: Factoring via Period Finding](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding) reduced factoring to
+The lesson [Shor's Algorithm: Factoring via Period Finding](/lessons/quantum-computing/quantum-algorithms-ii/shors-algorithm-factoring-via-period-finding) reduced factoring to
 finding the period of $f(x)=a^x\bmod N$, and Quantum Algorithms I built a
 <Term id="quantum-fourier-transform">QFT</Term> that turns periodic patterns in the amplitudes into sharp, measurable peaks.
 Order finding is such a pattern. If you build the right state and transform
@@ -139,13 +140,13 @@ $a=2$, $7$, $8$ and $13$ have order $4$ and give four peaks of $1/4$.
 />
 
 Dividing a
-measured outcome by $2^t$ gives a fraction close to $k/r$ for some integer
-$k$. A classical algorithm called the
-**continued fractions algorithm** recovers $k/r$ in lowest terms from that
-fraction, and its denominator is $r$ whenever $k$ and $r$ share no factor.
+measured outcome by $2^t$ gives a fraction close to $s/r$ for some whole
+number $s$. A classical algorithm called the
+**continued fractions algorithm** recovers $s/r$ in lowest terms from that
+fraction, and its denominator is $r$ whenever $s$ and $r$ share no factor.
 Continued fractions is a well-understood, entirely classical algorithm,
 and the simulator below runs it on whichever outcome you read.
-[Worked Example: Factoring 15](/lessons/quantum-computing/quantum-algorithms-ii/worked-example-factoring-15)
+The lesson [Worked Example: Factoring 15](/lessons/quantum-computing/quantum-algorithms-ii/worked-example-factoring-15)
 identifies $r$ directly from the observed peak locations instead,
 which is enough to show how the method works.
 
@@ -179,7 +180,7 @@ $2^t$ happens to be an exact multiple of $r$ (as for $a=7$,
 where $64/4=16$), those peaks are perfectly sharp: exactly $r$
 outcomes, each with probability exactly $1/r$. When it isn't, each of the
 $r$ peaks smears over neighboring outcomes, mostly the integers on either
-side of $k\cdot2^t/r$, with a thin tail over the rest. Continued fractions
+side of $s\cdot2^t/r$, with a thin tail over the rest. Continued fractions
 can still use that, but it is much less clean than the sharp case.
 </Callout>
 
@@ -199,7 +200,7 @@ can still use that, but it is much less clean than the sharp case.
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Check the order first: $4^1=4$ and $4^2=16\equiv1\pmod{15}$, so $r=2$,
+   Check the order first: $4^1=4$ and $4^2=16\equiv1\ (\mathrm{mod}\ 15)$, so $r=2$,
    which is easy to check by hand. Then $2^t/r = 64/2 = 32$, a whole
    number, so the clean rule applies and the peaks land at multiples of
    $32$ below $64$: outcomes $0$ and $32$, each with probability
@@ -209,7 +210,7 @@ can still use that, but it is much less clean than the sharp case.
    When $2^t/r$ is not a whole number the peaks cannot sit on exact
    multiples, because those multiples are not integers and the measurement
    outcome is. Instead the amplitude concentrates at the
-   *nearest integers* to $k\cdot2^t/r$, and the rest leaks into a
+   *nearest integers* to $s\cdot2^t/r$, and the rest leaks into a
    surrounding spread rather than being exactly zero.
 
    One such pair is $a=2$, $N=21$, where $r=6$ and
@@ -294,9 +295,9 @@ can still use that, but it is much less clean than the sharp case.
    factoring-15 example, $x=32$ reduces to $1/2$ and undersells the true
    $r=4$. The continued-fraction expansion of $x/2^t$ finds its best
    rational approximations. When $2^t\geq N^2$ and $x$ is the integer
-   nearest $k\cdot2^t/r$, which happens often but not on every run, the one
+   nearest $s\cdot2^t/r$, which happens often but not on every run, the one
    with denominator below $N$ that lies within $1/2^{t+1}$ of $x/2^t$ is
-   provably $k/r$ in lowest terms, and a few repetitions plus a
+   provably $s/r$ in lowest terms, and a few repetitions plus a
    least-common-multiple step recovers $r$ itself.
 
    Neither one changes the interference. The state entering the QFT is the
@@ -316,7 +317,7 @@ can still use that, but it is much less clean than the sharp case.
    tell it from its neighbors, and $r$ can be almost as large as $N$.
    Phase estimation with $t$ qubits divides the unit interval into $2^t$
    bins of width $2^{-t}$, and the measured $x/2^t$ is an approximation of
-   $k/r$ to within about one bin. To recover $r$ from that approximation
+   $s/r$ to within about one bin. To recover $r$ from that approximation
    you need the bins narrower than the gap between neighboring fractions
    with denominators up to $N$, and two such fractions can be as close as
    $1/N^2$. That forces $2^{-t}<1/N^2$, so $t \gtrsim 2\log_2 N$: roughly
@@ -328,7 +329,7 @@ can still use that, but it is much less clean than the sharp case.
    sits on the six main ones. More counting qubits narrow the bins, so
    each peak pins down $x/2^t$ more finely. The share on the six main
    outcomes does not grow (it stays near $79\%$); what grows is the chance
-   of landing within any fixed small distance of some $k/r$, and that
+   of landing within any fixed small distance of some $s/r$, and that
    precision is what continued fractions needs.
 
    Compare the toy cases. At $a=7,N=15$
@@ -339,7 +340,7 @@ can still use that, but it is much less clean than the sharp case.
    the resolution the toy example got for free.
 
    Writing $r$ down takes at most about $\log_2 N$ bits, but the measurement
-   gives an approximation to $k/r$ for an unknown $k$, and telling $k/r$
+   gives an approximation to $s/r$ for an unknown $s$, and telling $s/r$
    apart from every other fraction with denominator under $N$ takes about
    twice that.
 
@@ -358,7 +359,7 @@ can still use that, but it is much less clean than the sharp case.
 - Recovering $r$ from an observed peak needs the classical continued
   fractions algorithm, which the simulator runs step by step.
 
-[Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization),
+The lesson [Hamiltonian Simulation and Trotterization](/lessons/quantum-mastery/advanced-algorithms-and-complexity/hamiltonian-simulation-and-trotterization),
 in the Quantum Mastery track, picks up the controlled-$U^{2^k}$ structure and
 derives an error bound for simulating time evolution under a general,
 non-commuting Hamiltonian.

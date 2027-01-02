@@ -21,27 +21,15 @@ export const ghzCorrelationWithoutSignaling: ConceptualProblem = {
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
-      // "compare" does not match "comparing" (the validator's stemmer only
-      // strips a trailing s/es), and "on its own" does not match "on their
-      // own", so the problem's own model answer used to be graded incomplete.
-      //
-      // Every group here used to stand on a single bare word ("random",
-      // "local", "compar"), so the three-word stub "random local compare"
-      // graded fully correct while a student describing a fair coin and a
-      // phone call graded incorrect. Each group now needs a claim rather than
-      // a topic.
+      // The first group needs a claim, not the bare word "random": the stub
+      // "random local compare" once graded fully correct.
       {
-        phrases: ["looks random", "look random", "is random", "are random", "still random", "uniformly random", "completely random", "just random", "random string", "random outcome", "random result", "random either way", "50/50", "fifty fifty", "fair coin", "coin flip", "coin toss", "half the time", "cannot tell", "can not tell", "no way to know", "no information", "carries no information", "tells them nothing", "maximally mixed", "reduced density matrix", "reduced state", "marginal"],
+        phrases: ["looks random", "look random", "is random", "are random", "still random", "uniformly random", "completely random", "just random", "random string", "random outcome", "random result", "random either way", "50/50", "fifty fifty", "fair coin", "coin flip", "coin toss", "half the time", "cannot tell", "can not tell", "no way to know", "no information", "carries no information", "tells them nothing", "maximally mixed", "reduced density matrix", "reduced state", "marginal", "its random", "sees random", "see random", "random 0s", "random bits", "doesnt change whether", "does not change whether"],
         missingFeedback:
           "You have said what makes the pattern visible, but not what a single holder's raw tally looks like before that. Describe that tally over many runs.",
       },
       {
-        phrases: ["on its own", "on their own", "on your own", "on his own", "on her own", "own results", "own record", "own outcomes", "own measurement", "own tally", "by itself", "by themselves", "alone", "locally", "each qubit", "each holder", "each party", "single qubit", "one qubit", "individually", "in isolation", "without the others", "their own qubit"],
-        missingFeedback:
-          "Say whose record the claim is about. It only holds for what one holder has in front of them, with nothing from the other two mixed in.",
-      },
-      {
-        phrases: ["compar", "classical channel", "classical communication", "communicate the result", "comparing notes", "phone", "call them", "send the results", "send them", "bring the results together", "put the records", "side by side", "only see the correlation", "see the correlation once", "afterward", "speed of light", "no faster than light", "no matter what the others", "no matter what anyone", "no matter what alice", "regardless of what", "whatever alice", "whatever the others", "whatever anyone else", "independent of what", "does not depend on what", "unaffected by what", "identical no matter"],
+        phrases: ["compar", "classical channel", "classical communication", "communicate the result", "comparing notes", "phone", "call them", "send the results", "send them", "bring the results together", "put the records", "side by side", "only see the correlation", "see the correlation once", "afterward", "speed of light", "no faster than light", "no matter what the others", "no matter what anyone", "no matter what alice", "regardless of what", "whatever alice", "whatever the others", "whatever anyone else", "independent of what", "does not depend on what", "unaffected by what", "identical no matter", "cant choose", "cannot choose", "cant control", "cannot control", "nothing to send", "have to talk", "need to talk", "hear from", "normal message", "ordinary message", "ordinary way", "ordinary channel", "normal channel", "slower than light", "light speed"],
         missingFeedback:
           "You have the local picture. Now close the argument: either say what has to physically travel between the three of them before the pattern shows up and what limits its speed, or say why what one holder sees is untouched by anything the other two choose to do.",
       },

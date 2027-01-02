@@ -32,8 +32,9 @@ export const ladderFrames = Array.from({ length: ladderDimension }, (_, n) => la
 
 export const lessonMeta = {
   title: "The Quantum Harmonic Oscillator",
+  searchTitle: "Quantum Harmonic Oscillator: Ladder Operators",
   description:
-    "Its evenly spaced energies, derived with ladder operators and no calculus.",
+    "The quantum version of a mass on a spring. Ladder operators turn its Hamiltonian into evenly spaced energies, with no calculus.",
   course: "classical-to-quantum",
   module: "the-quantum-harmonic-oscillator",
   order: 1,
@@ -63,8 +64,10 @@ export const lessonMeta = {
 
 ## Why study the harmonic oscillator?
 
-A harmonic oscillator is a particle sitting in a potential well shaped like
-$V(x)=\tfrac12 m\omega^2x^2$. No solvable system in quantum mechanics gets
+A harmonic oscillator is the mass on a spring from this course's first lesson:
+a particle in a potential well shaped like $V(x)=\tfrac12 m\omega^2x^2$, where
+$\omega=\sqrt{k/m}$ is the angular frequency at which the classical mass
+oscillates. No solvable system in quantum mechanics gets
 used more, and countless approximations reduce to it too. The traditional
 way to solve it is with a differential equation, which waits for the Wave
 Mechanics course. There is also an exact route that needs nothing beyond the
@@ -498,7 +501,7 @@ is a specific linear function of $N$, not the same operator.
 - Truncating the ladder to $d$ levels gives a finite matrix representation
   of this same algebra that is exact except at the boundary.
 
-Quantum Mastery's
+Quantum Mastery's lesson
 [Coherent and Squeezed States](/lessons/quantum-mastery/symmetry-scattering-and-semiclassical-methods/coherent-and-squeezed-states)
 derives the eigenstates of $a$, the oscillator states that most resemble a
 classical trajectory, and works out what squeezing does to their position and

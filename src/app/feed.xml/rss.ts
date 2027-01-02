@@ -36,7 +36,7 @@ export function buildRss(changes: readonly Change[], baseUrl: string, titleOf: (
     "  <channel>",
     "    <title>StudyQuantum changes</title>",
     `    <link>${baseUrl}/changes</link>`,
-    "    <description>New courses, lessons and simulators.</description>",
+    "    <description>New courses, lessons, simulators and corrections.</description>",
     "    <language>en-us</language>",
     `    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />`,
     ...items,

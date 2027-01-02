@@ -11,7 +11,7 @@ import { buildBreadcrumbSchema } from "@/lib/structuredData";
 import "./glossary.css";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Glossary",
+  title: "Quantum Physics and Computing Glossary",
   description:
     `${GLOSSARY_ENTRIES.length} quantum physics and quantum computing terms, each defined and linked to the lesson that teaches it.`,
   path: "/glossary",

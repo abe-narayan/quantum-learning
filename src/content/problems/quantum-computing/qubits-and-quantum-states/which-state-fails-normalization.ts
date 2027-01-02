@@ -39,7 +39,7 @@ export const whichStateFailsNormalization: MultipleChoiceProblem = {
   hints: [
     { text: "Normalization is a condition on the squared magnitudes, not the coefficients themselves." },
     { text: "Compute $|\\alpha|^2 + |\\beta|^2$ for each option and check whether it equals 1." },
-    { text: "Watch the option whose coefficients look like they should already add to 1. Squaring changes what they add to." },
+    { text: "The coefficients themselves need not add to 1. Square each modulus first, then add." },
   ],
   solution: {
     steps: [

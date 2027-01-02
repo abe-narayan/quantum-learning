@@ -22,17 +22,17 @@ export const qsvtVersusTrotterAsymptoticClaim: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["asymptotic", "big-o", "big o", "query complexity", "scaling"],
+        phrases: ["asymptotic", "asymtotic", "big-o", "big o", "query complexity", "scaling", "scales", "complexity", "growth rate", "limit statement", "goes to zero", "very small error", "small epsilon"],
         missingFeedback:
-          "You have named the practical objection but not the kind of claim being objected to. Say what sort of statement a complexity result in $\\varepsilon$ actually is.",
+          "The kind of claim being objected to is not named yet. Say what sort of statement a complexity result in $\\varepsilon$ actually is.",
       },
       {
-        phrases: ["constant factor", "overhead", "practical", "circuit depth", "fixed", "small problem", "doesn't mean"],
+        phrases: ["constant factor", "constants matter", "overhead", "practical", "circuit depth", "gate count", "fewer gates", "fixed", "small problem", "doesn't mean", "cheaper", "trotter can win", "not better in practice", "ancilla", "on a given machine", "wins at"],
         missingFeedback:
           "You have identified the kind of claim correctly. Now say why a better limit does not settle which method to run on a machine of a fixed size.",
       },
       {
-        phrases: ["unify", "unifying", "unification", "framework", "special case", "explains why", "same construction", "one construction", "separate method", "different method", "different algorithm"],
+        phrases: ["unify", "unifying", "unification", "framework", "special case", "explains why", "same construction", "one construction", "separate method", "different method", "different algorithm", "different approach", "one recipe", "same kind", "many algorithms", "covers grover", "recovers grover", "trotter is not", "doesnt include trotter", "does not include trotter", "says nothing about trotter", "not a generalisation"],
         missingFeedback:
           "The limits-versus-instances half is there. The other half is about what this construction's existence actually establishes: which of these methods it contains as special cases, and what that leaves for Trotterization. Say what that relationship is.",
       },

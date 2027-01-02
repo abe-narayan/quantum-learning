@@ -66,7 +66,7 @@ export const lessonMeta = {
 
 ## Can we estimate an amplitude without phase estimation?
 
-[Phase Estimation Precision and QFT Depth](/lessons/quantum-mastery/advanced-algorithms-and-complexity/phase-estimation-precision-and-qft-depth)
+The lesson [Phase Estimation Precision and QFT Depth](/lessons/quantum-mastery/advanced-algorithms-and-complexity/phase-estimation-precision-and-qft-depth)
 counted what quantum phase estimation costs: a precision register of $t$
 qubits, an $O(t^2)$-gate QFT applied coherently at the end, and $2^t-1$
 controlled-Grover-iterate applications feeding that QFT. The last item is
@@ -85,7 +85,9 @@ phase estimation and keep the speedup.
 Suppose a unitary $A$ prepares $A|0\rangle=|\psi\rangle=\sqrt{1-a}\,
 |0\rangle|\text{junk}_0\rangle+\sqrt a\,|1\rangle|\text{junk}_1\rangle$,
 and the goal is to estimate $a\in[0,1]$, the probability that measuring
-the flag qubit returns $1$. Classically (or by simply running $A$ and
+the flag qubit returns $1$. The method is called amplitude estimation by
+custom, although the number it estimates is the probability $a$; the amplitude
+itself is $\sqrt a$. Classically (or by simply running $A$ and
 measuring, with no quantum trick at all) this is a Bernoulli-sampling
 problem: each shot is a coin flip with bias $a$, and the sample-mean
 estimator $\hat a$ after $n$ shots has variance $a(1-a)/n$, so its
@@ -103,7 +105,7 @@ This is classical Monte Carlo scaling, and halving the error means
 ### The original algorithm: Grover iterate and QPE (BHMT 2000)
 
 Brassard, Høyer, Mosca, and Tapp's amplitude estimation (2000) reuses
-the derivation in [Grover's Algorithm and Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification)
+the derivation in [Grover's Algorithm: Amplitude Amplification](/lessons/quantum-computing/quantum-algorithms-i/grovers-algorithm-amplitude-amplification)
 directly, with the search-specific pieces generalized. In place of $H^{\otimes n}$ preparing the uniform
 superposition $|s\rangle$, use the general state-preparation unitary $A$
 preparing $|\psi\rangle$; in place of the marked-item oracle, use
@@ -124,8 +126,8 @@ success probability is Grover's closed form:
   terms={[
     { id: "P", symbol: "$P(\\text{flag}=1\\mid k)$", gloss: "the probability of measuring the flag qubit as 1 after k Grover-iterate applications, which is what each circuit samples," },
     { id: "k", symbol: "$k$", gloss: "the number of times the Grover iterate $Q$ has been applied so far," },
-    { id: "theta", symbol: "$\\theta$", gloss: "the rotation angle defined by $\\sin^2\\theta=a$, where $a$ is the amplitude being estimated," },
-    { id: "a", symbol: "$a$", gloss: "the target amplitude: the probability that measuring the flag qubit of $A|0\\rangle$ returns 1." },
+    { id: "theta", symbol: "$\\theta$", gloss: "the rotation angle defined by $\\sin^2\\theta=a$, where $a$ is the probability being estimated," },
+    { id: "a", symbol: "$a$", gloss: "the target: the probability that measuring the flag qubit of $A|0\\rangle$ returns 1." },
   ]}
 >
 $$

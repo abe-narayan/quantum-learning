@@ -25,7 +25,7 @@ export const expectedCutFourEdges: NumericProblem = {
     type: "numeric",
     value,
     tolerance: 0.01,
-    incorrectFeedback: "The baseline rule says a uniform superposition cuts half of the edges on average. The full edge count would mean every edge is always cut; halve it instead.",
+    incorrectFeedback: "With no layers applied, all 16 colorings are equally likely. Take one edge: in what fraction of colorings do its two ends differ? Then add that up over the edges.",
     nearMisses: [
       { value: 4, feedback: "4 is the total edge count, the cut you would get only if every edge were cut. A uniformly random coloring cuts each edge with probability 1/2." },
       { value: 1, feedback: "Each edge contributes 1/2 to the expectation, and there are four edges. Multiply rather than taking a single edge's contribution." },
@@ -42,7 +42,7 @@ export const expectedCutFourEdges: NumericProblem = {
   },
   explanation: {
     correctIdea: "The $|E|/2$ baseline rule holds for any graph, not just the triangle and single-edge examples worked out in the lesson.",
-    whyCorrect: "Confirmed by enumerating all 16 colourings of this 4-edge graph.",
+    whyCorrect: "An edge is cut when its two ends get different colors, which is 2 of their 4 equally likely colorings. Averages add even though edges share nodes, so four edges give $4 \\times 1/2 = 2$.",
     whyWrong: ["Answering 4 (the full edge count) would assume every edge is always cut, ignoring that a random coloring only cuts about half of them on average."],
   },
 };

@@ -35,7 +35,7 @@ export const phaseOf1PlusI: NumericProblem = {
   hints: [
     { text: "The phase is $\\theta$ = atan2(imaginary part, real part), the angle the point makes with the positive real axis." },
     { text: "For $z = 1 + i$, both the real and imaginary parts equal 1, so the point sits exactly on the 45° line." },
-    { text: "45° in radians is $\\pi/4$." },
+    { text: "Turn $45^\\circ$ into radians ($180^\\circ$ is $\\pi$), then write it as a decimal." },
   ],
   solution: {
     steps: [

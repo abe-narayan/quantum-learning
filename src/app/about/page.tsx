@@ -9,7 +9,7 @@ import { AboutRail } from "./AboutRail";
 export const metadata: Metadata = buildPageMetadata({
   title: "About",
   description:
-    "Who makes StudyQuantum, who it is for, how it is taught, and how you can use the lessons.",
+    "How StudyQuantum is taught, who it is for, how its answers are checked, and how you can use the lessons.",
   path: "/about",
 });
 
@@ -20,11 +20,11 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
 /** The headings below, listed again for the rail. */
 const CONTENTS = [
-  { id: "who-made-this", text: "Who makes this" },
   { id: "how-it-is-taught", text: "How it is taught" },
   { id: "who-it-is-for", text: "Who it is for" },
   { id: "verification", text: "How the content is sourced and checked" },
   { id: "using-the-lessons", text: "Using the lessons" },
+  { id: "who-made-this", text: "Who makes this" },
 ];
 
 export default function AboutPage() {
@@ -47,15 +47,6 @@ export default function AboutPage() {
 
       <div className="row-start-2 mt-(--gap-section) max-[1099px]:mt-11">
         <div className="prose">
-          <h2 id="who-made-this" className="max-w-measure scroll-mt-24">
-            Who makes this
-          </h2>
-          <p>
-            StudyQuantum is made by Abe, a high school student, as an independent project. If you
-            have an idea or see something to fix, <Link href="/report">send it in</Link>. The{" "}
-            <a href="https://github.com/abe-narayan/quantum-learning">source is public</a>.
-          </p>
-
           <h2 id="how-it-is-taught" className="max-w-measure scroll-mt-24">
             How it is taught
           </h2>
@@ -74,9 +65,8 @@ export default function AboutPage() {
           </h2>
           <p>{ENTRY_BAR}</p>
           <p>
-            The calculus you need is derivatives, definite integrals and first-order Taylor
-            expansion, so keep an introductory single-variable text nearby. It is the one outside
-            book you need. The first physics course, Mathematical Foundations, builds the linear
+            Here calculus means derivatives, definite integrals and first-order Taylor expansion. Keep
+            an introductory calculus book nearby for it. It is the one outside book you need. The first physics course, Mathematical Foundations, builds the linear
             algebra from zero and needs no calculus. The Computing track needs no calculus course,
             though a few later lessons use an integral or a derivative in passing. You can look up
             unfamiliar terms in the <Link href="/glossary">glossary</Link>.
@@ -125,8 +115,24 @@ export default function AboutPage() {
             ready to copy.
           </p>
           <p>
+            There is a <Link href="/teachers">page for teachers</Link>.
+          </p>
+          <p>
             Photographs belong to the people who took them. Their licenses are on the{" "}
             <Link href="/credits">credits page</Link>.
+          </p>
+
+          <h2 id="who-made-this" className="max-w-measure scroll-mt-24">
+            Who makes this
+          </h2>
+          <p>
+            {/* Kept out of search results, which showed it under every page. Google
+                reads the attribute only on a span, div or section. */}
+            <span data-nosnippet="">
+              StudyQuantum is made by Abe, a high school student, as an independent project. If you
+              have an idea or see something to fix, <Link href="/report">send it in</Link>. The{" "}
+              <a href="https://github.com/abe-narayan/quantum-learning">source is public</a>.
+            </span>
           </p>
         </div>
 

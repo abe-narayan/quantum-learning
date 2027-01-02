@@ -46,7 +46,7 @@ export const kineticTermForm: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Applying $\\hat{p}$ twice and simplifying $i^2=-1$ gives a real, negative-signed second-derivative operator.",
-    whyCorrect: "This matches the derivation in the lesson.",
+    whyCorrect: "$\\hat p^2 = (-i\\hbar\\,d/dx)^2 = -\\hbar^2\\,d^2/dx^2$, and dividing by $2m$ gives the kinetic term.",
     whyWrong: [
       { optionId: "b", text: "Loses the minus sign, which comes from $(-i)^2 = -1$ and not from anywhere else." },
       { optionId: "c", text: "Uses $\\hbar$, not $\\hbar^2$, and only one derivative, where $\\hat{p}$ squared has $\\hbar^2$ and two." },

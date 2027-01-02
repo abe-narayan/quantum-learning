@@ -23,16 +23,23 @@ function precision({ value, tolerance, toleranceType }: NumericAnswer): string {
 function formatLine(problem: Problem): string {
   if (problem.question.type === "numeric" && problem.answer.type === "numeric") {
     const hint = problem.question.inputHint;
-    const sentence = hint ? `${hint.charAt(0).toUpperCase()}${hint.slice(1)}. ` : "";
-    return sentence + precision(problem.answer);
+    const exact = precision(problem.answer);
+    if (!hint) return exact;
+    const sentence = `${hint.charAt(0).toUpperCase()}${hint.slice(1)}. `;
+    // "As an integer. Only the exact whole number counts." said it twice.
+    if (problem.answer.tolerance !== 0) return sentence + exact;
+    if (/^(as )?an? (single |positive )?(integer|whole number|number)$/.test(hint)) return exact;
+    return sentence + (/integer|whole number/.test(hint) ? "Only the exact number counts." : exact);
   }
   return asksForSteps(problem)
-    ? "Write your steps in plain text, one per line. It is checked for the key moves, so say each one."
-    : "A sentence or two in your own words. It is checked for the key ideas, so say each one.";
+    ? "Write your steps in plain text, one per line. A program looks for key phrases, so name each step."
+    : "Answer in your own words. A program looks for key phrases, so say each idea plainly.";
 }
 
+/** Only where the reader is told to derive or prove: the word opens a sentence
+ *  or follows a comma. "... the methods prove that ..." asks for no steps. */
 function asksForSteps(problem: Problem): boolean {
-  return /\b(derive|deriving|prove|show that)\b/i.test(problem.question.prompt);
+  return /(^|[.?!,]\s+)(derive|prove|show that)\b/i.test(problem.question.prompt);
 }
 
 /**

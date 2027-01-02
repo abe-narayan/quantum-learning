@@ -36,6 +36,7 @@ export function ReportLink({
         onPointerEnter={preload}
         onFocus={preload}
         onClick={open}
+        aria-haspopup="dialog"
         className={className}
       >
         {children}

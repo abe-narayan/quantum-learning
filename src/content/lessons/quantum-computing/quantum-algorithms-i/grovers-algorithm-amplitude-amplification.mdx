@@ -10,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Grover's Algorithm: Amplitude Amplification",
+  searchTitle: "Grover's Algorithm: Number of Iterations",
   description:
-    "Each round of Grover's algorithm is a rotation by a fixed angle, which tells you when to stop.",
+    "Grover's algorithm needs about $\\pi\\sqrt{N}/4$ iterations to find one item among N. Why: each one rotates the state by a fixed angle.",
   course: "quantum-algorithms-i",
   module: "grovers-algorithm-amplitude-amplification",
   order: 1,
@@ -156,6 +157,14 @@ The algorithm never looks inside the oracle or exploits structure in the
 search space, because there is none to exploit. The speedup is what's still
 available when a problem offers no structure at all, and that's also why it
 is only quadratic.
+
+Nothing here needed the start to be uniform. Take any circuit with no
+measurement inside it, and suppose that measuring its output gives a right
+answer with probability $a>0$. Alternate a sign flip on the right answers with a
+reflection about the state the circuit prepares, in place of $|s\rangle$, and
+the same rotation appears with $\sin^2\theta=a$. That general method is called
+amplitude amplification
+([Brassard and coauthors](https://arxiv.org/abs/quant-ph/0005055)).
 
 ## Success probability at three iterations
 

@@ -27,8 +27,9 @@ export const spinPauliPresets = [
 
 export const lessonMeta = {
   title: "Spin-1/2 Systems",
+  searchTitle: "Spin-1/2 and the Pauli Matrices",
   description:
-    "Why a qubit and a spin-1/2 are the same system, and what direction a Bloch vector points in.",
+    "A spin-1/2 particle has the mathematics of a qubit: its spin operators are $\\hbar/2$ times the Pauli matrices. What the Bloch arrow shows.",
   course: "angular-momentum-and-spin",
   module: "spin-one-half-systems",
   order: 1,
@@ -68,6 +69,12 @@ construction in [Ladder Operators and the Angular Momentum Spectrum](/lessons/qu
 $$
 S_x=\frac\hbar2X,\qquad S_y=\frac\hbar2Y,\qquad S_z=\frac\hbar2Z
 $$
+
+They follow from the ladder operators. $J_z$ has $\pm\hbar/2$ on its
+diagonal. $J_+$ has one nonzero entry, taking $|{\downarrow}\rangle$ to
+$|{\uparrow}\rangle$, with coefficient
+$\hbar\sqrt{\tfrac34+\tfrac14}=\hbar$, and $J_-$ is its adjoint. Then
+$S_x=(J_++J_-)/2$ and $S_y=(J_+-J_-)/2i$ give the matrices above.
 
 The explorer below shows the match entry by entry.
 

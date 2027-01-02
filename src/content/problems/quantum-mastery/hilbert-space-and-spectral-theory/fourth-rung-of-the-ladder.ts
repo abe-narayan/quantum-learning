@@ -6,7 +6,7 @@ const E3 = infiniteSquareWellEnergyLevel(3, 2);
 export const fourthRungOfTheLadder: NumericProblem = {
   meta: {
     slug: "fourth-rung-of-the-ladder",
-    title: "The Third Rung, From Any of the Four Directions",
+    title: "The Third Rung, Checked Four Ways",
     course: "hilbert-space-and-spectral-theory",
     lesson: "quantum-mastery/hilbert-space-and-spectral-theory/capstone-what-rigor-buys-you",
     difficulty: "master",
@@ -18,7 +18,7 @@ export const fourthRungOfTheLadder: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "For the infinite well with half-width $a = 1$ (natural units), compute $E_3 = n^2\\pi^2/(8a^2)$ at $n = 3$, the number that the direct solution, the spectral theorem, the resolvent poles and Sturm-Liouville theory all reproduce.",
+      "For the infinite well with half-width $a = 1$ (natural units), compute $E_3 = n^2\\pi^2/(8a^2)$ at $n = 3$. The four columns of the lesson's table agree on this number, the numerical one to within 0.04%.",
     inputHint: "as a decimal",
   },
   answer: {
@@ -46,7 +46,7 @@ export const fourthRungOfTheLadder: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "The direct ODE solution, the spectral-theorem staircase sum, the Green's function pole and the Sturm-Liouville eigenvalue all give this same value. Three of the four reduce to the same algebraic statement, so they are four routes rather than four independent checks.",
+      "The direct ODE solution, the resolvent pole and the Sturm-Liouville grid calculation all give this value, and the spectral-theorem sum returns it because it was put in. So the four checks of this number are not four independent derivations.",
     whyCorrect: "Direct substitution into the closed-form infinite-well energy formula.",
     whyWrong: [
       "Using the full width (2a) in place of the half-width a in the formula gives a different, smaller number. The boxed formula throughout this course uses the half-width consistently.",

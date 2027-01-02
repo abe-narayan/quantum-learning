@@ -65,8 +65,9 @@ export const cgBarFrames = Object.entries(coupledStates).map(([label, vec]) => (
 
 export const lessonMeta = {
   title: "Clebsch-Gordan Coefficients and the Wigner-Eckart Theorem",
+  searchTitle: "Wigner-Eckart Theorem and Clebsch-Gordan Coefficients",
   description:
-    "Combining any two angular momenta, and reading selection rules from symmetry alone.",
+    "Clebsch-Gordan coefficients combine any two angular momenta. The Wigner-Eckart theorem uses them to give selection rules without integrals.",
   course: "symmetry-scattering-and-semiclassical-methods",
   module: "clebsch-gordan-coefficients-and-the-wigner-eckart-theorem",
   order: 1,
@@ -98,13 +99,15 @@ export const lessonMeta = {
 
 ## Coupling any two angular momenta
 
-Addition of Angular Momentum combined two spin-$\tfrac12$ particles by
+The lesson [Addition of Angular Momentum](/lessons/quantum-mechanics/angular-momentum-and-spin/addition-of-angular-momentum) combined two spin-$\tfrac12$ particles by
 direct inspection: four candidate states, checked by hand against $\vec
 J^{\,2}$ and $J_z$. That stops working for larger spins. Real problems have
 an $l=1$ electron coupled to its spin, or two orbital angular momenta
 coupled to each other, with any $j_1$ and $j_2$. A recursion relation
 handles all of them, generating every Clebsch-Gordan coefficient for
-$j_1\otimes j_2$. From the same recursion comes the <Term id="clebsch-gordan-wigner-eckart">Wigner-Eckart theorem</Term>,
+$j_1\otimes j_2$. A Clebsch-Gordan coefficient is the number in front of one
+product state $|j_1,m_1\rangle|j_2,m_2\rangle$ when a state of definite
+total $j$ and $m$ is written as a sum of such product states. From the same recursion comes the <Term id="clebsch-gordan-wigner-eckart">Wigner-Eckart theorem</Term>,
 which shows from symmetry alone when a transition cannot happen.
 
 <HistoricalMoment date="1927">

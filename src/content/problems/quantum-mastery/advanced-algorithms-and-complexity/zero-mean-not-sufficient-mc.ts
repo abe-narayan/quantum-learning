@@ -14,7 +14,7 @@ export const zeroMeanNotSufficientMc: MultipleChoiceProblem = {
   },
   question: {
     type: "multiple-choice",
-    prompt: "An elementary trig integral gives E[∂C/∂$\\theta$]=0 exactly, for a parameter drawn uniformly over a full period and any circuit depth or qubit count. Why isn't this fact, by itself, the barren plateau problem?",
+    prompt: "An elementary trig integral gives $E[\\partial C/\\partial\\theta]=0$ exactly, for a parameter drawn uniformly over a full period and any circuit depth or qubit count. Why isn't this fact, by itself, the barren plateau problem?",
     options: [
       { id: "a", text: "A zero-mean gradient holds for trainable landscapes too; what bites is that the typical gradient size collapses for deep circuits with global costs" },
       { id: "b", text: "The zero-mean result is sound but it is derived one parameter at a time, and the plateau only appears once every parameter is varied together" },
@@ -47,7 +47,7 @@ export const zeroMeanNotSufficientMc: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Barren plateaus are a variance (typical-magnitude) phenomenon, not a mean phenomenon.",
-    whyCorrect: "The lesson proves two different things: one elementary and fully general, one deep and n-dependent. Reading the first as though it delivered the second is exactly the error being probed here.",
+    whyCorrect: "The lesson proves two different things: one elementary and fully general, one deep and n-dependent. Reading the first as though it delivered the second is the mistake.",
     whyWrong: [
       { optionId: "b", text: "Relocates the problem to how many parameters are varied. Zero mean and vanishing variance both hold parameter by parameter, so the plateau is there either way." },
       { optionId: "c", text: "Gets the dependence the wrong way round. Either a global cost or enough depth and expressivity can drive the variance down; shallow circuits with local costs are where gradients survive." },

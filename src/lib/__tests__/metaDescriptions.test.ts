@@ -4,10 +4,21 @@ import { generateMetadata as lessonMetadata } from "@/app/lessons/[...slug]/page
 import { generateMetadata as problemMetadata } from "@/app/problems/[slug]/page";
 import { COURSES } from "@/lib/content/curriculum";
 import { LESSON_METAS } from "@/lib/content/lessonMeta.generated";
-import { clampDescription } from "@/lib/pageMetadata";
+import { metadata as apex } from "@/app/apex/page";
+import { metadata as computing } from "@/app/computing/page";
+import { metadata as glossary } from "@/app/glossary/page";
+import { metadata as learn } from "@/app/learn/page";
+import { metadata as mechanics } from "@/app/mechanics/page";
+import { metadata as problems } from "@/app/problems/page";
+import { metadata as simulators } from "@/app/simulators/page";
+import { metadata as teachers } from "@/app/teachers/page";
+import { clampDescription, SITE_NAME, titleTag } from "@/lib/pageMetadata";
+import { SITE_DESCRIPTION } from "@/lib/structuredData";
 import { plainMath } from "@/lib/content/plainMath";
 import { problemDescription, promptToPlain } from "@/lib/promptText";
 import { PROBLEMS } from "@/lib/problems/registry.generated";
+
+const HUBS = [apex, computing, glossary, learn, mechanics, problems, simulators, teachers];
 
 describe("promptToPlain", () => {
   it.each([
@@ -129,6 +140,35 @@ describe("meta descriptions", () => {
       const meta = await courseMetadata({ params: Promise.resolve({ slug: course.slug }) });
       expect(meta.description!.length, course.slug).toBeLessThan(160);
       expect(meta.openGraph?.description).toBe(meta.description);
+    }
+  });
+});
+
+describe("the tags of the hub pages and the home page", () => {
+  it.each([
+    ["/", SITE_DESCRIPTION],
+    ...HUBS.map(({ alternates, description }) => [String(alternates?.canonical), description!]),
+  ])("%s is described in 155 characters or fewer", (_, description) => {
+    expect(description.length, description).toBeLessThanOrEqual(155);
+  });
+});
+
+describe("titleTag", () => {
+  const room = 60 - ` · ${SITE_NAME}`.length;
+
+  it("leaves the site's name off only where the two would pass 60 characters", () => {
+    expect(titleTag("x".repeat(room))).toBe("x".repeat(room));
+    expect(titleTag("x".repeat(room + 1))).toEqual({ absolute: "x".repeat(room + 1) });
+  });
+
+  it("is what a lesson and a problem serve, with the name kept in the social title", async () => {
+    const long = PROBLEMS.find(({ meta }) => meta.title.length > room)!.meta;
+    const page = await problemMetadata({ params: Promise.resolve({ slug: long.slug }) });
+    expect(page.title).toEqual({ absolute: long.title });
+    expect(page.openGraph?.title).toBe(`${long.title} · ${SITE_NAME}`);
+    for (const lesson of LESSON_METAS) {
+      const { title } = await lessonMetadata({ params: Promise.resolve({ slug: lesson.slug.split("/") }) });
+      expect(title, lesson.slug).toEqual(titleTag(lesson.searchTitle ?? lesson.title));
     }
   });
 });

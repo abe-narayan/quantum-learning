@@ -15,19 +15,19 @@ export const equatorStatesSameThetaDifferentPhi: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "Every point on the Bloch sphere's equator $(\\theta = \\pi/2)$ corresponds to an equal-probability superposition. What physically differs between two different equator points, and what stays the same?",
+      "Take two different points on the Bloch sphere's equator $(\\theta = \\pi/2)$. What is the same for the two states, and what physically differs between them?",
     placeholder: "All equator states share...",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["equal probability", "50/50", "same probability", "p(0)=p(1)", "same probabilities", "equally likely", "same measurement statistics", "same statistics", "same measurement probabilities", "same measurement outcomes", "even split", "50 percent"],
+        phrases: ["equal probability", "50/50", "same probability", "p(0)=p(1)", "same probabilities", "equally likely", "same measurement statistics", "same statistics", "same measurement probabilities", "same measurement outcomes", "even split", "50 percent", "half the time", "same chance", "same odds", "equal odds", "equal chance", "one half for both", "look identical", "looks identical", "same probabilties", "amplitudes is the same"],
         missingFeedback:
           "The question asks for two things. Say what every equator state has in common, in terms of what a computational-basis measurement would give.",
       },
       {
-        phrases: ["relative phase", "phase difference", "phase angle", "differ in phase", "differs in phase", "differing phase", "the phase between", "azimuthal angle", "different phase", "differ by a phase", "differ in their phase", "phase of the second amplitude", "longitude", "azimuth", "φ", "varphi"],
+        phrases: ["relative phase", "phase difference", "phase angle", "differ in phase", "differs in phase", "differ in their phase", "the phase between", "azimuthal angle", "phase of the second amplitude", "longitude", "azimuth", "φ", "varphi", "different phase", "angle around the equator"],
         missingFeedback:
           "You have said what they share. Now say what actually distinguishes two equator points, given that latitude is the same for both.",
         anchors: {

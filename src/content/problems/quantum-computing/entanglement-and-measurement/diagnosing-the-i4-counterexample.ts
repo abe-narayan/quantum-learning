@@ -22,12 +22,12 @@ export const diagnosingTheI4Counterexample: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["pure state", "purity", "was pure", "is pure", "be pure", "not pure", "isn't pure", "pure global", "mixed global", "globally mixed", "global state", "no state vector", "not a state vector", "genuinely mixed", "mixed, not pure"],
+        phrases: ["pure state", "purity", "was pure", "is pure", "be pure", "not pure", "isn't pure", "pure global", "mixed global", "globally mixed", "global state", "no state vector", "not a state vector", "genuinely mixed", "mixed, not pure", "is mixed", "mixed state", "mixture", "no ket", "a single ket", "not a pure", "purtiy", "b 01 c 10 d 11"],
         missingFeedback:
           "Name the property of the joint state the proof leans on, and say whether this counterexample has it.",
       },
       {
-        phrases: ["assum", "requir", "presuppos", "relied on", "relies on", "rely on", "depends on", "depended on", "starts from", "started from", "amplitudes a,b,c,d", "four amplitudes", "no amplitudes", "only works", "only applies", "only valid", "only holds", "first line", "first step", "cannot be written", "can't be written", "cannot write", "can't write", "does not exist", "doesn't exist", "do not exist", "don't exist"],
+        phrases: ["assum", "requir", "presuppos", "relied on", "relies on", "rely on", "depends on", "depended on", "starts from", "started from", "amplitudes a,b,c,d", "four amplitudes", "no amplitudes", "only works", "only applies", "only valid", "only holds", "first line", "first step", "cannot be written", "can't be written", "cannot write", "can't write", "does not exist", "doesn't exist", "do not exist", "don't exist", "started by", "starts by", "starts with", "started with", "needs one", "cant do that", "cannot do that", "only when", "only if", "first step doesnt work"],
         missingFeedback:
           "The kind of object this counterexample is has been named. Now connect it to the derivation: what did that argument take for granted at its very first line?",
       },

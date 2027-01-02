@@ -19,7 +19,7 @@ export default function TermsPage() {
       heading: "It’s free",
       body: (
         <p>
-          Free. No paid plan, no ads, no card, ever.{accounts ? " An account is 100% free too, now and always." : ""}
+          Free. No paid plan, no ads and no card.{accounts ? " An account is free too." : ""}
         </p>
       ),
     },
@@ -39,8 +39,7 @@ export default function TermsPage() {
       heading: "What the site is",
       body: (
         <p>
-          StudyQuantum is a free study site made by Abe, a high school student. It doesn’t give certificates or school
-          credit.
+          StudyQuantum is a free study site. It doesn’t give certificates or school credit.
         </p>
       ),
     },

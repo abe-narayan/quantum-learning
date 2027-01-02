@@ -5,9 +5,9 @@ import { MathText } from "@/components/ui/MathText";
 import { buildPageMetadata } from "@/lib/pageMetadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Computing",
+  title: "Learn Quantum Computing: Free Lessons",
   description:
-    "Qubits, gates, and circuits, and the algorithms that give quantum computers their power.",
+    "Quantum computing from one qubit to Shor’s algorithm and error correction, in free lessons with practice problems and simulators.",
   path: "/computing",
 });
 

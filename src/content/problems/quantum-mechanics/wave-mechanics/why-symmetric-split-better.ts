@@ -22,14 +22,20 @@ export const whySymmetricSplitBetter: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["cancel", "cancels the leading error", "higher order accuracy", "removes the leading", "eliminates the leading", "second order", "third order", "higher order"],
+        phrases: [
+          "cancel", "symmetric", "symmetry", "half-step", "half step", "half steps", "strang",
+          "palindromic", "mirror", "sandwich", "instead of dt squared", "drops out", "removes", "eliminates"],
         missingFeedback:
-          "Say what the symmetric arrangement actually buys you numerically. Compare the size of the error left behind with what the plainer ordering leaves.",
+          "Say what it is about the arrangement of the steps that does the work: what happens between the two half-steps?",
       },
       {
-        phrases: ["symmetric", "half-step", "Strang splitting", "strang", "palindromic", "mirror", "sandwich"],
+        phrases: [
+          "second order", "third order", "higher order", "higher order accuracy", "leading error",
+          "first order error", "biggest error", "commutator error", "error per step",
+          "smaller error than", "more accurate", "dt cubed", "dt^2", "dt^3",
+        ],
         missingFeedback:
-          "You have the benefit. Now name the arrangement that produces it, and describe the shape of the step sequence.",
+          "Say what the symmetric arrangement buys you numerically. Compare the size of the error left behind with what the plainer ordering leaves.",
       },
     ],
     incorrectFeedback: "'More accurate' or 'more stable' is not yet an explanation, because it does not say in what sense. The comparison is between two error terms: work out the per-step error of each arrangement in powers of $\\Delta t$ and compare the leading powers.",
@@ -46,10 +52,10 @@ export const whySymmetricSplitBetter: ConceptualProblem = {
   ],
   solution: {
     steps: [
-      { description: "The naive (single-ordering) split has $O(\\Delta t^2)$ error, from the commutator $[\\hat T,\\hat V]$." },
-      { description: "Splitting the potential step symmetrically around the kinetic step cancels this leading term, giving $O(\\Delta t^3)$ error for the same computational cost per step." },
+      { description: "The naive (single-ordering) split has $O(\\Delta t^2)$ error per step, from the commutator $[\\hat T,\\hat V]$." },
+      { description: "Splitting the potential step symmetrically around the kinetic step cancels this leading term, giving $O(\\Delta t^3)$ error per step for the same computational cost." },
     ],
-    finalAnswer: "The symmetric ordering cancels the leading-order Trotter error, giving higher accuracy ($O(dt^3)$ instead of $O(dt^2)$) for the same cost.",
+    finalAnswer: "The symmetric ordering cancels the leading-order Trotter error, so the error in each step is $O(dt^3)$ instead of $O(dt^2)$, for the same cost.",
   },
   explanation: {
     correctIdea: "A small change in ordering (splitting the potential step in half) is a well-known accuracy improvement in numerical time evolution.",

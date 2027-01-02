@@ -40,7 +40,7 @@ export const idempotencePresets = [
 export const lessonMeta = {
   title: "Spectral Decomposition and Degeneracy",
   description:
-    "Writing an operator as a sum of projections, including when an eigenvalue has several eigenvectors.",
+    "Spectral decomposition: a Hermitian operator as a sum of eigenvalues times projectors, even when an eigenvalue has several eigenvectors.",
   course: "operators-observables-measurement",
   module: "spectral-decomposition-and-degeneracy",
   order: 1,
@@ -63,7 +63,7 @@ export const lessonMeta = {
 
 ## What if an eigenvalue has several eigenvectors?
 
-Mathematical Foundations stated the spectral decomposition
+The course Mathematical Foundations stated the spectral decomposition
 $A=\sum_i\lambda_i|e_i\rangle\langle e_i|$ and verified it for Pauli-$Z$,
 where every eigenvalue happens to be nondegenerate: each eigenvalue has
 exactly one eigenvector. When an eigenvalue has an entire *subspace* of
@@ -187,6 +187,19 @@ one projector $P_i$ of high rank gives way to projectors of lower rank, each
 with its own energy.
 
 <ZeemanSplitting />
+
+<ExternalFigure
+  src="/images/photos/zeeman-doublet-photographed-in-laboratory-spectrum.webp"
+  width={900}
+  height={704}
+  alt="Thin vertical lines on grainy black. Across the middle band each bright line gives way to two fainter ones, one on either side of where it runs above and below"
+  caption="Compare the middle band with the top and bottom. Where the magnetic field acts, each bright line splits in two; without it, it stays single. The view is along the field, so no central line appears. From George Ellery Hale, 1913."
+  title="Zeeman doublet photographed in laboratory spectrum"
+  credit="Popular Science Monthly, 1913 / Wikimedia Commons"
+  creditUrl="https://commons.wikimedia.org/wiki/File:PSM_V83_D119_Zeeman_doublet_photographed_in_laboratory_spectrum.png"
+  license="Public domain"
+  changes="cropped and resized"
+/>
 
 ## Decomposing diag(1,1,2)
 

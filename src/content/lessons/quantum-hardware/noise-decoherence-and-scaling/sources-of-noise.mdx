@@ -10,6 +10,7 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Sources of Noise",
+  searchTitle: "Sources of Noise in Quantum Computers",
   description:
     "Where the errors in a quantum device come from, sorted into coherent and incoherent.",
   course: "noise-decoherence-and-scaling",
@@ -92,7 +93,7 @@ why "just recalibrate it" is the wrong fix for an incoherent error:
   explanation="Dephasing shrinks x and y toward zero while leaving z untouched. Starting at the equator, z is already 0, so shrinking x and y to 0 lands the point at the exact center: the maximally mixed state. Amplitude damping moves the state differently: it pulls everything toward the north pole instead. Neither motion is a rotation a later recalibration could undo, which is why both count as incoherent."
 />
 
-<InteractiveSection title="Watch an incoherent channel act" description="Pick amplitude damping or the phase flip (dephasing), pick a start state, and step forward. Watch where the Bloch point moves for each channel, and whether any step looks like a rotation a better-calibrated pulse could undo.">
+<InteractiveSection title="Watch an incoherent channel act" description="Test your guess. Choose Phase flip, which is dephasing, press Reset, then Play. Then choose Amplitude damping, press Reset and Play again, and watch where the Bloch point goes instead. Does either path look like a rotation that a better-calibrated pulse could undo?">
   <LazyNoiseExplorer />
 </InteractiveSection>
 
@@ -145,7 +146,7 @@ Platforms has its own characteristic short list:
 | Spin qubits | Charge noise coupling in through the gate electrodes that define the dot, and, on unpurified silicon, the nuclear-spin bath of the host material |
 | Photonic | Photon loss (fiber, components, coupling), detector inefficiency |
 
-As Photonic Qubits pointed out, photon loss is an *erasure-type*
+As the lesson Photonic Qubits pointed out, photon loss is an *erasure-type*
 channel. It announces which qubit vanished (the detector simply never
 fires), where a bit flip or a phase flip happens unannounced. Error
 correction can use that known location in ways it can't for the
@@ -166,7 +167,7 @@ bit-flip and dephasing errors in the other rows.
 
 ## How does this relate to decoherence theory?
 
-Advanced Topics in Quantum Mechanics drew the same line: decoherence,
+The course Advanced Topics in Quantum Mechanics drew the same line: decoherence,
 which covers the incoherent errors here, is irreducibly different from
 a deterministic, correctable mistake. Every device's error budget mixes
 the two categories, and serious engineering effort goes into assigning
@@ -393,7 +394,7 @@ improvements or active error correction instead.
    not model them, so a real device shows a mixture with both a coherent
    and an effectively stochastic component.
 
-   Being coherent doesn't make it harmless. As Calibration showed,
+   Being coherent doesn't make it harmless. As the lesson [Calibration](/lessons/quantum-hardware/control-and-readout/calibration) showed,
    coherent errors accumulate in the rotation angle and grow
    quadratically with circuit depth, while stochastic errors accumulate
    linearly. A small deterministic crosstalk rotation that repeats with

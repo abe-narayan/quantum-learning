@@ -1,10 +1,4 @@
-import { Complex } from "@/lib/quantum/complex";
 import type { MultipleChoiceProblem } from "@/lib/problems/types";
-
-const z1 = Complex.fromPolar(1, Math.PI / 6);
-const z2 = Complex.fromPolar(1, Math.PI / 3);
-const product = z1.mul(z2);
-const productPhase = product.phase(); // pi/2
 
 export const phaseOfProductOfTwoPhases: MultipleChoiceProblem = {
   meta: {
@@ -42,7 +36,7 @@ export const phaseOfProductOfTwoPhases: MultipleChoiceProblem = {
   hints: [
     { text: "In polar form, $z_1z_2 = r_1r_2\\, e^{i(\\theta_1+\\theta_2)}$: magnitudes multiply, phases add." },
     { text: "Add $\\pi/6$ and $\\pi/3$ using a common denominator of 6." },
-    { text: "$\\pi/6 + 2\\pi/6 = 3\\pi/6$." },
+    { text: "Write $\\pi/3$ as $2\\pi/6$, then add it to $\\pi/6$ and reduce the fraction." },
   ],
   solution: {
     steps: [
@@ -53,7 +47,7 @@ export const phaseOfProductOfTwoPhases: MultipleChoiceProblem = {
   },
   explanation: {
     correctIdea: "Multiplying complex numbers in polar form multiplies their magnitudes and adds their phases, a direct consequence of the exponent rule $e^{a}e^{b}=e^{a+b}$.",
-    whyCorrect: `With $z_1 = e^{i\\pi/6}$ and $z_2 = e^{i\\pi/3}$, the product's phase is ${productPhase.toFixed(4)} ≈ π/2 (${(Math.PI / 2).toFixed(4)}).`,
+    whyCorrect: "$z_1z_2 = e^{i\\pi/6}e^{i\\pi/3} = e^{i\\pi/2} = i$: a turn of $30^\\circ$ followed by a turn of $60^\\circ$ is a turn of $90^\\circ$.",
     whyWrong: [
       { optionId: "b", text: "Multiplies the phases, applying the magnitude rule to the wrong quantity. Magnitudes multiply; phases add." },
       { optionId: "c", text: "Leaves $z_1$'s phase where it was, dropping $z_2$'s contribution entirely." },

@@ -42,7 +42,7 @@ export const photonVsElectronStatistics: MultipleChoiceProblem = {
     finalAnswer: "Photons are bosons with a symmetric wavefunction; electrons are fermions with an antisymmetric one.",
   },
   explanation: {
-    correctIdea: "The spin-statistics connection keys entirely on integer versus half-integer spin, so the two spins given in the prompt settle the answer on their own.",
+    correctIdea: "Integer spin means a boson, with a symmetric state, and half-integer spin means a fermion, with an antisymmetric one.",
     whyCorrect: "Particles with integer spin have states that are unchanged when two of them are swapped, and particles with half-integer spin have states that change sign. The sign change is what keeps two electrons out of the same state, and that gives atoms their shells.",
     whyWrong: [
       { optionId: "b", text: "Runs the connection backwards. Integer spin is bosonic and half-integer is fermionic, not the reverse." },

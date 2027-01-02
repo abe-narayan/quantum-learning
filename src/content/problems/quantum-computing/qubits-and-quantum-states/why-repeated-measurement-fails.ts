@@ -15,19 +15,19 @@ export const whyRepeatedMeasurementFails: ConceptualProblem = {
   question: {
     type: "conceptual",
     prompt:
-      "A student measures a qubit prepared in $|+\\rangle$, gets the outcome 0, then immediately measures the same qubit again in the same basis, hoping the second measurement will help them estimate $P(0)$ more precisely. Explain what's wrong with this plan.",
+      "A student measures a qubit prepared in $|+\\rangle$, gets the outcome 0, then immediately measures the same qubit again in the same basis, hoping the second measurement will help them estimate $P(0)$ more precisely. Explain what is wrong with this plan, and what the student should do instead.",
     placeholder: "What happened to the qubit's state after the first measurement?",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["collapse", "collapsed", "already collapsed", "no longer in superposition", "no longer in the original state", "state has changed", "left in a definite state", "definite state afterwards", "second measurement is deterministic", "always give the same", "always gives the same", "same result again", "same outcome again"],
+        phrases: ["collapse", "collapsed", "already collapsed", "no longer in superposition", "no longer in the original state", "state has changed", "left in a definite state", "definite state afterwards", "second measurement is deterministic", "always give the same", "always gives the same", "same result again", "same outcome again", "no longer plus", "superposition is gone", "changed to 0", "now in state 0", "is now 0", "is 0 now", "always give 0", "just get 0 again", "not independent"],
         missingFeedback:
           "Say what the first measurement did to the qubit. That is what decides whether the second one is looking at the state the student cares about.",
       },
       {
-        phrases: ["re-prepare", "reprepare", "prepare again", "prepare it again", "prepare the state again", "fresh copy", "new qubit", "start over", "fresh qubit", "fresh preparation", "identically prepared", "many copies", "many identical", "repeat the whole experiment", "repeat the experiment", "different qubit", "another qubit", "independent copies", "independent preparations", "fresh state"],
+        phrases: ["re-prepare", "reprepare", "prepare again", "prepare it again", "prepare the state again", "fresh copy", "new qubit", "start over", "fresh qubit", "fresh preparation", "identically prepared", "many copies", "many identical", "repeat the whole experiment", "repeat the experiment", "different qubit", "another qubit", "independent copies", "independent preparations", "fresh state", "prepare a fresh", "prepare a new", "fresh copies", "make plus again", "copies of the plus state"],
         missingFeedback:
           "You have said why the second measurement is useless. Now say what the student should do instead to get a second independent data point.",
       },

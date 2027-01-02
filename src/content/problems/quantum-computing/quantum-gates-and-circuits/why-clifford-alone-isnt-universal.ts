@@ -22,12 +22,12 @@ export const whyCliffordAloneIsntUniversal: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["classically simulated", "classically simulable", "polynomial time", "efficiently simulated", "classical computer"],
+        phrases: ["classically simulated", "classically simulable", "polynomial time", "efficiently simulated", "classical computer", "simulated classically", "simulated efficiently", "classicaly simulable", "normal computer", "laptop can keep up", "easy to simulate", "cheap classical", "easy classical"],
         missingFeedback:
           "State what Gottesman-Knill actually says about a circuit built only from these gates, and at what cost such a circuit can be reproduced elsewhere.",
       },
       {
-        phrases: ["quantum advantage", "more powerful", "believed not", "not efficiently simulable", "exponential", "speedup", "speed-up", "finite set", "finitely many", "not dense", "cannot approximate"],
+        phrases: ["quantum advantage", "more powerful", "believed not", "not efficiently simulable", "exponential", "speedup", "speed-up", "finite set", "finitely many", "not dense", "cannot approximate", "cannot do everything", "cant do everything", "can not do everything", "no quantum advantage", "circuits that arent", "circuits that are not", "dont reach all", "do not reach all", "cannot reach all", "simulate all of quantum", "hard circuits", "like shor"],
         missingFeedback:
           "You have the theorem. Now say why that is fatal for universality: what must a universal set be able to reach that this property rules out?",
       },
@@ -60,7 +60,7 @@ export const whyCliffordAloneIsntUniversal: ConceptualProblem = {
     correctIdea:
       "If quantum computers beat classical ones at all, universality and 'always efficiently simulable classically' cannot both hold for one gate set. Gottesman-Knill proves Clifford has the second, so it cannot have the first.",
     whyCorrect:
-      "This is exactly the lesson's own reasoning: Clifford circuits are always classically efficient (Gottesman-Knill), so a set that's only Clifford gates can never reach the circuits (like Shor's) believed to give quantum computers an advantage.",
+      "Clifford circuits are always classically efficient (Gottesman-Knill), so a set that's only Clifford gates can never reach the circuits (like Shor's) believed to give quantum computers an advantage.",
     whyWrong: [
       "Pointing only to {H, S, CNOT} being discrete or entangling does not explain the failure. {H, T, CNOT} is also discrete and entangling and is universal, because T breaks the Clifford property.",
     ],

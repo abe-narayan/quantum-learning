@@ -25,12 +25,12 @@ export const whyGroupDegenerateEigenvectors: ConceptualProblem = {
       // eigenvalue" (the interposed "distinct" is fine, but "projector" is not
       // "term"), so this problem rejected its own model answer.
       {
-        phrases: ["same eigenvalue", "sharing an eigenvalue", "share an eigenvalue", "same measurement outcome", "same outcome", "one physical outcome", "indistinguishable by that observable"],
+        phrases: ["same eigenvalue", "sharing an eigenvalue", "share an eigenvalue", "same measurement outcome", "same outcome", "one physical outcome", "indistinguishable by that observable", "any basis", "choice of basis", "chosen in many ways", "same result", "same measurement", "outcome is identical", "only the eigenvalue", "cant tell them apart", "can't tell them apart", "cannot tell them apart", "indistinguishable", "not unique", "which vectors you pick", "which eigenvectors you pick"],
         missingFeedback:
           "Say what two eigenvectors belonging to one repeated eigenvalue have in common as far as a measurement is concerned.",
       },
       {
-        phrases: ["sum over distinct eigenvalues", "one term per eigenvalue", "one projector per eigenvalue", "one projector per distinct", "one term per distinct", "per distinct eigenvalue", "distinct eigenvalue", "one projector each", "indexed by eigenvalue", "not per eigenvector", "single projector", "projector onto the whole eigenspace", "one projector for the whole"],
+        phrases: ["sum over distinct eigenvalues", "one term per eigenvalue", "one projector per eigenvalue", "one projector per distinct", "one term per distinct", "per distinct eigenvalue", "distinct eigenvalue", "one projector each", "indexed by eigenvalue", "not per eigenvector", "single projector", "projector onto the whole eigenspace", "one projector for the whole", "same projector", "projector is always the same", "one projector", "one term for each eigenvalue", "one term for each distinct", "projector onto the space", "projector onto that space", "total projector", "sum them", "add up", "no need for separate"],
         missingFeedback:
           "The answer also needs what the decomposition is keyed on, given that they are not distinguishable: how many terms are there, and what does each one correspond to?",
       },

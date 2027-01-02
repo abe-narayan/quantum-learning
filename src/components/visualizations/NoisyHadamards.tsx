@@ -120,9 +120,9 @@ export function NoisyHadamards() {
       className="not-prose"
       caption={
         <>
-          The state <span className="font-serif">|0⟩</span> under H followed by dephasing with λ = {LAMBDA}, three times. Left,
-          the Bloch vector in the <var>x</var>–<var>z</var> plane; the open circle marks where it was one operation earlier.
-          Right, the purity, (1 + <var>r</var>²)/2 for an arrow of length <var>r</var>. Each operation is drawn as a jump.
+          The state <span className="font-serif">|0⟩</span> under H followed by dephasing with λ = {LAMBDA}, three times. The
+          disc shows the Bloch vector in the <var>x</var>–<var>z</var> plane; the open circle marks where it was one operation earlier.
+          The graph shows the purity, (1 + <var>r</var>²)/2 for an arrow of length <var>r</var>. Each operation is drawn as a jump.
         </>
       }
     >

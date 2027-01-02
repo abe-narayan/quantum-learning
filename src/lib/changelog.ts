@@ -3,10 +3,12 @@
  * /feed.xml and the "new lessons" email all read this list.
  *
  * Add an entry at the top when you add a lesson or a simulator, or correct a
- * statement a reader may have learned. Dates are the day of the commit.
+ * statement a reader may have learned. "addition" is anything else added to what
+ * is there; the "new lessons" email leaves it and the corrections out. Dates are
+ * the day of the commit.
  * Server only: it is too big for the client bundle.
  */
-export type ChangeKind = "new lesson" | "new simulator" | "correction";
+export type ChangeKind = "new lesson" | "new simulator" | "addition" | "correction";
 
 export type Change = {
   /** YYYY-MM-DD */
@@ -21,6 +23,46 @@ export type Change = {
 };
 
 export const CHANGELOG: readonly Change[] = [
+  {
+    date: "2027-01-02",
+    kind: "correction",
+    title: "Corrected statements",
+    url: "/lessons",
+    summary:
+      "Sentences found to be wrong, or to claim too much, were rewritten in lessons, problems and the glossary.",
+  },
+  {
+    date: "2027-01-02",
+    kind: "correction",
+    title: "The answer checker reads “No, …” and pi/4",
+    url: "/problems",
+    summary:
+      "A “No,” that only answers the question is no longer taken to deny the rest of a written answer. Number fields accept fractions, square roots and multiples of π, such as pi/4.",
+  },
+  {
+    date: "2027-01-02",
+    kind: "addition",
+    title: "Problems that stand on their own",
+    url: "/problems",
+    summary:
+      "Some problems leaned on a lesson’s text or picture. They now state what they need, some with a figure of their own.",
+  },
+  {
+    date: "2027-01-02",
+    kind: "addition",
+    title: "More worked examples",
+    url: "/lessons/quantum-mechanics/wave-mechanics/the-infinite-square-well",
+    summary:
+      "⟨x²⟩ and Δx for a particle in a box and for the harmonic oscillator, and ⟨r⟩, ⟨1/r⟩ and ⟨1/r²⟩ for hydrogen.",
+  },
+  {
+    date: "2027-01-02",
+    kind: "addition",
+    title: "Five new photographs",
+    url: "/credits",
+    summary:
+      "In five lessons: a 24-qubit chip, electron waves inside a ring of atoms, the surface of graphite, two lines in a candle flame and spectral lines split by a magnetic field.",
+  },
   {
     date: "2026-12-06",
     kind: "new simulator",

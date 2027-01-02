@@ -14,7 +14,7 @@ export const barrierTransmissionCalculation: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For $E = 6$, $V_{0} = 3$, and barrier width $L = 1$ (natural units), find the transmission probability T.",
+    prompt: "For $E = 6$, $V_{0} = 3$, and barrier width $L = 1$ (natural units, $\\hbar = m = 1$), find the transmission probability T.",
     inputHint: "a decimal, to 3 decimal places",
   },
   answer: {
@@ -40,7 +40,7 @@ export const barrierTransmissionCalculation: NumericProblem = {
     finalAnswer: "$T \\approx 0.9516$",
   },
   explanation: {
-    correctIdea: "Away from resonance, transmission is high but not exactly 1 for this moderately thin barrier.",
+    correctIdea: "Here $E$ is twice $V_0$, so $T$ cannot fall below $8/9 \\approx 0.889$ however wide the barrier is. At $L = 1$ it is $0.952$, and it reaches $1$ only when $k_2L$ is a multiple of $\\pi$.",
     whyCorrect: "Direct substitution into the derived closed-form formula.",
     whyWrong: ["Using the $E < V_{0}$ tunneling formula (exponential decay) instead of this $E > V_{0}$ formula would give a qualitatively wrong, and much smaller, answer. The physics differs between the two regimes."],
   },

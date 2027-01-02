@@ -16,8 +16,8 @@ export type ValidationResult = {
    *
    * `validateNumeric` sets it on a correct answer that was accepted by
    * tolerance rather than typed exactly, where the exact value is information
-   * the reader does not otherwise get. `validateAnswer` sets it on a matched
-   * free-text answer, to say what the checker did and did not read.
+   * the reader does not otherwise get. Free-text answers carry it to say
+   * what the checker did and did not read.
    *
    * Always composed at runtime and therefore always plain text: it can carry
    * no `$…$` and needs no entry in `ProblemMath["feedback"]`, which is keyed

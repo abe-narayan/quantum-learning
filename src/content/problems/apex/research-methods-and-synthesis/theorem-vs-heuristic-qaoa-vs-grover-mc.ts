@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const theoremVsHeuristicQaoaVsGroverMc: MultipleChoiceProblem = {
   meta: {
     slug: "theorem-vs-heuristic-qaoa-vs-grover-mc",
-    title: "Why QAOA's Heuristic Status Doesn't Make It Worthless",
+    title: "A Colleague Says QAOA Results Cannot Be Trusted",
     course: "research-methods-and-synthesis",
     lesson: "apex/research-methods-and-synthesis/distinguishing-theorem-from-heuristic",
     difficulty: "master",

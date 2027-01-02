@@ -50,7 +50,7 @@ export const zeroNoiseExtrapolationAtP01: NumericProblem = {
   },
   explanation: {
     correctIdea:
-      "This applies the lesson's own zero-noise extrapolation formula to a larger noise strength ($p = 0.1$ instead of $p = 0.05$), using the same two-point linear fit at $\\lambda = 1$ and $\\lambda = 3$.",
+      "A straight line through the values at $\\lambda = 1$ and $\\lambda = 3$, extended to $\\lambda = 0$, removes the first-order error. What is left comes from the curvature of $(1-p)^\\lambda$.",
     whyCorrect: "Evaluating $(1-p)^\\lambda$ at $\\lambda = 1$ and $\\lambda = 3$ gives two points on the noise-amplification curve, and the straight line through them, extended back to $\\lambda = 0$, is the mitigated estimate. The lesson runs the same two-point procedure at $p = 0.05$.",
     whyWrong: [
       "Answering exactly 1 forgets that the two-point formula is only a linear approximation to the true exponential decay. It gets close, not exact, and the gap grows as p grows.",

@@ -4,9 +4,9 @@ import { PotentialsFigure } from "@/components/visualizations/tracks/PotentialsF
 import { buildPageMetadata } from "@/lib/pageMetadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Mechanics",
+  title: "Free Quantum Mechanics Course and Problems",
   description:
-    "The mathematical and physical foundation of quantum theory, from the failure of classical physics through the hydrogen atom and beyond.",
+    "A free quantum mechanics course from linear algebra to the hydrogen atom and beyond, with the main results derived, and practice problems.",
   path: "/mechanics",
 });
 
@@ -15,6 +15,7 @@ export default function MechanicsPage() {
     <TrackPage
       pillar="quantum-mechanics"
       lede="Quantum theory built up from linear algebra, with the main results derived."
+      note="From the second course on you need calculus, which isn’t taught here. Some later courses also use courses from the Computing track."
     >
       <PotentialsFigure />
     </TrackPage>

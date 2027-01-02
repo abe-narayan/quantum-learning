@@ -54,7 +54,9 @@ export function LabeledEquation({ labels, children }: { labels: EquationLabel[];
     const draw = () => {
       const math = box.querySelector("math");
       const scroller = math?.parentElement;
-      if (!math || !scroller) return;
+      const ruler = measure.current;
+      // The fonts can arrive after the reader has left, and the refs with them.
+      if (!math || !scroller || !ruler) return;
       scroller.style.paddingLeft = "";
       scroller.style.fontSize = "";
       // Down to the prose size, a step at a time, before it is left to scroll.
@@ -66,8 +68,8 @@ export function LabeledEquation({ labels, children }: { labels: EquationLabel[];
       const frame = box.getBoundingClientRect();
       const narrow = frame.width < NARROW;
       const width = (text: string) => {
-        measure.current!.textContent = text;
-        return measure.current!.getComputedTextLength();
+        ruler.textContent = text;
+        return ruler.getComputedTextLength();
       };
       const find = (label: EquationLabel) => {
         const term = box.querySelector(`[id="${label.term}"]`);

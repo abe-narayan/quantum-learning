@@ -65,7 +65,7 @@ export const teleportationFinalPopulationMatchesMessage: NumericProblem = {
   },
   explanation: {
     correctIdea: "Teleportation reproduces the original state exactly (not approximately) once the right correction is applied, so every measurement statistic of Bob's final qubit matches the original message state's.",
-    whyCorrect: "This is a direct numerical confirmation of the claim the lesson makes in prose: the correction table's entries are exact identities, not approximations.",
+    whyCorrect: "In this branch Bob holds $\\alpha|1\\rangle-\\beta|0\\rangle$. $X$ swaps the two kets and $Z$ puts the sign right, giving back $\\alpha|0\\rangle+\\beta|1\\rangle$ exactly, so $P(1)=|0.8i|^2=0.64$.",
     whyWrong: [
       "A qubit that only approximately matches the message (e.g. giving $P(1)$ close to but not exactly 0.64) would indicate a mistake somewhere in the correction, not the expected outcome of a correctly-run protocol.",
     ],

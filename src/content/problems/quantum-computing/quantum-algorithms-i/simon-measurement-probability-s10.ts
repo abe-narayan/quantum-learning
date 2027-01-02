@@ -60,7 +60,7 @@ export const simonMeasurementProbabilityS10: NumericProblem = {
   solution: {
     steps: [
       { description: "Strings orthogonal to $s=10$ (i.e. $z\\cdot s\\equiv0\\pmod2$): $z=00$ and $z=01$." },
-      { description: "By the boxed result, only these two get nonzero probability, spread uniformly.", latex: "P(z) = \\frac{1}{2^{n-1}} = \\frac12 \\text{ for each orthogonal } z" },
+      { description: "As the lesson derives, only these two get nonzero probability, spread uniformly.", latex: "P(z) = \\frac{1}{2^{n-1}} = \\frac12 \\text{ for each orthogonal } z" },
       { description: "A numerical simulation of the circuit confirms this exactly.", latex: `P(01) = ${probabilityOfZ01.toFixed(2)}` },
     ],
     finalAnswer: `$P(01) = ${probabilityOfZ01.toFixed(2)}$, matching the general $1/2^{n-1}$ prediction exactly.`,

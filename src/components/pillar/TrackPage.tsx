@@ -5,20 +5,32 @@ import { orderedLessons } from "@/components/curriculum/ContinueLearning";
 import { CourseRows } from "@/components/curriculum/CourseRow";
 import { courseRowData, lessonsOfCourse } from "@/components/curriculum/courseRowData";
 import { NextLessonAction } from "@/components/curriculum/NextLessonAction";
-import { getCourseHref } from "@/components/curriculum/courseHref";
+import { WholeWords } from "@/components/curriculum/readingPosition";
 import { PILLARS, getCourse, getCoursesByPillar, getPillar } from "@/lib/content/curriculum";
 import { getAllLessonsMeta } from "@/lib/content/lessons";
 import type { Pillar } from "@/lib/content/types";
 import { BASE_URL, buildBreadcrumbSchema, buildCourseListSchema, pillarUrl } from "@/lib/structuredData";
 
 /** A track: what to start with, one figure, its courses, and what builds on it. */
-export async function TrackPage({ pillar, lede, children }: { pillar: Pillar; lede: string; children: ReactNode }) {
+export async function TrackPage({
+  pillar,
+  lede,
+  note,
+  children,
+}: {
+  pillar: Pillar;
+  lede: string;
+  /** Under the prerequisite line: what the track needs that no course here teaches. */
+  note?: string;
+  children: ReactNode;
+}) {
   const lessons = await getAllLessonsMeta();
   const { title } = getPillar(pillar)!;
   const courses = getCoursesByPillar(pillar);
   const rows = courseRowData(courses, lessons);
   const order = await orderedLessons();
   const first = courses[0];
+  const start = rows[0].lessons[0];
   const own = new Set(courses.map((course) => course.slug));
 
   const needs = first.prerequisites.map((slug) => {
@@ -44,7 +56,7 @@ export async function TrackPage({ pillar, lede, children }: { pillar: Pillar; le
 
   const url = pillarUrl(pillar);
   const schema = [
-    buildCourseListSchema(courses.map((course) => ({ course, url }))),
+    buildCourseListSchema(courses),
     buildBreadcrumbSchema([
       { name: "Home", url: BASE_URL },
       { name: title.replace("Quantum ", ""), url },
@@ -71,16 +83,21 @@ export async function TrackPage({ pillar, lede, children }: { pillar: Pillar; le
             finished={<p>You’ve finished all {lessonCount} lessons in this track.</p>}
           >
             <p className="mt-7">
-              <Link href={getCourseHref(first.slug)} className="btn leading-tight">
-                Start: {first.title}
+              <Link href={`/lessons/${start.slug}`} className="btn leading-tight">
+                Start: <WholeWords text={start.title} />
               </Link>
             </p>
+            <p className="small mt-3 max-w-105">
+              Lesson 1 of {first.title}, {start.minutes} min.
+            </p>
+            <p className="small">Free, no account needed.</p>
           </NextLessonAction>
           <div className="small mt-3 max-w-105">
             <p>
               {courses.length} courses, {lessonCount} lessons, about {hours} hours.
             </p>
             <Requirement courses={needs} />
+            {note ? <p>{note}</p> : null}
           </div>
         </div>
       </div>

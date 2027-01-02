@@ -3,7 +3,7 @@ import type { MultipleChoiceProblem } from "@/lib/problems/types";
 export const gcdOf7And15: MultipleChoiceProblem = {
   meta: {
     slug: "gcd-of-7-and-15",
-    title: "Confirming gcd(7, 15) = 1",
+    title: "The Greatest Common Divisor of 7 and 15",
     course: "quantum-algorithms-ii",
     lesson: "quantum-computing/quantum-algorithms-ii/worked-example-factoring-15",
     difficulty: "beginner",

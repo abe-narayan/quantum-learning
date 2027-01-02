@@ -8,8 +8,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "The Shor Code: Combining Both",
+  searchTitle: "Shor Code: 9-Qubit Error Correction",
   description:
-    "Nine qubits that correct any error on one of them, traced by hand.",
+    "The Shor code uses nine qubits to correct any error on one of them, with the bit-flip code nested inside the phase-flip code.",
   course: "error-correction-and-fault-tolerance",
   module: "the-shor-code-combining-both",
   order: 1,
@@ -154,18 +155,6 @@ Moving a $Z$ inside one group changes nothing, and moving it to another group
 changes which of the two $X$ checks fire, which is how the decoder learns which
 group was hit.
 
-## Concatenation as a general strategy
-
-Concatenation isn't special to Shor's code. Codes protecting codes
-protecting codes are one way fault-tolerant quantum computing can scale, and
-the capstone puts numbers on what that costs.
-
-Both nested mechanisms are the ones you ran in
-[The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) and
-[The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code), unchanged. The same two kinds of parity check come back in
-[Surface Codes](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction)
-as the vertex and face stabilizers of a 2D grid.
-
 ## Following one Z error through both layers
 
 A lone $Z$ error on one physical qubit of the first group passes through both
@@ -179,6 +168,18 @@ inner code sees nothing.
 The outer phase-flip code treats each group as one of its three qubits and
 reads the change as $Z$ on its first qubit, $|+\rangle\to|-\rangle$, so it
 applies the correction at the group level.
+
+## Concatenation as a general strategy
+
+Concatenation isn't special to Shor's code. Codes protecting codes
+protecting codes are one way fault-tolerant quantum computing can scale, and
+the capstone puts numbers on what that costs.
+
+Both nested mechanisms are the ones you ran in
+[The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) and
+[The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code), unchanged. The same two kinds of parity check come back in
+[Surface Codes](/lessons/quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction)
+as the vertex and face stabilizers of a 2D grid.
 
 ## Common mistakes
 
@@ -310,9 +311,10 @@ larger circuit than the bit-flip or phase-flip cycle.
    build one machine and never the other.
 
    The job is specific: correct an arbitrary error on any one
-   physical qubit, which means distance 3. Steane's code does it with
-   $[[7,1,3]]$, and the $[[5,1,3]]$ code does it with five, which is the
-   proven floor. The counting is the quantum Hamming bound: a
+   physical qubit, which means distance 3 (an undetected change to the stored
+   state needs errors on at least three qubits). Steane's code does it with
+   $[[7,1,3]]$, read as 7 physical qubits, 1 logical qubit and distance 3,
+   and the $[[5,1,3]]$ code does it with five, which is the proven floor. The counting is the quantum Hamming bound: a
    nondegenerate code needs a distinct syndrome for the identity and for
    each of the $3n$ single-qubit Paulis, so $2^{n-k}\ge 1+3n$. At $k=1$
    that reads $2^{n-1}\ge 3n+1$, which fails at $n=4$ ($8 \ge 13$ is

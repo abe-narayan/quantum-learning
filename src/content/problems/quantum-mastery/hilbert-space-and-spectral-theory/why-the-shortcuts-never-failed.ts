@@ -16,13 +16,13 @@ export const whyTheShortcutsNeverFailed: ConceptualProblem = {
     type: "conceptual",
     prompt:
       "Explain why every physically-motivated boundary condition used in introductory quantum mechanics (normalizable at infinity, $\\psi = 0$ at a hard wall, finite at the origin) turned out to also make the relevant operator self-adjoint. Then explain why the half-line momentum operator, where that pattern breaks, does not undermine this course's account of why the earlier answers were right.",
-    placeholder: "Physical finiteness conditions and self-adjointness conditions both come from requiring a boundary term to vanish, so...",
+    placeholder: "Write your argument here.",
   },
   answer: {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["boundary term", "vanish", "boundary contribution"],
+        phrases: ["boundary term", "vanish", "boundary contribution", "surface term", "edge term", "boundry term"],
         missingFeedback:
           "Both kinds of condition are doing the same algebraic job. Name the object in Lagrange's identity that each of them exists to kill.",
       },
@@ -32,7 +32,7 @@ export const whyTheShortcutsNeverFailed: ConceptualProblem = {
           "You have the coincidence. The question also asks you to face the exception: name the operator that is symmetric and yet cannot be made self-adjoint at all.",
       },
       {
-        phrases: ["never needed", "never asked", "sidestep", "did not require", "never came up", "never arose", "did not arise", "does not arise", "no earlier problem", "never encountered", "ever asked for it", "never uses that operator"],
+        phrases: ["never needed", "never asked", "sidestep", "did not require", "never came up", "never arose", "did not arise", "does not arise", "no earlier problem", "never encountered", "ever asked for it", "never uses that operator", "never used", "never relied", "we relied", "never an observable", "never asked about", "no intro problem", "none of the earlier", "were about the hamiltonian", "earlier answers used"],
         missingFeedback:
           "You have the exception. Now say why it does not sink the argument: what is true of every problem a first course in quantum mechanics poses?",
       },
@@ -62,7 +62,7 @@ export const whyTheShortcutsNeverFailed: ConceptualProblem = {
       },
       {
         description:
-          "This is not a contradiction of the pattern, because a first course never asks for that specific operator. Every Hamiltonian it solves uses $p^2$, not a bare $p$, on the whole line, between the infinite well's two walls, or with the radial equation's $u(0) = 0$ condition (where $p = 1$ stays nonzero, a different and non-pathological situation), so it never crossed into the region where the pattern fails.",
+          "This is not a contradiction of the pattern, because a first course never asks for that specific operator. Every Hamiltonian it solves uses $p^2$, not a bare $p$, on the whole line, between the infinite well's two walls, or with the radial equation's $u(0) = 0$ condition (where the Sturm-Liouville coefficient $p(r)$, not the momentum, equals 1 and stays nonzero, a different and well-behaved situation), so it never crossed into the region where the pattern fails.",
       },
     ],
     finalAnswer:

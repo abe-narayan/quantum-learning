@@ -45,12 +45,15 @@ export const hhWithDephasingP0: NumericProblem = {
     { text: "Re-derive the lesson's worked example: only the coherence present between the two H gates gets damaged, and the surviving coherence fixes how far below one $P(0)$ lands." },
   ],
   solution: {
-    steps: [{ description: "With dephasing $(\\lambda = 0.2)$ interleaved after each H, $P(0) \\approx 0.9$, not the ideal 1.0." }],
+    steps: [
+      { description: "After the first H, $\\rho=\\tfrac12\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}$. Dephasing multiplies the off-diagonal entries by 0.8, giving $\\tfrac12\\begin{pmatrix}1&0.8\\\\0.8&1\\end{pmatrix}$." },
+      { description: "The second H turns this into $\\tfrac12\\begin{pmatrix}1.8&0\\\\0&0.2\\end{pmatrix}$. The last dephasing changes only off-diagonal entries, now zero, so $P(0)=0.9$." },
+    ],
     finalAnswer: "≈0.9",
   },
   explanation: {
-    correctIdea: "This directly reproduces the lesson's central numerical demonstration of noise degrading an otherwise-perfect identity circuit.",
-    whyCorrect: "The two Hadamards would undo each other exactly, but they can only do so through the coherence that sits between them. Dephasing at $\\lambda = 0.2$ shrinks that off-diagonal weight to 0.8 of its value, and $P(0) = (1 + 0.8)/2 = 0.9$ follows. runNoisyCircuit computes the same number.",
+    correctIdea: "Dephasing between the two Hadamards removes part of the coherence the second one needs, so a circuit that should do nothing returns 0 only 90% of the time.",
+    whyCorrect: "The two Hadamards would undo each other exactly, but they can only do so through the coherence that sits between them. Dephasing at $\\lambda = 0.2$ shrinks that off-diagonal weight to 0.8 of its value, and $P(0) = (1 + 0.8)/2 = 0.9$ follows.",
     whyWrong: ["Answering exactly 1.0 would ignore the noise entirely: that's the no-noise (identity channel) case, not this dephasing scenario."],
   },
 };

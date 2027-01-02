@@ -126,9 +126,10 @@ export function ProblemsCatalog({
   const progress = useProblemsProgress(slugs);
   const solved = new Set(slugs.filter((_, index) => progress[index]?.solved));
 
-  const filtered = problems.filter((problem) =>
-    matchesFilters(problem, filters, courseBySlug.get(problem.course)?.pillar)
-  );
+  const filtered = problems.filter((problem) => {
+    const course = courseBySlug.get(problem.course);
+    return matchesFilters(problem, filters, course?.pillar, course?.title);
+  });
   const visible = filtered.slice(0, shown);
   // `course` is left out: its own button lifts it.
   const isFiltered =

@@ -40,15 +40,16 @@ export const exchangePresets = [
 
 export const lessonMeta = {
   title: "Indistinguishability",
+  searchTitle: "Indistinguishable Particles in Quantum Theory",
   description:
-    "Why swapping two identical particles can change a state only by its sign.",
+    "Indistinguishable particles can't be told apart even in principle. In 3D, swapping two either keeps their state or flips its sign.",
   course: "identical-particles",
   module: "indistinguishability",
   order: 1,
   difficulty: "advanced",
   estimatedMinutes: 25,
   symbols: ["classicalBall"],
-  prerequisites: ["quantum-mechanics/approximation-methods/time-dependent-perturbation-theory"],
+  prerequisites: ["quantum-mechanics/mathematical-foundations/tensor-products-and-composite-systems"],
   objectives: [
     "Explain why quantum indistinguishability is stronger than classical 'looks the same'",
     "Define the exchange operator $P_{12}$ and show its eigenvalues must be ±1",
@@ -67,6 +68,9 @@ nobody bothered to collect the information that would tell them apart. Each
 one still follows its own trajectory. A quantum particle has no trajectory
 between measurements, so "which particle went where" is not information
 that exists and is hidden. It was never defined.
+
+Any two electrons also match in mass, charge and every other fixed property, so nothing can tell them apart: they are **indistinguishable particles**.
+
 
 A head-on collision shows the difference. Two classical balls
 <Sym name="classicalBall" /> can be numbered before they meet, and the numbers

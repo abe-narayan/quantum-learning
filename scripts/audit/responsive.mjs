@@ -472,7 +472,7 @@ async function measure(page, { route, width }) {
   const findings = [];
   const add = (level, kind, detail) => findings.push({ width, route, level, kind, detail });
   const { timedOut, skeleton } = await page.goto(`${BASE}${route}`);
-  // Still showing `loading.tsx`. A skeleton is a handful of empty boxes: no
+  // Still showing a loading state. A skeleton is a handful of empty boxes: no
   // overflow, no contrast failures, no console errors. It reports clean on
   // everything, which is why an unmeasured route has to announce itself.
   if (skeleton !== "cleared") {

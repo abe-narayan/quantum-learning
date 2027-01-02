@@ -14,7 +14,7 @@ export const secondResonantWidth: NumericProblem = {
   },
   question: {
     type: "numeric",
-    prompt: "For $E = 5$ and $V_{0} = 2$ (natural units), find the second barrier width L $(n = 2)$ at which the transmission is exactly 1.",
+    prompt: "For $E = 5$ and $V_{0} = 2$ (natural units, $\\hbar = m = 1$), find the second barrier width L $(n = 2)$ at which the transmission is exactly 1.",
     inputHint: "a decimal, to 3 decimal places",
   },
   answer: {

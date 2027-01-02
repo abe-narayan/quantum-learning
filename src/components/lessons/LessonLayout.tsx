@@ -222,6 +222,18 @@ export function LessonLayout({
     <LessonObjectives objectives={meta.objectives.map((objective) => renderMath(curlQuotes(objective)))} />
   );
 
+  const footerNav = (
+    <LessonFooterNav
+      prevLesson={prevLesson}
+      nextLesson={nextLesson}
+      finishedCourse={finishedCourse}
+      nextCourseSuggestions={finishedCourse ? nextCoursesAfter(finishedCourse, allLessons) : []}
+      pillar={pillar}
+      course={course}
+      courseHref={courseHref}
+    />
+  );
+
   return (
     <div className="relative">
       {/* `max-[1100px]` is `width < 1100px`, the same edge `.with-rail` turns on. */}
@@ -280,7 +292,8 @@ export function LessonLayout({
           />
           <ResumeLine key={`resume-${slug}`} slug={slug} />
           <SaveLesson key={slug} slug={slug} className="mt-1" />
-          {meta.symbols ? (
+          {/* A key of one would only repeat the noun the symbol stands beside. */}
+          {meta.symbols && meta.symbols.length > 1 ? (
             <ColorKey symbols={meta.symbols} className="mt-7.5 max-[700px]:mt-5.5" />
           ) : null}
         </header>
@@ -302,14 +315,17 @@ export function LessonLayout({
             )}
           </div>
 
-          {/* Top-aligned, so a status line under the link does not move the button. */}
           <div data-lesson-end className="mt-11 flex max-w-measure flex-wrap items-start gap-x-6 gap-y-3 print:hidden">
             <LessonCompleteToggle slug={slug} />
+          </div>
+          {/* The way on comes straight after "Done". What is asked of the reader follows it. */}
+          {finishedCourse ? null : footerNav}
+          <div className="mt-6 flex max-w-measure flex-wrap items-start gap-x-6 gap-y-3 empty:hidden print:hidden">
             <LessonNextSteps slug={slug} title={title} reviewUrl={`${BASE_URL}/review`} />
           </div>
           {accountsEnabled() ? (
             <>
-              <FirstWorkInvite page="lesson" slug={slug} emails={emailEnabled()} />
+              <FirstWorkInvite key={`invite-${slug}`} page="lesson" slug={slug} emails={emailEnabled()} />
               <AccountPopup key={`account-${slug}`} page="lesson" emails={emailEnabled()} />
             </>
           ) : null}
@@ -325,16 +341,8 @@ export function LessonLayout({
               />
             </div>
           ) : null}
-
-          <LessonFooterNav
-            prevLesson={prevLesson}
-            nextLesson={nextLesson}
-            finishedCourse={finishedCourse}
-            nextCourseSuggestions={finishedCourse ? nextCoursesAfter(finishedCourse, allLessons) : []}
-            pillar={pillar}
-            course={course}
-            courseHref={courseHref}
-          />
+          {/* A course's last lesson has no next one, and its checkpoint comes first. */}
+          {finishedCourse ? footerNav : null}
 
           {/* What a reader may do with the lesson comes after the way on to the next one. */}
           <div className="mt-11 max-w-measure">

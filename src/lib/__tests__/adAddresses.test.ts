@@ -19,7 +19,7 @@ describe("ad addresses", () => {
   it("serves an existing page at each", async () => {
     const rewrites = await nextConfig.rewrites?.();
     expect(rewrites).toEqual(Object.entries(AD_ADDRESSES).map(([source, destination]) => ({ source, destination })));
-    const pages = ["/", "/learn", "/problems", "/try", ...PROBLEM_METAS.map((problem) => `/problems/${problem.slug}`), ...SIMULATORS.map((simulator) => simulatorPath(simulator.id))];
+    const pages = ["/", "/learn", "/mechanics", "/problems", "/try", ...PROBLEM_METAS.map((problem) => `/problems/${problem.slug}`), ...SIMULATORS.map((simulator) => simulatorPath(simulator.id))];
     for (const page of Object.values(AD_ADDRESSES)) expect(pages).toContain(page);
   });
 

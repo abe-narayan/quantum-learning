@@ -1,4 +1,4 @@
-import { compareProblemDifficulty, type Problem } from "./types";
+import { compareInLesson, type Problem } from "./types";
 import { PROBLEMS } from "./registry.generated";
 
 /**
@@ -41,9 +41,7 @@ export function getProblem(slug: string): Problem | undefined {
  * `metaRegistry.test.ts` pins the two together.
  */
 export function getProblemsForLesson(lessonSlug: string): Problem[] {
-  return PROBLEMS.filter((problem) => problem.meta.lesson === lessonSlug).sort((a, b) =>
-    compareProblemDifficulty(a.meta.difficulty, b.meta.difficulty)
-  );
+  return PROBLEMS.filter((problem) => problem.meta.lesson === lessonSlug).sort((a, b) => compareInLesson(a.meta, b.meta));
 }
 
 export function getProblemsForCourse(courseSlug: string): Problem[] {

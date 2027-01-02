@@ -18,7 +18,7 @@ export const phaseOracleVsDiffusionRole: MultipleChoiceProblem = {
     options: [
       { id: "a", text: "The uniform superposition $|s\\rangle$" },
       { id: "b", text: "The marked item itself" },
-      { id: "c", text: "$|0\\rangle\\otimes n$ directly, with no Hadamards involved" },
+      { id: "c", text: "$|0\\rangle^{\\otimes n}$ directly, with no Hadamards involved" },
       { id: "d", text: "The computational basis as a whole" },
     ],
   },

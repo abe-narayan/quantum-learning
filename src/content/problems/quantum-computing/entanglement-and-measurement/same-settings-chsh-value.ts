@@ -28,7 +28,7 @@ export const sameSettingsChshValue: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "For $|\\Phi^+\\rangle$, using $E(a,b)=\\cos(\\theta_a-\\theta_b)$, compute $S$ when Bob uses the exact same two settings as Alice: $\\theta_a=0,\\theta_{a'}=\\pi/2,\\theta_b=0,\\theta_{b'}=\\pi/2$.",
+      "For $|\\Phi^+\\rangle$, using $E(a,b)=\\cos(\\theta_a-\\theta_b)$, compute $S=E(a,b)+E(a,b')+E(a',b)-E(a',b')$ when Bob uses the exact same two settings as Alice: $\\theta_a=0,\\theta_{a'}=\\pi/2,\\theta_b=0,\\theta_{b'}=\\pi/2$.",
     inputHint: "as a decimal",
   },
   answer: {

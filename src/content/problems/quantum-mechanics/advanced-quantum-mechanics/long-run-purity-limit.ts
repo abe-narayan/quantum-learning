@@ -47,7 +47,7 @@ export const longRunPurityLimit: NumericProblem = {
     finalAnswer: "0.5",
   },
   explanation: {
-    correctIdea: "This matches the lesson's table exactly, and connects the long-run limit to the general definition of purity for a maximally mixed state.",
+    correctIdea: "Dephasing removes the coherence and leaves the populations, so $|+\\rangle$ ends as diag(0.5, 0.5), the maximally mixed qubit state, with purity 0.5.",
     whyCorrect: "The purity is $0.5 + 0.5\\,(0.7)^{2n}$, which approaches 0.5 from above and is within about $10^{-15}$ of it by $n = 50$.",
     whyWrong: ["Answering 0 or 1 confuses purity's scale: 1 is a pure state, 0.5 is single-qubit maximally mixed, and 0 is not achievable for any valid density matrix."],
   },

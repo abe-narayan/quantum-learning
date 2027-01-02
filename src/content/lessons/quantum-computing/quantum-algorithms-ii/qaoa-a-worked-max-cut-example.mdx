@@ -45,7 +45,7 @@ export const lessonMeta = {
   prerequisites: ["quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization"],
   objectives: [
     "Run $p = 1$ QAOA on two small graphs and compare the result to the brute-force optimum",
-    "Explain what a grid search over $(\\gamma,\\beta)$ does here, and why it stands in for a closed form that exists only for tiny graphs",
+    "Explain what a grid search over $(\\gamma,\\beta)$ does here, and how it stands in for QAOA's classical optimizer",
     "Identify what changes for a graph large enough that brute force is no longer practical",
   ],
 };
@@ -56,7 +56,7 @@ Take a single edge, then a triangle, and run one layer of QAOA on each with two 
 
 ## QAOA on a single edge and a triangle
 
-[QAOA and Combinatorial Optimization](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization)
+The lesson [QAOA and Combinatorial Optimization](/lessons/quantum-computing/quantum-algorithms-ii/qaoa-and-combinatorial-optimization)
 built the mechanism, cost phases followed by a mixer, that biases the
 circuit's measurement distribution toward good splits, starting from the
 unoptimized baseline (expected cut $=|E|/2$). Both graphs here are small
@@ -125,8 +125,11 @@ the single edge gives
 $\langle C\rangle=\tfrac12+\tfrac12\sin4\beta\,\sin\gamma$, and the triangle gives
 three times $\tfrac12+\tfrac14\sin4\beta\,\sin2\gamma-\tfrac12\sin^22\beta\,\sin^2\gamma$.
 Both agree with a direct state-vector computation (the triangle formula to
-$10^{-15}$ over a $41\times41$ grid). For larger or less symmetric graphs no formula this
-short is practical, and real QAOA implementations typically use gradient
+$10^{-15}$ over a $41\times41$ grid). In fact one layer of Max-Cut has a closed form like this
+on every graph: one term for each edge, set by how many other edges meet at
+each of its two ends and how many triangles it lies in
+([Wang, Hadfield, Jiang and Rieffel, 2018](https://arxiv.org/abs/1706.02998)).
+At more layers there is in general no formula this short, and real QAOA implementations typically use gradient
 descent or Bayesian optimization over $(\gamma,\beta)$, run alongside the
 quantum circuit in the classical part of the hybrid loop. A grid search
 is a small stand-in for that outer loop. It is not a full

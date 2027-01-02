@@ -2,6 +2,7 @@ import { PracticeLinks } from "@/components/problems/PracticeLinks";
 import { getProblemMetaForLesson } from "@/lib/problems/metaRegistry";
 import { SurfacePatchErrors, SurfaceWindow } from "@/components/visualizations/lazy";
 import { Sym } from "@/components/figure/Symbols";
+import { LogicalQubitPatchDiagram } from "@/components/visualizations/lazy";
 
 export const practiceProblems = getProblemMetaForLesson(
   "quantum-computing/error-correction-and-fault-tolerance/surface-codes-a-conceptual-introduction"
@@ -9,8 +10,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Surface Codes: A Conceptual Introduction",
+  searchTitle: "Surface Code: Error Correction on a 2D Grid",
   description:
-    "Error correction on a flat grid where every check touches only neighboring qubits.",
+    "The surface code is an error-correcting code on a flat grid of qubits, where every check touches only neighboring ones.",
   course: "error-correction-and-fault-tolerance",
   module: "surface-codes-a-conceptual-introduction",
   order: 1,
@@ -59,7 +61,7 @@ smaller, never larger). The Shor code's $X$-type stabilizers each act on
 six qubits and would only get wider as it grows; a surface-code stabilizer
 acts on at most four.
 
-There are two common layouts. The one drawn here, with qubits on edges and
+There are two common layouts. The one just described, with qubits on edges and
 one stabilizer per vertex and one per face, is the **unrotated** (or planar)
 surface code. [Surface Codes in Depth](/lessons/apex/fault-tolerance-frontiers/surface-codes-in-depth) lays
 out a complete distance-3 patch of this lattice, coordinate by coordinate.
@@ -67,10 +69,13 @@ The **rotated** surface code tilts the lattice by 45 degrees, puts the data
 qubits on vertices instead of edges, and reaches the same distance with
 roughly half as many of them, which is why hardware demonstrations run it. It
 is the same code family drawn differently. Unless it says otherwise, a qubit
-count below is for the unrotated layout.
+count below is for the unrotated layout. Here is a complete patch of the
+rotated one:
 
-A $3\times3$-vertex window shows the pattern. Physical qubits (dots) sit on
-every edge between neighboring vertices, twelve of them here. The **vertex
+<LogicalQubitPatchDiagram ariaLabel="A distance-5 rotated surface-code patch: a five by five grid of 25 data qubits, with 12 X checks and 12 Z checks on the tiles between and around them, making one logical qubit" />
+
+The next drawing goes back to the unrotated layout and shows a
+$3\times3$-vertex window of it. Physical qubits (dots) sit on every edge between neighboring vertices, twelve of them here. The **vertex
 stabilizer**, a Z check <Sym name="zCheck" />, sits on the center vertex and
 is a product of $Z$ on the 4 qubits touching that vertex. The **face
 stabilizer**, an X check <Sym name="xCheck" />, sits on the upper left face
@@ -101,9 +106,10 @@ pattern.
 
 The two stabilizer types pictured above are built from a mechanism you have
 already used. The vertex stabilizer's all-Z pattern is the kind of parity
-check [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code) used to catch X errors, and the face
-stabilizer's all-X pattern is the kind [The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code)
-used to catch Z errors, each now on four qubits of a grid instead of two on
+check used to catch X errors in the lesson [The Three-Qubit Bit-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-bit-flip-code), and the face
+stabilizer's all-X pattern is the kind used to catch Z errors in the lesson
+[The Three-Qubit Phase-Flip Code](/lessons/quantum-computing/error-correction-and-fault-tolerance/the-three-qubit-phase-flip-code),
+each now on four qubits of a grid instead of two on
 a line. The decoding does not carry over unchanged: neighboring checks
 share qubits, so a whole grid of syndrome bits has to be interpreted at
 once, which takes a matching decoder rather than a four-entry table.

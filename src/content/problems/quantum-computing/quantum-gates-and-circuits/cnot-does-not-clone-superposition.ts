@@ -31,7 +31,7 @@ export const cnotDoesNotCloneSuperposition: MultipleChoiceProblem = {
     correctOptionId: "c",
     optionFeedback: {
       a: "Expand it out instead of assuming it: $|+\\rangle\\otimes|0\\rangle=\\frac{1}{\\sqrt2}(|00\\rangle+|10\\rangle)$, and CNOT sends that to $\\frac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)$, the Bell state. Correct cloning would need $|+\\rangle\\otimes|+\\rangle=\\frac12(|00\\rangle+|01\\rangle+|10\\rangle+|11\\rangle)$, which has four terms, not two.",
-      b: "Phase is not the missing ingredient. Run the linearity step and you get $\\frac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)$, in which neither qubit is in $|+\\rangle$ at all: each one on its own is completely unpolarized. The output is entangled, not a slightly degraded pair of copies.",
+      b: "Phase is not the missing ingredient. Run the linearity step and you get $\\frac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)$, in which neither qubit is in $|+\\rangle$ at all: each one on its own gives either outcome with probability $\\frac12$, whatever basis you measure in. The output is entangled, not a slightly degraded pair of copies.",
       d: "The theorem is about whether a device can clone an arbitrary unknown state onto a blank qubit, regardless of how many qubits the device itself uses.",
     },
     defaultIncorrectFeedback: "Think about what CNOT does to $|+\\rangle\\otimes|0\\rangle$, not just to $|0\\rangle\\otimes|0\\rangle$ and $|1\\rangle\\otimes|0\\rangle$ individually.",

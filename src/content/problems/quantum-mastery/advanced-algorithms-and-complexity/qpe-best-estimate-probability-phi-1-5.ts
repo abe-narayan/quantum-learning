@@ -38,7 +38,7 @@ export const qpeBestEstimateProbabilityPhi15: NumericProblem = {
     incorrectFeedback: "First find $b = \\operatorname{round}(16/5) = 3$ and $\\delta = 16/5-3 = 0.2$, then plug $\\varepsilon = \\delta/N = 0.0125$ and $\\varepsilon N = \\delta = 0.2$ into the closed form.",
     nearMisses: [
       { value: 4 / Math.PI ** 2, tolerance: 0.01, feedback: "$4/\\pi^2 \\approx 0.405$ is the worst-case floor, reached at $\\delta = 0.5$. Here $\\delta = 0.2$, so the actual probability sits well above the guarantee." },
-      { value: 1, feedback: "Certainty requires $\\varphi N$ to be an integer. 16/5 = 3.2 is not, so some weight leaks to neighboring outcomes." },
+      { value: 1, feedback: "Certainty requires $\\varphi N$ to be an integer. 16/5 = 3.2 is not, so some weight leaks to neighboring outcomes. If your calculator gave 1, it was in degree mode: both sine arguments are in radians." },
     ],
   },
   hints: [

@@ -21,12 +21,12 @@ export const wkbExactnessIsSpecialToSho: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["semiclassical", "correspondence principle", "slowly varying", "slowly-varying", "high quantum number", "large quantum number", "many wavelengths", "asymptotic regime"],
+        phrases: ["semiclassical", "correspondence principle", "slowly varying", "slowly-varying", "high quantum number", "large quantum number", "many wavelengths", "asymptotic regime", "large n", "high n", "other potential", "low n", "small n", "high energy", "short wavelength", "big n", "potential changes slowly"],
         missingFeedback:
           "Say when WKB is normally expected to be accurate. That expectation is the yardstick this result has to be measured against.",
       },
       {
-        phrases: ["special property", "special mathematical", "specific to", "specific quadratic", "quadratic", "particular potential", "coincidence", "accident of", "peculiar to this potential", "does not carry over", "will not carry over", "won't carry over", "not a general feature"],
+        phrases: ["special property", "special mathematical", "special case", "is special", "just special", "lucky", "coincidence", "accident of", "specific to", "specific quadratic", "particular potential", "peculiar to this potential", "particular to", "unique to", "happens to be exact", "does not carry over", "will not carry over", "won't carry over", "not a general feature", "one example", "only one potential", "only tested", "shouldnt expect that"],
         missingFeedback:
           "You have the normal regime of validity. Now explain the anomaly: say what is unusual about this one potential's shape, and whether that would hold elsewhere.",
       },
@@ -52,7 +52,7 @@ export const wkbExactnessIsSpecialToSho: ConceptualProblem = {
     finalAnswer: "WKB's generally-expected accuracy regime is large $n$ or slowly varying potentials; the harmonic oscillator's exactness at all $n$ (including $n = 0$) is a special mathematical property of its specific quadratic shape, not evidence WKB is universally this accurate.",
   },
   explanation: {
-    correctIdea: "This distinguishes a checked numerical result (WKB works well here) from an overgeneralization (WKB always works this well), the distinction the lesson draws under \"The oscillator's exactness is special\".",
+    correctIdea: "WKB is expected to be accurate at large n, where the potential is slowly varying over a wavelength. Exactness at $n = 0$ comes from the quadratic shape of this potential and does not carry over.",
     whyCorrect: "WKB's error comes from the potential varying appreciably across a wavelength. For a quadratic potential the leading correction happens to vanish identically at every n, which is a property of that one shape rather than evidence about the approximation in general.",
     whyWrong: ["Concluding 'WKB is always nearly exact' from a single worked example on one exactly-solvable potential over-generalizes from a special case."],
   },

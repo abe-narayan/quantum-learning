@@ -19,8 +19,8 @@ export const localHamiltonianVerificationPrecisionUnionBound: NumericProblem = {
   question: {
     type: "numeric",
     prompt:
-      "A Local Hamiltonian instance has $m = 50$ local terms and promise gap $b-a = 0.02$. Arthur is handed many identical copies of one state and estimates each term separately, as in the lesson's honest-Merlin budget. He needs the sum of his $m$ per-term estimation errors to stay below $(b-a)/3$ in the worst case, so he budgets each term the same slice of that error: $\\varepsilon = (b-a)/(3m)$. What value of $\\varepsilon$ (per-term additive precision) does this give?",
-    inputHint: "as a decimal, to 6 decimal places, e.g. 0.000123",
+      "A Local Hamiltonian instance has $m = 50$ local terms and promise gap $b-a = 0.02$. Arthur is handed many identical copies of one state and estimates each term separately, as in the lesson's honest-Merlin budget. He needs the sum of his $m$ per-term estimation errors to stay below $(b-a)/3$ in the worst case, and he allows every term the same error. What additive precision $\\varepsilon$ does each term need?",
+    inputHint: "as a decimal, to 6 decimal places",
   },
   answer: {
     type: "numeric",

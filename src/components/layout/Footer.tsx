@@ -54,7 +54,7 @@ export function Footer() {
             <Wordmark />
           </Link>
           <p className="mt-0.5 text-t1 leading-normal text-pretty text-ink-2">
-            A free course in quantum mechanics and quantum computing, made by Abe, a high school student. You can{" "}
+            A free course in quantum mechanics and quantum computing, with worked solutions and simulators. You can{" "}
             <Link href="/terms#content" prefetch={false} className="text-ink underline underline-offset-4">
               use the lessons
             </Link>{" "}

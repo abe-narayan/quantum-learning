@@ -12,6 +12,7 @@ export const mpsMemoryBytes = (n) => 16 * n * 2 * mpsBondDimension * mpsBondDime
 
 export const lessonMeta = {
   title: "Tensor Network Methods",
+  searchTitle: "Tensor Network Simulation and Bond Dimension",
   description:
     "How states with little entanglement can be stored without all 2ⁿ amplitudes.",
   course: "simulating-quantum-systems",
@@ -43,7 +44,9 @@ Fifty qubits take about 18 PB as a state vector. A matrix product state with bon
 
 ## Which states can be compressed?
 
-Computational Cost & Scaling's exponential wall assumed nothing special
+The exponential wall in the lesson
+[Computational Cost & Scaling](/lessons/quantum-software/simulating-quantum-systems/computational-cost-and-scaling)
+assumed nothing special
 about the state being simulated: every one of the $2^n$ amplitudes was
 treated as independent information that must be stored. Many physically
 important states are far less generic than that. What separates the states
@@ -66,6 +69,10 @@ between regions rather than their full volume (an "area law"). That is
 why tensor networks work as well as they do for these systems.
 
 ### What a tensor network representation does
+
+A tensor is a table of numbers with one or more indices: a vector has one
+index, a matrix has two. An index shared by two tensors is summed over, as
+in matrix multiplication.
 
 Instead of one flat list of $2^n$ amplitudes, a <Term id="tensor-network-methods">tensor network</Term>
 represents the state as a *network* of smaller, connected tensors, one
@@ -95,12 +102,20 @@ Tensor networks are not a general replacement for state-vector
 simulation. A state with high (near-maximal) entanglement entropy
 requires bond dimensions that grow back toward the same $2^n$ cost this
 technique was trying to avoid. No better tensor-network technique will
-engineer this away, because highly-entangled states do not compress this
-way, by the same information-counting argument that established the $2^n$
-wall in the first place.
+engineer this away for a generic highly entangled state, because its $2^n$
+amplitudes are independent: the same information-counting argument that
+established the $2^n$ wall. Some special states are highly entangled and
+still cheap to describe another way, such as the states made by Clifford
+gates alone.
 
 The bond after qubit $k$ has to carry whatever entanglement crosses that
-cut. The figure compares, along a 20-qubit chain, what a generic state
+cut. How much it has to carry is counted by the Schmidt rank across the cut,
+written $\chi$: the smallest number of product terms, each a state of the
+left side times a state of the right side, that add up to the state. An
+exact matrix product state needs $D \ge \chi$ at that bond. A product state
+has $\chi = 1$, and a Bell pair across the cut has $\chi = 2$.
+
+The figure compares, along a 20-qubit chain, what a generic state
 needs at each cut with what a single-target Grover search needs:
 
 <BondProfile />
@@ -381,8 +396,8 @@ whenever the state's entanglement structure isn't known to be limited.
    long-time dynamics.
 
    It is tempting to remember this as "tensor networks are good for physics problems and bad for algorithm circuits". The condition is limited entanglement, and it can be checked. Some physics
-   problems fail it, and some circuits, the low-depth ones on
-   bounded-degree graphs, pass.
+   problems fail it, and some circuits, shallow ones with gates between
+   neighbors on a line, pass.
 
    </details>
 
@@ -425,12 +440,15 @@ whenever the state's entanglement structure isn't known to be limited.
    count.
 
    **A qualification**: "tensor networks and QAOA" is not a settled no. At small depth, one or two layers, on a *sparse*
-   bounded-degree graph, tensor-network simulation of QAOA is a real and
-   actively used technique, and it has been used to challenge quantum
-   advantage claims. The conditions are low depth and bounded degree, and
-   "densely connected" removes the second outright.
+   bounded-degree graph, tensor networks can work out QAOA's average cost,
+   because each edge's expectation value depends only on the gates within a
+   few edges of it. That is a real and actively used technique, and it has
+   been used to challenge quantum advantage claims. The conditions are low
+   depth and bounded degree, and "densely connected" removes the second
+   outright. It gives averages, not the whole state, which on a
+   well-connected sparse graph can still be highly entangled.
 
-   For any circuit, then, ask how much entanglement crosses a cut and how
+   To hold a circuit's whole state, then, ask how much entanglement crosses a cut and how
    fast it grows with depth. If the
    circuit generates a lot of it, the bond dimension grows exponentially
    in that amount and the technique will not help. A dense interaction

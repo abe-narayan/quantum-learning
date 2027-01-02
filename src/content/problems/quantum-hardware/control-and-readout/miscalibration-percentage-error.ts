@@ -44,7 +44,7 @@ export const miscalibrationPercentageError: NumericProblem = {
     finalAnswer: "≈12.5 MHz",
   },
   explanation: {
-    correctIdea: "The actual $\\Omega$ is substantially lower (about 69% of the assumed 18 MHz) than what an uncalibrated assumption would use.",
+    correctIdea: "The drive is weaker than assumed, 12.5 MHz instead of 18. An X pulse timed for 18 MHz would turn the qubit only about 125°, not 180°.",
     whyCorrect: "The peak arrives when $\\Omega t$ reaches $\\pi/2$, so peak time and drive strength are reciprocal. Seeing the peak at 20 ns instead of the assumed 13.89 ns means $\\Omega$ is smaller than assumed by exactly that ratio: 18 × 13.89/20 ≈ 12.5 MHz.",
     whyWrong: ["Using the assumed $t_\\pi$ (13.89 ns) instead of the observed one (20 ns) would just reproduce the wrong, already-assumed 18 MHz value, missing the point of the calibration check."],
   },

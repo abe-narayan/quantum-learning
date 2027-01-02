@@ -133,7 +133,8 @@ function teleportMove({ gates, states, step }: Scene): string | null {
   const after = gates.slice(start);
   /** 0 or 1 if the gate is a meter on that wire. */
   const metered = ({ gate, targets }: Placed) => (gate === "MEASURE" && targets[0] < 2 ? targets[0] : undefined);
-  if (after.length === 0) return "Measure q0 and then q1, and see what q2 is left in.";
+  if (after.length === 0)
+    return "Measure q0 and then q1: pick Measure above the circuit and press the + box on each of those two wires. See what q2 is left in.";
   const first = metered(after[0]);
   if (first === undefined) return null;
   if (after.length === 1) return `Now measure q${1 - first}.`;
@@ -143,6 +144,20 @@ function teleportMove({ gates, states, step }: Scene): string | null {
   if (gates.length >= MAX_GATES) return null;
   const fix = (["X", "Z"] as const).find((gate) => holds(applyInstruction(states[step], { gate, targets: [2] })));
   return fix ? `Put ${fix} on q2 to get the message back.` : null;
+}
+
+const BELL = SETUPS.find((s) => s.id === "bell")!.gates;
+
+/** After the Bell pair and a Z, whose mark no chance shows yet, the two H gates that show it. */
+function markedBellMove({ qubits, gates }: Scene): string | null {
+  const rest = gates.slice(BELL.length);
+  if (qubits !== 2 || formatGates(gates.slice(0, BELL.length)) !== formatGates(BELL) || rest[0]?.gate !== "Z") {
+    return null;
+  }
+  const [, h, ...more] = rest;
+  if (!h) return "Now add H on q0 and on q1. Without the Z, those two gates would leave only 00 and 11.";
+  if (h.gate !== "H" || more.length) return null;
+  return `Now add H on q${1 - h.targets[0]}. Without the Z, H on both wires would leave only 00 and 11.`;
 }
 
 function nextMove(scene: Scene): string {
@@ -164,6 +179,8 @@ function nextMove(scene: Scene): string {
   if (gates.length >= MAX_GATES) return "The circuit is full. Remove the last gate to add another.";
   const setup = SETUPS.find((s) => sameCircuit(s, { qubits, gates }))?.id;
   if (setup === "bell" || setup === "ghz") return "Add Z on any wire and watch which arrow turns.";
+  const marked = markedBellMove(scene);
+  if (marked) return marked;
   if (free.length === 1) return `Add a gate on q${free[0]}, or clear the circuit.`;
   return gates.some((g) => isTwoQubit(g.gate))
     ? "Add another gate, or press a gate in the circuit to go back to it."

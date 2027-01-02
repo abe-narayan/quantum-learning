@@ -35,7 +35,7 @@ export const freeParticleGreensFunctionMagnitude: NumericProblem = {
     ],
   },
   hints: [
-    { text: "$e^{ik|x-x'|}$ is a pure phase for real $k$, so its magnitude is exactly 1 regardless of $x$,x'." },
+    { text: "$e^{ik|x-x'|}$ is a pure phase for real $k$, so its magnitude is exactly 1 regardless of $x$ and $x'$." },
     { text: "So the magnitude comes only from the prefactor $-i/k$." },
     { text: "$k = \\sqrt{2E} = \\sqrt{16} = 4$." },
   ],
@@ -45,7 +45,7 @@ export const freeParticleGreensFunctionMagnitude: NumericProblem = {
       { description: "So the whole Green's function's magnitude is just $1/k$.", latex: "|G_0|=\\left|\\frac{-i}{k}\\right|=\\frac1k" },
       { description: "Compute $k$ from $E = 8$.", latex: "\\begin{gathered} k=\\sqrt{2E}=\\sqrt{16}=4 \\\\ \\Rightarrow |G_0|=\\frac14=0.25 \\end{gathered}" },
     ],
-    finalAnswer: "$|G_0(x,x';8)| = 0.25$, independent of the specific $x$,x' (only $|x-x'|$ would affect the phase, not the magnitude).",
+    finalAnswer: "$|G_0(x,x';8)| = 0.25$, independent of the specific $x$ and $x'$ (only $|x-x'|$ would affect the phase, not the magnitude).",
   },
   explanation: {
     correctIdea:

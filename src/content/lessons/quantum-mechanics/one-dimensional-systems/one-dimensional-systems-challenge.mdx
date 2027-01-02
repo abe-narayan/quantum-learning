@@ -36,6 +36,7 @@ export const synthesisResonanceErrPct = (Math.abs(1 - synthesisBarrierT) / synth
 
 export const lessonMeta = {
   title: "One-Dimensional Systems Challenge",
+  searchTitle: "Bound and Scattering States: 1D Problems",
   description:
     "Problems that compare the finite well's bound states with scattering from a step and a barrier.",
   course: "one-dimensional-systems",
@@ -97,6 +98,9 @@ from resonance (neither $E\gg V_0$ nor near any $k_2L=n\pi$). Which
 earlier result, the step's or the resonance's, better estimates its
 transmission probability? Make the comparison quantitative.
 
+<details className="answer-reveal">
+<summary>Answer</summary>
+
 Neither is exact, but at the energy worked out below, the step result is
 much closer, because each face of the barrier reflects like a step.
 The step value is not a floor, though. The two reflections interfere, so as the phase
@@ -124,9 +128,11 @@ boundaries sets $T$ at every energy. At this one it leaves $T$ a little
 below the step value and well short of the resonant $1$, although the same
 $E$ and $V_0$ can give as little as $0.75$ at another width.
 
+</details>
+
 <InteractiveSection
   title="Transmission against energy"
-  description="Choose a barrier height $V_0$. The peak stays at $T = 1$, at $E = V_0 + 3$, and the dips on either side of it deepen as $V_0$ grows."
+  description="Choose a barrier height $V_0$. The peak stays at $T = 1$, at $E = V_0 + 3$. As $V_0$ grows, the curve starts lower and falls further after the peak."
 >
   <ParametricCurve
     frames={challengeTransmissionFrames}
@@ -142,6 +148,9 @@ $E$ and $V_0$ can give as little as $0.75$ at another width.
 Well Numerically, explain what a deeper well (larger $V_0$, fixed width)
 does to the number of bound states.
 
+<details className="answer-reveal">
+<summary>Answer</summary>
+
 The quarter-circle
 $\kappa=\sqrt{2V_0-k^2}$ has radius $\sqrt{2V_0}$, growing with $V_0$.
 It eventually sweeps past more and more branches of the (fixed) tangent
@@ -149,9 +158,14 @@ and cotangent curves, adding one new bound state each time it crosses
 another branch. That is why a shallow well supports few states while a
 very deep one approaches the infinite well's endless ladder.
 
+</details>
+
 **Discrete or continuous.** Both the finite well and the barrier
 ($E>V_0$) involve the *same* oscillatory-inside-a-region behavior. Why
 does one produce a discrete spectrum and the other a continuum?
+
+<details className="answer-reveal">
+<summary>Answer</summary>
 
 The finite well requires the wavefunction to *also* decay (not oscillate)
 outside on *both* sides, a much more restrictive requirement,
@@ -160,6 +174,8 @@ equation's roots). The barrier's scattering state oscillates on *both*
 outer sides, as a propagating wave instead of a decaying one.
 Any energy is compatible with *some* valid oscillatory solution outside,
 so nothing forces discreteness.
+
+</details>
 
 ## Bound and scattering states need different methods
 
@@ -180,10 +196,9 @@ can be trusted equally.
 
 ## Practice questions
 
-1. Using the table above, identify which of the five systems is the only
-   one whose closed-form derivation delivered just the scaling, with a
-   numerical cross-check in the same course reporting the actual values.
-   (Hint: revisit the Tunneling lesson's approach.)
+1. Which row of the table above gives only how $T$ scales with the barrier,
+   and leaves the actual values to a simulation? (Hint: revisit the
+   Tunneling lesson.)
 
    <details className="answer-reveal">
    <summary>Answer</summary>
@@ -211,17 +226,18 @@ can be trusted equally.
 
    </details>
 
-2. If a well were deep enough to support exactly 3 even-parity bound
-   states, roughly how many times would the growing quarter-circle from
-   the deeper-wells problem above need to cross a tangent branch?
+2. How deep must a well of half-width $a$ be before it holds three
+   even-parity bound states? Use the graphical picture from the
+   deeper-wells problem above.
 
    <details className="answer-reveal">
    <summary>Answer</summary>
 
-   Three times: one crossing per even-parity state, since each root of
-   $k\tan(ka)=\kappa$ *is* one bound state.
+   $V_0>2\pi^2/a^2$, which at $a=1$ means $V_0>19.74$. Each even-parity
+   state is one crossing, so the quarter circle must reach the third branch
+   of $k\tan(ka)$.
 
-   The word "roughly" hides an exact condition. The even branches of $k\tan(ka)$ start at $ka=0,\pi,2\pi,
+   The even branches of $k\tan(ka)$ start at $ka=0,\pi,2\pi,
    \ldots$ and each diverges upward half a period later, at
    $ka=\pi/2,3\pi/2,5\pi/2$. The quarter circle
    $\kappa=\sqrt{2V_0-k^2}$ runs from $(0,\sqrt{2V_0})$ down to
@@ -239,7 +255,7 @@ can be trusted equally.
    V_0 > \frac{2\pi^2}{a^2}
    $$
 
-   which at $a=1$ is $V_0>19.74$. The well worked earlier, $a=1$ with
+   The well worked earlier, $a=1$ with
    $V_0=5$, shows how close the call can be. Its reach
    $\sqrt{2V_0}=3.1623$ clears the second even branch's start at
    $\pi=3.1416$ by two hundredths, so it carries *two* even states rather

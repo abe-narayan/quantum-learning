@@ -11,8 +11,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Orbital Angular Momentum and Spherical Harmonics",
+  searchTitle: "Spherical Harmonics and Orbital Shapes",
   description:
-    "Why orbital angular momentum takes only whole-number l, and the functions on the sphere that go with it.",
+    "Spherical harmonics are the functions on a sphere that shape atomic orbitals. Formulas up to l = 2, and why orbital l must be an integer.",
   course: "angular-momentum-and-spin",
   module: "orbital-angular-momentum-and-spherical-harmonics",
   order: 1,
@@ -129,7 +130,17 @@ $$
 </dl>
 </div>
 
-The $l=2$ set is analogous and more involved. They are **normalized**,
+For $l=2$:
+
+$$
+\begin{aligned}
+Y_2^0&=\sqrt{\frac{5}{16\pi}}\,(3\cos^2\theta-1),\\
+Y_2^{\pm1}&=\mp\sqrt{\frac{15}{8\pi}}\sin\theta\cos\theta\,e^{\pm i\varphi},\\
+Y_2^{\pm2}&=\sqrt{\frac{15}{32\pi}}\sin^2\theta\,e^{\pm2i\varphi}
+\end{aligned}
+$$
+
+All of them are **normalized**,
 $\int|Y_l^m|^2\,d\Omega=1$ with $d\Omega=\sin\theta\,d\theta\,d\varphi$,
 and **orthogonal**: different $(l,m)$ pairs integrate to $0$. A numerical
 integration on a $300\times300$ grid agrees, with all nine $Y_l^m$ for
@@ -138,10 +149,11 @@ distinct pair orthogonal to about $10^{-5}$.
 
 The orthogonality follows from $\vec L^{\,2}$ and $L_z$ being Hermitian,
 since eigenfunctions of a Hermitian operator with distinct eigenvalues are
-orthogonal, as Operators, Observables & Measurement proved.
+orthogonal, as shown in Operators, Observables & Measurement.
 
 ## The s, p and d orbital shapes
 
+Chemists call the states with $l=0,1,2$ the s, p and d orbitals.
 $Y_0^0$ is spherically symmetric (an $s$-orbital's angular shape,
 central to the hydrogen atom); $Y_1^0$ is largest along the
 $z$-axis and vanishes at the equator (a $p_z$ orbital's two-lobed shape);

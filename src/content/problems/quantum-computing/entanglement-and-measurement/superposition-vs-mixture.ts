@@ -22,12 +22,12 @@ export const superpositionVsMixture: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["different basis", "x basis", "x-basis", "x axis", "x-axis", "measure in x", "measure x", "measuring x", "another basis", "hadamard basis", "plus minus basis", "different measurement", "rotated basis"],
+        phrases: ["different basis", "x basis", "x-basis", "x axis", "x-axis", "measure in x", "measure x", "measuring x", "another basis", "hadamard basis", "hadamard", "plus minus basis", "different measurement", "rotated basis", "sigma x", "x bais", "apply h", "h first", "basis like"],
         missingFeedback:
           "That they can be told apart is stated, but not how. Name the experiment: what would you change about the measurement you already tried?",
       },
       {
-        phrases: ["distinguish", "tell them apart", "tells them apart", "telling them apart", "different result", "different prediction", "different outcome", "deterministic", "with certainty", "every time", "always gives", "always give", "definite outcome", "definite result", "50/50", "random", "coherence", "interference"],
+        phrases: ["distinguish", "tell them apart", "tells them apart", "telling them apart", "different result", "different prediction", "different outcome", "deterministic", "with certainty", "every time", "plus always", "superposition always", "superposition is always", "for sure", "100 of the time", "plus deterministic", "superposition gives a definite", "pure state is certain", "mixture is 50", "mixture stays 50", "mix stays 50", "mixture still random", "mixture is random", "mixture half", "mixed coin flip", "mix doesnt", "coherence", "interference"],
         missingFeedback:
           "The experiment is named. Now report what it gives: say what each of the two preparations does in that setting, and how the two records fail to match.",
       },

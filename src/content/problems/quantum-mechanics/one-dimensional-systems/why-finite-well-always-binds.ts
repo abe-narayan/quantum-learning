@@ -22,12 +22,12 @@ export const whyFiniteWellAlwaysBinds: ConceptualProblem = {
     type: "conceptual",
     requiredConceptGroups: [
       {
-        phrases: ["starts at the origin", "at the origin", "the origin", "both curves pass through k=0", "k=0", "k = 0", "at zero", "through zero", "start at zero", "both start", "both begin", "tangent curve begins at zero too", "starts below the quarter circle", "begins below the quarter circle", "starts lower than the quarter circle"],
+        phrases: ["starts at the origin", "at the origin", "the origin", "both curves pass through k=0", "k=0", "k = 0", "at zero", "through zero", "start at zero", "both start", "both begin", "tangent curve begins at zero too", "starts below the quarter circle", "begins below the quarter circle", "starts lower than the quarter circle", "at 0", "from 0", "from zero", "through 0", "begins at zero"],
         missingFeedback:
           "Compare the two curves right at the left-hand end of the first branch. Say where each of them begins, and which one is above the other there.",
       },
       {
-        phrases: ["always crosses", "must cross", "must intersect", "always intersect", "no matter how small the quarter-circle", "by continuity", "guaranteed", "at least one crossing", "diverges", "intermediate value", "has to cross", "have to cross", "forces a crossing", "forces them to cross", "ends above the quarter circle"],
+        phrases: ["always crosses", "must cross", "must intersect", "always intersect", "no matter how small the quarter-circle", "by continuity", "guaranteed", "at least one crossing", "diverges", "intermediate value", "has to cross", "have to cross", "forces a crossing", "forces them to cross", "ends above the quarter circle", "always a crossing", "allways a crossing", "always one crossing", "always an intersection", "always one intersection", "still cross", "still intersect", "still hits", "always hits", "cuts it"],
         missingFeedback:
           "You have the two curves lined up at the left edge. The conclusion is still missing: follow the tangent branch to the right and say what it does before the branch ends, and what that forces about the two curves.",
       },
@@ -51,8 +51,8 @@ export const whyFiniteWellAlwaysBinds: ConceptualProblem = {
     finalAnswer: "The tangent curve starts below the quarter-circle at $k = 0$. At the right end of the first branch it is above the quarter-circle, either because it has diverged to infinity (deeper wells) or because the quarter-circle has fallen to zero first (shallow wells), so continuity forces a crossing in between, regardless of how shallow the well is.",
   },
   explanation: {
-    correctIdea: "This is a general result for 1D finite wells (any depth, any width), not a property of the specific worked example.",
+    correctIdea: "Every 1D finite well holds at least one bound state, whatever its depth and width.",
     whyCorrect: "The argument used only continuity and the endpoint behaviors, never a specific numeric value of $V_{0}$ or a.",
-    whyWrong: ["Assuming a shallow enough well might bind nothing at all is a common misconception. The guarantee is specific to 1D: in three dimensions, a sufficiently shallow well does not bind."],
+    whyWrong: ["Assuming a shallow enough well might bind nothing at all is a common misconception. The guarantee does not reach three dimensions, where a sufficiently shallow well binds nothing. It does still hold in two."],
   },
 };

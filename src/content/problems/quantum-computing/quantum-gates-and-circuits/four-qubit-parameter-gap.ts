@@ -29,7 +29,7 @@ export const fourQubitParameterGap: NumericProblem = {
   answer: {
     type: "numeric",
     value: gap,
-    tolerance: 0.5,
+    tolerance: 0,
     incorrectFeedback:
       "First compute the general 4-qubit state's parameter count ($2\\times2^4$ real numbers, minus 1 for normalization, minus 1 for global phase), then the product-state count (2 real parameters per qubit factor, times 4), then subtract.",
     nearMisses: [

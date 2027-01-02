@@ -11,8 +11,9 @@ export const practiceProblems = getProblemMetaForLesson(
 
 export const lessonMeta = {
   title: "Trapped Ions",
+  searchTitle: "Ion Traps and Trapped-Ion Qubits",
   description:
-    "A qubit inside a single ion held by oscillating electric fields, slower than a circuit and much longer lived.",
+    "An ion trap holds charged atoms in vacuum with oscillating electric fields. As qubits, these ions have slow gates and long coherence.",
   course: "physical-qubit-platforms",
   module: "trapped-ions",
   order: 1,
@@ -39,8 +40,8 @@ platform's tradeoffs.
 
 Holding that atom in place is harder than it sounds. A static electric
 field can't do the job alone, because Earnshaw's theorem, a result from
-classical electrostatics, rules out trapping a charge in 3D with any static
-field configuration at all.
+classical electrostatics, rules out trapping a charge in 3D with static
+electric fields alone, however the electrodes are shaped.
 
 <Question>
 So how does a trapped-ion quantum computer hold a single ion still enough to compute with it?
@@ -80,6 +81,19 @@ repulsion balanced against the trap's confinement:
 
 The ions in the chain aren't independent. The double arrow under them
 stands for the shared vibration that two-qubit gates use.
+
+<ExternalFigure
+  src="/images/photos/planar-ion-trap-magnesium-ions.webp"
+  width={500}
+  height={375}
+  alt="Five false-color panels on dark blue showing 1, 2, 3, 6 and 12 bright ions, the twelve bent into a zigzag"
+  caption="Count the bright spots: 1, 2, 3, 6 and 12. Each is a magnesium ion held in a NIST planar trap, shown in false color. At twelve, the row has bent into a zigzag."
+  title="Planar Ion Trap; Magnesium Ions"
+  credit="Signe Seidelin and John Chiaverini / NIST"
+  creditUrl="https://commons.wikimedia.org/wiki/File:Planar_Ion_Trap;_Magnesium_Ions_(5884514798).jpg"
+  license="Public domain (U.S. federal government work)"
+  changes="resized"
+/>
 
 The oscillating field confines the ion only in the two directions
 *transverse* to the chain. Confinement *along* the chain axis comes from a
@@ -287,10 +301,15 @@ The ratio of coherence time to gate time caps the number of operations, so
 comparing platforms by gate speed alone is misleading. It is only a cap:
 gate errors can stop a circuit without error correction much sooner.
 
+The superconducting 10 ns is a single-qubit gate and the ion's 100 μs a
+two-qubit gate. Comparing two-qubit gates on both, at about 100 ns for the
+superconducting one, the ions are about 1,000 times slower per gate, and the
+superconducting budget falls to about $10^2$.
+
 ## Practice questions
 
 1. Why can't a static (non-oscillating) electric field alone trap a
-   charged ion in 3D? Then name the one trap design that does hold an ion
+   charged ion in 3D? Then name a common trap design that does hold an ion
    with static fields, and say why it is not a counterexample.
 
    <details className="answer-reveal">
